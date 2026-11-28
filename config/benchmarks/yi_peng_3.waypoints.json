@@ -1,0 +1,78 @@
+{
+  "id": "yi_peng_3",
+  "window_id": "yi_peng_3",
+  "reconstructed": true,
+  "_comment": "Trasa odtworzona z publicznych raportów, NIE nagrany AIS. Tylko dwa punkty mają źródło na czas i miejsce; między nimi linia ortodromy nie odtwarza krążenia statku. Czasy UTC (Litwa/Finlandia w listopadzie: EET = UTC+2). Pełne uzasadnienie: docs/benchmarks/SOURCES.md.",
+  "vessel": {
+    "name": "Yi Peng 3",
+    "imo": "9224984",
+    "mmsi": "414270000",
+    "flag": "CN",
+    "type": "cargo",
+    "length_m": 225,
+    "sources": ["https://en.wikipedia.org/wiki/2024_Baltic_Sea_submarine_cable_disruptions"]
+  },
+  "waypoints": [
+    {
+      "t": "2024-11-17T08:00:00Z",
+      "lat": 57.2242,
+      "lon": 19.2669,
+      "uncertainty_m": 25000,
+      "sog_kn": null,
+      "source": "https://blog.cloudflare.com/resilient-internet-connectivity-baltic-cable-cuts/",
+      "sources": [
+        "https://blog.cloudflare.com/resilient-internet-connectivity-baltic-cable-cuts/",
+        "https://en.wikipedia.org/wiki/2024_Baltic_Sea_submarine_cable_disruptions",
+        "https://www.lloydslist.com/LL1151512/Chinese-bulker-suspected-of-cutting-Baltic-cables",
+        "https://www.lrt.lt/en/news-in-english/19/2416311/sweden-probing-undersea-cable-incident-lithuania-clarifying-details"
+      ],
+      "note": "Time: BCS cut ~10:00 Lithuanian time = 08:00 UTC (Cloudflare, ESCA via SubmarineNetworks); Wikipedia: Yi Peng 3 crossed BCS East-West while passing Gotland (01:30-11:19 UTC). Position: no break coordinates published. Lloyd's List says the route closely matches C-Lion1, and LRT says C-Lion1 runs along the Nord Stream route, so the crossing is placed where BCS (tg-bcs-east-west-interlink-0) meets Nord Stream 1 (EMODnet). Radius: schematic BCS route plus the route assumption."
+    },
+    {
+      "t": "2024-11-17T22:41:00Z",
+      "lat": 56.0615,
+      "lon": 16.3985,
+      "uncertainty_m": 15000,
+      "sog_kn": null,
+      "source": "https://en.wikipedia.org/wiki/2024_Baltic_Sea_submarine_cable_disruptions",
+      "sources": [
+        "https://en.wikipedia.org/wiki/2024_Baltic_Sea_submarine_cable_disruptions",
+        "https://en.wikipedia.org/wiki/L%C3%A5nge_Jan"
+      ],
+      "note": "Wikipedia: at 22:41 UTC the ship switched AIS back on 'south of the Swedish island of Öland'. Distance not stated; placed 15 km due south of Långe Jan lighthouse (southern tip, 56.1962 N, 16.3985 E). Radius covers the unknown distance."
+    }
+  ],
+  "ais_gaps": [
+    {
+      "start_utc": "2024-11-17T15:11:00Z",
+      "end_utc": "2024-11-17T22:41:00Z",
+      "source": "https://en.wikipedia.org/wiki/2024_Baltic_Sea_submarine_cable_disruptions",
+      "note": "AIS off for 7.5 h after Gotland, back on at 22:41 UTC. Start time derived (22:41 minus 7.5 h), not stated."
+    }
+  ],
+  "damaged": [
+    {
+      "asset_id": "bcs",
+      "line_id": null,
+      "failure_utc": "2024-11-17T08:00:00Z",
+      "failure_source": "https://blog.cloudflare.com/resilient-internet-connectivity-baltic-cable-cuts/",
+      "fault_ref": {"lat": 57.2242, "lon": 19.2669, "uncertainty_m": 25000},
+      "note": "Cloudflare and ESCA (via SubmarineNetworks): ~08:00 UTC 17 Nov; Telia: around 10:00 local. Fault position: same assumption as waypoint 1."
+    },
+    {
+      "asset_id": "clion1",
+      "line_id": null,
+      "failure_utc": "2024-11-18T02:04:00Z",
+      "failure_source": "https://www.cinia.fi/en/news/a-fault-in-the-cinia-c-lion1-submarine-cable-between-finland-and-germany",
+      "fault_ref": {"lat": 56.196, "lon": 17.958, "uncertainty_m": 20000},
+      "note": "Cinia: fault detected 4:04 a.m. (EET) 18 Nov = 02:04 UTC; 'Swedish EEZ, east of the southern tip of Öland, about 700 km from Helsinki'. Position placed on Nord Stream 1 (EMODnet) at the latitude of Långe Jan (~97 km east of it), because C-Lion1 runs along the Nord Stream route (LRT). The tg-c-lion1-0 schematic runs ~100 km further east there."
+    }
+  ],
+  "todo_verify": [
+    "Break coordinates of BCS and C-Lion1 (not published in the sources read).",
+    "Sources put the two faults 97-105 km apart (Wikipedia); the positions used here are ~140 km apart.",
+    "Time and position of the 70-90 min stop/drift/circles south of Öland (TWZ citing Kieler Nachrichten and auonsson).",
+    "Track after 22:41 UTC: Great Belt around noon 19 Nov (Babel photo caption), anchored in the Kattegat at 56.41165 N, 11.653553 E from 20 Nov (Wikipedia). Left out of the track: a great-circle segment from Öland to the Great Belt would cross Skåne and no intermediate positions are sourced.",
+    "Length: 225 m (Wikipedia infobox) vs 217 m (Babel)."
+  ]
+}

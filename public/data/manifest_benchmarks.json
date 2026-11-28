@@ -1,0 +1,54 @@
+{
+ "generated_utc": "2026-11-28T13:53:10Z",
+ "script": "scripts/benchmarks/build_tracks.py",
+ "file": "public/data/tracks/benchmarks.json",
+ "inputs": [
+  "config/benchmarks/build.json",
+  "config/benchmarks/eagle_s.waypoints.json",
+  "config/benchmarks/yi_peng_3.waypoints.json",
+  "config/benchmarks/newnew_polar_bear.waypoints.json"
+ ],
+ "method": "Great-circle interpolation every 60 s between sourced waypoints; SOG from segment distance/time unless sourced; heading null; density 'reconstructed'.",
+ "reconstructed": true,
+ "benchmarks": {
+  "eagle_s": {
+   "waypoints": 3,
+   "points": 723
+  },
+  "yi_peng_3": {
+   "waypoints": 2,
+   "points": 882
+  },
+  "newnew_polar_bear": {
+   "waypoints": 2,
+   "points": 421
+  }
+ },
+ "dossier": "docs/benchmarks/SOURCES.md",
+ "sources": [
+  "https://blog.cloudflare.com/resilient-internet-connectivity-baltic-cable-cuts/",
+  "https://en.wikipedia.org/wiki/2024_Baltic_Sea_submarine_cable_disruptions",
+  "https://en.wikipedia.org/wiki/2024_Estlink_2_incident",
+  "https://en.wikipedia.org/wiki/L%C3%A5nge_Jan",
+  "https://en.wikipedia.org/wiki/Newnew_Polar_Bear",
+  "https://en.wikipedia.org/wiki/Porkkala",
+  "https://en.wikipedia.org/wiki/Tahkuna_Lighthouse",
+  "https://lngprime.com/europe/finland-says-balticconnector-pipeline-damage-likely-caused-by-external-activity/94372/",
+  "https://maritime-executive.com/article/chinese-boxship-is-the-main-suspect-in-baltic-pipeline-breach",
+  "https://maritime-executive.com/article/dark-fleet-tanker-might-have-damaged-more-subsea-lines-if-not-stopped",
+  "https://maritimeoptima.com/public/vessels/pages/imo:9313204/mmsi:477893800/NEWNEW_POLAR_BEAR.html",
+  "https://maritimeoptima.com/public/vessels/pages/imo:9329760/mmsi:518998865/EAGLE_S.html",
+  "https://news.err.ee/1609470556/new-balticconnector-pipeline-damage-facts-come-to-light",
+  "https://news.err.ee/1609560631/yle-russian-shadow-fleet-tanker-in-the-area-when-estlink-2-goes-offline",
+  "https://news.err.ee/1609560733/estlink-2-suspected-fault-location-on-the-bottom-of-the-gulf-of-finland",
+  "https://news.err.ee/1609562608/finnish-police-eagle-s-dragged-anchor-for-almost-100-km",
+  "https://valtioneuvosto.fi/en/-/10616/location-of-leak-in-balticconnector-gas-pipeline-identified-in-finland-s-economic-zone",
+  "https://www.cinia.fi/en/news/a-fault-in-the-cinia-c-lion1-submarine-cable-between-finland-and-germany",
+  "https://www.cinia.fi/en/news/fault-detected-in-cinia-c-lion1-submarine-cable",
+  "https://www.lloydslist.com/LL1151512/Chinese-bulker-suspected-of-cutting-Baltic-cables",
+  "https://www.lrt.lt/en/news-in-english/19/2416311/sweden-probing-undersea-cable-incident-lithuania-clarifying-details",
+  "https://www.vesselfinder.com/vessels/details/9329760",
+  "https://yle.fi/a/74-20133606"
+ ],
+ "license": "Positions derived from cited public reporting (facts, paraphrased). Cable/pipeline geometry: see manifest_seabed.json (EMODnet, OSM ODbL, TeleGeography non-commercial)."
+}

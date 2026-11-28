@@ -1,12 +1,12 @@
 {
-  "_comment": "Okna czasowe i obszary (AOI) dla benchmarków i dnia demo. Używane przez: sentinel1_search.py, fetch_sea_state.py, trasy benchmarków. Czasy UTC. Godziny awarii są przybliżone z raportów prasowych: TODO_VERIFY przed walidacją. Okna benchmarków: ok. ±3 doby od zdarzenia, bo w 2023–2024 latał tylko Sentinel-1A (rzadkie przeloty).",
+  "_comment": "Okna czasowe i obszary (AOI) dla benchmarków i dnia demo. Używane przez: sentinel1_search.py, fetch_sea_state.py, scripts/benchmarks/ (trasy odtworzone). Czasy UTC. event_utc = czas awarii głównego obiektu; events = awarie każdego obiektu ze źródłem (weryfikacja: docs/benchmarks/SOURCES.md). TODO_VERIFY zostaje tam, gdzie źródła nie podają godziny. Okna benchmarków: ok. ±3 doby od zdarzenia, bo w 2023–2024 latał tylko Sentinel-1A (rzadkie przeloty).",
   "windows": [
     {
       "id": "eagle_s",
       "kind": "benchmark",
       "label": "Eagle S / Estlink 2",
       "event_utc": "2024-12-25T10:26:00Z",
-      "event_note": "Awaria Estlink 2 ok. 12:26 czasu fińskiego (Fingrid). TODO_VERIFY",
+      "event_note": "Wyłączenie Estlink 2 o 12:26 EET (Elering/Fingrid) = 10:26 UTC; Eagle S przeciął kabel o 10:26 GMT (Wikipedia). Zweryfikowane.",
       "start_utc": "2024-12-22T00:00:00Z",
       "end_utc": "2024-12-28T00:00:00Z",
       "aoi": [
@@ -17,14 +17,39 @@
       ],
       "cables": [
         "estlink2"
-      ]
+      ],
+      "events": [
+        {
+          "asset_id": "estlink2",
+          "utc": "2024-12-25T10:26:00Z",
+          "basis": "operator",
+          "source": "https://news.err.ee/1609560631/yle-russian-shadow-fleet-tanker-in-the-area-when-estlink-2-goes-offline",
+          "note": "Elering via ERR: 12:26 p.m. EET; Fingrid via Yle: 12:26."
+        },
+        {
+          "asset_id": "clion1",
+          "utc": "2024-12-25T16:44:00Z",
+          "basis": "operator",
+          "source": "https://www.cinia.fi/en/news/fault-detected-in-cinia-c-lion1-submarine-cable",
+          "note": "Cinia: 6:44 p.m.; EET assumed (timezone not printed)."
+        },
+        {
+          "asset_id": null,
+          "label": "Elisa Finland-Estonia cables (2) and other data cables",
+          "utc": "TODO_VERIFY",
+          "basis": "missing",
+          "source": "https://yle.fi/a/74-20133606",
+          "note": "Only 'evening' / 'a few hours after' Estlink 2; Yle (MarineTraffic): tanker over the data cables 18:00-19:00 EET."
+        }
+      ],
+      "reconstructed_track": "config/benchmarks/eagle_s.waypoints.json"
     },
     {
       "id": "yi_peng_3",
       "kind": "benchmark",
       "label": "Yi Peng 3 / BCS East-West Interlink + C-Lion1",
       "event_utc": "2024-11-17T08:00:00Z",
-      "event_note": "BCS ok. rano 17.11, C-Lion1 ok. 02:00 UTC 18.11 (prasa). TODO_VERIFY",
+      "event_note": "BCS: ok. 10:00 czasu litewskiego = 08:00 UTC 17.11 (Cloudflare, ESCA, Telia). C-Lion1: wykryto 04:04 EET = 02:04 UTC 18.11 (Cinia). Zweryfikowane.",
       "start_utc": "2024-11-15T00:00:00Z",
       "end_utc": "2024-11-21T00:00:00Z",
       "aoi": [
@@ -36,14 +61,31 @@
       "cables": [
         "bcs",
         "clion1"
-      ]
+      ],
+      "events": [
+        {
+          "asset_id": "bcs",
+          "utc": "2024-11-17T08:00:00Z",
+          "basis": "operator",
+          "source": "https://blog.cloudflare.com/resilient-internet-connectivity-baltic-cable-cuts/",
+          "note": "~10:00 Lithuanian time (Telia); ESCA: 08:00 UTC."
+        },
+        {
+          "asset_id": "clion1",
+          "utc": "2024-11-18T02:04:00Z",
+          "basis": "operator",
+          "source": "https://www.cinia.fi/en/news/a-fault-in-the-cinia-c-lion1-submarine-cable-between-finland-and-germany",
+          "note": "Cinia: detected 4:04 a.m. EET; Swedish EEZ, east of the southern tip of Öland."
+        }
+      ],
+      "reconstructed_track": "config/benchmarks/yi_peng_3.waypoints.json"
     },
     {
       "id": "newnew_polar_bear",
       "kind": "benchmark",
       "label": "NewNew Polar Bear / Balticconnector",
       "event_utc": "2023-10-07T22:20:00Z",
-      "event_note": "Spadek ciśnienia ok. 01:20 czasu fińskiego 08.10.2023. TODO_VERIFY",
+      "event_note": "Zdarzenie sejsmiczne NORSAR 01:20 czasu fińskiego (EEST) = 22:20 UTC 07.10 (LNG Prime; BBC: 22:20 GMT); statek nad rurociągiem ok. 01:12–01:20 (MarEx). Godzina spadku ciśnienia od operatora: brak. Zweryfikowane z zastrzeżeniem.",
       "start_utc": "2023-10-05T00:00:00Z",
       "end_utc": "2023-10-11T00:00:00Z",
       "aoi": [
@@ -54,7 +96,34 @@
       ],
       "cables": [
         "balticconnector"
-      ]
+      ],
+      "events": [
+        {
+          "asset_id": "balticconnector",
+          "utc": "2023-10-07T22:20:00Z",
+          "basis": "seismic",
+          "source": "https://lngprime.com/europe/finland-says-balticconnector-pipeline-damage-likely-caused-by-external-activity/94372/",
+          "note": "NORSAR event at 01:20 Finnish time; corresponds with the approximate time of the pressure drop. Operator timestamp: TODO_VERIFY."
+        },
+        {
+          "asset_id": null,
+          "line_id": "tg-sweden-estonia-ee-s-1-0",
+          "label": "EE-S1 (Arelion)",
+          "utc": "2023-10-07T15:20:00Z",
+          "basis": "derived",
+          "source": "https://news.err.ee/1609470556/new-balticconnector-pipeline-damage-facts-come-to-light",
+          "note": "Derived: ship entered the Estonian zone shortly before 17:20 and crossed the cable an hour later (EEST assumed). Operator timestamp: TODO_VERIFY."
+        },
+        {
+          "asset_id": null,
+          "label": "Elisa Finland-Estonia cable",
+          "utc": "TODO_VERIFY",
+          "basis": "missing",
+          "source": "https://news.err.ee/1609470556/new-balticconnector-pipeline-damage-facts-come-to-light",
+          "note": "ERR: 'around three o'clock' (date and timezone implied, cable not identified)."
+        }
+      ],
+      "reconstructed_track": "config/benchmarks/newnew_polar_bear.waypoints.json"
     },
     {
       "id": "demo_gulf_finland",
