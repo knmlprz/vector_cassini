@@ -1,0 +1,1005 @@
+{
+ "schema_version": 1,
+ "generated_utc": "2026-11-28T15:34:31Z",
+ "source": "Copernicus Sentinel-1 IW GRDH via Microsoft Planetary Computer (STAC 'sentinel-1-grd', COG)",
+ "license": "Copernicus Sentinel data, free and open: contains modified Copernicus Sentinel data [2024, 2026]",
+ "script": "scripts/sar/detect_ships.py, scripts/sar/match_ais.py",
+ "method": "Calibrated sigma0 VV subset (~20 m), land mask (Natural Earth + EMODnet DTM above -2 m) with a 500 m coastal buffer, fixed-structure mask (traps.geojson), CA-CFAR, connected components; one-to-one nearest-first matching to AIS interpolated to acquisition time. Lengths are rough pixel extents.",
+ "note": "Evidence tier never changes the Cable Risk Score. Sentinel-1C/1D on-board AIS is restricted and not used. Scenes without recorded AIS at acquisition time are detection-only.",
+ "detection_config_version": "0.1.0",
+ "match_config": {
+  "tolerance_m": 1500,
+  "max_interp_gap_s": 600,
+  "max_extrapolation_s": 180,
+  "integrity_max_offset_m": 5000,
+  "integrity_length_ratio": [0.5,2.0],
+  "near_asset_m": 2000,
+  "reconstructed_requires_uncertainty_below_tolerance": true
+ },
+ "windows_without_scene": [
+  {
+   "window_id": "eagle_s",
+   "note": "No pass within +/-6 h of the reconstructed vessel position (the reconstructed track only covers the hours around the event). Benchmark keeps evidence tier ais_only."
+  },
+  {
+   "window_id": "newnew_polar_bear",
+   "note": "No pass within +/-6 h of the reconstructed vessel position (the reconstructed track only covers the hours around the event). Benchmark keeps evidence tier ais_only."
+  },
+  {
+   "window_id": "demo_gulf_finland",
+   "note": "No pass covers the demo AOI within 12 h of the AIS snapshot recording."
+  }
+ ],
+ "evidence_tiers": {
+  "ais_only": 2587
+ },
+ "dark_vessel_cards": [],
+ "scenes": [
+  {
+   "id": "yi_peng_3_20241117T163720",
+   "item_id": "S1A_IW_GRDH_1SDV_20241117T163720_20241117T163745_056597_06F0F0",
+   "window_id": "yi_peng_3",
+   "kind": "benchmark",
+   "t_utc": "2024-11-17T16:37:32Z",
+   "platform": "SENTINEL-1A",
+   "orbit_state": "ascending",
+   "reason": "Closest pass to the event (+8.6 h) with the reconstructed Yi Peng 3 position inside the footprint at acquisition time. Subset: reconstructed position +/- 33 km (uncertainty radius 25 km plus margin). The vessel's AIS was off at this time (sourced AIS gap), so the position is not an AIS report.",
+   "footprint": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [14.186393,57.241005],
+      [18.540945,57.66914],
+      [18.951714,56.176296],
+      [14.764303,55.75312],
+      [14.186393,57.241005]
+     ]
+    ]
+   },
+   "subset_bbox": [17.0221,56.2524,18.0988,56.8459],
+   "pixel_m": 20.1,
+   "valid_fraction": 0.753,
+   "sea_median_db": -12.5,
+   "geolocation_fit_rms_m": 12.3,
+   "ais_coverage": "none",
+   "ais_coverage_note": "No recorded AIS at acquisition time: detection-only scene. Echoes are not matched and nobody is called dark.",
+   "quicklook": "docs/img/sar_yi_peng_3_20241117T163720.png",
+   "counts": {
+    "detections": 6,
+    "matched": 0,
+    "position_integrity_candidates": 0,
+    "unmatched": 0,
+    "unmatched_near_asset": 0,
+    "unmatched_no_ais": 6,
+    "near_asset_any": 0,
+    "ais_in_observed_area": 0,
+    "ais_without_detection": 0,
+    "ais_not_observable": 0,
+    "dark_vessel_cards": 0
+   },
+   "detections": [
+    {
+     "id": "yi_peng_3_20241117T163720#001",
+     "lat": 56.2951,
+     "lon": 17.09286,
+     "peak_db": 8.7,
+     "area_px": 21,
+     "length_m_rough": 166,
+     "length_flag": "rough",
+     "nearest_asset": {
+      "asset_id": "nordstream",
+      "distance_m": 37933
+     },
+     "result": "unmatched_no_ais",
+     "vessel_id": null,
+     "offset_m": null
+    },
+    {
+     "id": "yi_peng_3_20241117T163720#002",
+     "lat": 56.51645,
+     "lon": 17.59239,
+     "peak_db": -0.4,
+     "area_px": 7,
+     "length_m_rough": 102,
+     "length_flag": "rough",
+     "nearest_asset": {
+      "asset_id": "nordstream",
+      "distance_m": 42206
+     },
+     "result": "unmatched_no_ais",
+     "vessel_id": null,
+     "offset_m": null
+    },
+    {
+     "id": "yi_peng_3_20241117T163720#003",
+     "lat": 56.50072,
+     "lon": 17.03612,
+     "peak_db": 2.2,
+     "area_px": 11,
+     "length_m_rough": 128,
+     "length_flag": "rough",
+     "nearest_asset": {
+      "asset_id": "tg-globalconnect-aurora-0",
+      "distance_m": 45085
+     },
+     "result": "unmatched_no_ais",
+     "vessel_id": null,
+     "offset_m": null
+    },
+    {
+     "id": "yi_peng_3_20241117T163720#004",
+     "lat": 56.56049,
+     "lon": 17.14817,
+     "peak_db": 3.3,
+     "area_px": 18,
+     "length_m_rough": 151,
+     "length_flag": "rough",
+     "nearest_asset": {
+      "asset_id": "tg-globalconnect-aurora-0",
+      "distance_m": 54619
+     },
+     "result": "unmatched_no_ais",
+     "vessel_id": null,
+     "offset_m": null
+    },
+    {
+     "id": "yi_peng_3_20241117T163720#005",
+     "lat": 56.65931,
+     "lon": 17.96987,
+     "peak_db": 4.9,
+     "area_px": 18,
+     "length_m_rough": 209,
+     "length_flag": "rough",
+     "nearest_asset": {
+      "asset_id": "nordstream",
+      "distance_m": 45931
+     },
+     "result": "unmatched_no_ais",
+     "vessel_id": null,
+     "offset_m": null
+    },
+    {
+     "id": "yi_peng_3_20241117T163720#006",
+     "lat": 56.74938,
+     "lon": 17.30233,
+     "peak_db": 11.3,
+     "area_px": 19,
+     "length_m_rough": 154,
+     "length_flag": "rough",
+     "nearest_asset": {
+      "asset_id": "tg-globalconnect-aurora-0",
+      "distance_m": 66557
+     },
+     "result": "unmatched_no_ais",
+     "vessel_id": null,
+     "offset_m": null
+    }
+   ],
+   "ais_without_detection": [],
+   "ais_not_observable": [],
+   "benchmark_checks": [
+    {
+     "vessel_id": "yi_peng_3",
+     "position": {
+      "lat": 56.54915,
+      "lon": 17.56049
+     },
+     "position_source": "reconstructed",
+     "ais_on": false,
+     "uncertainty_m": 25000.0,
+     "result": "inconclusive",
+     "evidence_tier": "ais_only",
+     "echoes_within_uncertainty": 1,
+     "echoes_within_uncertainty_list": [
+      {
+       "det_id": "yi_peng_3_20241117T163720#002",
+       "distance_m": 4129,
+       "length_m_rough": 102
+      }
+     ],
+     "note": "The reconstructed position has a 25 km uncertainty radius, far above the 1500 m matching tolerance, and no AIS archive for other vessels exists for this time. 1 echo(es) lie within the radius; none can be attributed to this vessel, and none can be called dark. Evidence tier stays ais_only. The vessel's AIS was off at acquisition time (sourced gap)."
+    }
+   ]
+  },
+  {
+   "id": "demo_gulf_gdansk_20261128T050749",
+   "item_id": "S1D_IW_GRDH_1SDV_20261128T050749_20261128T050814_005663_00ADEC",
+   "window_id": "demo_gulf_gdansk",
+   "kind": "demo",
+   "t_utc": "2026-11-28T05:08:01Z",
+   "platform": "sentinel-1d",
+   "orbit_state": "descending",
+   "reason": "Demo area pass closest to the AIS snapshot recording (6.8 h outside it), AOI cover 41%. Subset on the Gdansk/Gdynia anchorages and port approaches: dense, partly anchored traffic and a long coastline, a stress test for coastal clutter (the scene edge cuts the north-east corner). No AIS is recorded at acquisition time, so this scene is detection-only: echoes cannot be matched, and no vessel can be called dark from it.",
+   "footprint": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [18.560271999999998,53.195221],
+      [19.094966999999997,54.685238],
+      [15.015732000000014,55.10569],
+      [14.624087000000003,53.612034],
+      [18.560271999999998,53.195221]
+     ]
+    ]
+   },
+   "subset_bbox": [18.3,54.35,19.05,54.85],
+   "pixel_m": 20.2,
+   "valid_fraction": 0.323,
+   "sea_median_db": -14.2,
+   "geolocation_fit_rms_m": 52.8,
+   "ais_coverage": "none",
+   "ais_coverage_note": "No recorded AIS at acquisition time: detection-only scene. Echoes are not matched and nobody is called dark.",
+   "quicklook": "docs/img/sar_demo_gulf_gdansk_20261128T050749.png",
+   "counts": {
+    "detections": 47,
+    "matched": 0,
+    "position_integrity_candidates": 0,
+    "unmatched": 0,
+    "unmatched_near_asset": 0,
+    "unmatched_no_ais": 47,
+    "near_asset_any": 13,
+    "ais_in_observed_area": 0,
+    "ais_without_detection": 0,
+    "ais_not_observable": 0,
+    "dark_vessel_cards": 0
+   },
+   "detections": [
+    {
+     "id": "demo_gulf_gdansk_20261128T050749#001",
+     "lat": 54.61173,
+     "lon": 18.89599,
+     "peak_db": 8.1,
+     "area_px": 22,
+     "length_m_rough": 182,
+     "length_flag": "rough",
+     "nearest_asset": {
+      "asset_id": "helcom-pl-gazoci-g-psg-2",
+      "distance_m": 9560
+     },
+     "result": "unmatched_no_ais",
+     "vessel_id": null,
+     "offset_m": null
+    },
+    {
+     "id": "demo_gulf_gdansk_20261128T050749#002",
+     "lat": 54.56797,
+     "lon": 18.66616,
+     "peak_db": -4.6,
+     "area_px": 4,
+     "length_m_rough": 40,
+     "length_flag": "rough",
+     "nearest_asset": {
+      "asset_id": "helcom-pl-gazoci-g-psg-2",
+      "distance_m": 2993
+     },
+     "result": "unmatched_no_ais",
+     "vessel_id": null,
+     "offset_m": null
+    },
+    {
+     "id": "demo_gulf_gdansk_20261128T050749#003",
+     "lat": 54.54494,
+     "lon": 18.79857,
+     "peak_db": 14.7,
+     "area_px": 30,
+     "length_m_rough": 199,
+     "length_flag": "rough",
+     "nearest_asset": {
+      "asset_id": "helcom-pl-gazoci-g-psg-2",
+      "distance_m": 142
+     },
+     "result": "unmatched_no_ais",
+     "vessel_id": null,
+     "offset_m": null
+    },
+    {
+     "id": "demo_gulf_gdansk_20261128T050749#004",
+     "lat": 54.54187,
+     "lon": 18.80851,
+     "peak_db": 6.5,
+     "area_px": 9,
+     "length_m_rough": 105,
+     "length_flag": "rough",
+     "nearest_asset": {
+      "asset_id": "helcom-pl-gazoci-g-psg-2",
+      "distance_m": 49
+     },
+     "result": "unmatched_no_ais",
+     "vessel_id": null,
+     "offset_m": null
+    },
+    {
+     "id": "demo_gulf_gdansk_20261128T050749#005",
+     "lat": 54.53927,
+     "lon": 18.65179,
+     "peak_db": 10.0,
+     "area_px": 21,
+     "length_m_rough": 211,
+     "length_flag": "rough",
+     "nearest_asset": {
+      "asset_id": "helcom-pl-gazoci-g-psg-2",
+      "distance_m": 6137
+     },
+     "result": "unmatched_no_ais",
+     "vessel_id": null,
+     "offset_m": null
+    },
+    {
+     "id": "demo_gulf_gdansk_20261128T050749#006",
+     "lat": 54.54317,
+     "lon": 18.5903,
+     "peak_db": -3.8,
+     "area_px": 5,
+     "length_m_rough": 65,
+     "length_flag": "rough",
+     "nearest_asset": {
+      "asset_id": "helcom-pl-gazoci-g-psg-2",
+      "distance_m": 8074
+     },
+     "result": "unmatched_no_ais",
+     "vessel_id": null,
+     "offset_m": null
+    },
+    {
+     "id": "demo_gulf_gdansk_20261128T050749#007",
+     "lat": 54.5206,
+     "lon": 18.77053,
+     "peak_db": 2.0,
+     "area_px": 3,
+     "length_m_rough": 49,
+     "length_flag": "rough",
+     "nearest_asset": {
+      "asset_id": "helcom-pl-gazoci-g-psg-2",
+      "distance_m": 3363
+     },
+     "result": "unmatched_no_ais",
+     "vessel_id": null,
+     "offset_m": null
+    },
+    {
+     "id": "demo_gulf_gdansk_20261128T050749#008",
+     "lat": 54.53841,
+     "lon": 18.60841,
+     "peak_db": 13.5,
+     "area_px": 32,
+     "length_m_rough": 226,
+     "length_flag": "rough",
+     "nearest_asset": {
+      "asset_id": "helcom-pl-gazoci-g-psg-2",
+      "distance_m": 7832
+     },
+     "result": "unmatched_no_ais",
+     "vessel_id": null,
+     "offset_m": null
+    },
+    {
+     "id": "demo_gulf_gdansk_20261128T050749#009",
+     "lat": 54.53863,
+     "lon": 18.57908,
+     "peak_db": -4.2,
+     "area_px": 3,
+     "length_m_rough": 60,
+     "length_flag": "rough",
+     "nearest_asset": {
+      "asset_id": "emodnet-pipe-b304e48127",
+      "distance_m": 8805
+     },
+     "result": "unmatched_no_ais",
+     "vessel_id": null,
+     "offset_m": null
+    },
+    {
+     "id": "demo_gulf_gdansk_20261128T050749#010",
+     "lat": 54.53799,
+     "lon": 18.57691,
+     "peak_db": -6.4,
+     "area_px": 4,
+     "length_m_rough": 60,
+     "length_flag": "rough",
+     "nearest_asset": {
+      "asset_id": "emodnet-pipe-b304e48127",
+      "distance_m": 8846
+     },
+     "result": "unmatched_no_ais",
+     "vessel_id": null,
+     "offset_m": null
+    },
+    {
+     "id": "demo_gulf_gdansk_20261128T050749#011",
+     "lat": 54.52311,
+     "lon": 18.65001,
+     "peak_db": 36.4,
+     "area_px": 85,
+     "length_m_rough": 404,
+     "length_flag": "rough",
+     "nearest_asset": {
+      "asset_id": "helcom-pl-gazoci-g-psg-2",
+      "distance_m": 7673
+     },
+     "result": "unmatched_no_ais",
+     "vessel_id": null,
+     "offset_m": null
+    },
+    {
+     "id": "demo_gulf_gdansk_20261128T050749#012",
+     "lat": 54.52762,
+     "lon": 18.62588,
+     "peak_db": 15.0,
+     "area_px": 35,
+     "length_m_rough": 224,
+     "length_flag": "rough",
+     "nearest_asset": {
+      "asset_id": "helcom-pl-gazoci-g-psg-2",
+      "distance_m": 8163
+     },
+     "result": "unmatched_no_ais",
+     "vessel_id": null,
+     "offset_m": null
+    },
+    {
+     "id": "demo_gulf_gdansk_20261128T050749#013",
+     "lat": 54.51145,
+     "lon": 18.75869,
+     "peak_db": 8.0,
+     "area_px": 18,
+     "length_m_rough": 177,
+     "length_flag": "rough",
+     "nearest_asset": {
+      "asset_id": "helcom-pl-gazoci-g-psg-2",
+      "distance_m": 3942
+     },
+     "result": "unmatched_no_ais",
+     "vessel_id": null,
+     "offset_m": null
+    },
+    {
+     "id": "demo_gulf_gdansk_20261128T050749#014",
+     "lat": 54.51794,
+     "lon": 18.66106,
+     "peak_db": 26.4,
+     "area_px": 42,
+     "length_m_rough": 283,
+     "length_flag": "rough",
+     "nearest_asset": {
+      "asset_id": "helcom-pl-gazoci-g-psg-2",
+      "distance_m": 7730
+     },
+     "result": "unmatched_no_ais",
+     "vessel_id": null,
+     "offset_m": null
+    },
+    {
+     "id": "demo_gulf_gdansk_20261128T050749#015",
+     "lat": 54.52049,
+     "lon": 18.63191,
+     "peak_db": 12.9,
+     "area_px": 29,
+     "length_m_rough": 243,
+     "length_flag": "rough",
+     "nearest_asset": {
+      "asset_id": "emodnet-pipe-8cc23d8a89",
+      "distance_m": 8391
+     },
+     "result": "unmatched_no_ais",
+     "vessel_id": null,
+     "offset_m": null
+    },
+    {
+     "id": "demo_gulf_gdansk_20261128T050749#016",
+     "lat": 54.46252,
+     "lon": 18.86312,
+     "peak_db": 9.6,
+     "area_px": 46,
+     "length_m_rough": 338,
+     "length_flag": "rough",
+     "nearest_asset": {
+      "asset_id": "helcom-pl-gazoci-g-psg-2",
+      "distance_m": 3664
+     },
+     "result": "unmatched_no_ais",
+     "vessel_id": null,
+     "offset_m": null
+    },
+    {
+     "id": "demo_gulf_gdansk_20261128T050749#017",
+     "lat": 54.45877,
+     "lon": 18.88466,
+     "peak_db": 9.4,
+     "area_px": 36,
+     "length_m_rough": 260,
+     "length_flag": "rough",
+     "nearest_asset": {
+      "asset_id": "helcom-pl-gazoci-g-psg-2",
+      "distance_m": 5111
+     },
+     "result": "unmatched_no_ais",
+     "vessel_id": null,
+     "offset_m": null
+    },
+    {
+     "id": "demo_gulf_gdansk_20261128T050749#018",
+     "lat": 54.46165,
+     "lon": 18.84769,
+     "peak_db": 9.4,
+     "area_px": 42,
+     "length_m_rough": 251,
+     "length_flag": "rough",
+     "nearest_asset": {
+      "asset_id": "helcom-pl-gazoci-g-psg-2",
+      "distance_m": 2696
+     },
+     "result": "unmatched_no_ais",
+     "vessel_id": null,
+     "offset_m": null
+    },
+    {
+     "id": "demo_gulf_gdansk_20261128T050749#019",
+     "lat": 54.46186,
+     "lon": 18.8075,
+     "peak_db": 10.9,
+     "area_px": 39,
+     "length_m_rough": 244,
+     "length_flag": "rough",
+     "nearest_asset": {
+      "asset_id": "helcom-pl-gazoci-g-psg-2",
+      "distance_m": 126
+     },
+     "result": "unmatched_no_ais",
+     "vessel_id": null,
+     "offset_m": null
+    },
+    {
+     "id": "demo_gulf_gdansk_20261128T050749#020",
+     "lat": 54.47179,
+     "lon": 18.70079,
+     "peak_db": 0.5,
+     "area_px": 13,
+     "length_m_rough": 123,
+     "length_flag": "rough",
+     "nearest_asset": {
+      "asset_id": "helcom-pl-gazoci-g-psg-2",
+      "distance_m": 6876
+     },
+     "result": "unmatched_no_ais",
+     "vessel_id": null,
+     "offset_m": null
+    },
+    {
+     "id": "demo_gulf_gdansk_20261128T050749#021",
+     "lat": 54.47821,
+     "lon": 18.63433,
+     "peak_db": 1.5,
+     "area_px": 14,
+     "length_m_rough": 142,
+     "length_flag": "rough",
+     "nearest_asset": {
+      "asset_id": "emodnet-pipe-8cc23d8a89",
+      "distance_m": 4934
+     },
+     "result": "unmatched_no_ais",
+     "vessel_id": null,
+     "offset_m": null
+    },
+    {
+     "id": "demo_gulf_gdansk_20261128T050749#022",
+     "lat": 54.45194,
+     "lon": 18.84526,
+     "peak_db": 12.5,
+     "area_px": 43,
+     "length_m_rough": 266,
+     "length_flag": "rough",
+     "nearest_asset": {
+      "asset_id": "helcom-pl-gazoci-g-psg-2",
+      "distance_m": 2728
+     },
+     "result": "unmatched_no_ais",
+     "vessel_id": null,
+     "offset_m": null
+    },
+    {
+     "id": "demo_gulf_gdansk_20261128T050749#023",
+     "lat": 54.45222,
+     "lon": 18.81144,
+     "peak_db": 9.1,
+     "area_px": 32,
+     "length_m_rough": 266,
+     "length_flag": "rough",
+     "nearest_asset": {
+      "asset_id": "helcom-pl-gazoci-g-psg-2",
+      "distance_m": 564
+     },
+     "result": "unmatched_no_ais",
+     "vessel_id": null,
+     "offset_m": null
+    },
+    {
+     "id": "demo_gulf_gdansk_20261128T050749#024",
+     "lat": 54.44274,
+     "lon": 18.88622,
+     "peak_db": 5.3,
+     "area_px": 12,
+     "length_m_rough": 121,
+     "length_flag": "rough",
+     "nearest_asset": {
+      "asset_id": "helcom-pl-gazoci-g-psg-2",
+      "distance_m": 5522
+     },
+     "result": "unmatched_no_ais",
+     "vessel_id": null,
+     "offset_m": null
+    },
+    {
+     "id": "demo_gulf_gdansk_20261128T050749#025",
+     "lat": 54.44543,
+     "lon": 18.84293,
+     "peak_db": 7.2,
+     "area_px": 38,
+     "length_m_rough": 256,
+     "length_flag": "rough",
+     "nearest_asset": {
+      "asset_id": "helcom-pl-gazoci-g-psg-2",
+      "distance_m": 2705
+     },
+     "result": "unmatched_no_ais",
+     "vessel_id": null,
+     "offset_m": null
+    },
+    {
+     "id": "demo_gulf_gdansk_20261128T050749#026",
+     "lat": 54.44014,
+     "lon": 18.86605,
+     "peak_db": 8.1,
+     "area_px": 44,
+     "length_m_rough": 281,
+     "length_flag": "rough",
+     "nearest_asset": {
+      "asset_id": "helcom-pl-gazoci-g-psg-2",
+      "distance_m": 4284
+     },
+     "result": "unmatched_no_ais",
+     "vessel_id": null,
+     "offset_m": null
+    },
+    {
+     "id": "demo_gulf_gdansk_20261128T050749#027",
+     "lat": 54.45956,
+     "lon": 18.70069,
+     "peak_db": 8.1,
+     "area_px": 17,
+     "length_m_rough": 138,
+     "length_flag": "rough",
+     "nearest_asset": {
+      "asset_id": "helcom-pl-gazoci-g-psg-2",
+      "distance_m": 6649
+     },
+     "result": "unmatched_no_ais",
+     "vessel_id": null,
+     "offset_m": null
+    },
+    {
+     "id": "demo_gulf_gdansk_20261128T050749#028",
+     "lat": 54.46146,
+     "lon": 18.67782,
+     "peak_db": 2.2,
+     "area_px": 10,
+     "length_m_rough": 134,
+     "length_flag": "rough",
+     "nearest_asset": {
+      "asset_id": "emodnet-pipe-4a7df94071",
+      "distance_m": 6429
+     },
+     "result": "unmatched_no_ais",
+     "vessel_id": null,
+     "offset_m": null
+    },
+    {
+     "id": "demo_gulf_gdansk_20261128T050749#029",
+     "lat": 54.46416,
+     "lon": 18.65411,
+     "peak_db": 12.0,
+     "area_px": 32,
+     "length_m_rough": 206,
+     "length_flag": "rough",
+     "nearest_asset": {
+      "asset_id": "emodnet-pipe-4a7df94071",
+      "distance_m": 5235
+     },
+     "result": "unmatched_no_ais",
+     "vessel_id": null,
+     "offset_m": null
+    },
+    {
+     "id": "demo_gulf_gdansk_20261128T050749#030",
+     "lat": 54.46079,
+     "lon": 18.66353,
+     "peak_db": 5.6,
+     "area_px": 19,
+     "length_m_rough": 182,
+     "length_flag": "rough",
+     "nearest_asset": {
+      "asset_id": "emodnet-pipe-4a7df94071",
+      "distance_m": 5565
+     },
+     "result": "unmatched_no_ais",
+     "vessel_id": null,
+     "offset_m": null
+    },
+    {
+     "id": "demo_gulf_gdansk_20261128T050749#031",
+     "lat": 54.43849,
+     "lon": 18.82974,
+     "peak_db": 7.7,
+     "area_px": 34,
+     "length_m_rough": 251,
+     "length_flag": "rough",
+     "nearest_asset": {
+      "asset_id": "helcom-pl-gazoci-g-psg-2",
+      "distance_m": 1997
+     },
+     "result": "unmatched_no_ais",
+     "vessel_id": null,
+     "offset_m": null
+    },
+    {
+     "id": "demo_gulf_gdansk_20261128T050749#032",
+     "lat": 54.43597,
+     "lon": 18.84684,
+     "peak_db": 6.8,
+     "area_px": 20,
+     "length_m_rough": 163,
+     "length_flag": "rough",
+     "nearest_asset": {
+      "asset_id": "helcom-pl-gazoci-g-psg-2",
+      "distance_m": 3138
+     },
+     "result": "unmatched_no_ais",
+     "vessel_id": null,
+     "offset_m": null
+    },
+    {
+     "id": "demo_gulf_gdansk_20261128T050749#033",
+     "lat": 54.45685,
+     "lon": 18.66704,
+     "peak_db": 16.8,
+     "area_px": 37,
+     "length_m_rough": 240,
+     "length_flag": "rough",
+     "nearest_asset": {
+      "asset_id": "emodnet-pipe-4a7df94071",
+      "distance_m": 5584
+     },
+     "result": "unmatched_no_ais",
+     "vessel_id": null,
+     "offset_m": null
+    },
+    {
+     "id": "demo_gulf_gdansk_20261128T050749#034",
+     "lat": 54.45549,
+     "lon": 18.67577,
+     "peak_db": 3.4,
+     "area_px": 10,
+     "length_m_rough": 110,
+     "length_flag": "rough",
+     "nearest_asset": {
+      "asset_id": "emodnet-pipe-4a7df94071",
+      "distance_m": 6059
+     },
+     "result": "unmatched_no_ais",
+     "vessel_id": null,
+     "offset_m": null
+    },
+    {
+     "id": "demo_gulf_gdansk_20261128T050749#035",
+     "lat": 54.44647,
+     "lon": 18.7331,
+     "peak_db": 5.3,
+     "area_px": 15,
+     "length_m_rough": 147,
+     "length_flag": "rough",
+     "nearest_asset": {
+      "asset_id": "helcom-pl-gazoci-g-psg-2",
+      "distance_m": 4328
+     },
+     "result": "unmatched_no_ais",
+     "vessel_id": null,
+     "offset_m": null
+    },
+    {
+     "id": "demo_gulf_gdansk_20261128T050749#036",
+     "lat": 54.43218,
+     "lon": 18.82172,
+     "peak_db": 16.9,
+     "area_px": 38,
+     "length_m_rough": 277,
+     "length_flag": "rough",
+     "nearest_asset": {
+      "asset_id": "helcom-pl-gazoci-g-psg-2",
+      "distance_m": 1607
+     },
+     "result": "unmatched_no_ais",
+     "vessel_id": null,
+     "offset_m": null
+    },
+    {
+     "id": "demo_gulf_gdansk_20261128T050749#037",
+     "lat": 54.42514,
+     "lon": 18.85503,
+     "peak_db": 5.5,
+     "area_px": 46,
+     "length_m_rough": 309,
+     "length_flag": "rough",
+     "nearest_asset": {
+      "asset_id": "helcom-pl-gazoci-g-psg-2",
+      "distance_m": 3871
+     },
+     "result": "unmatched_no_ais",
+     "vessel_id": null,
+     "offset_m": null
+    },
+    {
+     "id": "demo_gulf_gdansk_20261128T050749#038",
+     "lat": 54.44922,
+     "lon": 18.64102,
+     "peak_db": 13.1,
+     "area_px": 19,
+     "length_m_rough": 162,
+     "length_flag": "rough",
+     "nearest_asset": {
+      "asset_id": "emodnet-pipe-4a7df94071",
+      "distance_m": 3704
+     },
+     "result": "unmatched_no_ais",
+     "vessel_id": null,
+     "offset_m": null
+    },
+    {
+     "id": "demo_gulf_gdansk_20261128T050749#039",
+     "lat": 54.44467,
+     "lon": 18.64805,
+     "peak_db": 5.4,
+     "area_px": 13,
+     "length_m_rough": 122,
+     "length_flag": "rough",
+     "nearest_asset": {
+      "asset_id": "emodnet-pipe-4a7df94071",
+      "distance_m": 4004
+     },
+     "result": "unmatched_no_ais",
+     "vessel_id": null,
+     "offset_m": null
+    },
+    {
+     "id": "demo_gulf_gdansk_20261128T050749#040",
+     "lat": 54.44205,
+     "lon": 18.59465,
+     "peak_db": -2.5,
+     "area_px": 15,
+     "length_m_rough": 222,
+     "length_flag": "rough",
+     "nearest_asset": {
+      "asset_id": "emodnet-pipe-4a7df94071",
+      "distance_m": 686
+     },
+     "result": "unmatched_no_ais",
+     "vessel_id": null,
+     "offset_m": null
+    },
+    {
+     "id": "demo_gulf_gdansk_20261128T050749#041",
+     "lat": 54.41669,
+     "lon": 18.79732,
+     "peak_db": 3.7,
+     "area_px": 6,
+     "length_m_rough": 60,
+     "length_flag": "rough",
+     "nearest_asset": {
+      "asset_id": "helcom-pl-gazoci-g-psg-2",
+      "distance_m": 347
+     },
+     "result": "unmatched_no_ais",
+     "vessel_id": null,
+     "offset_m": null
+    },
+    {
+     "id": "demo_gulf_gdansk_20261128T050749#042",
+     "lat": 54.41233,
+     "lon": 18.8165,
+     "peak_db": 13.1,
+     "area_px": 48,
+     "length_m_rough": 318,
+     "length_flag": "rough",
+     "nearest_asset": {
+      "asset_id": "helcom-pl-gazoci-g-psg-2",
+      "distance_m": 1656
+     },
+     "result": "unmatched_no_ais",
+     "vessel_id": null,
+     "offset_m": null
+    },
+    {
+     "id": "demo_gulf_gdansk_20261128T050749#043",
+     "lat": 54.40771,
+     "lon": 18.75495,
+     "peak_db": 5.5,
+     "area_px": 28,
+     "length_m_rough": 186,
+     "length_flag": "rough",
+     "nearest_asset": {
+      "asset_id": "helcom-pl-gazoci-g-psg-2",
+      "distance_m": 2189
+     },
+     "result": "unmatched_no_ais",
+     "vessel_id": null,
+     "offset_m": null
+    },
+    {
+     "id": "demo_gulf_gdansk_20261128T050749#044",
+     "lat": 54.39898,
+     "lon": 18.76366,
+     "peak_db": -1.2,
+     "area_px": 4,
+     "length_m_rough": 101,
+     "length_flag": "rough",
+     "nearest_asset": {
+      "asset_id": "helcom-pl-gazoci-g-pgnig",
+      "distance_m": 1432
+     },
+     "result": "unmatched_no_ais",
+     "vessel_id": null,
+     "offset_m": null
+    },
+    {
+     "id": "demo_gulf_gdansk_20261128T050749#045",
+     "lat": 54.39571,
+     "lon": 18.75902,
+     "peak_db": 13.7,
+     "area_px": 127,
+     "length_m_rough": 625,
+     "length_flag": "rough",
+     "nearest_asset": {
+      "asset_id": "helcom-pl-gazoci-g-pgnig",
+      "distance_m": 1578
+     },
+     "result": "unmatched_no_ais",
+     "vessel_id": null,
+     "offset_m": null
+    },
+    {
+     "id": "demo_gulf_gdansk_20261128T050749#046",
+     "lat": 54.39288,
+     "lon": 18.73593,
+     "peak_db": 4.0,
+     "area_px": 44,
+     "length_m_rough": 421,
+     "length_flag": "rough",
+     "nearest_asset": {
+      "asset_id": "emodnet-pipe-43976ced1f",
+      "distance_m": 1908
+     },
+     "result": "unmatched_no_ais",
+     "vessel_id": null,
+     "offset_m": null
+    },
+    {
+     "id": "demo_gulf_gdansk_20261128T050749#047",
+     "lat": 54.37902,
+     "lon": 18.76741,
+     "peak_db": 3.5,
+     "area_px": 4,
+     "length_m_rough": 40,
+     "length_flag": "rough",
+     "nearest_asset": {
+      "asset_id": "helcom-pl-gazoci-g-pgnig",
+      "distance_m": 428
+     },
+     "result": "unmatched_no_ais",
+     "vessel_id": null,
+     "offset_m": null
+    }
+   ],
+   "ais_without_detection": [],
+   "ais_not_observable": [],
+   "benchmark_checks": []
+  }
+ ]
+}
