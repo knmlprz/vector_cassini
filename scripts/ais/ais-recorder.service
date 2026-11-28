@@ -1,0 +1,21 @@
+# Usługa systemd rejestratora AIS. install_raspi.sh podstawia __USER__ i __DIR__.
+[Unit]
+Description=V.E.C.T.O.R. Maritime: rejestrator AIS (aisstream.io)
+Wants=network-online.target time-sync.target
+After=network-online.target time-sync.target
+
+[Service]
+Type=simple
+User=__USER__
+WorkingDirectory=__DIR__
+# klucz: AISSTREAM_API_KEY=... w tym pliku (chmod 600)
+EnvironmentFile=__DIR__/.env.local
+ExecStart=__DIR__/.venv/bin/python -u __DIR__/scripts/ais/record_ais.py
+Restart=always
+RestartSec=10
+# czas na domknięcie pliku i dokończenie kompresji przy zatrzymaniu
+TimeoutStopSec=120
+Nice=5
+
+[Install]
+WantedBy=multi-user.target
