@@ -1,0 +1,104 @@
+{
+  "generated_utc": "2026-11-28T11:38:06+00:00",
+  "script": "scripts/fetch_seabed_data.py",
+  "baltic_bbox": [
+    9.0,
+    53.0,
+    31.0,
+    66.0
+  ],
+  "lines": {
+    "file": "public/data/cables.geojson",
+    "n": 613,
+    "sources": [
+      {
+        "source": "EMODnet HA: Telecom cables DE BSH-CONTIS",
+        "method": "WFS (API)",
+        "url": "https://ows.emodnet-humanactivities.eu/wfs",
+        "layer": "emodnet:bshcontiscables",
+        "license": "EMODnet: free reuse, cite source",
+        "status": "ok"
+      },
+      {
+        "source": "EMODnet HA: Power cables DE BSH-CONTIS",
+        "method": "WFS (API)",
+        "url": "https://ows.emodnet-humanactivities.eu/wfs",
+        "layer": "emodnet:pcablesbshcontis",
+        "license": "EMODnet: free reuse, cite source",
+        "status": "ok"
+      },
+      {
+        "source": "EMODnet HA: Pipelines",
+        "method": "WFS (API)",
+        "url": "https://ows.emodnet-humanactivities.eu/wfs",
+        "layer": "emodnet:pipelines",
+        "license": "EMODnet: free reuse, cite source",
+        "status": "ok"
+      },
+      {
+        "source": "HELCOM HOLAS 3: Cables",
+        "method": "manual download",
+        "license": "CC-BY, cite \"HELCOM HOLAS 3 Dataset (2023)\"",
+        "status": "missing",
+        "expected_dir": "data/raw/helcom/cables"
+      },
+      {
+        "source": "HELCOM HOLAS 3: Pipelines",
+        "method": "manual download",
+        "license": "CC-BY, cite \"HELCOM HOLAS 3 Dataset (2023)\"",
+        "status": "missing",
+        "expected_dir": "data/raw/helcom/pipelines"
+      },
+      {
+        "source": "HELCOM BalticSea2Land: PL pozwolenia UM (kable i rurociągi)",
+        "method": "ArcGIS REST (API)",
+        "url": "https://maps.helcom.fi/arcgis/rest/services/BalticSea2Land/BalticSea2Land/MapServer/71",
+        "license": "HELCOM Map and Data Service; dane: Urzędy Morskie (PL), cite source",
+        "min_length_km": 2.0,
+        "n": 11,
+        "status": "ok"
+      },
+      {
+        "source": "OpenStreetMap (power=cable, underwater)",
+        "method": "Overpass API",
+        "license": "© OpenStreetMap contributors, ODbL",
+        "names": [
+          "HVDC Estlink 2"
+        ],
+        "n": 1,
+        "status": "ok"
+      },
+      {
+        "source": "TeleGeography Submarine Cable Map",
+        "method": "HTTP JSON",
+        "url": "https://www.submarinecablemap.com/api/v3/cable/cable-geo.json",
+        "license": "CC BY-NC-SA 3.0 (NON-COMMERCIAL, demo only)",
+        "status": "ok"
+      }
+    ],
+    "warning": "Zawiera dane TeleGeography na licencji NC: nie do produktu komercyjnego."
+  },
+  "bathymetry": {
+    "source": "EMODnet Bathymetry DTM",
+    "method": "WCS (API)",
+    "url": "https://ows.emodnet-bathymetry.eu/wcs",
+    "coverage": "emodnet__mean",
+    "license": "EMODnet: free reuse, cite source",
+    "status": "ok",
+    "file": "data/derived/dtm_baltic.tif",
+    "bbox": [
+      22.0,
+      59.0,
+      27.5,
+      60.8
+    ],
+    "size_px": [
+      5280,
+      1728
+    ],
+    "resolution_deg": 0.0010416666666666667,
+    "tiles_ok": 12,
+    "tiles_missing": [],
+    "vertical_datum": "LAT (EMODnet DTM); wartości ujemne = głębokość pod wodą"
+  }
+}

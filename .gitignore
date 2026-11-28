@@ -5,3 +5,13 @@ out
 *.tsbuildinfo
 next-env.d.ts
 .playwright-mcp
+
+# dane AIS (nagrania z rejestratora)
+data/ais/
+.venv/
+
+# dane pośrednie z scripts/fetch_seabed_data.py (odtwarzalne, duże)
+data/cache/
+data/derived/
+data/*.log
+__pycache__/

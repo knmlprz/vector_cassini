@@ -1,0 +1,161 @@
+{
+  "generated_utc": "2026-11-28T11:43:48+00:00",
+  "by_source": [
+    {
+      "source": "EMODnet HA: Pipelines",
+      "kind": "pipeline",
+      "route_quality": "reported",
+      "n": 519,
+      "km": 4911.0
+    },
+    {
+      "source": "EMODnet HA: Pipelines",
+      "kind": "pipeline",
+      "route_quality": "schematic",
+      "n": 1,
+      "km": 1210.9
+    },
+    {
+      "source": "EMODnet HA: Power cables DE BSH-CONTIS",
+      "kind": "power",
+      "route_quality": "reported",
+      "n": 20,
+      "km": 1046.3
+    },
+    {
+      "source": "EMODnet HA: Telecom cables DE BSH-CONTIS",
+      "kind": "telecom",
+      "route_quality": "reported",
+      "n": 10,
+      "km": 732.4
+    },
+    {
+      "source": "EMODnet HA: Telecom cables DE BSH-CONTIS",
+      "kind": "telecom",
+      "route_quality": "schematic",
+      "n": 2,
+      "km": 72.9
+    },
+    {
+      "source": "HELCOM BalticSea2Land: PL pozwolenia UM (kable i rurociągi)",
+      "kind": "pipeline",
+      "route_quality": "permit",
+      "n": 8,
+      "km": 218.4
+    },
+    {
+      "source": "HELCOM BalticSea2Land: PL pozwolenia UM (kable i rurociągi)",
+      "kind": "power",
+      "route_quality": "permit",
+      "n": 1,
+      "km": 99.6
+    },
+    {
+      "source": "HELCOM BalticSea2Land: PL pozwolenia UM (kable i rurociągi)",
+      "kind": "telecom",
+      "route_quality": "permit",
+      "n": 2,
+      "km": 27.6
+    },
+    {
+      "source": "OpenStreetMap (power=cable, underwater)",
+      "kind": "power",
+      "route_quality": "community",
+      "n": 1,
+      "km": 147.9
+    },
+    {
+      "source": "TeleGeography Submarine Cable Map",
+      "kind": "telecom",
+      "route_quality": "schematic",
+      "n": 49,
+      "km": 10733.1
+    }
+  ],
+  "benchmarks": [
+    {
+      "id": "estlink2",
+      "label": "Estlink 2 (Eagle S, 25.12.2024)",
+      "status": "FOUND_BY_NAME",
+      "matches": [
+        {
+          "id": "ln_00563",
+          "name": "HVDC Estlink 2",
+          "source": "OpenStreetMap (power=cable, underwater)",
+          "route_quality": "community",
+          "length_km": 147.9
+        }
+      ]
+    },
+    {
+      "id": "clion1",
+      "label": "C-Lion1 (Yi Peng 3, 18.11.2024)",
+      "status": "FOUND_BY_NAME",
+      "matches": [
+        {
+          "id": "ln_00010",
+          "name": "C-Lion",
+          "source": "EMODnet HA: Telecom cables DE BSH-CONTIS",
+          "route_quality": "reported",
+          "length_km": 95.5
+        },
+        {
+          "id": "ln_00587",
+          "name": "C-Lion1",
+          "source": "TeleGeography Submarine Cable Map",
+          "route_quality": "schematic",
+          "length_km": 1137.5
+        }
+      ]
+    },
+    {
+      "id": "se_lt",
+      "label": "Kabel Szwecja–Litwa (Yi Peng 3, 17.11.2024)",
+      "status": "FOUND_BY_NAME",
+      "matches": [
+        {
+          "id": "ln_00590",
+          "name": "BCS East-West Interlink",
+          "source": "TeleGeography Submarine Cable Map",
+          "route_quality": "schematic",
+          "length_km": 212.1
+        },
+        {
+          "id": "ln_00591",
+          "name": "BCS North - Phase 1",
+          "source": "TeleGeography Submarine Cable Map",
+          "route_quality": "schematic",
+          "length_km": 503.6
+        },
+        {
+          "id": "ln_00592",
+          "name": "BCS North - Phase 2",
+          "source": "TeleGeography Submarine Cable Map",
+          "route_quality": "schematic",
+          "length_km": 258.1
+        },
+        {
+          "id": "ln_00612",
+          "name": "BCS East",
+          "source": "TeleGeography Submarine Cable Map",
+          "route_quality": "schematic",
+          "length_km": 66.6
+        }
+      ]
+    },
+    {
+      "id": "balticconnector",
+      "label": "Balticconnector (NewNew Polar Bear, 10.2023)",
+      "status": "FOUND_BY_NAME",
+      "matches": [
+        {
+          "id": "ln_00038",
+          "name": "Balticconnector",
+          "source": "EMODnet HA: Pipelines",
+          "route_quality": "reported",
+          "length_km": 98.3
+        }
+      ]
+    }
+  ]
+}
