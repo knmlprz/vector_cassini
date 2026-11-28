@@ -1,0 +1,337 @@
+{
+ "schema_version": 1,
+ "generated_utc": "2026-11-28T12:46:49Z",
+ "snapshot_utc": "2026-11-28T12:00:00Z",
+ "synthetic": true,
+ "git": {
+  "commit": "bf7d4efa34433557f1c1c7d7ae65d8ab41a9d7b3",
+  "dirty": true,
+  "branch": "main"
+ },
+ "scoring_config": {
+  "version": "0.1.0-mock",
+  "sha256": "092038aaee2bd724df013489d1d253ac73becd4559e43f14f974da78bc4eddb1",
+  "frozen": false,
+  "committed_in": null,
+  "modified_since_commit": null
+ },
+ "files": [
+  {
+   "path": "alerts_deck.json",
+   "bytes": 229437,
+   "sha256": "b5d833036d2c7e239fb2ed968287c1816abe34e07f90a55db5a27c340ca5c5a2"
+  },
+  {
+   "path": "assets.json",
+   "bytes": 5713,
+   "sha256": "4405812c5262981553751e746904753e606c48a165f36d5b3b82c5f8cfefdbc3"
+  },
+  {
+   "path": "cables.geojson",
+   "bytes": 441552,
+   "sha256": "3bbb6dd2c6bb62034e74b0c9d94c5463199adc87ef141f3358ca92c6b705b011"
+  },
+  {
+   "path": "manifest_seabed.json",
+   "bytes": 4442,
+   "sha256": "d734c2d50b8d3b8fd71df3c36286f940edb0e9bf367b255caf4de487d81d82c7"
+  },
+  {
+   "path": "manifest_traps.json",
+   "bytes": 2721,
+   "sha256": "33a4e76b564ca77c43063715104662dc2cea7d5ec91c5eca90f4c05bd9a65a04"
+  },
+  {
+   "path": "sar_passes.json",
+   "bytes": 35034,
+   "sha256": "e9a1d10ff38c06fab976779fd9b7a4c33cf61d7ceaee7a28164716edf094b13e"
+  },
+  {
+   "path": "scoring_config.json",
+   "bytes": 1354,
+   "sha256": "092038aaee2bd724df013489d1d253ac73becd4559e43f14f974da78bc4eddb1"
+  },
+  {
+   "path": "sea_state.json",
+   "bytes": 56703,
+   "sha256": "e5b4641d8519319cd38cc5758ac2fa36c63763c919828875ab0ce8fa78d615f7"
+  },
+  {
+   "path": "seabed_coverage.json",
+   "bytes": 3517,
+   "sha256": "04dc97308ad26e50992941d1bc79b37b28e60c38da31d950a9524d3e8522e427"
+  },
+  {
+   "path": "tracks/snapshot.json",
+   "bytes": 1228269,
+   "sha256": "4ec7e5fb6086602c33e1508f7895f64bf3598112785ade3b7def8855fb510fa7"
+  },
+  {
+   "path": "traps.geojson",
+   "bytes": 2902210,
+   "sha256": "0c30a8fa4db9daacce4585e06d3d5f746c5a1e581c35e613fc3dd28a7276818e"
+  }
+ ],
+ "sources": {
+  "seabed": {
+   "generated_utc": "2026-11-28T12:38:15+00:00",
+   "script": "scripts/fetch_seabed_data.py",
+   "baltic_bbox": [
+    9.0,
+    53.0,
+    31.0,
+    66.0
+   ],
+   "lines": {
+    "file": "public/data/cables.geojson",
+    "n": 613,
+    "sources": [
+     {
+      "source": "EMODnet HA: Telecom cables DE BSH-CONTIS",
+      "method": "WFS (API)",
+      "url": "https://ows.emodnet-humanactivities.eu/wfs",
+      "layer": "emodnet:bshcontiscables",
+      "license": "EMODnet: free reuse, cite source",
+      "status": "ok"
+     },
+     {
+      "source": "EMODnet HA: Power cables DE BSH-CONTIS",
+      "method": "WFS (API)",
+      "url": "https://ows.emodnet-humanactivities.eu/wfs",
+      "layer": "emodnet:pcablesbshcontis",
+      "license": "EMODnet: free reuse, cite source",
+      "status": "ok"
+     },
+     {
+      "source": "EMODnet HA: Pipelines",
+      "method": "WFS (API)",
+      "url": "https://ows.emodnet-humanactivities.eu/wfs",
+      "layer": "emodnet:pipelines",
+      "license": "EMODnet: free reuse, cite source",
+      "status": "ok"
+     },
+     {
+      "source": "HELCOM HOLAS 3: Cables",
+      "method": "manual download",
+      "license": "CC-BY, cite \"HELCOM HOLAS 3 Dataset (2023)\"",
+      "status": "missing",
+      "expected_dir": "data/raw/helcom/cables"
+     },
+     {
+      "source": "HELCOM HOLAS 3: Pipelines",
+      "method": "manual download",
+      "license": "CC-BY, cite \"HELCOM HOLAS 3 Dataset (2023)\"",
+      "status": "missing",
+      "expected_dir": "data/raw/helcom/pipelines"
+     },
+     {
+      "source": "HELCOM BalticSea2Land: PL pozwolenia UM (kable i rurociągi)",
+      "method": "ArcGIS REST (API)",
+      "url": "https://maps.helcom.fi/arcgis/rest/services/BalticSea2Land/BalticSea2Land/MapServer/71",
+      "license": "HELCOM Map and Data Service; dane: Urzędy Morskie (PL), cite source",
+      "min_length_km": 2.0,
+      "n": 11,
+      "status": "ok"
+     },
+     {
+      "source": "OpenStreetMap (power=cable, underwater)",
+      "method": "Overpass API",
+      "license": "© OpenStreetMap contributors, ODbL",
+      "names": [
+       "HVDC Estlink 2"
+      ],
+      "n": 1,
+      "status": "ok"
+     },
+     {
+      "source": "TeleGeography Submarine Cable Map",
+      "method": "HTTP JSON",
+      "url": "https://www.submarinecablemap.com/api/v3/cable/cable-geo.json",
+      "license": "CC BY-NC-SA 3.0 (NON-COMMERCIAL, demo only)",
+      "status": "ok"
+     }
+    ],
+    "warning": "Zawiera dane TeleGeography na licencji NC: nie do produktu komercyjnego."
+   },
+   "bathymetry": {
+    "source": "EMODnet Bathymetry DTM",
+    "method": "WCS (API)",
+    "url": "https://ows.emodnet-bathymetry.eu/wcs",
+    "coverage": "emodnet__mean",
+    "license": "EMODnet: free reuse, cite source",
+    "vertical_datum": "LAT (EMODnet DTM); wartości ujemne = głębokość pod wodą",
+    "regions": {
+     "gulf_finland": {
+      "region": "gulf_finland",
+      "status": "ok",
+      "file": "data/derived/dtm_gulf_finland.tif",
+      "bbox": [
+       22.0,
+       59.0,
+       27.5,
+       60.8
+      ],
+      "size_px": [
+       5280,
+       1728
+      ],
+      "resolution_deg": 0.0010416666666666667,
+      "tiles_ok": 12,
+      "tiles_missing": [],
+      "vertical_datum": "LAT (EMODnet DTM); wartości ujemne = głębokość pod wodą"
+     },
+     "central_baltic": {
+      "region": "central_baltic",
+      "status": "ok",
+      "file": "data/derived/dtm_central_baltic.tif",
+      "bbox": [
+       16.0,
+       54.8,
+       22.0,
+       58.5
+      ],
+      "size_px": [
+       5760,
+       3552
+      ],
+      "resolution_deg": 0.0010416666666666667,
+      "tiles_ok": 30,
+      "tiles_missing": [],
+      "vertical_datum": "LAT (EMODnet DTM); wartości ujemne = głębokość pod wodą"
+     },
+     "gulf_gdansk": {
+      "region": "gulf_gdansk",
+      "status": "ok",
+      "file": "data/derived/dtm_gulf_gdansk.tif",
+      "bbox": [
+       16.5,
+       54.0,
+       19.8,
+       55.5
+      ],
+      "size_px": [
+       3168,
+       1440
+      ],
+      "resolution_deg": 0.0010416666666666667,
+      "tiles_ok": 8,
+      "tiles_missing": [],
+      "vertical_datum": "LAT (EMODnet DTM); wartości ujemne = głębokość pod wodą"
+     }
+    }
+   }
+  },
+  "traps": {
+   "generated_utc": "2026-11-28T11:59:29+00:00",
+   "script": "scripts/fetch_traps.py",
+   "file": "public/data/traps.geojson",
+   "n": 1365,
+   "assumptions": {
+    "platform_safety_m": 500,
+    "port_approach_km": 5.0,
+    "line_buffer_m": 500,
+    "anchor_berth_m": 300
+   },
+   "by_type": [
+    {
+     "trap_type": "anchorage",
+     "source": "OpenSeaMap / OpenStreetMap (seamark:type)",
+     "n": 514,
+     "km2": 676.33
+    },
+    {
+     "trap_type": "fairway",
+     "source": "OpenSeaMap / OpenStreetMap (seamark:type)",
+     "n": 216,
+     "km2": 18285.74
+    },
+    {
+     "trap_type": "platform",
+     "source": "EMODnet HA: Offshore Installations",
+     "n": 3,
+     "km2": 2.3520000000000003
+    },
+    {
+     "trap_type": "port_approach",
+     "source": "EMODnet HA: Main Ports",
+     "n": 235,
+     "km2": 18427.29
+    },
+    {
+     "trap_type": "tss",
+     "source": "OpenSeaMap / OpenStreetMap (seamark:type)",
+     "n": 377,
+     "km2": 10143.741
+    },
+    {
+     "trap_type": "wind_farm",
+     "source": "EMODnet HA: Wind Farms (Polygons)",
+     "n": 20,
+     "km2": 508.394
+    }
+   ],
+   "sources": [
+    {
+     "source": "EMODnet HA: Wind Farms (Polygons)",
+     "method": "WFS (API)",
+     "url": "https://ows.emodnet-humanactivities.eu/wfs",
+     "layer": "emodnet:windfarmspoly",
+     "license": "EMODnet: free reuse, cite source",
+     "status": "ok",
+     "n_raw": 159
+    },
+    {
+     "source": "EMODnet HA: Offshore Installations",
+     "method": "WFS (API)",
+     "url": "https://ows.emodnet-humanactivities.eu/wfs",
+     "layer": "emodnet:platforms",
+     "license": "EMODnet: free reuse, cite source",
+     "status": "ok",
+     "n_raw": 3
+    },
+    {
+     "source": "EMODnet HA: Main Ports",
+     "method": "WFS (API)",
+     "url": "https://ows.emodnet-humanactivities.eu/wfs",
+     "layer": "emodnet:portlocations",
+     "license": "EMODnet: free reuse, cite source",
+     "status": "ok",
+     "n_raw": 235
+    },
+    {
+     "source": "OpenSeaMap / OpenStreetMap (seamark:type)",
+     "method": "Overpass API",
+     "license": "© OpenStreetMap contributors, ODbL",
+     "seamark_types": [
+      "anchorage",
+      "anchor_berth",
+      "fairway",
+      "recommended_track",
+      "separation_zone",
+      "separation_lane",
+      "separation_boundary",
+      "separation_line",
+      "separation_roundabout"
+     ],
+     "status": "ok",
+     "n_raw": 21286
+    }
+   ],
+   "notes": [
+    "Kotwicowiska i tory z OpenSeaMap: kompletność zależy od społeczności; brakujące dorysuj w data/raw/traps/.",
+    "Kutry rybackie nie są tu poligonami: rozpoznajemy je po typie statku w AIS (kategoria 'ryzyko przypadkowe')."
+   ]
+  },
+  "sar_passes": {
+   "generated_utc": "2026-11-28T11:59:31+00:00",
+   "source": "Copernicus Data Space Ecosystem, Sentinel-1 IW GRDH (OData catalogue)",
+   "license": "Copernicus Sentinel data, free and open (cite: contains modified Copernicus Sentinel data [year])"
+  },
+  "sea_state": {
+   "generated_utc": "2026-11-28T12:07:38+00:00",
+   "source": "Copernicus Marine Service, Baltic Sea wave model",
+   "license": "Copernicus Marine Service: free, cite 'E.U. Copernicus Marine Service Information'",
+   "note": "Dane modelowe dla obszaru, nie pomiar przy statku."
+  }
+ }
+}

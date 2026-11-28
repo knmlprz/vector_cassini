@@ -1,0 +1,30 @@
+{
+  "version": "0.1.0-mock",
+  "frozen": false,
+  "frozen_note": "Progi i wagi robocze. Przed uruchomieniem walidacji: ustaw frozen=true, zacommituj ten plik i nie zmieniaj go do końca walidacji. Hash commita trafia do manifest.json i jest widoczny w aplikacji.",
+  "aggregation": "weighted_geometric_mean",
+  "floor": 0.01,
+  "weights": {
+    "proximity": 1,
+    "anchor_reach": 1,
+    "behavior": 1,
+    "trap_distance": 1
+  },
+  "trap_zeroes_score": true,
+  "thresholds": {
+    "alert": 0.4,
+    "high": 0.7
+  },
+  "dimensions": {
+    "proximity": "Bliskość kabla lub rurociągu (bufor trasy).",
+    "anchor_reach": "Czy kotwica może sięgnąć dna: głębokość (EMODnet) wobec założonej długości łańcucha dla wielkości statku.",
+    "behavior": "Anomalia zachowania z AIS, z cech kotwicy.",
+    "trap_distance": "Odległość od pułapek (kotwicowiska, farmy wiatrowe, tory podejściowe). 1 = daleko."
+  },
+  "features": {
+    "speed_drop": "1. Spadek prędkości względem normalnej dla statku lub toru, przy trwającym ruchu.",
+    "heading_divergence": "2. Rozjazd kursu dziobu i kursu nad dnem (tylko gdy heading jest w danych).",
+    "slow_distance": "3. Długość odcinka z obniżoną prędkością nad buforem kabla na płytkiej wodzie.",
+    "speed_jitter": "4. Nieregularne wahania prędkości (tylko przy gęstym AIS)."
+  }
+}

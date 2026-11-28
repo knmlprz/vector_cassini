@@ -1,5 +1,5 @@
 {
-  "generated_utc": "2026-11-28T11:38:06+00:00",
+  "generated_utc": "2026-11-28T12:38:15+00:00",
   "script": "scripts/fetch_seabed_data.py",
   "baltic_bbox": [
     9.0,
@@ -84,21 +84,65 @@
     "url": "https://ows.emodnet-bathymetry.eu/wcs",
     "coverage": "emodnet__mean",
     "license": "EMODnet: free reuse, cite source",
-    "status": "ok",
-    "file": "data/derived/dtm_baltic.tif",
-    "bbox": [
-      22.0,
-      59.0,
-      27.5,
-      60.8
-    ],
-    "size_px": [
-      5280,
-      1728
-    ],
-    "resolution_deg": 0.0010416666666666667,
-    "tiles_ok": 12,
-    "tiles_missing": [],
-    "vertical_datum": "LAT (EMODnet DTM); wartości ujemne = głębokość pod wodą"
+    "vertical_datum": "LAT (EMODnet DTM); wartości ujemne = głębokość pod wodą",
+    "regions": {
+      "gulf_finland": {
+        "region": "gulf_finland",
+        "status": "ok",
+        "file": "data/derived/dtm_gulf_finland.tif",
+        "bbox": [
+          22.0,
+          59.0,
+          27.5,
+          60.8
+        ],
+        "size_px": [
+          5280,
+          1728
+        ],
+        "resolution_deg": 0.0010416666666666667,
+        "tiles_ok": 12,
+        "tiles_missing": [],
+        "vertical_datum": "LAT (EMODnet DTM); wartości ujemne = głębokość pod wodą"
+      },
+      "central_baltic": {
+        "region": "central_baltic",
+        "status": "ok",
+        "file": "data/derived/dtm_central_baltic.tif",
+        "bbox": [
+          16.0,
+          54.8,
+          22.0,
+          58.5
+        ],
+        "size_px": [
+          5760,
+          3552
+        ],
+        "resolution_deg": 0.0010416666666666667,
+        "tiles_ok": 30,
+        "tiles_missing": [],
+        "vertical_datum": "LAT (EMODnet DTM); wartości ujemne = głębokość pod wodą"
+      },
+      "gulf_gdansk": {
+        "region": "gulf_gdansk",
+        "status": "ok",
+        "file": "data/derived/dtm_gulf_gdansk.tif",
+        "bbox": [
+          16.5,
+          54.0,
+          19.8,
+          55.5
+        ],
+        "size_px": [
+          3168,
+          1440
+        ],
+        "resolution_deg": 0.0010416666666666667,
+        "tiles_ok": 8,
+        "tiles_missing": [],
+        "vertical_datum": "LAT (EMODnet DTM); wartości ujemne = głębokość pod wodą"
+      }
+    }
   }
 }

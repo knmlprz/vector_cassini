@@ -4,16 +4,31 @@
  * "bathy": batymetria EMODnet (UE) przemalowana w przeglądarce na ciemną paletę.
  * Każdy kafelek jest przeliczany raz (canvas + tablica LUT), więc zoom i przesuwanie
  * nie kosztują nic ponad zwykłe kafelki.
+ * "vector": kontur lądu z Natural Earth z public/basemap/ — działa zawsze, także bez sieci.
+ *
+ * Build offline (NEXT_PUBLIC_OFFLINE=1, `npm run build:offline`): żadnych zapytań poza własny serwer.
+ * Batymetria idzie wtedy z kafli lokalnych (scripts/fetch_basemap.py --tiles), etykiety z places.geojson,
+ * a Sentinel-2 (tylko online) znika z listy.
  */
 import L from "leaflet";
 
-export type BasemapId = "bathy" | "satellite" | "graphite";
+export const OFFLINE = process.env.NEXT_PUBLIC_OFFLINE === "1";
+/** Maks. zoom kafli lokalnych; musi odpowiadać --max-zoom w scripts/fetch_basemap.py. */
+export const OFFLINE_TILE_MAX_ZOOM = 8;
+/** Obszar kafli lokalnych (BBOX w scripts/fetch_basemap.py): poza nim nie prosimy o kafle. */
+const OFFLINE_TILE_BOUNDS = L.latLngBounds([52.0, 7.0], [67.0, 33.0]);
 
-export const BASEMAPS: { id: BasemapId; label: string; source: string }[] = [
-  { id: "bathy", label: "Batymetria", source: "EMODnet Bathymetry (UE)" },
-  { id: "satellite", label: "Sentinel-2", source: "Sentinel-2 cloudless · EOX (Copernicus)" },
+export type BasemapId = "bathy" | "satellite" | "graphite" | "vector";
+
+const ALL_BASEMAPS: { id: BasemapId; label: string; source: string }[] = [
+  { id: "bathy", label: "Batymetria", source: OFFLINE ? `EMODnet Bathymetry (UE) · kafle lokalne do zoomu ${OFFLINE_TILE_MAX_ZOOM}` : "EMODnet Bathymetry (UE)" },
+  { id: "satellite", label: "Sentinel-2", source: "Sentinel-2 cloudless · EOX (Copernicus) · wymaga internetu" },
   { id: "graphite", label: "Grafit", source: "EMODnet Bathymetry (UE) · paleta grafitowa" },
+  { id: "vector", label: "Wektor", source: "Natural Earth (kontur lądu) · działa bez internetu" },
 ];
+export const BASEMAPS = ALL_BASEMAPS.filter((b) => !(OFFLINE && b.id === "satellite"));
+/** Podkład zapasowy, gdy kafle się nie ładują (brak sieci albo brak kafli lokalnych). */
+export const FALLBACK_BASEMAP: BasemapId = "vector";
 
 export const isBasemapId = (v: unknown): v is BasemapId => BASEMAPS.some((b) => b.id === v);
 
@@ -131,26 +146,102 @@ const BathyLayer = L.GridLayer.extend({
       done(undefined, tile);
     };
     img.onerror = () => done(new Error("tile"), tile);
-    img.src = `https://tiles.emodnet-bathymetry.eu/2020/baselayer/web_mercator/${coords.z}/${coords.x}/${coords.y}.png`;
+    img.src = OFFLINE
+      ? `/basemap/tiles/emodnet/${coords.z}/${coords.x}/${coords.y}.png`
+      : `https://tiles.emodnet-bathymetry.eu/2020/baselayer/web_mercator/${coords.z}/${coords.x}/${coords.y}.png`;
     return tile;
   },
 });
 
 const COMMON = { updateWhenZooming: false, keepBuffer: 6 } as const;
 
-/** Zwraca warstwy podkładu (pod spodem) i etykiet (nad podkładem, pod danymi). */
-export function makeBasemap(id: BasemapId): L.Layer[] {
-  const labels = L.tileLayer(
-    "https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}",
-    { ...COMMON, maxZoom: 16, maxNativeZoom: 16, pane: "labels", opacity: id === "satellite" ? 0.8 : 0.55 },
+// ── warstwy wektorowe z public/basemap/ (ładowane przy pierwszym dodaniu do mapy) ──
+const geoCache = new Map<string, Promise<GeoJSON.FeatureCollection>>();
+function getGeo(url: string): Promise<GeoJSON.FeatureCollection> {
+  let p = geoCache.get(url);
+  if (!p) {
+    p = fetch(url).then((r) => {
+      if (!r.ok) throw new Error(`${url}: HTTP ${r.status}`);
+      return r.json() as Promise<GeoJSON.FeatureCollection>;
+    });
+    p.catch(() => geoCache.delete(url));
+    geoCache.set(url, p);
+  }
+  return p;
+}
+
+function lazyGeoLayer(url: string, fill: (g: L.LayerGroup, map: L.Map, fc: GeoJSON.FeatureCollection) => void, attribution?: string) {
+  const g = L.layerGroup([], { attribution } as L.LayerOptions);
+  let state: "idle" | "loading" | "done" = "idle";
+  g.on("add", (e) => {
+    const map = (e.target as L.LayerGroup & { _map?: L.Map })._map;
+    if (state !== "idle" || !map) return;
+    state = "loading";
+    getGeo(url)
+      .then((fc) => {
+        fill(g, map, fc);
+        state = "done";
+      })
+      .catch((err) => {
+        state = "idle";
+        console.error("[basemap]", err);
+      });
+  });
+  return g;
+}
+
+/** Kontur lądu (Natural Earth 1:10m) we własnym panelu pod danymi; morze = tło kontenera mapy. */
+function landLayer(): L.Layer {
+  return lazyGeoLayer(
+    "/basemap/land.geojson",
+    (g, map, fc) => {
+      if (!map.getPane("basemapVector")) map.createPane("basemapVector").style.zIndex = "250";
+      L.geoJSON(fc, {
+        pane: "basemapVector",
+        interactive: false,
+        style: { color: "#3a4b60", weight: 1, fillColor: "#1c2430", fillOpacity: 1 },
+      }).addTo(g);
+    },
+    'Ląd: <a href="https://www.naturalearthdata.com/">Natural Earth</a>',
   );
+}
+
+/** Etykiety miejscowości (Natural Earth) zamiast kafli Esri: działają bez sieci. */
+function placesLayer(): L.Layer {
+  return lazyGeoLayer("/basemap/places.geojson", (g, _map, fc) => {
+    for (const f of fc.features) {
+      if (f.geometry.type !== "Point") continue;
+      const [lon, lat] = f.geometry.coordinates;
+      const { name, rank } = f.properties as { name: string; rank: number };
+      L.marker([lat, lon], {
+        pane: "labels",
+        interactive: false,
+        keyboard: false,
+        icon: L.divIcon({ className: "", html: `<div class="place-label${rank <= 3 ? " major" : ""}">${name}</div>`, iconSize: [0, 0] }),
+      }).addTo(g);
+    }
+  });
+}
+
+/** Zwraca warstwy podkładu (pierwsza = podkład właściwy) i etykiet (nad podkładem, pod danymi). */
+export function makeBasemap(id: BasemapId): L.Layer[] {
+  const labels =
+    OFFLINE || id === "vector"
+      ? placesLayer()
+      : L.tileLayer(
+          "https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}",
+          { ...COMMON, maxZoom: 16, maxNativeZoom: 16, pane: "labels", opacity: id === "satellite" ? 0.8 : 0.55 },
+        );
+  // build offline nie ma Sentinel-2 (tylko online): zamiast niego podkład wektorowy
+  if (id === "vector" || (OFFLINE && id === "satellite")) return [landLayer(), labels];
   if (id === "bathy" || id === "graphite") {
     const base = new (BathyLayer as unknown as new (o: L.GridLayerOptions & { palette: BathyId }) => L.GridLayer)({
       ...COMMON,
       palette: id,
       maxZoom: 16,
-      maxNativeZoom: 13,
-      attribution: 'Batymetria: <a href="https://emodnet.ec.europa.eu/en/bathymetry">EMODnet</a> · etykiety: Esri',
+      maxNativeZoom: OFFLINE ? OFFLINE_TILE_MAX_ZOOM : 13,
+      ...(OFFLINE ? { bounds: OFFLINE_TILE_BOUNDS } : {}),
+      attribution: `Batymetria: <a href="https://emodnet.ec.europa.eu/en/bathymetry">EMODnet</a>${OFFLINE ? " · etykiety: Natural Earth" : " · etykiety: Esri"}`,
     });
     return [base, labels];
   }
@@ -168,4 +259,5 @@ export const BASEMAP_BG: Record<BasemapId, string> = {
   bathy: "#0c1a2a",
   satellite: "#0b1830",
   graphite: "#14161a",
+  vector: "#0a1622",
 };

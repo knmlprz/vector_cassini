@@ -35,10 +35,18 @@ statyczne, które czyta aplikacja (bez backendu, działa air-gapped).
 6. Ręczne rekonstrukcje (opcjonalnie): data/raw/manual/*.geojson
    Odcinki dorysowane z publicznych raportów; dostają route_quality="reconstructed".
 
+Tożsamość obiektów
+------------------
+config/assets.json to rejestr chronionych obiektów (Estlink 2, C-Lion1, …): wzorce nazw, operator,
+stan, benchmarki. Skrypt dopasowuje wzorce do nazw linii i wpisuje asset_id do cables.geojson.
+Aplikacja i generator danych biorą geometrię obiektów WYŁĄCZNIE stąd (bez ręcznych tras w kodzie).
+Id linii są stabilne między uruchomieniami: prefiks źródła + identyfikator obiektu w źródle.
+
 Wyjście
 -------
     data/derived/dtm_<region>.tif        głębokość (float32, EPSG:4326; wartości <0 = pod wodą), BATHY_REGIONS
-    public/data/cables.geojson           wszystkie linie: kable + rurociągi, ze źródłem i jakością trasy
+    public/data/cables.geojson           wszystkie linie: kable + rurociągi, ze źródłem, jakością trasy i asset_id
+    public/data/assets.json              obiekty z rejestru: metadane, line_ids, status dopasowania
     public/data/seabed_coverage.json     raport: pokrycie per źródło + czy są trasy z benchmarków
     public/data/manifest_seabed.json     fragment manifestu: źródła, licencje, daty pobrania
 
@@ -57,6 +65,7 @@ from __future__ import annotations
 
 import argparse
 import datetime as dt
+import hashlib
 import json
 import math
 import re
@@ -74,6 +83,7 @@ CACHE = ROOT / "data" / "cache"
 RAW = ROOT / "data" / "raw"
 DERIVED = ROOT / "data" / "derived"
 PUBLIC = ROOT / "public" / "data"
+REGISTRY = ROOT / "config" / "assets.json"
 
 # lon_min, lat_min, lon_max, lat_max
 BALTIC_BBOX = (9.0, 53.0, 31.0, 66.0)
@@ -141,42 +151,20 @@ OSM_CABLES = ["HVDC Estlink 2"]
 
 MANUAL_DIR = RAW / "manual"
 
-# Trasy z benchmarków. Szukane po nazwie we wszystkich polach tekstowych,
-# a jeśli nazwy brak, to po liniach przechodzących przez przybliżony korytarz.
-BENCHMARKS = [
-    {
-        "id": "estlink2",
-        "label": "Estlink 2 (Eagle S, 25.12.2024)",
-        "patterns": [r"estlink"],
-        "kind": "power",
-        # TODO_VERIFY: przybliżony korytarz Finlandia–Estonia, tylko do wskazania kandydatów
-        "corridor": (25.0, 59.3, 26.8, 60.4),
-    },
-    {
-        "id": "clion1",
-        "label": "C-Lion1 (Yi Peng 3, 18.11.2024)",
-        "patterns": [r"c[\s\-]?lion"],
-        "kind": "telecom",
-        # TODO_VERIFY: miejsce uszkodzenia między Olandią a Gotlandią (przybliżone)
-        "corridor": (17.5, 55.5, 20.5, 57.5),
-    },
-    {
-        "id": "se_lt",
-        "label": "Kabel Szwecja–Litwa (Yi Peng 3, 17.11.2024)",
-        # TODO_VERIFY: nazwa kabla w zbiorach (raporty: "BCS East-West Interlink", operator Arelion)
-        "patterns": [r"east[\s\-]?west\s+interlink", r"\bbcs\b", r"arelion"],
-        "kind": "telecom",
-        "corridor": (18.0, 55.5, 21.5, 57.5),
-    },
-    {
-        "id": "balticconnector",
-        "label": "Balticconnector (NewNew Polar Bear, 10.2023)",
-        "patterns": [r"baltic\s?connector"],
-        "kind": "pipeline",
-        # TODO_VERIFY: Inkoo (FI) – Paldiski (EE), przybliżony korytarz
-        "corridor": (23.6, 59.3, 24.6, 60.1),
-    },
-]
+# Prefiksy id linii (stabilne między uruchomieniami: prefiks + id obiektu w źródle)
+SOURCE_PREFIX = {
+    "EMODnet HA: Telecom cables DE BSH-CONTIS": "emodnet-tel",
+    "EMODnet HA: Power cables DE BSH-CONTIS": "emodnet-pow",
+    "EMODnet HA: Pipelines": "emodnet-pipe",
+    "HELCOM HOLAS 3: Cables": "helcom-cab",
+    "HELCOM HOLAS 3: Pipelines": "helcom-pipe",
+    "HELCOM BalticSea2Land: PL pozwolenia UM (kable i rurociągi)": "helcom-pl",
+    "OpenStreetMap (power=cable, underwater)": "osm",
+    "TeleGeography Submarine Cable Map": "tg",
+    "Manual reconstruction (public reports)": "manual",
+}
+# Kolumny z identyfikatorem obiektu w źródle (pierwsza niepusta wygrywa)
+SRC_ID_COLUMNS = ["feature_id", "gml_id", "id", "objectid", "OBJECTID", "fid"]
 
 NAME_COLUMNS = ["name", "name_", "Name", "NAME", "cable_name", "CABLE_NAME", "nazwa", "nimi", "title", "Nimi"]
 
@@ -494,10 +482,18 @@ def _guess_cable_kind(blob: str) -> str:
     return "cable"
 
 
+def _pick_src_id(row: pd.Series) -> str | None:
+    for c in SRC_ID_COLUMNS:
+        v = row.get(c)
+        if v is not None and not (isinstance(v, float) and math.isnan(v)) and str(v).strip():
+            return str(v).strip()
+    return None
+
+
 def normalize(gdf: gpd.GeoDataFrame, kind: str, source: str, layer: str, license_: str,
               base_quality: str) -> gpd.GeoDataFrame:
     if gdf is None or gdf.empty:
-        return gpd.GeoDataFrame(columns=["name", "kind", "source", "source_layer", "license",
+        return gpd.GeoDataFrame(columns=["src_id", "name", "kind", "source", "source_layer", "license",
                                          "route_quality", "attrs", "medium", "status", "geometry"],
                                 geometry="geometry", crs=4326)
     if gdf.crs is None:
@@ -511,6 +507,7 @@ def normalize(gdf: gpd.GeoDataFrame, kind: str, source: str, layer: str, license
         blob = _text_blob(r)
         k = _guess_cable_kind(blob) if kind == "cable" else kind
         rows.append({
+            "src_id": _pick_src_id(r),
             "name": _pick_name(r),
             "kind": k,
             "source": source,
@@ -643,18 +640,86 @@ def stage_lines(bbox, force: bool, offline: bool, include_tg: bool) -> tuple[gpd
     allg["geometry"] = allg.geometry.intersection(clip_poly)
     allg = allg[~allg.geometry.is_empty]
     allg = mark_schematic(allg)
-    allg.insert(0, "id", [f"ln_{i:05d}" for i in range(len(allg))])
+    allg.insert(0, "id", stable_ids(allg))
+    allg = allg.drop(columns=["src_id"])
     return allg, {"sources": sources}
+
+
+def _slug(v: str) -> str:
+    return re.sub(r"[^a-z0-9]+", "-", v.lower()).strip("-")[:48] or "x"
+
+
+def stable_ids(g: gpd.GeoDataFrame) -> list[str]:
+    """Id linii: prefiks źródła + id obiektu w źródle (albo nazwa, albo skrót geometrii).
+    Dzięki temu id nie zależy od kolejności pobrania i można się do niego odwoływać z konfiguracji."""
+    out, seen = [], set()
+    for r in g.itertuples():
+        prefix = SOURCE_PREFIX.get(r.source, _slug(r.source))
+        if isinstance(r.src_id, str) and r.src_id:
+            key = _slug(r.src_id)
+        elif isinstance(r.name, str) and r.name:
+            key = _slug(r.name)
+        else:
+            key = hashlib.sha1(r.geometry.wkb).hexdigest()[:10]
+        lid, n = f"{prefix}-{key}", 2
+        while lid in seen:
+            lid, n = f"{prefix}-{key}-{n}", n + 1
+        seen.add(lid)
+        out.append(lid)
+    return out
+
+
+# --------------------------------------------------------------------------
+# 2'. Rejestr obiektów (config/assets.json) -> asset_id
+# --------------------------------------------------------------------------
+def load_registry() -> list[dict]:
+    if not REGISTRY.exists():
+        log(f"  ! brak rejestru {REGISTRY.relative_to(ROOT)}: linie bez asset_id")
+        return []
+    return json.loads(REGISTRY.read_text(encoding="utf-8"))["assets"]
+
+
+def assign_assets(lines: gpd.GeoDataFrame, registry: list[dict]) -> tuple[gpd.GeoDataFrame, list[dict]]:
+    """Wpisuje asset_id do linii pasujących do wzorców rejestru i buduje listę obiektów do assets.json.
+    Linia może należeć tylko do jednego obiektu; konflikt jest zgłaszany, wygrywa wcześniejszy wpis."""
+    lines = lines.copy()
+    lines["asset_id"] = None
+    names = lines["name"].fillna("")
+    out = []
+    for a in registry:
+        mask = pd.Series(False, index=lines.index)
+        for pat in a["patterns"]:
+            mask |= names.str.contains(pat, flags=re.I, regex=True)
+        taken = mask & lines["asset_id"].notna()
+        if taken.any():
+            log(f"  ! {a['id']}: linie już przypisane do innego obiektu: {list(lines.loc[taken, 'id'])}")
+        mask &= lines["asset_id"].isna()
+        lines.loc[mask, "asset_id"] = a["id"]
+        hit = lines[mask]
+        rec = {k: a.get(k) for k in ("id", "name", "kind", "operator", "year", "note", "benchmark")}
+        rec["state"] = a.get("state", "active")
+        rec["status"] = "FOUND" if not hit.empty else "MISSING"
+        rec["line_ids"] = list(hit["id"])
+        rec["sources"] = sorted(set(hit["source"]))
+        rec["route_quality"] = sorted(set(hit["route_quality"]))
+        # linie jednego obiektu mogą się pokrywać (np. odcinek DE z BSH + cała trasa schematyczna), więc nie sumujemy
+        rec["length_km"] = float(hit["length_km"].max()) if not hit.empty else None
+        out.append(rec)
+        log(f"  obiekt {a['id']:16s} {rec['status']:8s} {', '.join(rec['line_ids'])[:80]}")
+    return lines, out
 
 
 # --------------------------------------------------------------------------
 # 3. Raport pokrycia i benchmarki
 # --------------------------------------------------------------------------
-def coverage_report(lines: gpd.GeoDataFrame) -> dict:
+def coverage_report(lines: gpd.GeoDataFrame, registry: list[dict]) -> dict:
+    """Benchmarki = obiekty z rejestru z polem benchmark. Szukane po wzorcach nazw,
+    a jeśli nic nie pasuje, to po liniach przechodzących przez przybliżony korytarz."""
+    benchmarks = [a for a in registry if a.get("benchmark")]
     rep = {"generated_utc": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds")}
     if lines.empty:
         rep["by_source"] = []
-        rep["benchmarks"] = [{"id": b["id"], "label": b["label"], "status": "MISSING"} for b in BENCHMARKS]
+        rep["benchmarks"] = [{"id": b["id"], "label": b["benchmark"]["label"], "status": "MISSING"} for b in benchmarks]
         return rep
 
     by = (lines.groupby(["source", "kind", "route_quality"])
@@ -663,16 +728,16 @@ def coverage_report(lines: gpd.GeoDataFrame) -> dict:
         {**r, "km": round(float(r["km"]), 1), "n": int(r["n"])} for r in by.to_dict(orient="records")
     ]
 
-    blob = (lines["name"].fillna("") + " | " + lines["attrs"].fillna("")).str.lower()
     bench = []
-    for b in BENCHMARKS:
+    for b in benchmarks:
+        label = b["benchmark"]["label"]
         mask = pd.Series(False, index=lines.index)
         for pat in b["patterns"]:
-            mask |= blob.str.contains(pat, regex=True, na=False)
+            mask |= lines["name"].fillna("").str.contains(pat, flags=re.I, regex=True)
         hits = lines[mask]
         if not hits.empty:
             bench.append({
-                "id": b["id"], "label": b["label"], "status": "FOUND_BY_NAME",
+                "id": b["id"], "label": label, "status": "FOUND_BY_NAME",
                 "matches": [
                     {"id": r.id, "name": r.name, "source": r.source, "route_quality": r.route_quality,
                      "length_km": r.length_km}
@@ -680,10 +745,10 @@ def coverage_report(lines: gpd.GeoDataFrame) -> dict:
                 ][:10],
             })
             continue
-        corr = box(*b["corridor"])
+        corr = box(*b["benchmark"]["corridor"])
         cand = lines[lines.intersects(corr) & lines.kind.isin([b["kind"], "cable"])]
         bench.append({
-            "id": b["id"], "label": b["label"],
+            "id": b["id"], "label": label,
             "status": "CANDIDATES_IN_CORRIDOR" if not cand.empty else "MISSING",
             "note": "Brak trafienia po nazwie. Sprawdź kandydatów na mapie albo dorysuj trasę do data/raw/manual/.",
             "candidates": [
@@ -758,10 +823,21 @@ def main(argv=None) -> int:
     if a.stage in ("all", "lines"):
         log("Etap: kable i rurociągi")
         lines, meta = stage_lines(BALTIC_BBOX, a.force, a.offline, a.include_telegeography)
+        registry = load_registry()
+        log(f"Rejestr obiektów: {REGISTRY.relative_to(ROOT)} ({len(registry)})")
+        lines, assets = assign_assets(lines, registry)
         out = PUBLIC / "cables.geojson"
         write_geojson(lines, out)
         log(f"Zapisano {out.relative_to(ROOT)}: {len(lines)} linii")
-        rep = coverage_report(lines)
+        assets_doc = {
+            "schema_version": 1,
+            "generated_utc": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),
+            "registry": str(REGISTRY.relative_to(ROOT)),
+            "assets": assets,
+        }
+        (PUBLIC / "assets.json").write_text(json.dumps(assets_doc, ensure_ascii=False, indent=1) + "\n")
+        log(f"Zapisano public/data/assets.json: {sum(x['status'] == 'FOUND' for x in assets)}/{len(assets)} obiektów znalezionych")
+        rep = coverage_report(lines, registry)
         (PUBLIC / "seabed_coverage.json").write_text(json.dumps(rep, ensure_ascii=False, indent=2))
         print_report(rep)
         manifest["lines"] = {"file": str(out.relative_to(ROOT)), "n": int(len(lines)), **meta}

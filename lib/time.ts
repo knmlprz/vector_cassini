@@ -3,8 +3,7 @@ export const MIN = 60 * SEC;
 export const H = 60 * MIN;
 export const DAY = 24 * H;
 
-/** Chwila startu sesji (zaokrąglona do minuty). Wszystkie dane przykładowe są liczone względem niej. */
-export const NOW = Math.floor(Date.now() / MIN) * MIN;
+// Brak „teraz” opartego na zegarze przeglądarki: czas odniesienia to snapshot z danych (Snapshot.t).
 
 const pad = (n: number) => String(n).padStart(2, "0");
 

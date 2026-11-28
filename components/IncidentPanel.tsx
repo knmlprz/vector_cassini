@@ -1,10 +1,9 @@
 "use client";
 
-import { assetById } from "@/lib/data/assets";
-import { shipById } from "@/lib/data/fleet";
 import { EVIDENCE_HINT, EVIDENCE_LABEL, INCIDENT_LABEL, SEVERITY_COLOR } from "@/lib/labels";
 import { f1, fmtDateUTC, fmtDur, fmtUTC } from "@/lib/time";
 import type { Incident } from "@/lib/types";
+import { useSnapshot } from "./SnapshotContext";
 
 interface Props {
   inc: Incident;
@@ -16,6 +15,7 @@ interface Props {
 const EV_COLOR = { speed: "#e2e8f0", cable: "#ef4444", sar: "#22d3ee", ais: "#fbbf24", info: "#94a3b8" } as const;
 
 export default function IncidentPanel({ inc, t, onClose, onSeek }: Props) {
+  const { shipById, assetById } = useSnapshot();
   const ship = shipById[inc.shipId];
   const tr = inc.track;
   const t0 = tr[0].t;
@@ -43,7 +43,7 @@ export default function IncidentPanel({ inc, t, onClose, onSeek }: Props) {
         <div className="mt-2.5 flex flex-wrap gap-1.5">
           {inc.assetIds.map((id) => (
             <span key={id} className="rounded-full border border-white/15 bg-white/5 px-2 py-0.5 text-[11px] text-slate-200">
-              {assetById[id].name}
+              {assetById[id]?.name ?? id}
             </span>
           ))}
           <span
@@ -52,6 +52,9 @@ export default function IncidentPanel({ inc, t, onClose, onSeek }: Props) {
           >
             {EVIDENCE_LABEL[inc.evidence]}
           </span>
+          {inc.trackReconstructed && (
+            <span className="rounded-full border border-amber-300/30 bg-amber-300/10 px-2 py-0.5 text-[11px] text-amber-200">trasa odtworzona z raportów</span>
+          )}
         </div>
       </header>
 

@@ -11,7 +11,8 @@ export interface TimeMarker {
 }
 
 interface Props {
-  live: boolean;
+  /** Widok zatrzymany w chwili snapshotu (koniec osi). Odtwarzanie startuje wtedy od początku okna. */
+  pinned: boolean;
   playing: boolean;
   speed: number;
   speeds: number[];
@@ -24,6 +25,8 @@ interface Props {
   onSeek: (t: number) => void;
   onSpeed: (s: number) => void;
   accent?: "cyan" | "red";
+  /** Krótki opis snapshotu pod zegarem; widoczny tylko na węższych ekranach (szersze mają pasek u góry). */
+  snapshotLabel?: string;
   hideBehind?: boolean;
 }
 
@@ -66,9 +69,7 @@ export default function Timeline(p: Props) {
               : "border-cyan-300/30 bg-cyan-400/10 text-cyan-100 hover:bg-cyan-400/20"
           }`}
         >
-          {p.playing && !p.live ? (
-            <svg width="14" height="14" viewBox="0 0 14 14" fill="currentColor"><rect x="2" y="1" width="3.5" height="12" rx="1" /><rect x="8.5" y="1" width="3.5" height="12" rx="1" /></svg>
-          ) : p.live ? (
+          {p.playing && !p.pinned ? (
             <svg width="14" height="14" viewBox="0 0 14 14" fill="currentColor"><rect x="2" y="1" width="3.5" height="12" rx="1" /><rect x="8.5" y="1" width="3.5" height="12" rx="1" /></svg>
           ) : (
             <svg width="14" height="14" viewBox="0 0 14 14" fill="currentColor"><path d="M3 1.5v11l9.5-5.5z" /></svg>
@@ -80,10 +81,10 @@ export default function Timeline(p: Props) {
             {p.speeds.map((s) => (
               <button
                 key={s}
-                disabled={p.live}
+                disabled={p.pinned}
                 onClick={() => p.onSpeed(s)}
                 className={`rounded px-1.5 py-0.5 font-mono text-[11px] transition disabled:opacity-30 ${
-                  Math.abs(s - p.speed) < 0.01 && !p.live ? "bg-white/15 text-white" : "text-slate-400 hover:bg-white/5 hover:text-slate-200"
+                  Math.abs(s - p.speed) < 0.01 && !p.pinned ? "bg-white/15 text-white" : "text-slate-400 hover:bg-white/5 hover:text-slate-200"
                 }`}
               >
                 ×{s >= 10 ? Math.round(s) : s.toFixed(1).replace(".", ",")}
@@ -143,8 +144,8 @@ export default function Timeline(p: Props) {
           ))}
           {/* kursor */}
           <div className="absolute top-[3px] h-[28px] w-0 -translate-x-1/2" style={{ left: `${pct(p.t)}%` }}>
-            <div className={`absolute left-1/2 top-0 h-full w-[2px] -translate-x-1/2 rounded ${p.live ? "bg-red-400" : "bg-white"}`} />
-            <div className={`absolute left-1/2 top-[11px] h-3 w-3 -translate-x-1/2 rounded-full border-2 ${p.live ? "border-red-300 bg-red-500" : "border-white bg-slate-900"}`} />
+            <div className={`absolute left-1/2 top-0 h-full w-[2px] -translate-x-1/2 rounded ${p.pinned ? "bg-cyan-300" : "bg-white"}`} />
+            <div className={`absolute left-1/2 top-[11px] h-3 w-3 -translate-x-1/2 rounded-full border-2 ${p.pinned ? "border-cyan-200 bg-cyan-400" : "border-white bg-slate-900"}`} />
           </div>
         </div>
       </div>
@@ -154,8 +155,11 @@ export default function Timeline(p: Props) {
         <div className="font-mono text-lg leading-none tabular-nums text-white">{fmtUTC(p.t)}</div>
         <div className="mt-1 font-mono text-[10px] text-slate-500">
           {fmtDateUTC(p.t)} UTC
-          {!p.live && !p.hideBehind && behind > 30_000 && <span className="ml-1.5 text-amber-300/80">−{fmtDur(behind)}</span>}
+          {!p.pinned && !p.hideBehind && behind > 30_000 && <span className="ml-1.5 text-amber-300/80">−{fmtDur(behind)}</span>}
         </div>
+        {p.snapshotLabel && (
+          <div className="mt-0.5 hidden font-mono text-[10px] text-cyan-300/80 max-[1100px]:block">SNAPSHOT {p.snapshotLabel}</div>
+        )}
       </div>
     </div>
   );

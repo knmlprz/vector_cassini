@@ -1,25 +1,30 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { isBasemapId, type BasemapId } from "@/lib/basemap";
-import { ALL_INCIDENTS, SAR_PASSES, shipById } from "@/lib/data/fleet";
-import { H, f1, fmtUTC } from "@/lib/time";
+import { BASEMAPS, FALLBACK_BASEMAP, isBasemapId, type BasemapId } from "@/lib/basemap";
+import { H, f1, fmtDateUTC, fmtUTC } from "@/lib/time";
+import { stateAt } from "@/lib/track";
 import type { Incident } from "@/lib/types";
 import IncidentPanel from "./IncidentPanel";
 import MapView, { type Layers, type MapApi, type RenderState } from "./MapView";
 import ShipPanel from "./ShipPanel";
 import Sidebar from "./Sidebar";
+import { useSnapshot } from "./SnapshotContext";
 import Timeline, { type TimeMarker } from "./Timeline";
 
 const SPEEDS = [10, 30, 60, 120, 300, 600];
 const DEFAULT_SPEED: Record<number, number> = { 1: 60, 3: 120, 5: 300 };
 const RANGES = [1, 3, 5];
 
+/**
+ * Zegar aplikacji. Nie ma trybu „na żywo”: koniec osi czasu to zawsze chwila snapshotu z danych.
+ * pinned = widok stanu w chwili snapshotu; w przeciwnym razie odtwarzanie okna [start, end].
+ */
 interface Clock {
   t: number;
   start: number;
   end: number;
-  live: boolean;
+  pinned: boolean;
   playing: boolean;
   speed: number;
   hold: boolean;
@@ -34,6 +39,9 @@ interface PClock {
 }
 
 export default function App() {
+  const snap = useSnapshot();
+  const SNAP_T = snap.t;
+  const { shipById } = snap;
   const mapApi = useRef<MapApi | null>(null);
   const [layers, setLayers] = useState<Layers>({ ships: true, cables: true, pipes: true, seabed: true });
   const [basemap, setBasemapState] = useState<BasemapId>(() => {
@@ -49,11 +57,11 @@ export default function App() {
       localStorage.setItem("vector.basemap", b);
     } catch {}
   };
-  const [live, setLive] = useState(true);
+  const [pinned, setPinned] = useState(true);
   const [rangeH, setRangeH] = useState(1);
-  const [playing, setPlaying] = useState(true);
+  const [playing, setPlaying] = useState(false);
   const [speed, setSpeed] = useState(60);
-  const [ui, setUi] = useState(() => ({ t: Date.now(), start: Date.now() - H, end: Date.now(), pt: 0 }));
+  const [ui, setUi] = useState(() => ({ t: SNAP_T, start: SNAP_T - H, end: SNAP_T, pt: 0 }));
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [followId, setFollowId] = useState<string | null>(null);
   const [closeUp, setCloseUp] = useState(false);
@@ -64,7 +72,7 @@ export default function App() {
   const [toast, setToast] = useState<{ text: string; color: string } | null>(null);
 
   const clock = useRef<Clock>({
-    t: Date.now(), start: Date.now() - H, end: Date.now(), live: true, playing: true, speed: 60, hold: false, rangeH: 1,
+    t: SNAP_T, start: SNAP_T - H, end: SNAP_T, pinned: true, playing: false, speed: 60, hold: false, rangeH: 1,
   });
   const pclock = useRef<PClock | null>(null);
   const rs = useRef<RenderState>({ selectedId: null, followId: null, preview: null, trailFrom: null, panelOpen: false });
@@ -74,10 +82,10 @@ export default function App() {
       selectedId,
       followId,
       preview,
-      trailFrom: live ? null : clock.current.start,
+      trailFrom: pinned ? null : clock.current.start,
       panelOpen: !!selectedId,
     };
-  }, [selectedId, followId, preview, live, ui.start]);
+  }, [selectedId, followId, preview, pinned, ui.start]);
 
   // ── pętla symulacji ───────────────────────────────────────────
   useEffect(() => {
@@ -98,11 +106,10 @@ export default function App() {
             setPPlaying(false);
           }
         }
-      } else if (c.live) {
-        const n = Date.now();
-        c.t = n;
-        c.end = n;
-        c.start = n - c.rangeH * H;
+      } else if (c.pinned) {
+        c.t = SNAP_T;
+        c.end = SNAP_T;
+        c.start = SNAP_T - c.rangeH * H;
       } else if (c.playing && !c.hold) {
         c.t += dt * c.speed;
         if (c.t >= c.end) {
@@ -120,6 +127,7 @@ export default function App() {
     };
     raf = requestAnimationFrame(loop);
     return () => cancelAnimationFrame(raf);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const toastTimer = useRef<number | undefined>(undefined);
@@ -130,21 +138,21 @@ export default function App() {
   }, []);
 
   // ── sterowanie czasem ─────────────────────────────────────────
-  const goLive = () => {
+  const goSnapshot = () => {
     const c = clock.current;
-    c.live = true;
-    c.playing = true;
+    c.pinned = true;
+    c.playing = false;
     c.hold = false;
-    setLive(true);
-    setPlaying(true);
+    setPinned(true);
+    setPlaying(false);
     setCloseUp(false);
     setFollowId(null);
   };
 
   const startReplay = (h: number, autoplay = true) => {
-    const n = Date.now();
+    const n = SNAP_T;
     const c = clock.current;
-    c.live = false;
+    c.pinned = false;
     c.rangeH = h;
     c.start = n - h * H;
     c.end = n;
@@ -152,7 +160,7 @@ export default function App() {
     c.playing = autoplay;
     c.hold = false;
     c.speed = DEFAULT_SPEED[h];
-    setLive(false);
+    setPinned(false);
     setRangeH(h);
     setPlaying(autoplay);
     setSpeed(c.speed);
@@ -161,15 +169,9 @@ export default function App() {
 
   const togglePlay = () => {
     const c = clock.current;
-    if (c.live) {
-      const n = Date.now();
-      c.live = false;
-      c.start = n - c.rangeH * H;
-      c.end = n;
-      c.t = n;
-      c.playing = false;
-      setLive(false);
-      setPlaying(false);
+    if (c.pinned) {
+      // ze stanu snapshotu: odtwórz okno od początku
+      startReplay(c.rangeH);
       return;
     }
     if (!c.playing && c.t >= c.end - 1000) c.t = c.start;
@@ -179,13 +181,12 @@ export default function App() {
 
   const seek = (t: number) => {
     const c = clock.current;
-    if (c.live) {
-      const n = Date.now();
-      c.live = false;
-      c.start = n - c.rangeH * H;
-      c.end = n;
+    if (c.pinned) {
+      c.pinned = false;
+      c.start = SNAP_T - c.rangeH * H;
+      c.end = SNAP_T;
       c.playing = false;
-      setLive(false);
+      setPinned(false);
       setPlaying(false);
     }
     c.t = Math.max(c.start, Math.min(c.end, t));
@@ -281,7 +282,7 @@ export default function App() {
     const s = selectedId ? shipById[selectedId] : null;
     if (!s) return;
     if (d === "DISPATCH") {
-      const st = s.stateAt(clock.current.t);
+      const st = stateAt(s, clock.current.t);
       const pos = st.ais === "on" ? [st.aLon, st.aLat] : [st.kLon, st.kLat];
       const gj = {
         type: "FeatureCollection",
@@ -293,7 +294,10 @@ export default function App() {
               name: s.name, mmsi: s.mmsi, imo: s.imo, sog_kn: Math.round(st.sog * 10) / 10, cog_deg: Math.round(st.cog),
               ais: st.ais, observed_utc: new Date(st.ais === "on" ? clock.current.t : st.kT).toISOString(),
               cable_risk_score: Math.round(s.risk.score * 100) / 100, evidence: s.evidence,
-              incidents: s.incidents.map((i) => i.id), note: "DANE PRZYKŁADOWE",
+              incidents: s.incidents.map((i) => i.id),
+              snapshot_utc: new Date(SNAP_T).toISOString(), scoring_config: snap.config.version,
+              data_commit: snap.manifest?.git.commit ?? null,
+              ...(snap.synthetic ? { note: "DANE PRZYKŁADOWE" } : {}),
             },
           },
         ],
@@ -333,13 +337,13 @@ export default function App() {
 
   // ── markery osi czasu ─────────────────────────────────────────
   const mainMarkers: TimeMarker[] = [
-    ...ALL_INCIDENTS.filter((i) => i.end >= ui.start && i.start <= ui.end).map((i) => ({
+    ...snap.incidents.filter((i) => i.end >= ui.start && i.start <= ui.end).map((i) => ({
       t: Math.max(i.start, ui.start),
       t2: Math.min(i.end, ui.end),
       kind: `incident-${i.severity}` as TimeMarker["kind"],
       label: `${shipById[i.shipId].name}: ${i.title}`,
     })),
-    ...SAR_PASSES.filter((p) => p.t >= ui.start && p.t <= ui.end).map((p) => ({
+    ...snap.sarPasses.filter((p) => p.t >= ui.start && p.t <= ui.end).map((p) => ({
       t: p.t,
       kind: "sar" as const,
       label: `Przelot ${p.sat}`,
@@ -355,11 +359,12 @@ export default function App() {
 
   const selected = selectedId ? shipById[selectedId] : null;
   const followShip = closeUp && selected ? selected : null;
-  const fst = followShip ? followShip.stateAt(ui.t) : null;
+  const fst = followShip ? stateAt(followShip, ui.t) : null;
 
   return (
     <main className="fixed inset-0 overflow-hidden bg-[#070b11]">
       <MapView
+        snapshot={snap}
         layers={layers}
         basemap={basemap}
         apiRef={mapApi}
@@ -367,6 +372,13 @@ export default function App() {
         onMapClick={() => {}}
         onUserPan={() => {
           if (followId) setFollowId(null);
+        }}
+        onBasemapFail={(id) => {
+          if (id === FALLBACK_BASEMAP) return;
+          // bez zapisu do localStorage: przy następnym uruchomieniu znów próbujemy wybranego podkładu
+          setBasemapState(FALLBACK_BASEMAP);
+          const label = BASEMAPS.find((b) => b.id === id)?.label ?? id;
+          flash(`Podkład „${label}” się nie ładuje (brak sieci?). Przełączono na „Wektor” (offline).`, "#f59e0b");
         }}
       />
 
@@ -400,9 +412,28 @@ export default function App() {
           </div>
         )}
 
+        {/* snapshot: zawsze widoczny (zarys, sekcja 2: nigdy „live”) */}
+        <div className="absolute left-1/2 top-4 -translate-x-1/2 max-[1100px]:hidden">
+          <div
+            title={[
+              `Okno śladów od ${fmtUTC(snap.windowStart, false)} UTC`,
+              snap.manifest?.git.commit ? `dane z commita ${snap.manifest.git.commit.slice(0, 10)}${snap.manifest.git.dirty ? " (z niezacommitowanymi zmianami)" : ""}` : "brak informacji o commicie",
+              ...snap.warnings,
+            ].join("\n")}
+            className="pointer-events-auto flex items-center gap-2 whitespace-nowrap rounded-full border border-white/10 bg-[#0a1018]/90 px-3.5 py-1.5 text-[11.5px] shadow-xl backdrop-blur-md"
+          >
+            <span className="font-semibold uppercase tracking-[0.14em] text-slate-400">Snapshot z</span>
+            <span className="font-mono tabular-nums text-white">
+              {fmtDateUTC(SNAP_T)}, {fmtUTC(SNAP_T, false)} UTC
+            </span>
+            {snap.synthetic && <span className="rounded bg-amber-300/15 px-1.5 py-px text-[10px] font-semibold uppercase tracking-wider text-amber-200">dane przykładowe</span>}
+            {snap.warnings.length > 0 && <span className="text-amber-300" aria-label="ostrzeżenia">⚠</span>}
+          </div>
+        </div>
+
         {/* HUD replay z bliska */}
         {followShip && fst && !preview && (
-          <div className="absolute left-1/2 top-4 -translate-x-1/2 max-lg:hidden">
+          <div className="absolute left-1/2 top-[60px] -translate-x-1/2 max-[1100px]:hidden">
             <div className="pointer-events-auto flex items-center gap-3 rounded-full border border-cyan-300/25 bg-[#0a1018]/90 py-1.5 pl-4 pr-1.5 shadow-xl backdrop-blur-md">
               <span className="h-2 w-2 animate-pulse rounded-full bg-cyan-300" />
               <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-cyan-200">Replay z bliska</span>
@@ -415,7 +446,7 @@ export default function App() {
                   Wróć kamerą
                 </button>
               )}
-              <button onClick={goLive} className="rounded-full bg-white/5 px-3 py-1 text-[12px] text-slate-300 hover:bg-white/15">
+              <button onClick={goSnapshot} className="rounded-full bg-white/5 px-3 py-1 text-[12px] text-slate-300 hover:bg-white/15">
                 Zakończ
               </button>
             </div>
@@ -426,7 +457,8 @@ export default function App() {
         <div className="absolute inset-x-4 bottom-4">
           {preview ? (
             <Timeline
-              live={false}
+              pinned={false}
+              snapshotLabel={`${fmtDateUTC(SNAP_T).slice(0, 5)} ${fmtUTC(SNAP_T, false)} UTC${snap.synthetic ? " · przykład" : ""}`}
               playing={pPlaying}
               speed={pSpeed}
               speeds={[0.5, 1, 2, 4].map((k) => pBase.current * k)}
@@ -453,7 +485,8 @@ export default function App() {
             />
           ) : (
             <Timeline
-              live={live}
+              pinned={pinned}
+              snapshotLabel={`${fmtDateUTC(SNAP_T).slice(0, 5)} ${fmtUTC(SNAP_T, false)} UTC${snap.synthetic ? " · przykład" : ""}`}
               playing={playing}
               speed={speed}
               speeds={SPEEDS}
@@ -470,23 +503,24 @@ export default function App() {
               left={
                 <>
                   <button
-                    onClick={goLive}
+                    onClick={goSnapshot}
+                    title="Stan w chwili snapshotu"
                     className={`flex h-10 items-center gap-2 rounded-xl border px-3 text-[12px] font-semibold tracking-wider transition ${
-                      live ? "border-red-400/40 bg-red-500/15 text-red-200" : "border-white/10 text-slate-400 hover:bg-white/5 hover:text-white"
+                      pinned ? "border-cyan-300/40 bg-cyan-400/15 text-cyan-100" : "border-white/10 text-slate-400 hover:bg-white/5 hover:text-white"
                     }`}
                   >
-                    <span className={`h-2 w-2 rounded-full ${live ? "animate-pulse bg-red-500" : "bg-slate-500"}`} />
-                    LIVE
+                    <span className={`h-2 w-2 rounded-sm ${pinned ? "bg-cyan-300" : "bg-slate-500"}`} />
+                    SNAPSHOT
                   </button>
                   <div className="flex flex-col">
-                    <span className="text-[10px] uppercase tracking-wider text-slate-500">Replay — ostatnie</span>
+                    <span className="text-[10px] uppercase tracking-wider text-slate-500">Replay — przed snapshotem</span>
                     <div className="mt-0.5 flex rounded-lg border border-white/10 p-0.5">
                       {RANGES.map((h) => (
                         <button
                           key={h}
                           onClick={() => (closeUp ? closeUpReplay(h) : startReplay(h))}
                           className={`rounded-md px-2.5 py-0.5 text-[12px] font-medium transition ${
-                            !live && rangeH === h ? "bg-cyan-400/20 text-cyan-100" : "text-slate-400 hover:text-white"
+                            !pinned && rangeH === h ? "bg-cyan-400/20 text-cyan-100" : "text-slate-400 hover:text-white"
                           }`}
                         >
                           {h} h

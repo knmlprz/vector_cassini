@@ -1,0 +1,263 @@
+{
+ "schema_version": 1,
+ "generated_utc": "2026-11-28T12:38:17+00:00",
+ "registry": "config/assets.json",
+ "assets": [
+  {
+   "id": "estlink2",
+   "name": "Estlink 2",
+   "kind": "power",
+   "operator": "Elering / Fingrid",
+   "year": 2014,
+   "note": null,
+   "benchmark": {
+    "label": "Estlink 2 (Eagle S, 25.12.2024)",
+    "corridor": [
+     25.0,
+     59.3,
+     26.8,
+     60.4
+    ]
+   },
+   "state": "active",
+   "status": "FOUND",
+   "line_ids": [
+    "osm-hvdc-estlink-2"
+   ],
+   "sources": [
+    "OpenStreetMap (power=cable, underwater)"
+   ],
+   "route_quality": [
+    "community"
+   ],
+   "length_km": 147.9
+  },
+  {
+   "id": "estlink1",
+   "name": "Estlink 1",
+   "kind": "power",
+   "operator": "Elering / Fingrid",
+   "year": 2006,
+   "note": "Brak w pobranych źródłach. Dopisz nazwę z OSM do OSM_CABLES w fetch_seabed_data.py.",
+   "benchmark": null,
+   "state": "active",
+   "status": "MISSING",
+   "line_ids": [],
+   "sources": [],
+   "route_quality": [],
+   "length_km": null
+  },
+  {
+   "id": "fennoskan",
+   "name": "Fenno-Skan 1/2",
+   "kind": "power",
+   "operator": "Fingrid / Svenska kraftnät",
+   "year": 1989,
+   "note": "Brak w pobranych źródłach. Dopisz nazwę z OSM do OSM_CABLES w fetch_seabed_data.py.",
+   "benchmark": null,
+   "state": "active",
+   "status": "MISSING",
+   "line_ids": [],
+   "sources": [],
+   "route_quality": [],
+   "length_km": null
+  },
+  {
+   "id": "nordbalt",
+   "name": "NordBalt",
+   "kind": "power",
+   "operator": "Litgrid / Svenska kraftnät",
+   "year": 2016,
+   "note": "Trasa schematyczna z TeleGeography (kabel HVDC z linią światłowodową).",
+   "benchmark": null,
+   "state": "active",
+   "status": "FOUND",
+   "line_ids": [
+    "tg-nordbalt-0"
+   ],
+   "sources": [
+    "TeleGeography Submarine Cable Map"
+   ],
+   "route_quality": [
+    "schematic"
+   ],
+   "length_km": 396.9
+  },
+  {
+   "id": "swepol",
+   "name": "SwePol Link",
+   "kind": "power",
+   "operator": "Svenska kraftnät / PSE",
+   "year": 2000,
+   "note": "Tylko odcinek w wodach PL (pozwolenie UM, HELCOM). Identyfikacja po inwestorze (ABB) i przebiegu z Ustki: do potwierdzenia.",
+   "benchmark": null,
+   "state": "active",
+   "status": "FOUND",
+   "line_ids": [
+    "helcom-pl-kabel-energetyczny-abb-elbud"
+   ],
+   "sources": [
+    "HELCOM BalticSea2Land: PL pozwolenia UM (kable i rurociągi)"
+   ],
+   "route_quality": [
+    "permit"
+   ],
+   "length_km": 99.6
+  },
+  {
+   "id": "clion1",
+   "name": "C-Lion1",
+   "kind": "telecom",
+   "operator": "Cinia",
+   "year": 2016,
+   "note": null,
+   "benchmark": {
+    "label": "C-Lion1 (Yi Peng 3, 18.11.2024)",
+    "corridor": [
+     17.5,
+     55.5,
+     20.5,
+     57.5
+    ]
+   },
+   "state": "active",
+   "status": "FOUND",
+   "line_ids": [
+    "emodnet-tel-bshcontiscables-27",
+    "tg-c-lion1-0"
+   ],
+   "sources": [
+    "EMODnet HA: Telecom cables DE BSH-CONTIS",
+    "TeleGeography Submarine Cable Map"
+   ],
+   "route_quality": [
+    "reported",
+    "schematic"
+   ],
+   "length_km": 1137.5
+  },
+  {
+   "id": "bcs",
+   "name": "BCS East-West Interlink",
+   "kind": "telecom",
+   "operator": "Arelion",
+   "year": 1997,
+   "note": null,
+   "benchmark": {
+    "label": "Kabel Szwecja–Litwa, BCS East-West Interlink (Yi Peng 3, 17.11.2024)",
+    "corridor": [
+     18.0,
+     55.5,
+     21.5,
+     57.5
+    ]
+   },
+   "state": "active",
+   "status": "FOUND",
+   "line_ids": [
+    "tg-bcs-east-west-interlink-0"
+   ],
+   "sources": [
+    "TeleGeography Submarine Cable Map"
+   ],
+   "route_quality": [
+    "schematic"
+   ],
+   "length_km": 212.1
+  },
+  {
+   "id": "se-d-5",
+   "name": "SE-D 5",
+   "kind": "telecom",
+   "operator": null,
+   "year": null,
+   "note": "Kabel telekomunikacyjny Szwecja–Niemcy; trasa z BSH-CONTIS (EMODnet).",
+   "benchmark": null,
+   "state": "active",
+   "status": "FOUND",
+   "line_ids": [
+    "emodnet-tel-bshcontiscables-26"
+   ],
+   "sources": [
+    "EMODnet HA: Telecom cables DE BSH-CONTIS"
+   ],
+   "route_quality": [
+    "reported"
+   ],
+   "length_km": 105.8
+  },
+  {
+   "id": "balticconnector",
+   "name": "Balticconnector",
+   "kind": "gas",
+   "operator": "Gasgrid Finland / Elering",
+   "year": 2019,
+   "note": null,
+   "benchmark": {
+    "label": "Balticconnector (NewNew Polar Bear, 10.2023)",
+    "corridor": [
+     23.6,
+     59.3,
+     24.6,
+     60.1
+    ]
+   },
+   "state": "active",
+   "status": "FOUND",
+   "line_ids": [
+    "emodnet-pipe-balticconnector"
+   ],
+   "sources": [
+    "EMODnet HA: Pipelines"
+   ],
+   "route_quality": [
+    "reported"
+   ],
+   "length_km": 98.3
+  },
+  {
+   "id": "balticpipe",
+   "name": "Baltic Pipe",
+   "kind": "gas",
+   "operator": "Energinet / GAZ-SYSTEM",
+   "year": 2022,
+   "note": "Brak w pobranych źródłach (EMODnet nie ma odcinka DK/PL, HELCOM PL ma tylko pozwolenia o innych nazwach).",
+   "benchmark": null,
+   "state": "active",
+   "status": "MISSING",
+   "line_ids": [],
+   "sources": [],
+   "route_quality": [],
+   "length_km": null
+  },
+  {
+   "id": "nordstream",
+   "name": "Nord Stream 1 i 2",
+   "kind": "gas",
+   "operator": "Nord Stream AG / Nord Stream 2 AG",
+   "year": 2011,
+   "note": "Uszkodzone 26.09.2022 (eksplozje), nieczynne. Źródło (EMODnet) podaje nieaktualny status.",
+   "benchmark": null,
+   "state": "inactive",
+   "status": "FOUND",
+   "line_ids": [
+    "emodnet-pipe-nord-stream-1",
+    "emodnet-pipe-nord-stream-2",
+    "emodnet-pipe-153622",
+    "emodnet-pipe-153632",
+    "emodnet-pipe-154802",
+    "emodnet-pipe-154812",
+    "emodnet-pipe-nord-stream-2-pipeline-line-a",
+    "emodnet-pipe-nord-stream-2-pipeline-line-b"
+   ],
+   "sources": [
+    "EMODnet HA: Pipelines"
+   ],
+   "route_quality": [
+    "reported",
+    "schematic"
+   ],
+   "length_km": 2443.4
+  }
+ ]
+}
