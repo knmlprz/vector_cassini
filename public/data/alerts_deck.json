@@ -340558,7 +340558,13 @@
     "https://www.cinia.fi/en/news/fault-detected-in-cinia-c-lion1-submarine-cable",
     "https://en.wikipedia.org/wiki/Porkkala",
     "https://news.err.ee/1609560631/yle-russian-shadow-fleet-tanker-in-the-area-when-estlink-2-goes-offline"
-   ]
+   ],
+   "sar_check": {
+    "scene_id": null,
+    "result": "no_scene",
+    "echoes_within_uncertainty": null,
+    "note": "No pass within +/-6 h of the reconstructed vessel position (the reconstructed track only covers the hours around the event). Benchmark keeps evidence tier ais_only."
+   }
   },
   {
    "id": "benchmark-yi_peng_3",
@@ -341630,7 +341636,13 @@
     "https://www.lrt.lt/en/news-in-english/19/2416311/sweden-probing-undersea-cable-incident-lithuania-clarifying-details",
     "https://en.wikipedia.org/wiki/L%C3%A5nge_Jan",
     "https://www.cinia.fi/en/news/a-fault-in-the-cinia-c-lion1-submarine-cable-between-finland-and-germany"
-   ]
+   ],
+   "sar_check": {
+    "scene_id": "yi_peng_3_20241117T163720",
+    "result": "inconclusive",
+    "echoes_within_uncertainty": 1,
+    "note": "The reconstructed position has a 25 km uncertainty radius, far above the 1500 m matching tolerance, and no AIS archive for other vessels exists for this time. 1 echo(es) lie within the radius; none can be attributed to this vessel, and none can be called dark. Evidence tier stays ais_only. The vessel's AIS was off at acquisition time (sourced gap)."
+   }
   },
   {
    "id": "benchmark-newnew_polar_bear",
@@ -342263,7 +342275,14 @@
     "https://lngprime.com/europe/finland-says-balticconnector-pipeline-damage-likely-caused-by-external-activity/94372/",
     "https://maritime-executive.com/article/chinese-boxship-is-the-main-suspect-in-baltic-pipeline-breach",
     "https://valtioneuvosto.fi/en/-/10616/location-of-leak-in-balticconnector-gas-pipeline-identified-in-finland-s-economic-zone"
-   ]
+   ],
+   "sar_check": {
+    "scene_id": null,
+    "result": "no_scene",
+    "echoes_within_uncertainty": null,
+    "note": "No pass within +/-6 h of the reconstructed vessel position (the reconstructed track only covers the hours around the event). Benchmark keeps evidence tier ais_only."
+   }
   }
- ]
+ ],
+ "sar_dark_cards": []
 }

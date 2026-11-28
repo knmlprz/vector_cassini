@@ -45,6 +45,8 @@ export interface AlertsDeckFile {
   scoring_config_version: string;
   vessels: WireVessel[];
   sar_passes: WireSarPass[];
+  /** Benchmarki (Eagle S, Yi Peng 3, NewNew Polar Bear) policzone tym samym zamrożonym configiem. */
+  benchmark_cards?: WireBenchmarkCard[];
 }
 
 export interface WireVessel {
@@ -74,6 +76,70 @@ export interface WireVessel {
   evidence: WireEvidence;
   blind_spots: string[];
   incidents: WireIncident[];
+  // ── pola dodane przez scripts/scoring/run_scoring.py i scripts/sar/ (opcjonalne: mock ich nie ma) ──
+  /** Poziom dowodu z dopasowania SAR↔AIS; nigdy nie zmienia wyniku. */
+  evidence_tier?: WireEvidenceTier;
+  /** Wartości cech kotwicy dla epizodu z najwyższym wynikiem (null = nie policzono, powód w null_reason). */
+  features?: Partial<Record<FeatureId, WireFeatureValue>>;
+  /** Jednozdaniowe uzasadnienie wyniku (to samo co risk.reasons sklejone). */
+  explanation?: string | null;
+  /** Obiekt epizodu z najwyższym wynikiem. */
+  asset_id?: string | null;
+  scoring_detail?: WireScoringDetail;
+}
+
+export type WireEvidenceTier = "ais_only" | "sar_confirmed" | "dark_vessel" | "position_integrity_anomaly";
+export type WireDensity = "dense" | "sparse" | "reconstructed";
+
+export interface WireFeatureValue {
+  value: number | null;
+  desirability?: number | null;
+  /** Np. „no_baseline”, „sparse_ais”, „reconstructed_track”, „no_episode”. */
+  null_reason: string | null;
+  basis?: FeatureBasis;
+}
+
+/** Epizod = ciągły pobyt w buforze obiektu (scoring_config.episode.buffer_m), wynik liczony w Pythonie. */
+export interface WireEpisode {
+  /** Id obiektu z rejestru albo id linii z cables.geojson. */
+  asset_id: string;
+  start_utc: string;
+  end_utc: string;
+  distance_km: number;
+  min_dist_m: number;
+  score: number;
+}
+
+export interface WireScoringDetail {
+  /** Najwyżej punktowane epizody (do scoring_config.output.max_episodes), malejąco po wyniku. */
+  episodes?: WireEpisode[];
+  n_episodes?: number;
+  density?: WireDensity;
+  median_interval_s?: number | null;
+}
+
+/** Karta benchmarku (trasa odtworzona z raportów) w alerts_deck.json → benchmark_cards. */
+export interface WireBenchmarkCard {
+  id: string;
+  benchmark: true;
+  reconstructed: boolean;
+  window_id: string;
+  name: string;
+  mmsi: string;
+  imo: string | null;
+  flag: string;
+  ship_type: WireShipType;
+  length_m: number;
+  score: number;
+  risk: WireVessel["risk"];
+  evidence: WireEvidence;
+  evidence_tier?: WireEvidenceTier;
+  features?: Partial<Record<FeatureId, WireFeatureValue>>;
+  explanation?: string | null;
+  asset_id?: string | null;
+  scoring_detail?: WireScoringDetail;
+  incidents: WireIncident[];
+  sources?: string[];
 }
 
 export interface WireIncident {
@@ -135,6 +201,8 @@ export interface ScoringConfigFile {
     distance_scale_km: number;
   };
   thresholds: { alert: number; high: number };
+  /** Epizod = ciągły pobyt w buforze obiektu; tryb śledczy używa tego samego bufora i tej samej maks. przerwy. */
+  episode?: { buffer_m: number; max_gap_s: number; min_points: number };
   dimensions: Record<string, string>;
   features: Record<FeatureId, string>;
 }
@@ -284,4 +352,68 @@ export interface AssetsFile {
   generated_utc: string;
   registry: string;
   assets: WireAsset[];
+}
+
+// ── tracks/benchmarks.json (generuje scripts/benchmarks/build_tracks.py) ──
+export interface WireBenchmarkWaypoint {
+  t: string;
+  lat: number;
+  lon: number;
+  uncertainty_m: number;
+  source: string;
+  sources?: string[];
+  note: string;
+}
+
+export interface WireBenchmarkMeta {
+  name: string;
+  imo: string | null;
+  mmsi: string | null;
+  flag: string;
+  ship_type: WireShipType;
+  length_m: number;
+  window_id: string;
+  reconstructed: boolean;
+  waypoints: WireBenchmarkWaypoint[];
+  /** Obiekty uszkodzone w incydencie: czas awarii ze źródłem. */
+  damaged: { asset_id: string | null; line_id: string | null; failure_utc: string; failure_source: string; note: string }[];
+  todo_verify?: string[];
+  sources?: string[];
+}
+
+export interface BenchmarkTracksFile {
+  schema_version: number;
+  reconstructed: boolean;
+  note: string;
+  columns: string[];
+  /** Klucz = window_id benchmarku. */
+  vessels: Record<string, TrackRow[]>;
+  meta: Record<string, WireBenchmarkMeta>;
+}
+
+// ── validation_report.json (generuje scripts/validation/run_validation.py) ──
+export interface ValidationReportFile {
+  schema_version: number;
+  generated_utc: string;
+  frozen_config: { version: string; commit: string | null; alert: number; high: number };
+  summary: { benchmarks: string; false_alerts: string };
+  snapshot?: { source: string; hours: number; vessels: number; episodes: number };
+  false_alert_rate?: { n_alert_episodes: number; n_episodes: number; vessels_with_alert?: number; hours: number };
+  benchmarks: {
+    id: string;
+    name: string;
+    reconstructed: boolean;
+    pass: boolean;
+    max_episode: { asset: string; score: number } | null;
+    damaged_assets: {
+      asset: string;
+      failure_utc: string;
+      episode_score?: number;
+      episode_start_utc?: string;
+      episode_end_utc?: string;
+      closest_approach_utc?: string;
+      note?: string;
+    }[];
+  }[];
+  concerns?: string[];
 }

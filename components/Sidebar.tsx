@@ -8,6 +8,11 @@ import { BASEMAPS, BATHY_LEGEND, type BasemapId } from "@/lib/basemap";
 import { TRAP_COLOR, TRAP_LABEL, groupPasses, passesInWindows, windowLabel, windowsAt } from "@/lib/data/context";
 import type { TrapType } from "@/lib/data/contract";
 import type { Layers } from "./MapView";
+import type { Mission } from "@/lib/mission";
+import { alertFit } from "@/lib/response/alert";
+import { episodeOnAsset } from "@/lib/forensics/rank";
+import type { Vessel } from "@/lib/types";
+import { FitPill } from "./ResponseFit";
 import { useSnapshot } from "./SnapshotContext";
 
 interface Props {
@@ -17,11 +22,23 @@ interface Props {
   onBasemap: (b: BasemapId) => void;
   selectedId: string | null;
   onSelect: (id: string) => void;
+  mission: Mission;
 }
 
-export default function Sidebar({ layers, onLayers, basemap, onBasemap, selectedId, onSelect }: Props) {
+/** Czy statek dotyczy obiektu: epizod z pipeline'u na obiekcie (albo jego linii) lub incydent na nim. */
+export function relatesToAsset(s: Vessel, asset: { id: string; lineIds: string[] }): boolean {
+  return s.episodes.some((e) => episodeOnAsset(e, asset)) || s.incidents.some((i) => i.assetIds.includes(asset.id));
+}
+
+export default function Sidebar({ layers, onLayers, basemap, onBasemap, selectedId, onSelect, mission }: Props) {
   const snap = useSnapshot();
-  const alerts = useMemo(() => snap.ships.filter((s) => isAlert(s, snap)).sort((a, b) => b.risk.score - a.risk.score), [snap]);
+  const asset = mission.asset === "all" ? null : snap.assetById[mission.asset] ?? null;
+  // kolejność wyłącznie po Cable Risk Score; Response Fit stoi obok i niczego nie przestawia
+  const alerts = useMemo(
+    () => snap.ships.filter((s) => isAlert(s, snap) && (!asset || relatesToAsset(s, asset))).sort((a, b) => b.risk.score - a.risk.score),
+    [snap, asset],
+  );
+  const fits = useMemo(() => new Map(alerts.map((s) => [s.id, alertFit(s, snap.t, mission.units, snap.seaState)])), [alerts, snap, mission.units]);
   const [legend, setLegend] = useState(false);
   const cables = snap.assets.filter((a) => a.kind !== "gas").length;
   const pipes = snap.assets.filter((a) => a.kind === "gas").length;
@@ -34,29 +51,6 @@ export default function Sidebar({ layers, onLayers, basemap, onBasemap, selected
 
   return (
     <div className="pointer-events-auto flex max-h-full flex-col gap-3">
-      {/* marka */}
-      <div className="rounded-2xl border border-white/10 bg-[#0a1018]/90 px-4 py-3.5 shadow-2xl shadow-black/50 backdrop-blur-md">
-        <div className="flex items-center gap-3">
-          <svg width="30" height="30" viewBox="0 0 32 32" fill="none" aria-hidden>
-            <circle cx="16" cy="16" r="14.5" stroke="#22d3ee" strokeOpacity=".5" />
-            <path d="M6 20c3-2 6-2 10 0s7 2 10 0" stroke="#38bdf8" strokeWidth="1.6" strokeLinecap="round" />
-            <path d="M16 6l4.5 11h-9z" fill="#e2e8f0" />
-          </svg>
-          <div className="min-w-0 flex-1">
-            <div className="whitespace-nowrap font-mono text-[13px] font-semibold tracking-[0.14em] text-white">V.E.C.T.O.R.</div>
-            <div className="whitespace-nowrap text-[10.5px] uppercase tracking-[0.14em] text-slate-500">Maritime · Baltic</div>
-          </div>
-          {snap.synthetic && (
-            <span
-              title="Vessels and incidents are fictional (scripts/mock/build_mock.ts). Cables, normal-traffic zones and SAR passes come from real sources."
-              className="shrink-0 rounded-md border border-amber-300/30 bg-amber-300/10 px-1.5 py-1 text-center text-[9px] font-semibold uppercase leading-tight tracking-wider text-amber-200"
-            >
-              synthetic<br />vessels
-            </span>
-          )}
-        </div>
-      </div>
-
       {/* warstwy */}
       <div className="rounded-2xl border border-white/10 bg-[#0a1018]/90 p-2 shadow-2xl shadow-black/50 backdrop-blur-md">
         <div className="flex items-center justify-between px-2 pb-1.5 pt-1">
@@ -196,10 +190,17 @@ export default function Sidebar({ layers, onLayers, basemap, onBasemap, selected
       {/* alerty */}
       <div className="flex min-h-0 flex-col rounded-2xl border border-white/10 bg-[#0a1018]/90 shadow-2xl shadow-black/50 backdrop-blur-md">
         <div className="flex items-center justify-between px-4 pb-2 pt-3">
-          <span className="text-[10.5px] font-semibold uppercase tracking-[0.14em] text-slate-500">Triage · alerts</span>
+          <span className="min-w-0 truncate text-[10.5px] font-semibold uppercase tracking-[0.14em] text-slate-500" title={asset ? `Alerts with a pipeline episode or incident on ${asset.name}` : "All alerts in the snapshot"}>
+            Triage · {asset ? asset.name : "all Baltic"}
+          </span>
           <span className="rounded-full bg-red-500/20 px-2 py-0.5 font-mono text-[10.5px] font-semibold text-red-200">{alerts.length}</span>
         </div>
+        <div className="flex gap-3 px-4 pb-1 text-center text-[8.5px] uppercase tracking-wider text-slate-600">
+          <span className="w-11">score</span>
+          <span className="w-11">fit</span>
+        </div>
         <ul className="scroll-thin min-h-0 overflow-y-auto px-2 pb-2">
+          {alerts.length === 0 && <li className="px-2 py-3 text-[12px] text-slate-500">No alerts on this asset in the snapshot.</li>}
           {alerts.map((s) => {
             const inc = s.incidents[0];
             const lvl = riskLevel(s.risk.score, snap.config.thresholds);
@@ -217,6 +218,7 @@ export default function Sidebar({ layers, onLayers, basemap, onBasemap, selected
                   >
                     {f2(s.risk.score)}
                   </span>
+                  <FitPill fit={fits.get(s.id)!} />
                   <span className="min-w-0">
                     <span className="block truncate text-[13px] font-medium text-slate-100">{s.name}</span>
                     <span className="block truncate text-[11px] text-slate-500">

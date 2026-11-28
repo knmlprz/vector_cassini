@@ -1,12 +1,12 @@
 {
  "schema_version": 1,
- "generated_utc": "2026-11-28T15:19:58Z",
+ "generated_utc": "2026-11-28T15:35:32Z",
  "snapshot_utc": "2026-11-28T14:59:59Z",
  "synthetic": false,
  "git": {
-  "commit": "13c1ab7a433047ff89ce11b94a6b7a0f1cd70180",
-  "dirty": false,
-  "branch": "snapshot-kontrakt-offline"
+  "commit": "033477f33a38fe754a3b0c606a97674a0c6d1c0b",
+  "dirty": true,
+  "branch": "docs-english"
  },
  "scoring_config": {
   "version": "1.0.0",
@@ -23,8 +23,8 @@
   },
   {
    "path": "alerts_deck.json",
-   "bytes": 9356114,
-   "sha256": "d70e16796fc09c73a2221276c87c8607256febe916f07f5b35c19a44d3eb4878"
+   "bytes": 9357217,
+   "sha256": "ab0299dcffa175c7f8e670120a4edeaaec6daf98b88b834e2ee067e265f3593e"
   },
   {
    "path": "assets.json",
@@ -50,6 +50,11 @@
    "path": "manifest_traps.json",
    "bytes": 2721,
    "sha256": "33a4e76b564ca77c43063715104662dc2cea7d5ec91c5eca90f4c05bd9a65a04"
+  },
+  {
+   "path": "sar_detections.json",
+   "bytes": 26717,
+   "sha256": "1c29cf908ea83a147d79ae3b7df5850ecad2cdca8d1a340eda57f779c20d5035"
   },
   {
    "path": "sar_passes.json",
@@ -410,6 +415,14 @@
    "generated_utc": "2026-11-28T11:59:31+00:00",
    "source": "Copernicus Data Space Ecosystem, Sentinel-1 IW GRDH (OData catalogue)",
    "license": "Copernicus Sentinel data, free and open (cite: contains modified Copernicus Sentinel data [year])"
+  },
+  "sar_detections": {
+   "generated_utc": "2026-11-28T15:34:31Z",
+   "source": "Copernicus Sentinel-1 IW GRDH via Microsoft Planetary Computer (STAC 'sentinel-1-grd', COG)",
+   "license": "Copernicus Sentinel data, free and open: contains modified Copernicus Sentinel data [2024, 2026]",
+   "note": "Evidence tier never changes the Cable Risk Score. Sentinel-1C/1D on-board AIS is restricted and not used. Scenes without recorded AIS at acquisition time are detection-only.",
+   "script": "scripts/sar/detect_ships.py, scripts/sar/match_ais.py",
+   "method": "Calibrated sigma0 VV subset (~20 m), land mask (Natural Earth + EMODnet DTM above -2 m) with a 500 m coastal buffer, fixed-structure mask (traps.geojson), CA-CFAR, connected components; one-to-one nearest-first matching to AIS interpolated to acquisition time. Lengths are rough pixel extents."
   },
   "sea_state": {
    "generated_utc": "2026-11-28T12:07:38+00:00",

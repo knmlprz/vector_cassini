@@ -1,7 +1,7 @@
-# V.E.C.T.O.R. Maritime: instrukcje dla agentów
+# V.E.C.T.O.R. Maritime: instructions for agents
 
-Triage statków nad kablami i rurociągami na dnie Bałtyku (CASSINI Hackathon, Warszawa 2026, wyzwanie #3).
-Zanim zaczniesz: [README.md](README.md) (uruchomienie, źródła), [docs/VECTOR_MARITIME_zarys.md](docs/VECTOR_MARITIME_zarys.md) (pełny zarys, architektura, kontrakt danych), [docs/SCORING.md](docs/SCORING.md) (silnik wyniku), [docs/VALIDATION_REPORT.md](docs/VALIDATION_REPORT.md) (ostatnia walidacja).
+Triage of vessels operating over subsea cables and pipelines in the Baltic Sea (CASSINI Hackathon, Warsaw 2026, challenge #3).
+Before you start: [README.md](README.md) (setup, sources), [docs/VECTOR_MARITIME_zarys.md](docs/VECTOR_MARITIME_zarys.md) (full outline, architecture, data contract), [docs/SCORING.md](docs/SCORING.md) (scoring engine), [docs/VALIDATION_REPORT.md](docs/VALIDATION_REPORT.md) (latest validation). Documents in `docs/` are in Polish.
 
 <!-- BEGIN:nextjs-agent-rules -->
 
@@ -13,52 +13,56 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 <!-- END:nextjs-agent-rules -->
 
-Blok powyżej zarządza `next dev`: nie edytuj go ręcznie, tylko commituj, gdy się zmieni.
+The block above is managed by `next dev`: do not edit it by hand, just commit it when it changes.
 
-## Komendy
+## Commands
 
 ```bash
 npm run dev              # http://localhost:3000
-npm run typecheck        # tsc --noEmit; jedyna automatyczna kontrola, testów jeszcze nie ma
-npm run build            # statyczny eksport do out/
-npm run build:offline    # NEXT_PUBLIC_OFFLINE=1, zero zapytań do internetu (najpierw npm run data:basemap)
-npm run data:mock        # fikcyjne statki + manifest.json
-npm run data:manifest    # przelicza public/data/manifest.json (sumy sha256)
+npm run typecheck        # tsc --noEmit
+npm test                 # Vitest: data contract validation (lib/data/validate.ts)
+npm run build            # static export to out/
+npm run build:offline    # NEXT_PUBLIC_OFFLINE=1, zero requests to the internet (run npm run data:basemap first)
+npm run data:mock        # synthetic vessels + manifest.json
+npm run data:manifest    # recomputes public/data/manifest.json (sha256 checksums)
 ```
 
-Skrypty Pythona w `scripts/` (`fetch_seabed_data.py`, `fetch_traps.py`, `sentinel1_search.py`, `fetch_sea_state.py`, `fetch_basemap.py`) potrzebują sieci, a część kluczy (Copernicus). Nie uruchamiaj ich bez potrzeby: wynik w `public/data/` jest commitowany. Po zmianie danych odpal `npm run data:manifest`.
+The Python scripts in `scripts/` (`fetch_seabed_data.py`, `fetch_traps.py`, `sentinel1_search.py`, `fetch_sea_state.py`, `fetch_basemap.py`) need network access, and some need keys (Copernicus). Do not run them unless necessary: their output in `public/data/` is committed. After changing data, run `npm run data:manifest`.
 
-Przed oddaniem zmiany w TS/TSX: `npm run typecheck`, a przy zmianach w UI też `npm run build`.
+Before handing off a TS/TSX change: `npm run typecheck` and `npm test`; for UI changes also `npm run build`.
 
-## Architektura w skrócie
+## Architecture in brief
 
-- **Zero backendu.** `output: "export"` w [next.config.ts](next.config.ts). Żadnych route handlerów, server actions, middleware ani `fetch` po stronie serwera. Ten sam build ma działać na Vercelu i z dysku w sieci klienta.
-- **Wszystko po stronie klienta.** [app/page.tsx](app/page.tsx) ładuje `components/Root.tsx` przez `dynamic(..., { ssr: false })` (Leaflet potrzebuje `window`). Komponenty mają `"use client"`.
-- **Kontrakt danych.** Format plików w `public/data/` opisuje [lib/data/contract.ts](lib/data/contract.ts) (snake_case, czasy ISO 8601 UTC z `Z`, WGS84, węzły, stopnie). Zmiana niekompatybilna wstecz = podbicie `SCHEMA_VERSION`, mock i pipeline muszą produkować ten sam format.
-- **Jedyny punkt odczytu.** UI czyta `public/data/` wyłącznie przez [lib/data/snapshot.ts](lib/data/snapshot.ts), który zamienia format plików na typy z [lib/types.ts](lib/types.ts). Komponenty nie robią własnych `fetch` do danych.
-- **Wynik naukowy jest zamrożony w pipeline.** Cable Risk Score przychodzi gotowy z plików; UI go nie przelicza ani nie modyfikuje. W przeglądarce liczy się tylko wynik operacyjny (Response Fit).
-- **Czas = chwila snapshotu.** Każde „teraz” w UI to `snapshot.t`, nigdy `Date.now()`. Nie ma trybu „live”; w nagłówku zawsze „Snapshot z …”.
-- **Kable mają jedno źródło prawdy:** rejestr [config/assets.json](config/assets.json), z którego `fetch_seabed_data.py` buduje `public/data/assets.json`. Okna czasowe incydentów: [config/windows.json](config/windows.json).
-- **Offline.** Kod zależny od sieci (podkłady online, zewnętrzne kafle) musi mieć ścieżkę dla `NEXT_PUBLIC_OFFLINE=1`; wzór w [lib/basemap.ts](lib/basemap.ts).
+- **No backend.** `output: "export"` in [next.config.ts](next.config.ts). No route handlers, server actions, middleware or server-side `fetch`. The same build must work on Vercel and from a disk on the client's network.
+- **Everything client-side.** [app/page.tsx](app/page.tsx) loads `components/Root.tsx` via `dynamic(..., { ssr: false })` (Leaflet needs `window`). Components use `"use client"`.
+- **Data contract.** The file format in `public/data/` is defined in [lib/data/contract.ts](lib/data/contract.ts) (snake_case, ISO 8601 UTC times with `Z`, WGS84, knots, degrees). A backward-incompatible change = bump `SCHEMA_VERSION`; the mock and the pipeline must produce the same format.
+- **Single read path.** The UI reads `public/data/` only through [lib/data/snapshot.ts](lib/data/snapshot.ts), which maps the file format to the types in [lib/types.ts](lib/types.ts). Components do not `fetch` data on their own.
+- **The scientific score is frozen in the pipeline.** The Cable Risk Score arrives precomputed in the files; the UI neither recomputes nor modifies it. Only the operational score (Response Fit) is computed in the browser.
+- **Time = the snapshot moment.** Every "now" in the UI is `snapshot.t`, never `Date.now()`. There is no "live" mode; the header always says "Snapshot from …".
+- **Cables have a single source of truth:** the registry [config/assets.json](config/assets.json), from which `fetch_seabed_data.py` builds `public/data/assets.json`. Incident time windows: [config/windows.json](config/windows.json).
+- **Offline.** Network-dependent code (online basemaps, external tiles) must have a path for `NEXT_PUBLIC_OFFLINE=1`; see [lib/basemap.ts](lib/basemap.ts) for the pattern.
 
-## Zasady projektu
+## Project rules
 
-- **Język aplikacji: angielski, w 100%.** Etykiety UI, teksty zapisywane do `public/data/` (uzasadnienia, blind spots, opisy incydentów), ostrzeżenia, formaty liczb (kropka dziesiętna) i dat. Pułapki (`traps`) w UI nazywamy „Normal-traffic zones”. Etykiety trzymaj w [lib/labels.ts](lib/labels.ts).
-- **Komentarze w kodzie i dokumentacja w `docs/` oraz README: po polsku**, z polskimi znakami.
-- **Każde nowe źródło** (dane, API, podkład, font, biblioteka) dopisz w tej samej zmianie do sekcji „Źródła” w README.md: link, do czego, który skrypt, licencja. Licencje niekomercyjne (TeleGeography, EOX) oznaczaj wprost.
-- **Uczciwość danych.** Dane statków są obecnie fikcyjne (`synthetic: true` w manifeście, `scripts/mock/build_mock.ts`). Nie przedstawiaj ich jako prawdziwych. Cechy mają pochodzenie (`FeatureBasis`: `real` / `reconstructed` / `synthetic` / `missing`); brak danych to `missing`, a nie zero.
-- **`scoring_config.json` jest pre-rejestrowany.** Gdy ma `frozen: true`, nie zmieniaj progów; zmiana wymaga nowej wersji i ponownej walidacji.
-- **Nie commituj** nagrań AIS (`data/ais/`), cache (`data/cache/`, `data/derived/`), kafli offline (`public/basemap/tiles/`) ani kluczy (`.env*.local`).
+- **App language: English, 100%.** UI labels, text written to `public/data/` (rationales, blind spots, incident descriptions), warnings, number formats (decimal point) and dates. Traps (`traps`) are called "Normal-traffic zones" in the UI. Keep labels in [lib/labels.ts](lib/labels.ts).
+- **README.md, AGENTS.md and CLAUDE.md: in English.** Code comments and documentation in `docs/`: in Polish, with proper Polish diacritics.
+- **Every new source** (data, API, basemap, font, library) must be added in the same change to the "Sources" section of README.md: link, what it is used for, which script, license. Mark non-commercial licenses (TeleGeography, EOX) explicitly.
+- **Data honesty.** Vessel data is currently synthetic (`synthetic: true` in the manifest, `scripts/mock/build_mock.ts`). Do not present it as real. Features carry provenance (`FeatureBasis`: `real` / `reconstructed` / `synthetic` / `missing`); missing data is `missing`, not zero.
+- **`scoring_config.json` is pre-registered.** When it has `frozen: true`, do not change thresholds; a change requires a new version and re-validation.
+- **Do not commit** AIS recordings (`data/ais/`), caches (`data/cache/`, `data/derived/`), offline tiles (`public/basemap/tiles/`) or keys (`.env*.local`).
 
-## Mapa repo
+## Repo map
 
-| Ścieżka | Co tam jest |
+| Path | Contents |
 | --- | --- |
-| `app/` | layout, strona, `globals.css` (Tailwind 4) |
-| `components/` | `MapView` (Leaflet), `Sidebar` (triage), `ShipPanel`, `IncidentPanel`, `Timeline`, `SnapshotContext` |
-| `lib/data/` | kontrakt, wczytywanie snapshotu, infrastruktura dna (`seabed.ts`), kontekst (pułapki, przeloty SAR) |
-| `lib/` | typy aplikacji, etykiety, geometria, czas, dekodowanie śladów, bandery, podkłady |
-| `config/` | rejestr kabli i okna czasowe (wejście dla skryptów) |
-| `scripts/` | pipeline w Pythonie, mock w TS (`scripts/mock/`), rejestrator AIS (`scripts/ais/`) |
-| `public/data/` | wygenerowane, commitowane pliki kontraktu i `manifest.json` |
-| `public/basemap/`, `public/fonts/` | podkład offline, fonty lokalne |
+| `app/` | layout, page, `globals.css` (Tailwind 4) |
+| `components/` | `MapView` (Leaflet), `Header` (snapshot + mission configurator), `Sidebar` (triage), `ShipPanel`, `ForensicsPanel`, `IncidentPanel`, `Timeline`, `Limitations` (`/limitations`), `SnapshotContext` |
+| `lib/data/` | contract, snapshot loading, seabed infrastructure (`seabed.ts`), context (normal-traffic zones, SAR passes) |
+| `lib/` | app types, labels, geometry, time, track decoding, flags, basemaps |
+| `config/` | cable registry and time windows (input for scripts); `response_units.json` = assumed Response Fit unit parameters (imported by the UI at build time) |
+| `lib/response/` | Response Fit (pure, tested): never reads or changes the Cable Risk Score |
+| `lib/forensics/` | Cable Cut Forensics: buffer crossings, ranking by precomputed pipeline episodes, evidence report |
+| `lib/mission.ts` | mission configurator state in URL query params |
+| `scripts/` | Python pipeline, TS mock (`scripts/mock/`), AIS recorder (`scripts/ais/`) |
+| `public/data/` | generated, committed contract files and `manifest.json` |
+| `public/basemap/`, `public/fonts/` | offline basemap, local fonts |

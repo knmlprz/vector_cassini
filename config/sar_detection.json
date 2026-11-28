@@ -1,0 +1,44 @@
+{
+  "_comment": "Parametry detekcji ech statków na Sentinel-1 IW GRD (scripts/sar/detect_ships.py) i dopasowania do AIS (scripts/sar/match_ais.py). Nie wpływają na wynik (Cable Risk Score); ustawiają tylko poziom dowodu (evidence_tier). Piksele liczone na siatce po decymacji (pixel_m).",
+  "version": "0.1.0",
+  "read": {
+    "polarisation": "vv",
+    "decimation": 2,
+    "_decimation": "GRDH ma piksel 10 m; czytamy co 2. (overview COG, uśrednianie) = ok. 20 m, bliżej rzeczywistej rozdzielczości IW (ok. 20 x 22 m) i 4 razy mniej danych.",
+    "max_subset_km": 70
+  },
+  "mask": {
+    "coast_buffer_m": 500,
+    "dtm_land_above_m": -2.0,
+    "_dtm": "Natural Earth 1:10m mija się z brzegiem o 0,3–1 km (np. Półwysep Helski). Dlatego ląd = Natural Earth LUB EMODnet DTM (data/derived/dtm_*.tif, ok. 100 m) powyżej -2 m; płycizna < 2 m nie mieści statku, który da echo.",
+    "structure_buffer_m": 200,
+    "structure_trap_types": ["wind_farm", "platform"],
+    "_structures": "Turbiny i platformy z traps.geojson. Farmy wiatrowe są poligonami całej farmy (brak pozycji pojedynczych turbin), więc maskujemy cały obszar farmy: statek wewnątrz farmy też zostanie pominięty."
+  },
+  "cfar": {
+    "guard_radius_px": 12,
+    "background_radius_px": 40,
+    "pfa": 1e-7,
+    "enl": 4.4,
+    "_enl": "Equivalent number of looks dla IW GRDH (ESA Sentinel-1 product definition: ok. 4.4). Próg CA-CFAR z rozkładu gamma o tym ENL.",
+    "min_background_fraction": 0.5,
+    "min_peak_db": -12.0,
+    "_min_peak_db": "Dodatkowy próg bezwzględny: słabe piksele nad bardzo ciemnym morzem (cisza, plamy) przekraczają próg względny, ale nie są kadłubami.",
+    "min_area_px": 3,
+    "max_area_px": 4000,
+    "cluster_dilate_px": 1
+  },
+  "match": {
+    "tolerance_m": 1500,
+    "_tolerance_m": "Ruchomy cel jest w obrazie SAR przesunięty w azymucie (efekt Dopplera), nawet o kilkaset metrów; 1500 m pokrywa to z zapasem na interpolację AIS.",
+    "max_interp_gap_s": 600,
+    "max_extrapolation_s": 180,
+    "integrity_max_offset_m": 5000,
+    "integrity_length_ratio": [0.5, 2.0],
+    "_integrity": "Echo bez AIS w tolerancji, ale z jednym statkiem AIS (bez własnego echa) w promieniu integrity_max_offset_m i długością zgodną w tych granicach = kandydat position_integrity_anomaly, zawsze z flagą ręcznej weryfikacji.",
+    "near_asset_m": 2000,
+    "_near_asset_m": "Bufor obiektu dla kart dark_vessel; ten sam co episode.buffer_m w scoring_config 1.0.0.",
+    "reconstructed_requires_uncertainty_below_tolerance": true,
+    "_reconstructed": "Trasa odtworzona z raportów ma niepewność rzędu km. Dopasowanie liczy się jako sar_confirmed tylko, gdy niepewność pozycji jest mniejsza niż tolerancja; inaczej echa w promieniu niepewności są tylko kandydatami (bez zmiany poziomu dowodu)."
+  }
+}

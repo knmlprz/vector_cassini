@@ -7,7 +7,7 @@
  *   prod (lenient) → warstwa ukryta, jedno ostrzeżenie w konsoli i w nagłówku.
  * Bez zależności od przeglądarki i Node.
  */
-import type { SarCatalogFile, SeaStateFile, TrapsFile, TrapType } from "./contract";
+import type { BenchmarkTracksFile, SarCatalogFile, SeaStateFile, TrapsFile, TrapType, ValidationReportFile } from "./contract";
 
 export class ContractError extends Error {
   constructor(
@@ -174,6 +174,53 @@ export function validateSeaState(raw: unknown): SeaStateFile {
     });
   });
   return raw as unknown as SeaStateFile;
+}
+
+/** tracks/benchmarks.json: trasy odtworzone z raportów (tryb śledczy). */
+export function validateBenchmarkTracks(raw: unknown): BenchmarkTracksFile {
+  const c: Check = checker("tracks/benchmarks.json");
+  c(isObj(raw), "$", "expected an object");
+  c(isObj(raw.vessels), "$.vessels", "expected an object keyed by window id");
+  c(isObj(raw.meta), "$.meta", "expected an object keyed by window id");
+  for (const [id, rows] of Object.entries(raw.vessels)) {
+    c(Array.isArray(rows) && rows.length > 1, `$.vessels.${id}`, "track needs at least 2 points");
+    rows.forEach((r, i) => {
+      c(Array.isArray(r) && r.length >= 6 && r.slice(0, 5).every(isNum), `$.vessels.${id}[${i}]`, "expected [t, lat, lon, sog, cog, ais]");
+    });
+    const m = (raw.meta as Record<string, unknown>)[id];
+    c(isObj(m), `$.meta.${id}`, "missing metadata for track");
+    c(isStr(m.name), `$.meta.${id}.name`, "missing name");
+    c(Array.isArray(m.damaged), `$.meta.${id}.damaged`, "expected a list");
+    m.damaged.forEach((d, i) => {
+      c(isObj(d) && isIsoUtc(d.failure_utc), `$.meta.${id}.damaged[${i}].failure_utc`, "expected ISO UTC");
+      c(isStrOrNull(d.asset_id) && isStr(d.failure_source), `$.meta.${id}.damaged[${i}]`, "expected asset_id and failure_source");
+    });
+    c(Array.isArray(m.waypoints), `$.meta.${id}.waypoints`, "expected a list");
+  }
+  return raw as unknown as BenchmarkTracksFile;
+}
+
+/** validation_report.json: podsumowanie walidacji (ekran Limitations, epizody na uszkodzonych obiektach). */
+export function validateValidationReport(raw: unknown): ValidationReportFile {
+  const c: Check = checker("validation_report.json");
+  c(isObj(raw), "$", "expected an object");
+  c(isObj(raw.summary) && isStr(raw.summary.benchmarks) && isStr(raw.summary.false_alerts), "$.summary", "expected benchmarks and false_alerts text");
+  c(isObj(raw.frozen_config) && isNum(raw.frozen_config.alert), "$.frozen_config", "expected frozen config with thresholds");
+  c(Array.isArray(raw.benchmarks), "$.benchmarks", "expected a list");
+  raw.benchmarks.forEach((b, i) => {
+    c(isObj(b) && isStr(b.id) && typeof b.pass === "boolean", `$.benchmarks[${i}]`, "expected id and pass");
+    c(Array.isArray(b.damaged_assets), `$.benchmarks[${i}].damaged_assets`, "expected a list");
+    b.damaged_assets.forEach((d, j) => {
+      const path = `$.benchmarks[${i}].damaged_assets[${j}]`;
+      c(isObj(d) && isStr(d.asset) && isIsoUtc(d.failure_utc), path, "expected asset and failure_utc");
+      if (d.episode_score !== undefined) {
+        c(isNum(d.episode_score), `${path}.episode_score`, "expected a number");
+        c(isIsoUtc(d.episode_start_utc) && isIsoUtc(d.episode_end_utc), path, "episode_score needs episode_start_utc and episode_end_utc");
+      }
+    });
+  });
+  c(raw.concerns === undefined || (Array.isArray(raw.concerns) && raw.concerns.every(isStr)), "$.concerns", "expected a list of strings");
+  return raw as unknown as ValidationReportFile;
 }
 
 export interface OptionalResult<T> {

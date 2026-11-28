@@ -4,14 +4,28 @@
  * Wynik naukowy (Cable Risk Score) przychodzi gotowy z pipeline'u: tu niczego się nie przelicza.
  */
 import { decodeTrack } from "../track";
-import type { Asset, Incident, SarPass, Ship } from "../types";
-import { HIGH_SEA_STATE_HS_M, buildSarCatalog, buildTraps, type SarCatalog, type Trap } from "./context";
+import type { Asset, Incident, SarPass, ScoredEpisode, Ship, Vessel } from "../types";
+import { HIGH_SEA_STATE_HS_M, buildSarCatalog, buildTraps, windowFrom, type SarCatalog, type Trap, type Window } from "./context";
 import { loadSeabed, type Seabed } from "./seabed";
-import { parseOptional, validateSarCatalog, validateSeaState, validateTraps } from "./validate";
 import {
-  SCHEMA_VERSION, type AlertsDeckFile, type ManifestFile, type SarCatalogFile, type ScoringConfigFile, type SeaStateFile,
-  type TracksFile, type WireIncident, type WireVessel,
+  parseOptional, validateBenchmarkTracks, validateSarCatalog, validateSeaState, validateTraps, validateValidationReport,
+} from "./validate";
+import {
+  SCHEMA_VERSION, type AlertsDeckFile, type BenchmarkTracksFile, type ManifestFile, type SarCatalogFile, type ScoringConfigFile,
+  type SeaStateFile, type TracksFile, type ValidationReportFile, type WireBenchmarkCard, type WireBenchmarkMeta, type WireIncident,
+  type WireScoringDetail, type WireVessel,
 } from "./contract";
+
+/** Awaria obiektu w incydencie benchmarku, z czasem i źródłem (tracks/benchmarks.json → meta.*.damaged). */
+export interface Failure {
+  windowId: string;
+  /** Id z rejestru config/assets.json albo null (np. kabel spoza rejestru). */
+  assetId: string | null;
+  lineId: string | null;
+  t: number;
+  source: string;
+  note: string;
+}
 
 export interface Snapshot {
   /** Chwila snapshotu (ms). Wszystkie „teraz” w UI to ta chwila, nigdy zegar przeglądarki. */
@@ -20,8 +34,8 @@ export interface Snapshot {
   synthetic: boolean;
   config: ScoringConfigFile;
   manifest: ManifestFile | null;
-  ships: Ship[];
-  shipById: Record<string, Ship>;
+  ships: Vessel[];
+  shipById: Record<string, Vessel>;
   incidents: Incident[];
   sarPasses: SarPass[];
   /** Infrastruktura na dnie (cables.geojson + assets.json). */
@@ -40,6 +54,16 @@ export interface Snapshot {
   manifestSynthetic: boolean;
   /** Niespójności wykryte przy wczytaniu (pokazywane w nagłówku). */
   warnings: string[];
+  /** Statki benchmarków (trasy odtworzone z raportów). Są w shipById, ale nie w ships: nie trafiają do Triage Deck ani na mapę snapshotu. */
+  benchmarks: Vessel[];
+  /** Metadane tras odtworzonych (punkty zwrotne ze źródłami), klucz = window_id. */
+  benchmarkMeta: Record<string, WireBenchmarkMeta>;
+  /** Czasy awarii ze źródłem (benchmarki). */
+  failures: Failure[];
+  /** Okna z config/windows.json (przez sar_passes.json albo sea_state.json). */
+  windows: Window[];
+  /** validation_report.json albo null. */
+  validation: ValidationReportFile | null;
 }
 
 const ms = (iso: string) => {
@@ -94,10 +118,22 @@ function incidentFrom(w: WireIncident, shipId: string): Incident {
   };
 }
 
-function shipFrom(v: WireVessel, tracks: TracksFile["vessels"]): Ship {
+function episodesFrom(d: WireScoringDetail | undefined): ScoredEpisode[] {
+  return (d?.episodes ?? []).map((e) => ({
+    assetId: e.asset_id, start: ms(e.start_utc), end: ms(e.end_utc), distanceKm: e.distance_km, minDistM: e.min_dist_m,
+    score: e.score, source: "alerts_deck" as const,
+  }));
+}
+
+function shipFrom(v: WireVessel, tracks: TracksFile["vessels"]): Vessel {
   const rows = tracks[v.id];
   if (!rows?.length) throw new Error(`tracks/snapshot.json: no track for ${v.id}`);
   return {
+    evidenceTier: v.evidence_tier ?? null,
+    episodes: episodesFrom(v.scoring_detail),
+    featureValues: v.features ?? null,
+    density: v.scoring_detail?.density ?? null,
+    benchmark: null,
     id: v.id, name: v.name, mmsi: v.mmsi, imo: v.imo ?? "—", callsign: v.callsign, flag: v.flag, type: v.ship_type,
     length: v.length_m, beam: v.beam_m, draught: v.draught_m, destination: v.destination ?? "—",
     eta: v.eta_utc ? ms(v.eta_utc) : null, built: v.built, navStatus: v.nav_status,
@@ -113,9 +149,46 @@ function shipFrom(v: WireVessel, tracks: TracksFile["vessels"]): Ship {
   };
 }
 
+/**
+ * Karta benchmarku → Ship. Ślad z tracks/benchmarks.json (albo z incydentu, gdy pliku brak).
+ * Epizody na uszkodzonych obiektach, których nie ma w top-N karty, dokładamy z validation_report.json
+ * (ten sam zamrożony config, policzone w Pythonie; tu nic się nie przelicza).
+ */
+function benchmarkFrom(c: WireBenchmarkCard, bt: BenchmarkTracksFile | null, val: ValidationReportFile | null): Vessel | null {
+  const rows = bt?.vessels[c.window_id] ?? c.incidents[0]?.track;
+  if (!rows?.length) return null;
+  const meta = bt?.meta[c.window_id];
+  const episodes = episodesFrom(c.scoring_detail);
+  const vb = val?.benchmarks.find((b) => b.id === c.window_id);
+  for (const d of vb?.damaged_assets ?? []) {
+    if (d.episode_score == null || !d.episode_start_utc || !d.episode_end_utc) continue;
+    const start = ms(d.episode_start_utc);
+    if (episodes.some((e) => e.assetId === d.asset && Math.abs(e.start - start) < 60_000)) continue;
+    episodes.push({ assetId: d.asset, start, end: ms(d.episode_end_utc), distanceKm: null, minDistM: null, score: d.episode_score, source: "validation_report" });
+  }
+  episodes.sort((a, b) => b.score - a.score);
+  return {
+    id: c.id, name: c.name, mmsi: c.mmsi, imo: c.imo ?? "—", callsign: "—", flag: c.flag, type: c.ship_type,
+    length: c.length_m, beam: 0, draught: 0, destination: "—", eta: null, built: null, navStatus: "—",
+    risk: {
+      score: c.risk.score,
+      dims: { proximity: c.risk.dims.proximity, anchor: c.risk.dims.anchor_reach, behavior: c.risk.dims.behavior, trap: c.risk.dims.trap_distance },
+      category: c.risk.category, reasons: c.risk.reasons, features: c.risk.features,
+    },
+    evidence: c.evidence, blindSpots: [],
+    incidents: c.incidents.map((i) => incidentFrom(i, c.id)),
+    track: decodeTrack(rows),
+    evidenceTier: c.evidence_tier ?? null,
+    episodes,
+    featureValues: c.features ?? null,
+    density: c.scoring_detail?.density ?? "reconstructed",
+    benchmark: { windowId: c.window_id, reconstructed: c.reconstructed, sources: [...new Set([...(c.sources ?? []), ...(meta?.sources ?? [])])] },
+  };
+}
+
 export async function loadSnapshot(base = "/data", opts: LoadOptions = {}): Promise<Snapshot> {
   const strict = opts.strict ?? process.env.NODE_ENV !== "production";
-  const [deck, tracks, config, manifest, seabed, trapsRaw, sarRaw, seaRaw] = await Promise.all([
+  const [deck, tracks, config, manifest, seabed, trapsRaw, sarRaw, seaRaw, benchRaw, valRaw] = await Promise.all([
     getJson<AlertsDeckFile>(`${base}/alerts_deck.json`),
     getJson<TracksFile>(`${base}/tracks/snapshot.json`),
     getJson<ScoringConfigFile>(`${base}/scoring_config.json`),
@@ -124,10 +197,18 @@ export async function loadSnapshot(base = "/data", opts: LoadOptions = {}): Prom
     getOptionalRaw(`${base}/traps.geojson`),
     getOptionalRaw(`${base}/sar_passes.json`),
     getOptionalRaw(`${base}/sea_state.json`),
+    getOptionalRaw(`${base}/tracks/benchmarks.json`),
+    getOptionalRaw(`${base}/validation_report.json`),
   ]);
   const traps = parseOptional("traps.geojson", trapsRaw, validateTraps, { strict, missingHint: "run `python3 scripts/fetch_traps.py`" });
   const sar = parseOptional<SarCatalogFile>("sar_passes.json", sarRaw, validateSarCatalog, { strict, missingHint: "run `python3 scripts/sentinel1_search.py`" });
   const sea = parseOptional<SeaStateFile>("sea_state.json", seaRaw, validateSeaState, { strict, missingHint: "run `python3 scripts/fetch_sea_state.py`" });
+  const bench = parseOptional<BenchmarkTracksFile>("tracks/benchmarks.json", benchRaw, validateBenchmarkTracks, {
+    strict, missingHint: "run `python3 scripts/benchmarks/build_tracks.py`",
+  });
+  const val = parseOptional<ValidationReportFile>("validation_report.json", valRaw, validateValidationReport, {
+    strict, missingHint: "run `python3 scripts/validation/run_validation.py`",
+  });
   const trapsFile = traps.data;
   const sarFile = sar.data;
   const seaState = sea.data;
@@ -141,14 +222,20 @@ export async function loadSnapshot(base = "/data", opts: LoadOptions = {}): Prom
     warnings.push(`Scores were computed with config ${deck.scoring_config_version}, but scoring_config.json is version ${config.version}.`);
   if (!manifest) warnings.push("manifest.json missing: run `npm run data:manifest`.");
   else if (manifest.snapshot_utc !== deck.snapshot_utc) warnings.push("manifest.json is out of date relative to alerts_deck.json.");
-  for (const r of [traps, sar, sea]) if (r.warning) warnings.push(r.warning);
+  for (const r of [traps, sar, sea, bench, val]) if (r.warning) warnings.push(r.warning);
   if (seaState && seaState.assumptions.hs_sar_small_boat_m !== HIGH_SEA_STATE_HS_M)
     warnings.push(`HIGH_SEA_STATE_HS_M = ${HIGH_SEA_STATE_HS_M} m differs from sea_state.json assumptions.hs_sar_small_boat_m = ${seaState.assumptions.hs_sar_small_boat_m} m.`);
 
   const ships = deck.vessels.map((v) => shipFrom(v, tracks.vessels));
   const unknown = [...new Set(ships.flatMap((s) => s.incidents.flatMap((i) => i.assetIds)))].filter((id) => !seabed.assetById[id]);
   if (unknown.length) warnings.push(`Incidents reference assets missing from assets.json: ${unknown.join(", ")}.`);
-  const shipById = Object.fromEntries(ships.map((s) => [s.id, s]));
+  const benchmarks = (deck.benchmark_cards ?? []).map((c) => benchmarkFrom(c, bench.data, val.data)).filter((b): b is Vessel => !!b);
+  const shipById = Object.fromEntries([...ships, ...benchmarks].map((s) => [s.id, s]));
+  const benchmarkMeta = bench.data?.meta ?? {};
+  const failures: Failure[] = Object.entries(benchmarkMeta).flatMap(([windowId, m]) =>
+    m.damaged.map((d) => ({ windowId, assetId: d.asset_id, lineId: d.line_id, t: ms(d.failure_utc), source: d.failure_source, note: d.note })),
+  );
+  const sarFileWindows = sarFile ? buildSarCatalog(sarFile) : null;
   const sarPasses: SarPass[] = deck.sar_passes.map((p) => ({
     id: p.id, t: ms(p.t_utc), sat: p.satellite, synthetic: p.synthetic ?? deck.synthetic,
     poly: p.footprint.map(([lon, lat]) => [lat, lon] as [number, number]),
@@ -159,10 +246,36 @@ export async function loadSnapshot(base = "/data", opts: LoadOptions = {}): Prom
     t: ms(deck.snapshot_utc), windowStart: ms(deck.window_start_utc), synthetic: deck.synthetic,
     config, manifest, ships, shipById, incidents: ships.flatMap((s) => s.incidents), sarPasses,
     seabed, assets: seabed.assets, assetById: seabed.assetById,
-    traps: trapsFile ? buildTraps(trapsFile) : [], sarCatalog: sarFile ? buildSarCatalog(sarFile) : null, seaState,
+    traps: trapsFile ? buildTraps(trapsFile) : [], sarCatalog: sarFileWindows, seaState,
     manifestT: manifest?.snapshot_utc ? ms(manifest.snapshot_utc) : null,
     manifestSynthetic: manifest?.synthetic === true,
     warnings,
+    benchmarks, benchmarkMeta, failures,
+    windows: sarFileWindows?.windows ?? seaState?.windows.map(windowFrom) ?? [],
+    validation: val.data,
+  };
+}
+
+/** Dane ekranu /limitations: bez śladów i kart (kilka małych plików zamiast całego snapshotu). */
+export interface LimitationsData {
+  manifest: ManifestFile | null;
+  config: ScoringConfigFile;
+  validation: ValidationReportFile | null;
+  benchmarkMeta: Record<string, WireBenchmarkMeta>;
+}
+
+export async function loadLimitations(base = "/data"): Promise<LimitationsData> {
+  const [manifest, config, valRaw, benchRaw] = await Promise.all([
+    getJson<ManifestFile>(`${base}/manifest.json`, true),
+    getJson<ScoringConfigFile>(`${base}/scoring_config.json`),
+    getOptionalRaw(`${base}/validation_report.json`),
+    getOptionalRaw(`${base}/tracks/benchmarks.json`),
+  ]);
+  const opts = { strict: false, missingHint: "" };
+  return {
+    manifest, config,
+    validation: parseOptional("validation_report.json", valRaw, validateValidationReport, opts).data,
+    benchmarkMeta: parseOptional("tracks/benchmarks.json", benchRaw, validateBenchmarkTracks, opts).data?.meta ?? {},
   };
 }
 
