@@ -1,11 +1,11 @@
 {
  "schema_version": 1,
- "generated_utc": "2026-11-28T15:18:11Z",
+ "generated_utc": "2026-11-28T15:19:58Z",
  "snapshot_utc": "2026-11-28T14:59:59Z",
  "synthetic": false,
  "git": {
-  "commit": "a934670e03f02616d450e12b78ba8e0a8b144531",
-  "dirty": true,
+  "commit": "13c1ab7a433047ff89ce11b94a6b7a0f1cd70180",
+  "dirty": false,
   "branch": "snapshot-kontrakt-offline"
  },
  "scoring_config": {
