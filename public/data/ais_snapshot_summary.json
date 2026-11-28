@@ -1,0 +1,54 @@
+{
+ "schema_version": 1,
+ "generated_utc": "2026-11-28T15:09:44Z",
+ "source": "aisstream.io via scripts/ais/record_ais.py",
+ "files": [
+  "2026-11-28/ais_20261128T11.jsonl.gz",
+  "2026-11-28/ais_20261128T12.jsonl.gz",
+  "2026-11-28/ais_20261128T13.jsonl.gz",
+  "2026-11-28/ais_20261128T14.jsonl.gz"
+ ],
+ "recorded_start_utc": "2026-11-28T11:53:06Z",
+ "recorded_end_utc": "2026-11-28T14:59:59Z",
+ "hours_covered": 3.115,
+ "gap_threshold_s": 10,
+ "gaps": [
+  {
+   "start_utc": "2026-11-28T12:49:29Z",
+   "end_utc": "2026-11-28T12:49:44Z",
+   "duration_s": 15.8,
+   "kind": "reconnect"
+  }
+ ],
+ "gap_total_s": 15.8,
+ "messages_total": 158127,
+ "messages_by_type": {
+  "PositionReport": 73751,
+  "ShipStaticData": 53737,
+  "StaticDataReport": 18900,
+  "StandardClassBPositionReport": 11710,
+  "ExtendedClassBPositionReport": 27,
+  "SubscriptionConfirmation": 2
+ },
+ "lines_unparsable": 0,
+ "message_types_kept": [
+  "PositionReport",
+  "ShipStaticData"
+ ],
+ "unique_mmsi_position": 3039,
+ "unique_mmsi_static": 2546,
+ "dropped": {
+  "invalid_mmsi": 49,
+  "too_few_reports": 452
+ },
+ "coverage_bbox_lon_lat": [
+  9.0041,
+  53.0439,
+  30.283,
+  65.7999
+ ],
+ "vessels_kept": 2587,
+ "track_points_ui": 62657,
+ "status": "ok",
+ "snapshot_utc": "2026-11-28T14:59:59Z"
+}

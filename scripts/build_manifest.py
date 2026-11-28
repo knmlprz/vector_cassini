@@ -8,6 +8,7 @@ Scala w jeden plik to, co aplikacja pokazuje jako pochodzenie danych:
   - scoring_config.json: wersja, SHA-256, flaga frozen, commit, w którym plik źródłowy
     (config/scoring_config.json) ostatnio zmieniono, i czy od tego commitu był zmieniany
     (pre-rejestracja progów, zarys sekcja 3 i 6); ostrzeżenie, gdy kopia w public/data/ się różni,
+  - snapshot_time, config_commit i zakres nagrania AIS (ais_snapshot_summary.json) albo notatka ais_recording_insufficient,
   - lista plików danych z rozmiarem i SHA-256 (odtwarzalność),
   - źródła i licencje z manifestów cząstkowych (manifest_*.json, sar_passes.json, sea_state.json).
 
@@ -129,6 +130,17 @@ def main() -> int:
         "files": files,
         "sources": sources(),
     }
+    # PROMPT_04: czas snapshotu, commit zamrożonego configu i zakres nagrania AIS (albo notatka o mocku)
+    manifest["snapshot_time"] = deck.get("snapshot_utc")
+    manifest["config_commit"] = manifest["scoring_config"]["committed_in"]
+    ais = load_json(DATA / "ais_snapshot_summary.json") if (DATA / "ais_snapshot_summary.json").exists() else None
+    notes = []
+    if ais:
+        manifest["ais_recording"] = {k: ais.get(k) for k in (
+            "status", "recorded_start_utc", "recorded_end_utc", "hours_covered", "gaps", "messages_total", "unique_mmsi_position", "vessels_kept")}
+        if ais.get("status") != "ok":
+            notes.append("ais_recording_insufficient")
+    manifest["notes"] = notes
     if deck.get("scoring_config_version") != manifest["scoring_config"]["version"]:
         print(
             f"[manifest] UWAGA: alerts_deck.json policzono z configu {deck.get('scoring_config_version')!r}, "

@@ -135,9 +135,11 @@ def from_track_rows(rows: list[list[float]], columns: list[str]) -> list[dict[st
     Wiersze z tracks/*.json (TrackRow z lib/data/contract.ts) -> rekordy AIS.
     Bierzemy tylko to, co AIS rzeczywiście nadał: wiersze z ais_on = 0 (cisza) pomijamy,
     a pozycję raportowaną (ais_lat/ais_lon, gdy różni się od rzeczywistej) stawiamy przed rzeczywistą.
-    Kursu dziobu ten format nie ma, więc heading = brak.
+    Kurs dziobu tylko z opcjonalnej kolumny heading_deg (plik silnika z nagrań AIS,
+    data/derived/ais_tracks_full.json); format UI (TrackRow) jej nie ma, wtedy heading = brak.
     """
     idx = {c.rstrip("?"): i for i, c in enumerate(columns)}
+    i_hdg = idx.get("heading_deg")
     out = []
     for r in rows:
         if r[idx["ais_on"]] == 0:
@@ -145,5 +147,6 @@ def from_track_rows(rows: list[list[float]], columns: list[str]) -> list[dict[st
         has_ais_pos = len(r) > idx.get("ais_lon", 1 << 30)
         lat = r[idx["ais_lat"]] if has_ais_pos else r[idx["lat"]]
         lon = r[idx["ais_lon"]] if has_ais_pos else r[idx["lon"]]
-        out.append({"t": r[idx["t_unix_s"]], "lat": lat, "lon": lon, "sog": r[idx["sog_kn"]], "cog": r[idx["cog_deg"]], "heading": None})
+        hdg = r[i_hdg] if i_hdg is not None and len(r) > i_hdg else None
+        out.append({"t": r[idx["t_unix_s"]], "lat": lat, "lon": lon, "sog": r[idx["sog_kn"]], "cog": r[idx["cog_deg"]], "heading": hdg})
     return out

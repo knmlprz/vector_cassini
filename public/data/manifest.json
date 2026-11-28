@@ -1,10 +1,10 @@
 {
  "schema_version": 1,
- "generated_utc": "2026-11-28T14:45:14Z",
- "snapshot_utc": "2026-11-28T12:00:00Z",
- "synthetic": true,
+ "generated_utc": "2026-11-28T15:13:37Z",
+ "snapshot_utc": "2026-11-28T14:59:59Z",
+ "synthetic": false,
  "git": {
-  "commit": "27a15732dcfc6a6c5db38245886d60d57ddb33ce",
+  "commit": "81cbb44b212a6182201016b0dcb50fca6df3fc42",
   "dirty": true,
   "branch": "snapshot-kontrakt-offline"
  },
@@ -17,9 +17,14 @@
  },
  "files": [
   {
+   "path": "ais_snapshot_summary.json",
+   "bytes": 1259,
+   "sha256": "07e5133eab28d231892caa7810f1bd3e8cfa8a46b00264ad9cec0548229343f4"
+  },
+  {
    "path": "alerts_deck.json",
-   "bytes": 461384,
-   "sha256": "380b3f6f2041a16559501cdf92f9f8e3ffca3fca40db7db8a8b14035fb825253"
+   "bytes": 9356114,
+   "sha256": "d70e16796fc09c73a2221276c87c8607256febe916f07f5b35c19a44d3eb4878"
   },
   {
    "path": "assets.json",
@@ -52,6 +57,16 @@
    "sha256": "e9a1d10ff38c06fab976779fd9b7a4c33cf61d7ceaee7a28164716edf094b13e"
   },
   {
+   "path": "scan_grid.bin",
+   "bytes": 343200,
+   "sha256": "1015d0863e441884afe3c543470578595f29b962f82a66d81d165545402b4508"
+  },
+  {
+   "path": "scan_grid.meta.json",
+   "bytes": 1530,
+   "sha256": "a6c1eec90eba19fa46f06390cf9e87e80a60c9b5e7c28754158229a19739d926"
+  },
+  {
    "path": "scoring_config.json",
    "bytes": 13807,
    "sha256": "0b28585bf73bae18074152d5655efc3c61994a88d98fa80bd9593ace4ba862d9"
@@ -73,13 +88,18 @@
   },
   {
    "path": "tracks/snapshot.json",
-   "bytes": 1235698,
-   "sha256": "75e68d8a490a50d703e6899a1d604c56372bdc5d5de375c7d7271a4079086ff3"
+   "bytes": 2580720,
+   "sha256": "c481d767ddaff1c74ffe70822ad1a39656efc1563bebf1f92359d4535aea9176"
   },
   {
    "path": "traps.geojson",
    "bytes": 2902210,
    "sha256": "0c30a8fa4db9daacce4585e06d3d5f746c5a1e581c35e613fc3dd28a7276818e"
+  },
+  {
+   "path": "validation_report.json",
+   "bytes": 11253,
+   "sha256": "7948d72cfc055a701342ed3b27da400e354d85a39f8950c54f2e1e93554086b9"
   }
  ],
  "sources": {
@@ -397,5 +417,25 @@
    "license": "Copernicus Marine Service: free, cite 'E.U. Copernicus Marine Service Information'",
    "note": "Dane modelowe dla obszaru, nie pomiar przy statku."
   }
- }
+ },
+ "snapshot_time": "2026-11-28T14:59:59Z",
+ "config_commit": "27a15732dcfc6a6c5db38245886d60d57ddb33ce",
+ "ais_recording": {
+  "status": "ok",
+  "recorded_start_utc": "2026-11-28T11:53:06Z",
+  "recorded_end_utc": "2026-11-28T14:59:59Z",
+  "hours_covered": 3.115,
+  "gaps": [
+   {
+    "start_utc": "2026-11-28T12:49:29Z",
+    "end_utc": "2026-11-28T12:49:44Z",
+    "duration_s": 15.8,
+    "kind": "reconnect"
+   }
+  ],
+  "messages_total": 158127,
+  "unique_mmsi_position": 3039,
+  "vessels_kept": 2587
+ },
+ "notes": []
 }

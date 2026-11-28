@@ -1,0 +1,424 @@
+{
+ "schema_version": 1,
+ "generated_utc": "2026-11-28T15:13:37Z",
+ "generator": "scripts/validation/run_validation.py",
+ "frozen_config": {
+  "version": "1.0.0",
+  "commit": "27a15732dcfc6a6c5db38245886d60d57ddb33ce",
+  "alert": 0.4,
+  "high": 0.7
+ },
+ "summary": {
+  "benchmarks": "Scores consistent with 2 of 3 documented incidents (max-episode score ≥ alert threshold 0.4; reconstructed tracks).",
+  "false_alerts": "331 alerts per 3219 vessel-episodes in 3.115 hours of normal traffic."
+ },
+ "snapshot": {
+  "source": "recorded AIS (aisstream.io)",
+  "synthetic": false,
+  "snapshot_utc": "2026-11-28T14:59:59Z",
+  "hours": 3.115,
+  "recorded_start_utc": "2026-11-28T11:53:06Z",
+  "recorded_end_utc": "2026-11-28T14:59:59Z",
+  "gaps": [
+   {
+    "start_utc": "2026-11-28T12:49:29Z",
+    "end_utc": "2026-11-28T12:49:44Z",
+    "duration_s": 15.8,
+    "kind": "reconnect"
+   }
+  ],
+  "vessels": 2587,
+  "episodes": 3219,
+  "density": {
+   "sparse": 2586,
+   "dense": 1
+  },
+  "note": null
+ },
+ "benchmarks": [
+  {
+   "id": "eagle_s",
+   "name": "Eagle S",
+   "ship_type": "tanker",
+   "length_m": 229,
+   "reconstructed": true,
+   "n_points": 723,
+   "n_episodes": 15,
+   "max_episode": {
+    "asset": "nordstream",
+    "score": 0.9018,
+    "dimensions": {
+     "proximity": 1.0,
+     "anchor_reach": 1.0,
+     "behavior": 0.6613,
+     "trap_distance": 1.0
+    },
+    "start_utc": "2024-12-25T16:10:00Z",
+    "end_utc": "2024-12-25T18:55:00Z",
+    "closest_approach_utc": "2024-12-25T17:30:00Z",
+    "min_dist_m": 14.4,
+    "distance_km": 10.3,
+    "asset_is_damaged": false,
+    "offset_closest_vs_failure_min": null,
+    "features": {
+     "speed_drop": {
+      "value": 0.8186,
+      "null_reason": null
+     },
+     "heading_divergence": {
+      "value": null,
+      "null_reason": "reconstructed_track"
+     },
+     "slow_distance": {
+      "value": 5.8452,
+      "null_reason": null
+     },
+     "speed_jitter": {
+      "value": null,
+      "null_reason": "reconstructed_track"
+     }
+    },
+    "baseline": {
+     "kn": 7.22,
+     "source": "own",
+     "n": 50
+    },
+    "depth_median_m": 62.0,
+    "anchor_reach_m": 150.0
+   },
+   "features_computed": [
+    "speed_drop",
+    "slow_distance"
+   ],
+   "features_null": {
+    "heading_divergence": "reconstructed_track",
+    "speed_jitter": "reconstructed_track"
+   },
+   "damaged_assets": [
+    {
+     "asset": "estlink2",
+     "failure_utc": "2024-12-25T10:26:00Z",
+     "episode_score": 0.3162,
+     "closest_approach_utc": "2024-12-25T10:26:00Z",
+     "offset_closest_vs_failure_min": 0.0,
+     "episode_start_utc": "2024-12-25T10:26:00Z",
+     "episode_end_utc": "2024-12-25T10:36:00Z",
+     "failure_within_episode": true
+    },
+    {
+     "asset": "clion1",
+     "failure_utc": "2024-12-25T16:44:00Z",
+     "episode_score": 0.7941,
+     "closest_approach_utc": "2024-12-25T16:30:00Z",
+     "offset_closest_vs_failure_min": -14.0,
+     "episode_start_utc": "2024-12-25T15:58:00Z",
+     "episode_end_utc": "2024-12-25T17:33:00Z",
+     "failure_within_episode": true
+    }
+   ],
+   "pass": true
+  },
+  {
+   "id": "yi_peng_3",
+   "name": "Yi Peng 3",
+   "ship_type": "cargo",
+   "length_m": 225,
+   "reconstructed": true,
+   "n_points": 432,
+   "n_episodes": 2,
+   "max_episode": {
+    "asset": "bcs",
+    "score": 0.3162,
+    "dimensions": {
+     "proximity": 1.0,
+     "anchor_reach": 1.0,
+     "behavior": 0.0,
+     "trap_distance": 1.0
+    },
+    "start_utc": "2024-11-17T08:00:00Z",
+    "end_utc": "2024-11-17T08:07:00Z",
+    "closest_approach_utc": "2024-11-17T08:00:00Z",
+    "min_dist_m": 236.8,
+    "distance_km": 1.73,
+    "asset_is_damaged": true,
+    "offset_closest_vs_failure_min": 0.0,
+    "features": {
+     "speed_drop": {
+      "value": 0.0,
+      "null_reason": null
+     },
+     "heading_divergence": {
+      "value": null,
+      "null_reason": "reconstructed_track"
+     },
+     "slow_distance": {
+      "value": 0.0,
+      "null_reason": null
+     },
+     "speed_jitter": {
+      "value": null,
+      "null_reason": "reconstructed_track"
+     }
+    },
+    "baseline": {
+     "kn": 8.01,
+     "source": "own_after",
+     "n": 171
+    },
+    "depth_median_m": 125.3,
+    "anchor_reach_m": 150.0
+   },
+   "features_computed": [
+    "speed_drop",
+    "slow_distance"
+   ],
+   "features_null": {
+    "heading_divergence": "reconstructed_track",
+    "speed_jitter": "reconstructed_track"
+   },
+   "damaged_assets": [
+    {
+     "asset": "bcs",
+     "failure_utc": "2024-11-17T08:00:00Z",
+     "episode_score": 0.3162,
+     "closest_approach_utc": "2024-11-17T08:00:00Z",
+     "offset_closest_vs_failure_min": 0.0,
+     "episode_start_utc": "2024-11-17T08:00:00Z",
+     "episode_end_utc": "2024-11-17T08:07:00Z",
+     "failure_within_episode": true
+    },
+    {
+     "asset": "clion1",
+     "failure_utc": "2024-11-18T02:04:00Z",
+     "episode": null,
+     "note": "no episode inside the buffer of this asset (track never within the buffer)"
+    }
+   ],
+   "pass": false
+  },
+  {
+   "id": "newnew_polar_bear",
+   "name": "NewNew Polar Bear",
+   "ship_type": "cargo",
+   "length_m": 169,
+   "reconstructed": true,
+   "n_points": 421,
+   "n_episodes": 7,
+   "max_episode": {
+    "asset": "balticconnector",
+    "score": 0.8409,
+    "dimensions": {
+     "proximity": 1.0,
+     "anchor_reach": 1.0,
+     "behavior": 0.5,
+     "trap_distance": 1.0
+    },
+    "start_utc": "2023-10-07T22:15:00Z",
+    "end_utc": "2023-10-07T22:20:00Z",
+    "closest_approach_utc": "2023-10-07T22:20:00Z",
+    "min_dist_m": 2.2,
+    "distance_km": 1.76,
+    "asset_is_damaged": true,
+    "offset_closest_vs_failure_min": 0.0,
+    "features": {
+     "speed_drop": {
+      "value": null,
+      "null_reason": "no_baseline"
+     },
+     "heading_divergence": {
+      "value": null,
+      "null_reason": "reconstructed_track"
+     },
+     "slow_distance": {
+      "value": null,
+      "null_reason": "no_baseline"
+     },
+     "speed_jitter": {
+      "value": null,
+      "null_reason": "reconstructed_track"
+     }
+    },
+    "baseline": {
+     "kn": null,
+     "source": null,
+     "n": 0
+    },
+    "depth_median_m": 59.4,
+    "anchor_reach_m": 100.0
+   },
+   "features_computed": [],
+   "features_null": {
+    "speed_drop": "no_baseline",
+    "heading_divergence": "reconstructed_track",
+    "slow_distance": "no_baseline",
+    "speed_jitter": "reconstructed_track"
+   },
+   "damaged_assets": [
+    {
+     "asset": "balticconnector",
+     "failure_utc": "2023-10-07T22:20:00Z",
+     "episode_score": 0.8409,
+     "closest_approach_utc": "2023-10-07T22:20:00Z",
+     "offset_closest_vs_failure_min": 0.0,
+     "episode_start_utc": "2023-10-07T22:15:00Z",
+     "episode_end_utc": "2023-10-07T22:20:00Z",
+     "failure_within_episode": true
+    },
+    {
+     "asset": "tg-sweden-estonia-ee-s-1-0",
+     "failure_utc": "2023-10-07T15:20:00Z",
+     "episode_score": 0.2659,
+     "closest_approach_utc": "2023-10-07T15:21:00Z",
+     "offset_closest_vs_failure_min": 1.0,
+     "episode_start_utc": "2023-10-07T15:20:00Z",
+     "episode_end_utc": "2023-10-07T15:30:00Z",
+     "failure_within_episode": true
+    }
+   ],
+   "pass": true
+  }
+ ],
+ "traps": {
+  "anchorage": {
+   "n": 92,
+   "min": 0.0,
+   "median": 0.0,
+   "p90": 0.2236,
+   "max": 0.8409,
+   "n_above_alert": 1,
+   "share_above_alert": 0.0109,
+   "n_zero": 64
+  },
+  "tss_fairway": {
+   "n": 582,
+   "min": 0.0,
+   "median": 0.2103,
+   "p90": 0.328,
+   "max": 0.8409,
+   "n_above_alert": 56,
+   "share_above_alert": 0.0962,
+   "n_zero": 200
+  },
+  "wind_farm": {
+   "n": 2,
+   "min": 0.0,
+   "median": 0.0353,
+   "p90": 0.0636,
+   "max": 0.0707,
+   "n_above_alert": 0,
+   "share_above_alert": 0.0,
+   "n_zero": 1
+  },
+  "port_approach": {
+   "n": 1401,
+   "min": 0.0,
+   "median": 0.0,
+   "p90": 0.1756,
+   "max": 0.8409,
+   "n_above_alert": 16,
+   "share_above_alert": 0.0114,
+   "n_zero": 1219
+  },
+  "platform": {
+   "n": 0
+  }
+ },
+ "fishing": {
+  "n": 128,
+  "with_episode": 25,
+  "accidental_risk": 25,
+  "share_accidental_risk_of_with_episode": 1.0
+ },
+ "false_alert_rate": {
+  "n_alert_episodes": 331,
+  "n_episodes": 3219,
+  "share": 0.1028,
+  "vessels_with_alert": 121,
+  "hours": 3.115,
+  "episode_scores": {
+   "n": 3219,
+   "min": 0.0,
+   "median": 0.0,
+   "p90": 0.4284,
+   "max": 0.8409,
+   "n_above_alert": 331,
+   "share_above_alert": 0.1028,
+   "n_zero": 2186
+  }
+ },
+ "sensitivity": {
+  "runs": 200,
+  "seed": 20261128,
+  "weight_frac": 0.25,
+  "threshold_frac": 0.15,
+  "weight_paths": [
+   "weights.proximity",
+   "weights.anchor_reach",
+   "weights.behavior",
+   "weights.trap_distance",
+   "behavior.feature_weights.speed_drop",
+   "behavior.feature_weights.heading_divergence",
+   "behavior.feature_weights.slow_distance",
+   "behavior.feature_weights.speed_jitter"
+  ],
+  "threshold_paths": [
+   "thresholds.alert",
+   "thresholds.high",
+   "proximity.full_m",
+   "proximity.zero_m",
+   "speed_drop.band.lo_zero",
+   "speed_drop.band.lo_full",
+   "speed_drop.band.hi_full",
+   "speed_drop.band.hi_zero",
+   "heading_divergence.lo_deg",
+   "heading_divergence.hi_deg",
+   "slow_distance.lo_km",
+   "slow_distance.hi_km",
+   "speed_jitter.lo_kn",
+   "speed_jitter.hi_kn",
+   "category.behavior_anomaly_min",
+   "anchor_reach.margin_fraction",
+   "traps.distance_scale_km"
+  ],
+  "benchmark_above_threshold_share": {
+   "eagle_s": 1.0,
+   "newnew_polar_bear": 1.0,
+   "yi_peng_3": 0.07
+  },
+  "false_alert_rate": {
+   "min": 0.0873,
+   "p5": 0.0929,
+   "median": 0.101,
+   "p95": 0.1256,
+   "max": 0.1765
+  },
+  "alert_threshold_range": [
+   0.34,
+   0.4595
+  ]
+ },
+ "diagnostics": {
+  "behavior_all_null_value": 0.5,
+  "episodes_behavior_all_null": 1920,
+  "episodes_behavior_all_null_above_alert": 284,
+  "feature_status_counts": {
+   "heading_divergence:sparse_ais": 3219,
+   "slow_distance:computed": 295,
+   "slow_distance:depth_missing": 1004,
+   "slow_distance:no_baseline": 1920,
+   "speed_drop:computed": 1299,
+   "speed_drop:no_baseline": 1920,
+   "speed_jitter:sparse_ais": 3217,
+   "speed_jitter:too_few_valid_points": 2
+  }
+ },
+ "concerns": [
+  "behavior.all_null_value = 0.5: an episode with no computable behaviour feature still scores (1·1·0.5·1)^(1/4) = 0.841 over a cable within anchor reach, above both alert (0.4) and high (0.7). 284 of 331 alert episodes are of this kind.",
+  "EMODnet DTM covers only 3 corridors (data/derived/dtm_*.tif); elsewhere anchor_reach takes unknown_depth_value = 0.5.",
+  "Most recorded tracks are sparse (density {'sparse': 2586, 'dense': 1}): aisstream.io relays a subset of reports, so speed_jitter and heading_divergence are mostly null with reason sparse_ais.",
+  "Only Class A PositionReport is used (as specified); Class B reports (small craft, part of fishing fleet) are excluded.",
+  "Time offsets of ~0 min (eagle_s/estlink2, yi_peng_3/bcs, newnew_polar_bear/balticconnector) are by construction: the reconstructed tracks place a waypoint at the reported failure time and position, so the offset is not independent evidence.",
+  "newnew_polar_bear passes only through the neutral behaviour value (no feature computable: no speed baseline on the reconstructed track), i.e. on proximity and anchor reach alone.",
+  "Benchmark tracks are reconstructed from public reporting with an uncertainty of up to tens of km, so proximity and timing are approximate."
+ ]
+}

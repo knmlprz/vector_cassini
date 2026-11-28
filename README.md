@@ -24,6 +24,10 @@ Dane w `public/data/` generują skrypty (uruchamiane z siecią, wynik jest commi
 | `python3 scripts/fetch_sea_state.py` | stan morza z Copernicus Marine |
 | `npm run data:mock` | dane przykładowe statków (fikcyjne) + `manifest.json` |
 | `python3 scripts/scoring/run_scoring.py` | Cable Risk Score z `config/scoring_config.json` dla śladów; potem `npm run data:manifest` (opis: [docs/SCORING.md](docs/SCORING.md)) |
+| `python3 scripts/ais/build_snapshot.py` | prawdziwy snapshot z nagrań AIS (`data/ais/raw/`): `tracks/snapshot.json`, karty statków, `ais_snapshot_summary.json`; potem `run_scoring.py --tracks data/derived/ais_tracks_full.json` |
+| `python3 scripts/validation/benchmark_cards.py` | karty benchmarków (`benchmark_cards` w `alerts_deck.json`), po `run_scoring.py` |
+| `python3 scripts/validation/run_validation.py` | walidacja zamrożonego wyniku: benchmarki, strefy normalnego ruchu, fałszywe alarmy, Monte Carlo ([docs/VALIDATION_REPORT.md](docs/VALIDATION_REPORT.md)) |
+| `python3 scripts/grid/build_grid.py` | siatka ryzyka `scan_grid.bin` + `scan_grid.meta.json` (układ binarny w pliku meta) |
 | `npm run data:basemap` | podkład offline: kontur lądu, miejscowości, kafle batymetrii |
 
 ## Źródła
@@ -64,6 +68,7 @@ Statki i incydenty w `alerts_deck.json` są obecnie **fikcyjne** (`scripts/mock/
 - Testy: [Vitest](https://vitest.dev/) (MIT), tylko w devDependencies
 - Python: [GeoPandas](https://geopandas.org/), [Shapely](https://shapely.readthedocs.io/), [rasterio](https://rasterio.readthedocs.io/), [requests](https://requests.readthedocs.io/), [copernicusmarine](https://pypi.org/project/copernicusmarine/), [NumPy](https://numpy.org/) (BSD) i [pyproj](https://pyproj4.github.io/pyproj/) (MIT) w silniku wyniku `scripts/scoring/`
 - Kody AIS (typ statku, wartości „niedostępne”) wg [ITU-R M.1371](https://www.itu.int/rec/R-REC-M.1371); użyte w `config/scoring_config.json`
+- Bandera z MMSI wg tabeli MID z [ITU MARS](https://www.itu.int/en/ITU-R/terrestrial/fmd/Pages/mid.aspx) (dane referencyjne ITU), w `scripts/ais/build_snapshot.py`
 - Fonty [IBM Plex Sans](https://github.com/IBM/plex) i [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono), [SIL Open Font License 1.1](https://openfontlicense.org/), pliki w `public/fonts/`
 
 ### Literatura i kontekst
