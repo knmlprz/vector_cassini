@@ -1,7 +1,7 @@
 # V.E.C.T.O.R. Maritime: instrukcje dla agentów
 
 Triage statków nad kablami i rurociągami na dnie Bałtyku (CASSINI Hackathon, Warszawa 2026, wyzwanie #3).
-Zanim zaczniesz: [README.md](README.md) (uruchomienie, źródła), [docs/STAN_PROJEKTU.md](docs/STAN_PROJEKTU.md) (co jest zrobione, co dalej), [docs/VECTOR_MARITIME_zarys.md](docs/VECTOR_MARITIME_zarys.md) (pełny zarys, architektura, kontrakt danych).
+Zanim zaczniesz: [README.md](README.md) (uruchomienie, źródła), [docs/VECTOR_MARITIME_zarys.md](docs/VECTOR_MARITIME_zarys.md) (pełny zarys, architektura, kontrakt danych), [docs/SCORING.md](docs/SCORING.md) (silnik wyniku), [docs/VALIDATION_REPORT.md](docs/VALIDATION_REPORT.md) (ostatnia walidacja).
 
 <!-- BEGIN:nextjs-agent-rules -->
 
