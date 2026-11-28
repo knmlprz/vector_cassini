@@ -11,7 +11,8 @@
     "data:mock": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/mock/run.mjs scripts/mock/build_mock.ts",
     "postdata:mock": "npm run data:manifest",
     "data:manifest": "python3 scripts/build_manifest.py",
-    "data:basemap": "python3 scripts/fetch_basemap.py --tiles"
+    "data:basemap": "python3 scripts/fetch_basemap.py --tiles",
+    "test": "vitest run"
   },
   "dependencies": {
     "leaflet": "^1.9.4",
@@ -26,6 +27,7 @@
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "tailwindcss": "^4.3.5",
-    "typescript": "^7.0.2"
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
   }
 }

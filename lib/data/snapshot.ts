@@ -5,11 +5,12 @@
  */
 import { decodeTrack } from "../track";
 import type { Asset, Incident, SarPass, Ship } from "../types";
-import { buildSarCatalog, buildTraps, type SarCatalog, type Trap } from "./context";
+import { HIGH_SEA_STATE_HS_M, buildSarCatalog, buildTraps, type SarCatalog, type Trap } from "./context";
 import { loadSeabed, type Seabed } from "./seabed";
+import { parseOptional, validateSarCatalog, validateSeaState, validateTraps } from "./validate";
 import {
   SCHEMA_VERSION, type AlertsDeckFile, type ManifestFile, type SarCatalogFile, type ScoringConfigFile, type SeaStateFile,
-  type TracksFile, type TrapsFile, type WireIncident, type WireVessel,
+  type TracksFile, type WireIncident, type WireVessel,
 } from "./contract";
 
 export interface Snapshot {
@@ -33,6 +34,10 @@ export interface Snapshot {
   sarCatalog: SarCatalog | null;
   /** Stan morza z Copernicus Marine (sea_state.json). */
   seaState: SeaStateFile | null;
+  /** Chwila snapshotu z manifest.json (ms) albo null, gdy manifestu brak. Nagłówek pokazuje właśnie ją. */
+  manifestT: number | null;
+  /** manifest.synthetic === true → odznaka SYNTHETIC VESSELS. */
+  manifestSynthetic: boolean;
   /** Niespójności wykryte przy wczytaniu (pokazywane w nagłówku). */
   warnings: string[];
 }
@@ -52,6 +57,30 @@ async function getJson<T>(path: string, optional = false): Promise<T | null> {
     throw new Error(`${path}: HTTP ${r.status}`);
   }
   return (await r.json()) as T;
+}
+
+/** Plik opcjonalny: undefined = brak pliku (HTTP ≠ 2xx), null = nie da się sparsować JSON-a (walidacja go odrzuci). */
+async function getOptionalRaw(path: string): Promise<unknown> {
+  const r = await fetch(path);
+  if (!r.ok) return undefined;
+  try {
+    return await r.json();
+  } catch {
+    return null;
+  }
+}
+
+/** Każde ostrzeżenie trafia do konsoli tylko raz (StrictMode w dev wczytuje snapshot dwa razy). */
+const logged = new Set<string>();
+function logOnce(w: string) {
+  if (logged.has(w)) return;
+  logged.add(w);
+  console.warn("[snapshot]", w);
+}
+
+export interface LoadOptions {
+  /** true (dev, testy) = zły kształt pliku kontekstu rzuca wyjątek; false (prod) = warstwa ukryta i ostrzeżenie. */
+  strict?: boolean;
 }
 
 function incidentFrom(w: WireIncident, shipId: string): Incident {
@@ -84,17 +113,24 @@ function shipFrom(v: WireVessel, tracks: TracksFile["vessels"]): Ship {
   };
 }
 
-export async function loadSnapshot(base = "/data"): Promise<Snapshot> {
-  const [deck, tracks, config, manifest, seabed, trapsFile, sarFile, seaState] = await Promise.all([
+export async function loadSnapshot(base = "/data", opts: LoadOptions = {}): Promise<Snapshot> {
+  const strict = opts.strict ?? process.env.NODE_ENV !== "production";
+  const [deck, tracks, config, manifest, seabed, trapsRaw, sarRaw, seaRaw] = await Promise.all([
     getJson<AlertsDeckFile>(`${base}/alerts_deck.json`),
     getJson<TracksFile>(`${base}/tracks/snapshot.json`),
     getJson<ScoringConfigFile>(`${base}/scoring_config.json`),
     getJson<ManifestFile>(`${base}/manifest.json`, true),
     loadSeabed(base),
-    getJson<TrapsFile>(`${base}/traps.geojson`, true),
-    getJson<SarCatalogFile>(`${base}/sar_passes.json`, true),
-    getJson<SeaStateFile>(`${base}/sea_state.json`, true),
+    getOptionalRaw(`${base}/traps.geojson`),
+    getOptionalRaw(`${base}/sar_passes.json`),
+    getOptionalRaw(`${base}/sea_state.json`),
   ]);
+  const traps = parseOptional("traps.geojson", trapsRaw, validateTraps, { strict, missingHint: "run `python3 scripts/fetch_traps.py`" });
+  const sar = parseOptional<SarCatalogFile>("sar_passes.json", sarRaw, validateSarCatalog, { strict, missingHint: "run `python3 scripts/sentinel1_search.py`" });
+  const sea = parseOptional<SeaStateFile>("sea_state.json", seaRaw, validateSeaState, { strict, missingHint: "run `python3 scripts/fetch_sea_state.py`" });
+  const trapsFile = traps.data;
+  const sarFile = sar.data;
+  const seaState = sea.data;
   for (const [name, f] of [["alerts_deck.json", deck], ["tracks/snapshot.json", tracks]] as const)
     if (f.schema_version !== SCHEMA_VERSION)
       throw new Error(`${name}: schema_version ${f.schema_version}, aplikacja oczekuje ${SCHEMA_VERSION}`);
@@ -105,9 +141,9 @@ export async function loadSnapshot(base = "/data"): Promise<Snapshot> {
     warnings.push(`Scores were computed with config ${deck.scoring_config_version}, but scoring_config.json is version ${config.version}.`);
   if (!manifest) warnings.push("manifest.json missing: run `npm run data:manifest`.");
   else if (manifest.snapshot_utc !== deck.snapshot_utc) warnings.push("manifest.json is out of date relative to alerts_deck.json.");
-  if (!trapsFile) warnings.push("traps.geojson missing: run `python3 scripts/fetch_traps.py`.");
-  if (!sarFile) warnings.push("sar_passes.json missing: run `python3 scripts/sentinel1_search.py`.");
-  if (!seaState) warnings.push("sea_state.json missing: run `python3 scripts/fetch_sea_state.py`.");
+  for (const r of [traps, sar, sea]) if (r.warning) warnings.push(r.warning);
+  if (seaState && seaState.assumptions.hs_sar_small_boat_m !== HIGH_SEA_STATE_HS_M)
+    warnings.push(`HIGH_SEA_STATE_HS_M = ${HIGH_SEA_STATE_HS_M} m differs from sea_state.json assumptions.hs_sar_small_boat_m = ${seaState.assumptions.hs_sar_small_boat_m} m.`);
 
   const ships = deck.vessels.map((v) => shipFrom(v, tracks.vessels));
   const unknown = [...new Set(ships.flatMap((s) => s.incidents.flatMap((i) => i.assetIds)))].filter((id) => !seabed.assetById[id]);
@@ -118,12 +154,14 @@ export async function loadSnapshot(base = "/data"): Promise<Snapshot> {
     poly: p.footprint.map(([lon, lat]) => [lat, lon] as [number, number]),
     detections: p.detections.map((d) => ({ shipId: d.vessel_id, lat: d.lat, lon: d.lon, match: d.match, aisLat: d.ais_lat, aisLon: d.ais_lon })),
   }));
-  for (const w of warnings) console.warn("[snapshot]", w);
+  for (const w of warnings) logOnce(w);
   return {
     t: ms(deck.snapshot_utc), windowStart: ms(deck.window_start_utc), synthetic: deck.synthetic,
     config, manifest, ships, shipById, incidents: ships.flatMap((s) => s.incidents), sarPasses,
     seabed, assets: seabed.assets, assetById: seabed.assetById,
     traps: trapsFile ? buildTraps(trapsFile) : [], sarCatalog: sarFile ? buildSarCatalog(sarFile) : null, seaState,
+    manifestT: manifest?.snapshot_utc ? ms(manifest.snapshot_utc) : null,
+    manifestSynthetic: manifest?.synthetic === true,
     warnings,
   };
 }

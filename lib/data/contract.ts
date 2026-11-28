@@ -231,10 +231,12 @@ export interface WireCatalogPass {
   online: boolean;
   size_mb: number;
   footprint: { type: "Polygon"; coordinates: [number, number][][] } | { type: "MultiPolygon"; coordinates: [number, number][][][] };
-  hours_from_event: number | null;
+  /** Brak w oknach demo (nie mają event_utc). */
+  hours_from_event?: number | null;
 }
 
 export interface SarCatalogFile {
+  /** Uwaga: zapisywany z przesunięciem „+00:00”, nie „Z”. */
   generated_utc: string;
   source: string;
   license: string;

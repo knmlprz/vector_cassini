@@ -122,6 +122,7 @@ export interface CatalogPass {
   /** Np. „Sentinel-1D”. */
   sat: string;
   orbit: string;
+  relOrbit: number;
   /** Okna, w których scena się znalazła. */
   windowIds: string[];
   polys: LL[][];
@@ -139,7 +140,7 @@ export interface SarCatalog {
 /** ISO 8601 UTC; sea_state.json zapisuje godziny bez sekund („2026-11-28T12:00Z”). */
 const ms = (iso: string) => Date.parse(/T\d\d:\d\dZ$/.test(iso) ? iso.replace(/Z$/, ":00Z") : iso);
 
-function windowFrom(w: WireWindow): Window {
+export function windowFrom(w: WireWindow): Window {
   return { id: w.id, kind: w.kind, label: w.label, event: w.event_utc ? ms(w.event_utc) : null, start: ms(w.start_utc), end: ms(w.end_utc), aoi: w.aoi };
 }
 
@@ -157,7 +158,7 @@ export function buildSarCatalog(file: SarCatalogFile): SarCatalog {
       }
       const raw = p.footprint.type === "Polygon" ? [p.footprint.coordinates] : p.footprint.coordinates;
       byId.set(p.id, {
-        id: p.id, name: p.name, t: ms(p.start_utc), sat: satName(p.platform), orbit: p.orbit_direction,
+        id: p.id, name: p.name, t: ms(p.start_utc), sat: satName(p.platform), orbit: p.orbit_direction, relOrbit: p.relative_orbit,
         windowIds: [w.id], polys: raw.map((rings) => rings[0].map(([lon, lat]) => [lat, lon] as LL)), cover: p.aoi_cover_fraction,
       });
     }
@@ -237,4 +238,143 @@ export function seaStateAt(file: SeaStateFile, p: LL, t: number): SeaStateAt | n
     window: windowFrom(w), hsCell, cellTime: hsCell == null ? null : cellTime, hsP90, seriesTime,
     sarThreshold: file.assumptions.hs_sar_small_boat_m, dataset: w.dataset,
   };
+}
+
+// ── okna, audyt SAR, progi „martwych pól” ──────────────────────
+
+/** Ile godzin od chwili na osi czasu może być przelot Sentinel-1, żeby liczył się jako fizyczny audyt pozycji. */
+export const SAR_AUDIT_WINDOW_H = 3;
+
+/**
+ * Próg Hs (m), powyżej którego karta pokazuje „High sea state” w Sensor Blind Spots.
+ * Ta sama wartość co sea_state.json → assumptions.hs_sar_small_boat_m; loader ostrzega, gdy się rozjadą.
+ */
+export const HIGH_SEA_STATE_HS_M = 2.0;
+
+/** Etykiety okien w danych są częściowo po polsku (config/windows.json); UI pokazuje angielskie. */
+const WINDOW_LABEL_EN: Record<string, string> = {
+  demo_gulf_finland: "Snapshot demo: Gulf of Finland",
+  demo_gulf_gdansk: "Snapshot demo: Gulf of Gdańsk (normal-traffic zones)",
+};
+export const windowLabel = (w: { id: string; label: string }) => WINDOW_LABEL_EN[w.id] ?? w.label;
+
+/** Okna z config/windows.json, w których leży chwila t (i punkt p, jeśli podany). */
+export function windowsAt(windows: Window[], t: number, p?: LL): Window[] {
+  return windows.filter((w) => t >= w.start && t <= w.end && (!p || inAoi(p, w.aoi)));
+}
+
+/** Okna, które obejmują incydent: czas [start, end] nachodzi na okno, a ślad w oknie incydentu dotyka AOI. */
+export function windowsForIncident(windows: Window[], inc: { start: number; end: number; track: { t: number; lat: number; lon: number }[] }): Window[] {
+  const pts = inc.track.filter((p) => p.t >= inc.start && p.t <= inc.end);
+  return windows.filter(
+    (w) => inc.end >= w.start && inc.start <= w.end && (pts.length ? pts : inc.track).some((p) => inAoi([p.lat, p.lon], w.aoi)),
+  );
+}
+
+export const satShort = (sat: string) => sat.replace(/^Sentinel-/, "S");
+export const orbitLabel = (o: string) => o.toLowerCase();
+
+/** Jeden przelot = kolejne sceny tej samej orbity (co ~25 s). */
+export interface PassGroup {
+  key: string;
+  sat: string;
+  t: number;
+  orbit: string;
+  scenes: CatalogPass[];
+}
+
+export function groupPasses(passes: CatalogPass[]): PassGroup[] {
+  const out: PassGroup[] = [];
+  for (const p of [...passes].sort((a, b) => a.t - b.t)) {
+    const g = out.find((g) => g.sat === p.sat && g.orbit === p.orbit && Math.abs(g.scenes[g.scenes.length - 1].t - p.t) < 5 * 60_000);
+    if (g) g.scenes.push(p);
+    else out.push({ key: p.id, sat: p.sat, t: p.t, orbit: p.orbit, scenes: [p] });
+  }
+  return out;
+}
+
+/** Przeloty z okien o podanych id (bez duplikatów: scena może należeć do dwóch okien). */
+export function passesInWindows(cat: SarCatalog, ids: readonly string[]): CatalogPass[] {
+  return cat.passes.filter((p) => p.windowIds.some((id) => ids.includes(id)));
+}
+
+/** Najbliższy w czasie prawdziwy przelot Sentinel-1, którego scena obejmuje punkt, w oknie t ± halfMs. */
+export function passNear(cat: SarCatalog, p: LL, t: number, halfMs = SAR_AUDIT_WINDOW_H * 3_600_000): CatalogPass | null {
+  let best: CatalogPass | null = null;
+  for (const s of cat.passes) {
+    const dt = Math.abs(s.t - t);
+    if (dt > halfMs || (best && dt >= Math.abs(best.t - t))) continue;
+    if (s.polys.some((poly) => pointInPoly(p, poly))) best = s;
+  }
+  return best;
+}
+
+export interface SeaStateSummary {
+  window: Window;
+  dataset: string;
+  /** Liczba godzin szeregu w przedziale. */
+  hours: number;
+  hsMeanAvg: number | null;
+  hsP90Max: number | null;
+  hsMax: number | null;
+  /** Godziny, w których p90 Hs w AOI przekracza próg z założeń pliku. */
+  hoursAbove: number;
+  threshold: number;
+}
+
+/** Podsumowanie szeregu Hs okna w przedziale [from, to] (domyślnie całe okno). */
+export function seaStateSummary(file: SeaStateFile, windowId: string, from?: number, to?: number): SeaStateSummary | null {
+  const w = file.windows.find((w) => w.id === windowId);
+  if (!w) return null;
+  const a = from ?? ms(w.start_utc);
+  const b = to ?? ms(w.end_utc);
+  const rows = w.series.filter((r) => {
+    const t = ms(r.t);
+    return t >= a && t <= b;
+  });
+  const vals = (k: "hs_mean" | "hs_p90" | "hs_max") => rows.map((r) => r[k]).filter((v): v is number => v != null);
+  const mean = vals("hs_mean");
+  const p90 = vals("hs_p90");
+  const mx = vals("hs_max");
+  const thr = file.assumptions.hs_sar_small_boat_m;
+  return {
+    window: windowFrom(w), dataset: w.dataset, hours: rows.length,
+    hsMeanAvg: mean.length ? mean.reduce((s, v) => s + v, 0) / mean.length : null,
+    hsP90Max: p90.length ? Math.max(...p90) : null,
+    hsMax: mx.length ? Math.max(...mx) : null,
+    hoursAbove: p90.filter((v) => v > thr).length,
+    threshold: thr,
+  };
+}
+
+/** Komórki siatki Hs okna jako prostokąty [latMin, lonMin, latMax, lonMax] (krok liczony z osi, bo różni się między oknami). */
+export function seaStateCells(file: SeaStateFile, windowId: string): { bounds: [number, number, number, number]; hs: number }[] {
+  const w = file.windows.find((w) => w.id === windowId);
+  if (!w) return [];
+  const { lat, lon, hs } = w.grid;
+  const step = (ax: number[]) => (ax.length > 1 ? Math.abs(ax[1] - ax[0]) : file.assumptions.grid_step_deg);
+  const dLat = step(lat) / 2;
+  const dLon = step(lon) / 2;
+  const out: { bounds: [number, number, number, number]; hs: number }[] = [];
+  lat.forEach((la, i) =>
+    lon.forEach((lo, j) => {
+      const v = hs[i]?.[j];
+      if (v != null) out.push({ bounds: [la - dLat, lo - dLon, la + dLat, lo + dLon], hs: v });
+    }),
+  );
+  return out;
+}
+
+export const seaStateGridTime = (file: SeaStateFile, windowId: string): number | null => {
+  const w = file.windows.find((w) => w.id === windowId);
+  return w ? ms(w.grid.time_utc) : null;
+};
+
+/** Krótki podpis źródła (pułapki, kable) do etykiet w UI. */
+export function trapSourceShort(source: string): string {
+  if (/^EMODnet/i.test(source)) return "EMODnet";
+  if (/OpenStreetMap|OpenSeaMap/i.test(source)) return "OSM";
+  if (/HELCOM/i.test(source)) return "HELCOM";
+  if (/TeleGeography/i.test(source)) return "TeleGeography";
+  return source;
 }
