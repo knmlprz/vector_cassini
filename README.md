@@ -11,6 +11,7 @@ npm run dev               # http://localhost:3000
 npm run build             # statyczny eksport do out/ (Vercel albo dowolny serwer plików)
 npm run build:offline     # to samo bez żadnych zapytań do internetu (wymaga npm run data:basemap)
 npm start                 # serwuje out/ na porcie 3000
+npm test                  # Vitest: walidacja kontraktu plików kontekstu (lib/data/validate.ts)
 ```
 
 Dane w `public/data/` generują skrypty (uruchamiane z siecią, wynik jest commitowany):
@@ -59,6 +60,7 @@ Statki i incydenty w `alerts_deck.json` są obecnie **fikcyjne** (`scripts/mock/
 ### Oprogramowanie i fonty
 
 - [Next.js](https://nextjs.org/), [React](https://react.dev/), [Tailwind CSS](https://tailwindcss.com/), [Leaflet](https://leafletjs.com/)
+- Testy: [Vitest](https://vitest.dev/) (MIT), tylko w devDependencies
 - Python: [GeoPandas](https://geopandas.org/), [Shapely](https://shapely.readthedocs.io/), [rasterio](https://rasterio.readthedocs.io/), [requests](https://requests.readthedocs.io/), [copernicusmarine](https://pypi.org/project/copernicusmarine/)
 - Fonty [IBM Plex Sans](https://github.com/IBM/plex) i [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono), [SIL Open Font License 1.1](https://openfontlicense.org/), pliki w `public/fonts/`
 
