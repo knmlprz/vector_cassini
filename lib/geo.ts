@@ -95,6 +95,17 @@ export function nearestOnLine(p: LL, line: LL[]): Nearest {
   return best;
 }
 
+/** Najbliższy punkt na obiekcie złożonym z kilku linii (np. kabel z odcinkami z różnych źródeł). */
+export function nearestOnParts(p: LL, parts: LL[][]): Nearest & { part: number } {
+  let best: Nearest & { part: number } = { km: Infinity, at: parts[0]?.[0] ?? p, seg: 0, f: 0, part: 0 };
+  parts.forEach((line, part) => {
+    if (line.length < 2) return;
+    const n = nearestOnLine(p, line);
+    if (n.km < best.km) best = { ...n, part };
+  });
+  return best;
+}
+
 export function routeDistOf(r: Route, p: LL): number {
   const n = nearestOnLine(p, r.pts);
   return r.cum[n.seg] + n.f * (r.cum[n.seg + 1] - r.cum[n.seg]);

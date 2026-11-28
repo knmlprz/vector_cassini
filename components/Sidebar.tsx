@@ -1,13 +1,12 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { ASSETS } from "@/lib/data/assets";
-import { loadSeabed } from "@/lib/data/seabed";
-import { SHIPS } from "@/lib/data/fleet";
+import { useMemo, useState } from "react";
+import { isAlert } from "@/lib/data/snapshot";
 import { ASSET_COLOR, INCIDENT_LABEL, SHIP_COLOR, riskLevel } from "@/lib/labels";
 import { f2, fmtAgo } from "@/lib/time";
 import { BASEMAPS, BATHY_LEGEND, type BasemapId } from "@/lib/basemap";
 import type { Layers } from "./MapView";
+import { useSnapshot } from "./SnapshotContext";
 
 interface Props {
   layers: Layers;
@@ -18,22 +17,15 @@ interface Props {
   onSelect: (id: string) => void;
 }
 
-const ALERTS = SHIPS.filter((s) => s.risk.score >= 0.4 || s.incidents.some((i) => i.status.startsWith("Otwarty") || i.ongoing))
-  .sort((a, b) => b.risk.score - a.risk.score);
-
-const CABLES = ASSETS.filter((a) => a.kind !== "gas").length;
-const PIPES = ASSETS.filter((a) => a.kind === "gas").length;
-
 export default function Sidebar({ layers, onLayers, basemap, onBasemap, selectedId, onSelect }: Props) {
+  const snap = useSnapshot();
+  const alerts = useMemo(() => snap.ships.filter((s) => isAlert(s, snap)).sort((a, b) => b.risk.score - a.risk.score), [snap]);
   const [legend, setLegend] = useState(false);
-  const [seabedCount, setSeabedCount] = useState<number | null>(null);
-  useEffect(() => {
-    let alive = true;
-    loadSeabed().then((l) => alive && setSeabedCount(l.length));
-    return () => {
-      alive = false;
-    };
-  }, []);
+  const cables = snap.assets.filter((a) => a.kind !== "gas").length;
+  const pipes = snap.assets.filter((a) => a.kind === "gas").length;
+  const missingNote = snap.seabed.missing.length
+    ? ` Brak w źródłach: ${snap.seabed.missing.map((m) => m.name).join(", ")}.`
+    : "";
   const toggle = (k: keyof Layers) => onLayers({ ...layers, [k]: !layers[k] });
 
   return (
@@ -50,9 +42,14 @@ export default function Sidebar({ layers, onLayers, basemap, onBasemap, selected
             <div className="whitespace-nowrap font-mono text-[13px] font-semibold tracking-[0.14em] text-white">V.E.C.T.O.R.</div>
             <div className="whitespace-nowrap text-[10.5px] uppercase tracking-[0.14em] text-slate-500">Maritime · Bałtyk</div>
           </div>
-          <span className="shrink-0 rounded-md border border-amber-300/30 bg-amber-300/10 px-1.5 py-1 text-center text-[9px] font-semibold uppercase leading-tight tracking-wider text-amber-200">
-            scenariusze<br />demo
-          </span>
+          {snap.synthetic && (
+            <span
+              title="Statki i incydenty są fikcyjne (scripts/mock/build_mock.ts). Kable, pułapki i przeloty SAR pochodzą ze źródeł."
+              className="shrink-0 rounded-md border border-amber-300/30 bg-amber-300/10 px-1.5 py-1 text-center text-[9px] font-semibold uppercase leading-tight tracking-wider text-amber-200"
+            >
+              dane<br />przykładowe
+            </span>
+          )}
         </div>
       </div>
 
@@ -64,12 +61,13 @@ export default function Sidebar({ layers, onLayers, basemap, onBasemap, selected
             {legend ? "ukryj legendę" : "legenda"}
           </button>
         </div>
-        <LayerRow on={layers.ships} onClick={() => toggle("ships")} label="Statki (AIS)" count={SHIPS.length} swatch={<ShipSwatch />} />
+        <LayerRow on={layers.ships} onClick={() => toggle("ships")} label="Statki (AIS)" count={snap.ships.length} swatch={<ShipSwatch />} />
         <LayerRow
           on={layers.cables}
           onClick={() => toggle("cables")}
-          label="Kable podmorskie"
-          count={CABLES}
+          label="Chronione kable"
+          title={`Obiekty z rejestru config/assets.json; trasy ze źródeł.${missingNote}`}
+          count={cables}
           swatch={
             <span className="flex flex-col gap-[3px]">
               <span className="h-[2px] w-4 rounded" style={{ background: ASSET_COLOR.power }} />
@@ -80,16 +78,17 @@ export default function Sidebar({ layers, onLayers, basemap, onBasemap, selected
         <LayerRow
           on={layers.pipes}
           onClick={() => toggle("pipes")}
-          label="Rurociągi podmorskie"
-          count={PIPES}
+          label="Chronione rurociągi"
+          title={`Obiekty z rejestru config/assets.json; trasy ze źródeł.${missingNote}`}
+          count={pipes}
           swatch={<span className="h-[3px] w-4 rounded" style={{ background: ASSET_COLOR.gas }} />}
         />
         <LayerRow
           on={layers.seabed}
           onClick={() => toggle("seabed")}
-          label="Trasy ze źródeł"
+          label="Pozostała infrastruktura"
           title="EMODnet Human Activities (kable DE, rurociągi) · HELCOM (pozwolenia UM, PL) · TeleGeography (kable telekom., schematycznie, CC BY-NC-SA)"
-          count={seabedCount ?? "…"}
+          count={snap.seabed.lines.length}
           swatch={
             <span className="flex flex-col gap-[3px] opacity-80">
               <span className="h-[1.5px] w-4 rounded" style={{ background: ASSET_COLOR.power }} />
@@ -99,7 +98,7 @@ export default function Sidebar({ layers, onLayers, basemap, onBasemap, selected
         />
         <div className="mx-2 mb-1 mt-1.5 border-t border-white/[0.06] pt-2.5">
           <div className="mb-1.5 text-[10.5px] font-semibold uppercase tracking-[0.14em] text-slate-500">Podkład</div>
-          <div className="grid grid-cols-3 gap-1 rounded-xl border border-white/10 p-1">
+          <div className={`grid ${BASEMAPS.length % 2 ? "grid-cols-3" : "grid-cols-2"} gap-1 rounded-xl border border-white/10 p-1`}>
             {BASEMAPS.map((b) => (
               <button
                 key={b.id}
@@ -150,12 +149,12 @@ export default function Sidebar({ layers, onLayers, basemap, onBasemap, selected
       <div className="flex min-h-0 flex-col rounded-2xl border border-white/10 bg-[#0a1018]/90 shadow-2xl shadow-black/50 backdrop-blur-md">
         <div className="flex items-center justify-between px-4 pb-2 pt-3">
           <span className="text-[10.5px] font-semibold uppercase tracking-[0.14em] text-slate-500">Triage · alerty</span>
-          <span className="rounded-full bg-red-500/20 px-2 py-0.5 font-mono text-[10.5px] font-semibold text-red-200">{ALERTS.length}</span>
+          <span className="rounded-full bg-red-500/20 px-2 py-0.5 font-mono text-[10.5px] font-semibold text-red-200">{alerts.length}</span>
         </div>
         <ul className="scroll-thin min-h-0 overflow-y-auto px-2 pb-2">
-          {ALERTS.map((s) => {
+          {alerts.map((s) => {
             const inc = s.incidents[0];
-            const lvl = riskLevel(s.risk.score);
+            const lvl = riskLevel(s.risk.score, snap.config.thresholds);
             return (
               <li key={s.id}>
                 <button
@@ -173,7 +172,7 @@ export default function Sidebar({ layers, onLayers, basemap, onBasemap, selected
                   <span className="min-w-0">
                     <span className="block truncate text-[13px] font-medium text-slate-100">{s.name}</span>
                     <span className="block truncate text-[11px] text-slate-500">
-                      {inc ? `${INCIDENT_LABEL[inc.type]} · ${inc.ongoing ? "w toku" : fmtAgo(Date.now() - inc.end)}` : "—"}
+                      {inc ? `${INCIDENT_LABEL[inc.type]} · ${inc.ongoing ? "w toku" : fmtAgo(snap.t - inc.end)}` : "—"}
                     </span>
                   </span>
                 </button>

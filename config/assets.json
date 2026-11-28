@@ -1,0 +1,105 @@
+{
+  "_comment": "Rejestr chronionych obiektów: JEDYNE miejsce, w którym nadajemy liniom z cables.geojson tożsamość (id obiektu, nazwę, operatora, stan). scripts/fetch_seabed_data.py dopasowuje wzorce (regex, bez rozróżniania wielkości liter) do nazw linii, wpisuje asset_id do cables.geojson i zapisuje public/data/assets.json. Geometria pochodzi wyłącznie ze źródeł; nie rysujemy tu tras. Obiekt bez dopasowania dostaje status MISSING i nie pojawia się na mapie. benchmark = obiekt z incydentu walidacyjnego (sekcja 6 zarysu); corridor służy tylko do wskazania kandydatów, gdy nazwa nie pasuje. Id obiektów są używane w config/windows.json i w alerts_deck.json.",
+  "assets": [
+    {
+      "id": "estlink2",
+      "name": "Estlink 2",
+      "kind": "power",
+      "operator": "Elering / Fingrid",
+      "year": 2014,
+      "patterns": ["^HVDC Estlink 2$"],
+      "benchmark": { "label": "Estlink 2 (Eagle S, 25.12.2024)", "corridor": [25.0, 59.3, 26.8, 60.4] }
+    },
+    {
+      "id": "estlink1",
+      "name": "Estlink 1",
+      "kind": "power",
+      "operator": "Elering / Fingrid",
+      "year": 2006,
+      "patterns": ["^(?:HVDC )?Estlink 1$"],
+      "note": "Brak w pobranych źródłach. Dopisz nazwę z OSM do OSM_CABLES w fetch_seabed_data.py."
+    },
+    {
+      "id": "fennoskan",
+      "name": "Fenno-Skan 1/2",
+      "kind": "power",
+      "operator": "Fingrid / Svenska kraftnät",
+      "year": 1989,
+      "patterns": ["fenno[\\s-]?skan"],
+      "note": "Brak w pobranych źródłach. Dopisz nazwę z OSM do OSM_CABLES w fetch_seabed_data.py."
+    },
+    {
+      "id": "nordbalt",
+      "name": "NordBalt",
+      "kind": "power",
+      "operator": "Litgrid / Svenska kraftnät",
+      "year": 2016,
+      "patterns": ["^NordBalt$"],
+      "note": "Trasa schematyczna z TeleGeography (kabel HVDC z linią światłowodową)."
+    },
+    {
+      "id": "swepol",
+      "name": "SwePol Link",
+      "kind": "power",
+      "operator": "Svenska kraftnät / PSE",
+      "year": 2000,
+      "patterns": ["^Kabel energetyczny · abb elbud$"],
+      "note": "Tylko odcinek w wodach PL (pozwolenie UM, HELCOM). Identyfikacja po inwestorze (ABB) i przebiegu z Ustki: do potwierdzenia."
+    },
+    {
+      "id": "clion1",
+      "name": "C-Lion1",
+      "kind": "telecom",
+      "operator": "Cinia",
+      "year": 2016,
+      "patterns": ["^C-Lion1?$"],
+      "benchmark": { "label": "C-Lion1 (Yi Peng 3, 18.11.2024)", "corridor": [17.5, 55.5, 20.5, 57.5] }
+    },
+    {
+      "id": "bcs",
+      "name": "BCS East-West Interlink",
+      "kind": "telecom",
+      "operator": "Arelion",
+      "year": 1997,
+      "patterns": ["^BCS East-West Interlink$"],
+      "benchmark": { "label": "Kabel Szwecja–Litwa, BCS East-West Interlink (Yi Peng 3, 17.11.2024)", "corridor": [18.0, 55.5, 21.5, 57.5] }
+    },
+    {
+      "id": "se-d-5",
+      "name": "SE-D 5",
+      "kind": "telecom",
+      "operator": null,
+      "year": null,
+      "patterns": ["^SE-D 5$"],
+      "note": "Kabel telekomunikacyjny Szwecja–Niemcy; trasa z BSH-CONTIS (EMODnet)."
+    },
+    {
+      "id": "balticconnector",
+      "name": "Balticconnector",
+      "kind": "gas",
+      "operator": "Gasgrid Finland / Elering",
+      "year": 2019,
+      "patterns": ["^Balticconnector$"],
+      "benchmark": { "label": "Balticconnector (NewNew Polar Bear, 10.2023)", "corridor": [23.6, 59.3, 24.6, 60.1] }
+    },
+    {
+      "id": "balticpipe",
+      "name": "Baltic Pipe",
+      "kind": "gas",
+      "operator": "Energinet / GAZ-SYSTEM",
+      "year": 2022,
+      "patterns": ["baltic\\s?pipe"],
+      "note": "Brak w pobranych źródłach (EMODnet nie ma odcinka DK/PL, HELCOM PL ma tylko pozwolenia o innych nazwach)."
+    },
+    {
+      "id": "nordstream",
+      "name": "Nord Stream 1 i 2",
+      "kind": "gas",
+      "operator": "Nord Stream AG / Nord Stream 2 AG",
+      "year": 2011,
+      "patterns": ["nord\\s?stream"],
+      "state": "inactive",
+      "note": "Uszkodzone 26.09.2022 (eksplozje), nieczynne. Źródło (EMODnet) podaje nieaktualny status."
+    }
+  ]
+}

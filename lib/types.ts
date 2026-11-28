@@ -1,9 +1,13 @@
 import type { LL } from "./geo";
+import type { FeatureBasis, FeatureId, RouteQuality } from "./data/contract";
 
 export type ShipType = "cargo" | "tanker" | "passenger" | "fishing" | "tug" | "other";
 export type AisState = "on" | "off";
 
 /**
+ * Typy w pamięci aplikacji (czasy w ms od epoki). Format plików opisuje lib/data/contract.ts,
+ * a mapowanie między nimi robi lib/data/snapshot.ts.
+ *
  * Stan statku w chwili t.
  * lat/lon — pozycja rzeczywista (w danych przykładowych znana; w realu tylko z SAR / rekonstrukcji).
  * aLat/aLon — pozycja raportowana w AIS (różni się przy fałszowaniu).
@@ -60,6 +64,8 @@ export interface Incident {
   metrics: [string, string][];
   events: IncidentEvent[];
   track: TrackPoint[];
+  /** Ślad odtworzony z raportów, a nie nagrany AIS (oznaczany w UI). */
+  trackReconstructed: boolean;
   sar: SarHit[];
   status: string;
 }
@@ -78,6 +84,8 @@ export interface Risk {
   dims: RiskDims;
   category: RiskCategory;
   reasons: string[];
+  /** Na jakich danych policzono każdą cechę kotwicy (zarys, sekcja 4.4). */
+  features: Record<FeatureId, FeatureBasis>;
 }
 
 export interface Ship {
@@ -92,28 +100,36 @@ export interface Ship {
   beam: number;
   draught: number;
   destination: string;
-  eta: string;
-  built: number;
+  /** ms od epoki albo null, gdy statek nie podaje ETA. */
+  eta: number | null;
+  built: number | null;
   navStatus: string;
   risk: Risk;
   evidence: Evidence;
+  blindSpots: string[];
   incidents: Incident[];
-  stateAt: (t: number) => ShipState;
+  /** Ślad w oknie snapshotu; stan w chwili t daje stateAt() z lib/track.ts. */
+  track: TrackPoint[];
 }
 
 export type AssetKind = "power" | "telecom" | "gas";
 
+/** Chroniony obiekt z rejestru config/assets.json; geometria wyłącznie ze źródeł (cables.geojson). */
 export interface Asset {
   id: string;
   name: string;
   kind: AssetKind;
-  operator: string;
-  status: string;
-  inactive?: boolean;
-  /** Źródło przebiegu, gdy nie jest przybliżony (np. „OpenStreetMap”). */
-  source?: string;
-  year: number;
-  line: LL[];
+  operator: string | null;
+  year: number | null;
+  inactive: boolean;
+  note: string | null;
+  /** Etykieta incydentu walidacyjnego, jeśli obiekt jest benchmarkiem. */
+  benchmark: string | null;
+  sources: string[];
+  quality: RouteQuality[];
+  lineIds: string[];
+  /** Wszystkie linie obiektu (np. odcinek DE z BSH i cała trasa schematyczna). */
+  parts: LL[][];
   lengthKm: number;
 }
 

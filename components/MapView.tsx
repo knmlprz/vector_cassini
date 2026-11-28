@@ -3,10 +3,9 @@
 import L from "leaflet";
 import { useEffect, useRef, type MutableRefObject } from "react";
 import { BASEMAP_BG, makeBasemap, type BasemapId } from "@/lib/basemap";
-import { ASSETS } from "@/lib/data/assets";
-import { loadSeabed, type SeabedLine } from "@/lib/data/seabed";
-import { SAR_PASSES, SHIPS, shipById } from "@/lib/data/fleet";
-import { nearestOnLine, type LL } from "@/lib/geo";
+import type { SeabedLine } from "@/lib/data/seabed";
+import type { Snapshot } from "@/lib/data/snapshot";
+import { nearestOnParts, type LL } from "@/lib/geo";
 import {
   ASSET_COLOR,
   ASSET_KIND_LABEL,
@@ -18,6 +17,7 @@ import {
   riskLevel,
 } from "@/lib/labels";
 import { H, MIN, f1 } from "@/lib/time";
+import { stateAt } from "@/lib/track";
 import type { Asset, Incident, Ship, ShipState, TrackPoint } from "@/lib/types";
 
 export interface Layers {
@@ -44,12 +44,15 @@ export interface MapApi {
 }
 
 interface Props {
+  snapshot: Snapshot;
   layers: Layers;
   basemap: BasemapId;
   apiRef: MutableRefObject<MapApi | null>;
   onShipClick: (id: string) => void;
   onMapClick: () => void;
   onUserPan: () => void;
+  /** Kafle podkładu się nie ładują (brak sieci albo brak kafli lokalnych). */
+  onBasemapFail: (id: BasemapId) => void;
 }
 
 const BOUNDS = L.latLngBounds([53.0, 9.0], [66.0, 30.8]);
@@ -58,26 +61,29 @@ const INITIAL = L.latLngBounds([53.9, 10.0], [60.6, 29.0]);
 const SHIP_SVG =
   '<svg class="ship-rot" viewBox="-10 -10 20 20"><path d="M0,-9 L5.2,6.5 L0,3.6 L-5.2,6.5 Z"/></svg>';
 
-export const shipIconHtml = (s: Ship, extra = "") =>
-  `<div class="ship-mk ${riskLevel(s.risk.score).cls} ${extra}" style="--c:${SHIP_COLOR[s.type]}"><span class="ship-ring"></span>${SHIP_SVG}</div>`;
+export const shipIconHtml = (s: Ship, th: Snapshot["config"]["thresholds"], extra = "") =>
+  `<div class="ship-mk ${riskLevel(s.risk.score, th).cls} ${extra}" style="--c:${SHIP_COLOR[s.type]}"><span class="ship-ring"></span>${SHIP_SVG}</div>`;
 
 const displayPos = (st: ShipState): LL => (st.ais === "on" ? [st.aLat, st.aLon] : [st.kLat, st.kLon]);
 
-function assetTip(a: Asset) {
-  return `<div class="tip-title">${a.name}</div>
-  <div class="tip-row">${ASSET_KIND_LABEL[a.kind]} · ${f1(a.lengthKm)} km</div>
-  <div class="tip-row">${a.operator} · od ${a.year}</div>
-  <div class="tip-row ${a.inactive ? "tip-warn" : ""}">${a.status}</div>
-  <div class="tip-note">${a.source ? `trasa: ${a.source}` : "przebieg przybliżony (scenariusz demo)"}</div>`;
-}
-
 const esc = (v: string) => v.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
+
+function assetTip(a: Asset) {
+  const who = [a.operator, a.year ? `od ${a.year}` : null].filter(Boolean).join(" · ");
+  return `<div class="tip-title">${esc(a.name)}</div>
+  <div class="tip-row">${ASSET_KIND_LABEL[a.kind]} · ${f1(a.lengthKm)} km</div>
+  ${who ? `<div class="tip-row">${esc(who)}</div>` : ""}
+  <div class="tip-row ${a.inactive ? "tip-warn" : ""}">${a.inactive ? "nieczynny" : "czynny"}</div>
+  ${a.benchmark ? `<div class="tip-row">benchmark: ${esc(a.benchmark)}</div>` : ""}
+  <div class="tip-row">${a.sources.map(esc).join(" · ")}</div>
+  <div class="tip-note">${a.quality.map((q) => ROUTE_QUALITY_LABEL[q]).join(" · ")}${a.note ? `<br>${esc(a.note)}` : ""}</div>`;
+}
 
 function seabedTip(l: SeabedLine) {
   const kind = l.kind === "pipeline" && l.medium ? `${SEABED_KIND_LABEL.pipeline} (${l.medium.toLowerCase() === "gas" ? "gaz" : esc(l.medium)})` : SEABED_KIND_LABEL[l.kind];
   return `<div class="tip-title">${l.name ? esc(l.name) : "Obiekt bez nazwy"}</div>
   <div class="tip-row">${kind} · ${f1(l.lengthKm)} km</div>
-  <div class="tip-row ${l.state === "inactive" ? "tip-warn" : ""}">${l.note ? esc(l.note) : SEABED_STATE_LABEL[l.state]}</div>
+  <div class="tip-row ${l.state === "inactive" ? "tip-warn" : ""}">${SEABED_STATE_LABEL[l.state]}</div>
   <div class="tip-row">${esc(l.source)}</div>
   <div class="tip-note">${ROUTE_QUALITY_LABEL[l.quality]}</div>`;
 }
@@ -138,14 +144,17 @@ function trackIndex(tr: TrackPoint[], t: number) {
   return lo;
 }
 
-export default function MapView({ layers, basemap, apiRef, onShipClick, onMapClick, onUserPan }: Props) {
+export default function MapView({ snapshot, layers, basemap, apiRef, onShipClick, onMapClick, onUserPan, onBasemapFail }: Props) {
   const elRef = useRef<HTMLDivElement>(null);
   const groupsRef = useRef<Record<"ships" | "trails" | "cables" | "pipes" | "seabed", L.LayerGroup> | null>(null);
   const mapRef = useRef<L.Map | null>(null);
-  const cb = useRef({ onShipClick, onMapClick, onUserPan });
-  cb.current = { onShipClick, onMapClick, onUserPan };
+  const cb = useRef({ onShipClick, onMapClick, onUserPan, onBasemapFail });
+  cb.current = { onShipClick, onMapClick, onUserPan, onBasemapFail };
 
   useEffect(() => {
+    // snapshot jest stały przez całe życie komponentu (Root montuje mapę dopiero po wczytaniu danych)
+    const { ships: SHIPS, shipById, sarPasses: SAR_PASSES, assets: ASSETS } = snapshot;
+    const TH = snapshot.config.thresholds;
     const el = elRef.current!;
     const map = L.map(el, {
       zoomControl: false,
@@ -200,36 +209,27 @@ export default function MapView({ layers, basemap, apiRef, onShipClick, onMapCli
     });
     for (const a of ASSETS) {
       const s = baseStyle(a);
-      const glow = L.polyline(a.line, { ...s.glow, interactive: false });
-      const line = L.polyline(a.line, { ...s.line, interactive: false });
-      const hit = L.polyline(a.line, { color: "#000", opacity: 0, weight: 14 });
+      const glow = L.polyline(a.parts, { ...s.glow, interactive: false });
+      const line = L.polyline(a.parts, { ...s.line, interactive: false });
+      const hit = L.polyline(a.parts, { color: "#000", opacity: 0, weight: 14 });
       hit.bindTooltip(assetTip(a), { sticky: true, className: "vt-tip", direction: "top", offset: [0, -8] });
       const g = a.kind === "gas" ? groups.pipes : groups.cables;
       g.addLayer(glow).addLayer(line).addLayer(hit);
       assetLayers.set(a.id, { glow, line, a });
     }
-    // ── infrastruktura z danych źródłowych (ładowana asynchronicznie) ──
+    // ── pozostała infrastruktura ze źródeł (tło, bez przypisanego obiektu) ──
     const seabedLines: { line: L.Polyline; l: SeabedLine }[] = [];
-    let seabedDim = false;
-    let disposed = false;
-    loadSeabed().then((lines) => {
-      if (disposed) return;
-      if (lines.length)
-        map.attributionControl.addAttribution(
-          "Trasy: EMODnet · HELCOM · © OpenStreetMap · TeleGeography (CC BY-NC-SA)",
-        );
-      for (const l of lines) {
-        const st = seabedStyle(l);
-        const line = L.polyline(l.parts, seabedDim ? { ...st, opacity: 0.08 } : st);
-        const hit = L.polyline(l.parts, { color: "#000", opacity: 0, weight: 12, pane: "seabed" });
-        hit.bindTooltip(seabedTip(l), { sticky: true, className: "vt-tip", direction: "top", offset: [0, -8] });
-        groups.seabed.addLayer(line).addLayer(hit);
-        seabedLines.push({ line, l });
-      }
-    });
+    map.attributionControl.addAttribution("Trasy: EMODnet · HELCOM · © OpenStreetMap · TeleGeography (CC BY-NC-SA)");
+    for (const l of snapshot.seabed.lines) {
+      const st = seabedStyle(l);
+      const line = L.polyline(l.parts, st);
+      const hit = L.polyline(l.parts, { color: "#000", opacity: 0, weight: 12, pane: "seabed" });
+      hit.bindTooltip(seabedTip(l), { sticky: true, className: "vt-tip", direction: "top", offset: [0, -8] });
+      groups.seabed.addLayer(line).addLayer(hit);
+      seabedLines.push({ line, l });
+    }
 
     const highlightAssets = (ids: string[] | null) => {
-      seabedDim = !!ids;
       for (const { line, l } of seabedLines) {
         const st = seabedStyle(l);
         line.setStyle(ids ? { ...st, opacity: 0.08 } : st);
@@ -260,8 +260,8 @@ export default function MapView({ layers, basemap, apiRef, onShipClick, onMapCli
     }
     const markers: MkEntry[] = [];
     for (const s of SHIPS) {
-      const icon = L.divIcon({ className: "ship-icon", html: shipIconHtml(s), iconSize: [26, 26], iconAnchor: [13, 13] });
-      const st = s.stateAt(Date.now());
+      const icon = L.divIcon({ className: "ship-icon", html: shipIconHtml(s, TH), iconSize: [26, 26], iconAnchor: [13, 13] });
+      const st = stateAt(s, snapshot.t);
       const m = L.marker(displayPos(st), { icon, keyboard: false, riseOnHover: true });
       m.on("click", () => cb.current.onShipClick(s.id));
       m.bindTooltip(`<b>${s.name}</b>`, { className: "vt-tip", direction: "top", offset: [0, -12] });
@@ -378,13 +378,13 @@ export default function MapView({ layers, basemap, apiRef, onShipClick, onMapCli
           .addTo(pvG);
       }
       const marker = L.marker([tr[0].lat, tr[0].lon], {
-        icon: L.divIcon({ className: "", html: shipIconHtml(ship, "pv is-sel"), iconSize: [26, 26], iconAnchor: [13, 13] }),
+        icon: L.divIcon({ className: "", html: shipIconHtml(ship, TH, "pv is-sel"), iconSize: [26, 26], iconAnchor: [13, 13] }),
         interactive: false,
         zIndexOffset: 1000,
       }).addTo(pvG);
       const aisMarker = spoof
         ? L.marker([tr[0].aLat, tr[0].aLon], {
-            icon: L.divIcon({ className: "", html: shipIconHtml(ship, "pv is-ghost"), iconSize: [26, 26], iconAnchor: [13, 13] }),
+            icon: L.divIcon({ className: "", html: shipIconHtml(ship, TH, "pv is-ghost"), iconSize: [26, 26], iconAnchor: [13, 13] }),
             interactive: false,
           })
             .bindTooltip("pozycja wg AIS", { permanent: true, className: "vt-tip vt-mini", direction: "right", offset: [10, 0] })
@@ -496,7 +496,7 @@ export default function MapView({ layers, basemap, apiRef, onShipClick, onMapCli
         const s = shipById[id];
         if (!s) return;
         lastPanel = true;
-        const pos = displayPos(s.stateAt(t));
+        const pos = displayPos(stateAt(s, t));
         map.stop();
         flying = true;
         const p = waitMoveEnd(duration * 1000);
@@ -541,7 +541,7 @@ export default function MapView({ layers, basemap, apiRef, onShipClick, onMapCli
         let selPos: LL | null = null;
         let selShip: Ship | null = null;
         for (const e of markers) {
-          const st = e.ship.stateAt(t);
+          const st = stateAt(e.ship, t);
           const off = st.ais === "off";
           const pos = displayPos(st);
           e.m.setLatLng(pos);
@@ -575,7 +575,7 @@ export default function MapView({ layers, basemap, apiRef, onShipClick, onMapCli
           for (const e of markers) {
             const pts: LL[] = [];
             for (let k = 0; k <= 15; k++) {
-              const st = e.ship.stateAt(t - k * 2 * MIN);
+              const st = stateAt(e.ship, t - k * 2 * MIN);
               if (st.ais === "off") break;
               pts.push([st.aLat, st.aLon]);
             }
@@ -587,11 +587,11 @@ export default function MapView({ layers, basemap, apiRef, onShipClick, onMapCli
             const step = Math.max(30_000, (t - from) / 400);
             const raw: { ll: LL; cat: Cat | null }[] = [];
             for (let tt = from; tt <= t; tt += step) {
-              const st = selShip.stateAt(tt);
+              const st = stateAt(selShip, tt);
               const inInc = selShip.incidents.some((i) => tt >= i.start && tt <= i.end);
               raw.push({ ll: displayPos(st), cat: st.ais === "off" ? null : inInc ? "i" : "n" });
             }
-            raw.push({ ll: selPos, cat: selShip.stateAt(t).ais === "off" ? null : selShip.incidents.some((i) => t >= i.start && t <= i.end) ? "i" : "n" });
+            raw.push({ ll: selPos, cat: stateAt(selShip, t).ais === "off" ? null : selShip.incidents.some((i) => t >= i.start && t <= i.end) ? "i" : "n" });
             const segs = splitSegs(raw);
             focusNorm.setLatLngs(segs.n);
             focusInc.setLatLngs(segs.i);
@@ -599,7 +599,7 @@ export default function MapView({ layers, basemap, apiRef, onShipClick, onMapCli
             let best = { km: Infinity, at: selPos as LL, a: ASSETS[0] };
             for (const a of ASSETS) {
               if (a.inactive) continue;
-              const n = nearestOnLine(selPos, a.line);
+              const n = nearestOnParts(selPos, a.parts);
               if (n.km < best.km) best = { km: n.km, at: n.at, a };
             }
             if (best.km < 25) {
@@ -652,7 +652,6 @@ export default function MapView({ layers, basemap, apiRef, onShipClick, onMapCli
     map.on("click", () => cb.current.onMapClick());
 
     return () => {
-      disposed = true;
       apiRef.current = null;
       map.remove();
       mapRef.current = null;
@@ -667,7 +666,19 @@ export default function MapView({ layers, basemap, apiRef, onShipClick, onMapCli
     const ls = makeBasemap(basemap);
     ls.forEach((l) => l.addTo(map));
     map.getContainer().style.background = BASEMAP_BG[basemap];
+    // Żaden kafel się nie wczytał, a kilka zwróciło błąd: brak sieci albo brak kafli lokalnych.
+    const base = ls[0];
+    let loads = 0;
+    let errors = 0;
+    const onLoad = () => {
+      loads++;
+    };
+    const onError = () => {
+      if (++errors === 6 && loads === 0) cb.current.onBasemapFail(basemap);
+    };
+    if (base instanceof L.GridLayer) base.on("tileload", onLoad).on("tileerror", onError);
     return () => {
+      if (base instanceof L.GridLayer) base.off("tileload", onLoad).off("tileerror", onError);
       ls.forEach((l) => map.removeLayer(l));
     };
   }, [basemap]);

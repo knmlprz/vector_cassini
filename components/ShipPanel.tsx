@@ -1,14 +1,17 @@
 "use client";
 
-import { ASSETS } from "@/lib/data/assets";
-import { FLAGS } from "@/lib/data/fleet";
-import { fmtLat, fmtLon, nearestOnLine, type LL } from "@/lib/geo";
+import type { FeatureId } from "@/lib/data/contract";
+import { isAlert, type Snapshot } from "@/lib/data/snapshot";
+import { FLAGS } from "@/lib/flags";
+import { fmtLat, fmtLon, nearestOnParts, type LL } from "@/lib/geo";
 import {
-  CATEGORY_LABEL, EVIDENCE_HINT, EVIDENCE_LABEL, INCIDENT_LABEL, SEVERITY_COLOR, SHIP_COLOR,
-  SHIP_TYPE_LABEL, riskLevel,
+  CATEGORY_LABEL, EVIDENCE_HINT, EVIDENCE_LABEL, FEATURE_BASIS_LABEL, FEATURE_LABEL, INCIDENT_LABEL,
+  SEVERITY_COLOR, SHIP_COLOR, SHIP_TYPE_LABEL, riskLevel,
 } from "@/lib/labels";
-import { f1, f2, fmtAgo, fmtDur, fmtUTC } from "@/lib/time";
+import { f1, f2, fmtAgo, fmtDayMonth, fmtDur, fmtUTC } from "@/lib/time";
+import { stateAt } from "@/lib/track";
 import type { Incident, Ship } from "@/lib/types";
+import { useSnapshot } from "./SnapshotContext";
 
 interface Props {
   ship: Ship;
@@ -30,19 +33,30 @@ const DIMS: [keyof Ship["risk"]["dims"], string][] = [
   ["trap", "Odległość od pułapek"],
 ];
 
+const FEATURES: FeatureId[] = ["speed_drop", "heading_divergence", "slow_distance", "speed_jitter"];
+
+/** Pochodzenie progów: wersja configu i commit, w którym go zapisano (z manifest.json). */
+function configProvenance(snap: Snapshot): string {
+  const c = snap.manifest?.scoring_config;
+  const state = snap.config.frozen ? "zamrożony" : "roboczy";
+  const commit = !c ? "brak manifestu" : c.committed_in ? `commit ${c.committed_in.slice(0, 7)}${c.modified_since_commit ? " + zmiany" : ""}` : "niezacommitowany";
+  return `config ${snap.config.version} · ${state} · ${commit}`;
+}
+
 export default function ShipPanel(p: Props) {
   const { ship, t } = p;
-  const st = ship.stateAt(t);
+  const snap = useSnapshot();
+  const st = stateAt(ship, t);
   const off = st.ais === "off";
   const pos: LL = off ? [st.kLat, st.kLon] : [st.aLat, st.aLon];
   let near = { km: Infinity, name: "" };
-  for (const a of ASSETS) {
+  for (const a of snap.assets) {
     if (a.inactive) continue;
-    const n = nearestOnLine(pos, a.line);
+    const n = nearestOnParts(pos, a.parts);
     if (n.km < near.km) near = { km: n.km, name: a.name };
   }
-  const lvl = riskLevel(ship.risk.score);
-  const showDecision = ship.risk.score >= 0.4 || ship.incidents.some((i) => i.status.startsWith("Otwarty") || i.ongoing);
+  const lvl = riskLevel(ship.risk.score, snap.config.thresholds);
+  const showDecision = isAlert(ship, snap);
   const activeInc = ship.incidents.find((i) => t >= i.start && t <= i.end);
 
   return (
@@ -116,7 +130,7 @@ export default function ShipPanel(p: Props) {
                     <div className="min-w-0">
                       <div className="text-[13.5px] font-medium leading-snug text-white">{inc.title}</div>
                       <div className="mt-0.5 text-[11.5px] text-slate-400">
-                        {inc.ongoing ? <span className="text-red-300">w toku</span> : fmtAgo(Date.now() - inc.end)} · {fmtDur(inc.end - inc.start)} · {EVIDENCE_LABEL[inc.evidence]}
+                        {inc.ongoing ? <span className="text-red-300">w toku</span> : fmtAgo(snap.t - inc.end)} · {fmtDur(inc.end - inc.start)} · {EVIDENCE_LABEL[inc.evidence]}
                       </div>
                     </div>
                     <button
@@ -127,7 +141,10 @@ export default function ShipPanel(p: Props) {
                       Podgląd
                     </button>
                   </div>
-                  <div className="mt-1.5 text-[11.5px] text-slate-500">{inc.status}</div>
+                  <div className="mt-1.5 text-[11.5px] text-slate-500">
+                    {inc.status}
+                    {inc.trackReconstructed && <span className="ml-1.5 text-amber-300/80">· trasa odtworzona</span>}
+                  </div>
                 </div>
               ))}
             </div>
@@ -151,14 +168,16 @@ export default function ShipPanel(p: Props) {
                 {near.name} — {near.km < 1 ? `${Math.round(near.km * 1000)} m` : `${f1(near.km)} km`}
               </span>
             </Field>
-            <Field label="Cel / ETA" mono>{ship.destination} · {ship.eta}</Field>
+            <Field label="Cel / ETA" mono>
+              {ship.destination} · {ship.eta == null ? "—" : `${fmtDayMonth(ship.eta)} ${fmtUTC(ship.eta, false)}`}
+            </Field>
             <Field label="Wymiary / zanurzenie" mono>{ship.length}×{ship.beam} m · {f1(ship.draught)} m</Field>
-            <Field label="Rok budowy" mono>{ship.built}</Field>
+            <Field label="Rok budowy" mono>{ship.built ?? "—"}</Field>
           </dl>
         </Section>
 
         {/* ryzyko */}
-        <Section title="Cable Risk Score" aside="progi: mock · commit TODO">
+        <Section title="Cable Risk Score" aside={configProvenance(snap)}>
           <div className="flex items-end gap-4">
             <div className="font-mono text-[40px] font-semibold leading-none tabular-nums" style={{ color: lvl.color }}>
               {f2(ship.risk.score)}
@@ -185,6 +204,16 @@ export default function ShipPanel(p: Props) {
               );
             })}
           </div>
+          <dl className="mt-3 grid grid-cols-[1fr_auto] gap-x-3 gap-y-0.5 text-[11px]">
+            {FEATURES.map((f) => (
+              <div key={f} className="contents">
+                <dt className="text-slate-500">{FEATURE_LABEL[f]}</dt>
+                <dd className={`text-right ${ship.risk.features[f] === "missing" ? "text-slate-600" : ship.risk.features[f] === "real" ? "text-emerald-300/90" : "text-slate-400"}`}>
+                  {FEATURE_BASIS_LABEL[ship.risk.features[f]]}
+                </dd>
+              </div>
+            ))}
+          </dl>
           <ul className="mt-3.5 space-y-1.5">
             {ship.risk.reasons.map((r, i) => (
               <li key={i} className="flex gap-2 text-[12.5px] leading-snug text-slate-300">
@@ -198,9 +227,9 @@ export default function ShipPanel(p: Props) {
         {/* ograniczenia */}
         <Section title="Sensor Blind Spots">
           <ul className="space-y-1 text-[12px] leading-snug text-slate-400">
-            <li>Sentinel-1 przelatuje co kilka dni, a ciągłość obserwacji zapewnia tylko AIS.</li>
-            <li>AIS można wyłączyć albo sfałszować.</li>
-            <li>Satelita nie widzi kotwicy pod wodą, tylko zachowanie statku na powierzchni.</li>
+            {ship.blindSpots.map((b, i) => (
+              <li key={i}>{b}</li>
+            ))}
           </ul>
         </Section>
         <div className="h-3" />

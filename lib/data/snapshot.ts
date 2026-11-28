@@ -1,0 +1,119 @@
+/**
+ * Jedyny punkt, w którym UI czyta wyniki z public/data/.
+ * Zamienia format plików (lib/data/contract.ts) na typy aplikacji (lib/types.ts).
+ * Wynik naukowy (Cable Risk Score) przychodzi gotowy z pipeline'u: tu niczego się nie przelicza.
+ */
+import { decodeTrack } from "../track";
+import type { Asset, Incident, SarPass, Ship } from "../types";
+import { loadSeabed, type Seabed } from "./seabed";
+import {
+  SCHEMA_VERSION, type AlertsDeckFile, type ManifestFile, type ScoringConfigFile, type TracksFile,
+  type WireIncident, type WireVessel,
+} from "./contract";
+
+export interface Snapshot {
+  /** Chwila snapshotu (ms). Wszystkie „teraz” w UI to ta chwila, nigdy zegar przeglądarki. */
+  t: number;
+  windowStart: number;
+  synthetic: boolean;
+  config: ScoringConfigFile;
+  manifest: ManifestFile | null;
+  ships: Ship[];
+  shipById: Record<string, Ship>;
+  incidents: Incident[];
+  sarPasses: SarPass[];
+  /** Infrastruktura na dnie (cables.geojson + assets.json). */
+  seabed: Seabed;
+  assets: Asset[];
+  assetById: Record<string, Asset>;
+  /** Niespójności wykryte przy wczytaniu (pokazywane w nagłówku). */
+  warnings: string[];
+}
+
+const ms = (iso: string) => {
+  const v = Date.parse(iso);
+  if (!Number.isFinite(v)) throw new Error(`nieprawidłowy czas: ${iso}`);
+  return v;
+};
+
+async function getJson<T>(path: string, optional: true): Promise<T | null>;
+async function getJson<T>(path: string, optional?: false): Promise<T>;
+async function getJson<T>(path: string, optional = false): Promise<T | null> {
+  const r = await fetch(path);
+  if (!r.ok) {
+    if (optional) return null;
+    throw new Error(`${path}: HTTP ${r.status}`);
+  }
+  return (await r.json()) as T;
+}
+
+function incidentFrom(w: WireIncident, shipId: string): Incident {
+  return {
+    id: w.id, shipId, type: w.type, title: w.title, start: ms(w.start_utc), end: ms(w.end_utc), ongoing: w.ongoing,
+    assetIds: w.asset_ids, severity: w.severity, evidence: w.evidence, summary: w.summary, metrics: w.metrics,
+    events: w.events.map((e) => ({ t: ms(e.t_utc), kind: e.kind, text: e.text })),
+    track: decodeTrack(w.track), trackReconstructed: w.track_reconstructed,
+    sar: w.sar.map((h) => ({ t: ms(h.t_utc), sat: h.satellite, lat: h.lat, lon: h.lon, match: h.match, aisLat: h.ais_lat, aisLon: h.ais_lon })),
+    status: w.status,
+  };
+}
+
+function shipFrom(v: WireVessel, tracks: TracksFile["vessels"]): Ship {
+  const rows = tracks[v.id];
+  if (!rows?.length) throw new Error(`tracks/snapshot.json: brak śladu dla ${v.id}`);
+  return {
+    id: v.id, name: v.name, mmsi: v.mmsi, imo: v.imo ?? "—", callsign: v.callsign, flag: v.flag, type: v.ship_type,
+    length: v.length_m, beam: v.beam_m, draught: v.draught_m, destination: v.destination ?? "—",
+    eta: v.eta_utc ? ms(v.eta_utc) : null, built: v.built, navStatus: v.nav_status,
+    risk: {
+      score: v.risk.score,
+      dims: { proximity: v.risk.dims.proximity, anchor: v.risk.dims.anchor_reach, behavior: v.risk.dims.behavior, trap: v.risk.dims.trap_distance },
+      category: v.risk.category, reasons: v.risk.reasons, features: v.risk.features,
+    },
+    evidence: v.evidence,
+    blindSpots: v.blind_spots,
+    incidents: v.incidents.map((i) => incidentFrom(i, v.id)),
+    track: decodeTrack(rows),
+  };
+}
+
+export async function loadSnapshot(base = "/data"): Promise<Snapshot> {
+  const [deck, tracks, config, manifest, seabed] = await Promise.all([
+    getJson<AlertsDeckFile>(`${base}/alerts_deck.json`),
+    getJson<TracksFile>(`${base}/tracks/snapshot.json`),
+    getJson<ScoringConfigFile>(`${base}/scoring_config.json`),
+    getJson<ManifestFile>(`${base}/manifest.json`, true),
+    loadSeabed(base),
+  ]);
+  for (const [name, f] of [["alerts_deck.json", deck], ["tracks/snapshot.json", tracks]] as const)
+    if (f.schema_version !== SCHEMA_VERSION)
+      throw new Error(`${name}: schema_version ${f.schema_version}, aplikacja oczekuje ${SCHEMA_VERSION}`);
+
+  const warnings: string[] = [];
+  if (tracks.snapshot_utc !== deck.snapshot_utc) warnings.push("Ślady i karty alertów pochodzą z różnych snapshotów.");
+  if (deck.scoring_config_version !== config.version)
+    warnings.push(`Wynik policzono z configu ${deck.scoring_config_version}, a scoring_config.json ma wersję ${config.version}.`);
+  if (!manifest) warnings.push("Brak manifest.json: uruchom `npm run data:manifest`.");
+  else if (manifest.snapshot_utc !== deck.snapshot_utc) warnings.push("manifest.json jest nieaktualny względem alerts_deck.json.");
+
+  const ships = deck.vessels.map((v) => shipFrom(v, tracks.vessels));
+  const unknown = [...new Set(ships.flatMap((s) => s.incidents.flatMap((i) => i.assetIds)))].filter((id) => !seabed.assetById[id]);
+  if (unknown.length) warnings.push(`Incydenty odwołują się do obiektów spoza assets.json: ${unknown.join(", ")}.`);
+  const shipById = Object.fromEntries(ships.map((s) => [s.id, s]));
+  const sarPasses: SarPass[] = deck.sar_passes.map((p) => ({
+    id: p.id, t: ms(p.t_utc), sat: p.satellite,
+    poly: p.footprint.map(([lon, lat]) => [lat, lon] as [number, number]),
+    detections: p.detections.map((d) => ({ shipId: d.vessel_id, lat: d.lat, lon: d.lon, match: d.match, aisLat: d.ais_lat, aisLon: d.ais_lon })),
+  }));
+  for (const w of warnings) console.warn("[snapshot]", w);
+  return {
+    t: ms(deck.snapshot_utc), windowStart: ms(deck.window_start_utc), synthetic: deck.synthetic,
+    config, manifest, ships, shipById, incidents: ships.flatMap((s) => s.incidents), sarPasses,
+    seabed, assets: seabed.assets, assetById: seabed.assetById, warnings,
+  };
+}
+
+/** Czy statek trafia do Triage Deck: wynik ≥ próg alertu z configu albo otwarty / trwający incydent. */
+export function isAlert(s: Ship, snap: Snapshot): boolean {
+  return s.risk.score >= snap.config.thresholds.alert || s.incidents.some((i) => i.status.startsWith("Otwarty") || i.ongoing);
+}

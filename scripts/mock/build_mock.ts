@@ -1,17 +1,104 @@
 /**
- * PRZYKŁADOWA flota Bałtyku. Nic tu nie pochodzi z prawdziwego AIS.
- * Nazwy statków są fikcyjne. Docelowo zastąpione przez public/data/alerts_deck.json z pipeline'u.
+ * Generator DANYCH PRZYKŁADOWYCH (mock) w docelowym formacie public/data/.
+ * Nic tu nie pochodzi z prawdziwego AIS, a nazwy statków są fikcyjne.
+ *
+ * Zapisuje:
+ *   public/data/alerts_deck.json     statki w snapshocie: wynik, wymiary, poziom dowodu, uzasadnienie, blind spots, incydenty
+ *   public/data/tracks/snapshot.json ślady wszystkich statków w oknie snapshotu
+ *
+ * Wynik (Cable Risk Score) liczy się TUTAJ, z public/data/scoring_config.json, a nie w przeglądarce.
+ * Docelowo te same pliki zapisze pipeline w Pythonie; kontrakt: lib/data/contract.ts.
+ *
+ * Użycie:
+ *   npm run data:mock                                  # snapshot domyślny
+ *   npm run data:mock -- --snapshot 2026-11-28T12:00:00Z
+ * Po nim uruchom `npm run data:manifest` (robi to też `npm run data:mock`).
  */
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { FLAGS } from "../../lib/flags";
 import {
-  distKm, makeRoute, nearestOnLine, offsetLL, pointAt, pointInPoly, routeDistOf, toLL,
+  bearingDeg, distKm, makeRoute, nearestOnParts, offsetLL, pointAt, pointInPoly, routeDistOf, toLL,
   type LL, type LonLat, type Route,
-} from "../geo";
-import { DAY, H, MIN, NOW, f1, fmtDayMonth, fmtDur, fmtUTC } from "../time";
+} from "../../lib/geo";
+import { DAY, H, MIN, f1, fmtDur } from "../../lib/time";
+import { trackState } from "../../lib/track";
 import type {
-  Evidence, Incident, IncidentEvent, Risk, RiskCategory, RiskDims, SarPass, Ship, ShipState,
+  Asset, Incident, IncidentEvent, Risk, RiskCategory, RiskDims, SarPass, Ship, ShipState,
   ShipType, TrackPoint,
-} from "../types";
-import { assetById } from "./assets";
+} from "../../lib/types";
+import {
+  SCHEMA_VERSION, type AlertsDeckFile, type AssetsFile, type CablesFile, type ScoringConfigFile, type TrackRow,
+  type TracksFile, type WireIncident, type WireVessel,
+} from "../../lib/data/contract";
+import { buildSeabed } from "../../lib/data/seabed";
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
+const DATA = path.join(ROOT, "public/data");
+
+// ── chwila snapshotu ─────────────────────────────────────────────
+const DEFAULT_SNAPSHOT = "2026-11-28T12:00:00Z";
+function argValue(name: string): string | undefined {
+  const i = process.argv.indexOf(name);
+  return i >= 0 ? process.argv[i + 1] : undefined;
+}
+const snapArg = argValue("--snapshot") ?? DEFAULT_SNAPSHOT;
+const NOW = Math.floor(Date.parse(snapArg) / MIN) * MIN;
+if (!Number.isFinite(NOW)) throw new Error(`--snapshot: nieprawidłowa data ${snapArg}`);
+
+const readJson = <T,>(name: string): T => JSON.parse(readFileSync(path.join(DATA, name), "utf8")) as T;
+const CONFIG = readJson<ScoringConfigFile>("scoring_config.json");
+
+// Geometria obiektów WYŁĄCZNIE z danych źródłowych (scripts/fetch_seabed_data.py). Scenariusze poniżej
+// są zakotwiczone w tej geometrii (przecięcia, rejsy równoległe do kabla), a nie w zaszytych współrzędnych.
+const SEABED = buildSeabed(readJson<CablesFile>("cables.geojson"), readJson<AssetsFile>("assets.json"));
+function asset(id: string): Asset {
+  const a = SEABED.assetById[id];
+  if (!a) throw new Error(`Obiekt ${id} nie ma geometrii w public/data/assets.json (uruchom fetch_seabed_data.py)`);
+  return a;
+}
+
+/** Odległość wzdłuż trasy, w której trasa najbardziej zbliża się do obiektu (np. przecięcie kabla). */
+function crossingOnRoute(route: Route, a: Asset, stepKm = 0.1): { d: number; km: number; at: LL } {
+  let best = { d: 0, km: Infinity, at: route.pts[0] };
+  for (let d = 0; d <= route.len; d += stepKm) {
+    const { p } = pointAt(route, d);
+    const n = nearestOnParts(p, a.parts);
+    if (n.km < best.km) best = { d, km: n.km, at: p };
+  }
+  return best;
+}
+
+/**
+ * Odcinek równoległy do obiektu: wycinek jego najbliższej linii wokół punktu `near`
+ * (±halfKm wzdłuż kabla), przesunięty w bok o offsetKm. Kierunek: z północy na południe albo ku punktowi `towards`.
+ */
+function parallelSection(a: Asset, near: LL, halfKm: number, offsetKm: number, towards?: LL): LL[] {
+  const n = nearestOnParts(near, a.parts);
+  const line = a.parts[n.part];
+  const r = makeRoute(line);
+  const s0 = r.cum[n.seg] + n.f * (r.cum[n.seg + 1] - r.cum[n.seg]);
+  const from = Math.max(0, s0 - halfKm);
+  const to = Math.min(r.len, s0 + halfKm);
+  const pts: LL[] = [pointAt(r, from).p];
+  r.cum.forEach((c, i) => {
+    if (c > from && c < to) pts.push(r.pts[i]);
+  });
+  pts.push(pointAt(r, to).p);
+  const flip = towards
+    ? distKm(pts[0], towards) < distKm(pts[pts.length - 1], towards)
+    : pts[0][0] < pts[pts.length - 1][0];
+  if (flip) pts.reverse();
+  return pts.map((p, i) => {
+    const a0 = pts[Math.max(0, i - 1)];
+    const a1 = pts[Math.min(pts.length - 1, i + 1)];
+    return offsetLL(p, bearingDeg(a0, a1) + 90, offsetKm);
+  });
+}
+
+/** Statek w trakcie generowania: stan liczony funkcją, ślad próbkowany na końcu. */
+type GenShip = Omit<Ship, "track" | "blindSpots"> & { stateAt: (t: number) => ShipState; trackStep?: number };
 
 const KN = 1.852;
 
@@ -69,20 +156,9 @@ const ROUTE: Record<string, Route> = Object.fromEntries(
 );
 
 // ── flagi i MMSI ─────────────────────────────────────────────────
-export const FLAGS: Record<string, { name: string; mid: number }> = {
-  PL: { name: "Polska", mid: 261 }, DE: { name: "Niemcy", mid: 211 }, DK: { name: "Dania", mid: 219 },
-  SE: { name: "Szwecja", mid: 265 }, FI: { name: "Finlandia", mid: 230 }, EE: { name: "Estonia", mid: 276 },
-  LV: { name: "Łotwa", mid: 275 }, LT: { name: "Litwa", mid: 277 }, NL: { name: "Holandia", mid: 244 },
-  MT: { name: "Malta", mid: 248 }, PA: { name: "Panama", mid: 352 }, LR: { name: "Liberia", mid: 636 },
-  MH: { name: "Wyspy Marshalla", mid: 538 }, CY: { name: "Cypr", mid: 209 }, AG: { name: "Antigua i Barbuda", mid: 305 },
-  PT: { name: "Portugalia", mid: 263 }, NO: { name: "Norwegia", mid: 257 }, BS: { name: "Bahamy", mid: 311 },
-  CK: { name: "Wyspy Cooka", mid: 518 }, TG: { name: "Togo", mid: 671 }, KM: { name: "Komory", mid: 616 },
-  GA: { name: "Gabon", mid: 626 },
-};
 const COMMON_FLAGS = ["PL", "DE", "DK", "SE", "FI", "EE", "LV", "LT", "NL", "MT", "PA", "LR", "MH", "CY", "AG", "PT", "NO", "BS"];
 const mmsiFor = (flag: string) => `${FLAGS[flag].mid}${digits(6)}`;
 const imo = () => `9${digits(6)}`;
-const etaStr = (t: number) => `${fmtDayMonth(t)} ${fmtUTC(t, false)}`;
 
 // ── nazwy (fikcyjne) ─────────────────────────────────────────────
 const N1 = ["BALTIC", "NORDIC", "AMBER", "POLAR", "OCEAN", "GOLDEN", "SILVER", "NORTHERN", "WHITE", "BLUE", "IRON", "ARCTIC", "EASTERN", "GRAND", "LUNAR", "SOLAR", "MISTRAL", "CRIMSON", "STORM", "HANSA"];
@@ -99,43 +175,26 @@ function shipName(): string {
 }
 
 // ── ryzyko ───────────────────────────────────────────────────────
-/** Cable Risk Score: średnia geometryczna z podłogą 0.01; pułapka zeruje wynik. */
-export function riskScore(d: RiskDims, trap = false): number {
-  if (trap) return 0;
-  const v = [d.proximity, d.anchor, d.behavior, d.trap].map((x) => Math.max(0.01, x));
-  return Math.exp(v.reduce((s, x) => s + Math.log(x), 0) / v.length);
+/** Cable Risk Score wg scoring_config.json: ważona średnia geometryczna z podłogą; pułapka zeruje wynik. */
+function riskScore(d: RiskDims, trap = false): number {
+  if (trap && CONFIG.trap_zeroes_score) return 0;
+  const w = CONFIG.weights;
+  const parts: [number, number][] = [
+    [d.proximity, w.proximity], [d.anchor, w.anchor_reach], [d.behavior, w.behavior], [d.trap, w.trap_distance],
+  ];
+  const W = parts.reduce((s, [, wi]) => s + wi, 0);
+  const lg = parts.reduce((s, [x, wi]) => s + wi * Math.log(Math.max(CONFIG.floor, x)), 0);
+  return Math.exp(lg / W);
 }
+/** Mock nie ma kursu dziobu ani gęstego AIS: cechy 2 i 4 to „brak danych”, a 1 i 3 są syntetyczne. */
+const MOCK_FEATURES: Risk["features"] = {
+  speed_drop: "synthetic", heading_divergence: "missing", slow_distance: "synthetic", speed_jitter: "missing",
+};
 function mkRisk(dims: RiskDims, category: RiskCategory, reasons: string[]): Risk {
-  return { score: riskScore(dims, category === "trap"), dims, category, reasons };
+  return { score: riskScore(dims, category === "trap"), dims, category, reasons, features: { ...MOCK_FEATURES } };
 }
 
 // ── stan statku ──────────────────────────────────────────────────
-function trackState(track: TrackPoint[], t: number): ShipState {
-  const n = track.length;
-  if (t <= track[0].t) return { ...track[0], t };
-  if (t >= track[n - 1].t) return { ...track[n - 1], t };
-  let lo = 0;
-  let hi = n - 1;
-  while (hi - lo > 1) {
-    const m = (lo + hi) >> 1;
-    if (track[m].t <= t) lo = m;
-    else hi = m;
-  }
-  const a = track[lo];
-  const b = track[hi];
-  const f = (t - a.t) / (b.t - a.t);
-  const L = (x: number, y: number) => x + (y - x) * f;
-  const dc = ((b.cog - a.cog + 540) % 360) - 180;
-  return {
-    t, lat: L(a.lat, b.lat), lon: L(a.lon, b.lon), sog: L(a.sog, b.sog),
-    cog: (a.cog + dc * f + 360) % 360, ais: a.ais,
-    aLat: L(a.aLat, b.aLat), aLon: L(a.aLon, b.aLon),
-    kLat: a.ais === "on" ? L(a.aLat, b.aLat) : a.kLat,
-    kLon: a.ais === "on" ? L(a.aLon, b.aLon) : a.kLon,
-    kT: a.ais === "on" ? t : a.kT,
-  };
-}
-
 function laneState(route: Route, s0: number, kn: number, lateral: number, phase: number) {
   const L = route.len;
   return (t: number): ShipState => {
@@ -241,16 +300,16 @@ function distNm(tr: TrackPoint[], a: number, b: number) {
 }
 
 function minDistKm(tr: TrackPoint[], assetId: string, a: number, b: number) {
-  const line = assetById[assetId].line;
+  const parts = asset(assetId).parts;
   let best = Infinity;
-  for (const p of tr) if (p.t >= a && p.t <= b) best = Math.min(best, nearestOnLine([p.lat, p.lon], line).km);
+  for (const p of tr) if (p.t >= a && p.t <= b) best = Math.min(best, nearestOnParts([p.lat, p.lon], parts).km);
   return best;
 }
 
 /** Momenty przecięcia (lokalne minima odległości < maxKm). */
 function crossings(tr: TrackPoint[], assetId: string, a: number, b: number, maxKm = 0.8) {
-  const line = assetById[assetId].line;
-  const ds = tr.map((p) => nearestOnLine([p.lat, p.lon], line).km);
+  const parts = asset(assetId).parts;
+  const ds = tr.map((p) => nearestOnParts([p.lat, p.lon], parts).km);
   const out: { t: number; km: number; sog: number }[] = [];
   for (let i = 1; i < tr.length - 1; i++) {
     if (tr[i].t < a || tr[i].t > b) continue;
@@ -263,14 +322,14 @@ const m = (km: number) => (km < 1 ? `${Math.round(km * 1000)} m` : `${f1(km)} km
 
 // ── zakres czasu danych ──────────────────────────────────────────
 const T0 = NOW - 6.5 * H;
-const T1 = NOW + 12 * H;
+const T1 = NOW;
 
 // ═════════════════════════════════════════════════════════════════
 // Statki ze scenariuszem
 // ═════════════════════════════════════════════════════════════════
-const ships: Ship[] = [];
+const ships: GenShip[] = [];
 
-export const SAR_PASSES: SarPass[] = [
+const SAR_PASSES: SarPass[] = [
   {
     id: "S1C-IW-0215",
     t: NOW - 135 * MIN,
@@ -297,17 +356,16 @@ const [PASS1, PASS2] = SAR_PASSES;
   const a0 = NOW - 4 * H;
   const a1 = NOW - 36 * MIN;
   const speed = (t: number) => (t < a0 ? 11.2 + wobble(t, 0.2) : t < a1 ? 6.3 + wobble(t, 0.35, 5 * MIN) : 10.6 + wobble(t, 0.2));
-  // Start zwalniania ~4 km przed przecięciem Estlink 2 (trasa z OSM przecina tor ok. 26,42°E),
-  // tak żeby w oknie incydentu mieściły się oba przecięcia: Estlink 2 i kabel FI–EE (~25,86°E).
-  const slowStart = route.cum[2] + 0.785 * (route.cum[3] - route.cum[2]);
+  // Start zwalniania ~4 km przed przecięciem toru z Estlink 2 (trasa kabla z OSM, assets.json).
+  const slowStart = Math.max(0, crossingOnRoute(route, asset("estlink2")).d - 4);
   const track = buildTrack({ route, t0: T0, t1: T1, speed, ref: { t: a0, d: slowStart } });
   const inc = slice(track, a0 - 25 * MIN, a1 + 20 * MIN);
   const st2 = trackState(track, PASS2.t);
-  const cross = [...crossings(track, "estlink2", a0, a1), ...crossings(track, "fi-ee-tel", a0, a1)];
+  const cross = crossings(track, "estlink2", a0, a1);
+  if (!cross.length) throw new Error("Scenariusz A: trasa nie przecina Estlink 2 w oknie incydentu");
   const events: IncidentEvent[] = ([
     { t: a0, kind: "speed", text: "Spadek prędkości 11,2 → 6,3 kn bez zmiany kursu i bez powodu nawigacyjnego" },
-    ...crossings(track, "estlink2", a0, a1).map((c) => ({ t: c.t, kind: "cable" as const, text: `Przejście nad Estlink 2 przy ${f1(c.sog)} kn (odl. ${m(c.km)})` })),
-    ...crossings(track, "fi-ee-tel", a0, a1).map((c) => ({ t: c.t, kind: "cable" as const, text: `Przejście nad kablem telekom. FI–EE przy ${f1(c.sog)} kn (odl. ${m(c.km)})` })),
+    ...cross.map((c) => ({ t: c.t, kind: "cable" as const, text: `Przejście nad Estlink 2 przy ${f1(c.sog)} kn (odl. ${m(c.km)})` })),
     { t: PASS2.t, kind: "sar", text: "Sentinel-1D: echo radarowe zgodne z pozycją AIS" },
     { t: a1, kind: "speed", text: "Powrót do 10,6 kn — możliwe podniesienie kotwicy" },
   ] as IncidentEvent[]).sort((x, y) => x.t - y.t);
@@ -317,32 +375,33 @@ const [PASS1, PASS2] = SAR_PASSES;
     type: "ANCHOR_DRAG",
     title: "Prawdopodobne ciągnięcie kotwicy",
     start: a0, end: a1, ongoing: false,
-    assetIds: ["estlink2", "fi-ee-tel"],
+    assetIds: ["estlink2"],
     severity: "high",
     evidence: "RADAR_CONFIRMED",
     summary:
-      "Tankowiec zwolnił o 44% bez zmiany kursu i bez powodu nawigacyjnego, a potem przepłynął przy obniżonej prędkości nad Estlink 2 i kablem telekomunikacyjnym FI–EE. Taki sam wzorzec miał incydent z grudnia 2024 r.",
+      "Tankowiec zwolnił o 44% bez zmiany kursu i bez powodu nawigacyjnego, przepłynął przy obniżonej prędkości nad Estlink 2 i płynął tak dalej przez ponad 3 h. Taki sam wzorzec miał incydent z grudnia 2024 r.",
     metrics: [
       ["Czas przy obniżonej prędkości", fmtDur(a1 - a0)],
       ["Dystans przy obniżonej prędkości", `${f1(distNm(track, a0, a1))} Mm`],
       ["Spadek prędkości", "−44% (11,2 → 6,3 kn)"],
       ["Min. odległość od Estlink 2", m(minDistKm(track, "estlink2", a0, a1))],
-      ["Przecięte obiekty", String(cross.length)],
-      // EMODnet DTM (data/derived/dtm_gulf_finland.tif) w miejscach przecięć: ok. 75 m
-      ["Głębokość (EMODnet)", "ok. 75 m przy kablach · w zasięgu kotwicy"],
+      ["Przecięte obiekty", "Estlink 2"],
+      // EMODnet DTM (data/derived/dtm_gulf_finland.tif) w miejscu przecięcia: ok. 75 m
+      ["Głębokość (EMODnet)", "ok. 75 m przy kablu · w zasięgu kotwicy"],
     ],
     events,
     track: inc,
+    trackReconstructed: false,
     sar: [{ t: PASS2.t, sat: PASS2.sat, lat: st2.lat, lon: st2.lon, match: "ok" }],
     status: "Otwarty — czeka na decyzję operatora",
   };
   ships.push({
     id: "nordic-vega", name: "NORDIC VEGA", mmsi: mmsiFor("CK"), imo: imo(), callsign: `E5U${digits(4)}`,
     flag: "CK", type: "tanker", length: 228, beam: 32, draught: 11.8, destination: "EG PSD",
-    eta: etaStr(NOW + 9 * DAY), built: 2006, navStatus: "W drodze (silnik)",
+    eta: (NOW + 9 * DAY), built: 2006, navStatus: "W drodze (silnik)",
     risk: mkRisk({ proximity: 0.95, anchor: 0.9, behavior: 0.92, trap: 0.85 }, "anomaly", [
       "Spadek prędkości o 44% względem typowej dla tego statku i toru, trwał 3 h 24 min.",
-      "Przy obniżonej prędkości przepłynął nad Estlink 2 i kablem telekomunikacyjnym FI–EE.",
+      "Przy obniżonej prędkości przepłynął nad Estlink 2.",
       "Głębokość 62–84 m: kotwica na łańcuchu ~250 m sięga dna.",
       "Daleko od kotwicowisk, portów i farm wiatrowych, więc nie ma legalnego powodu postoju.",
     ]),
@@ -363,7 +422,8 @@ const [PASS1, PASS2] = SAR_PASSES;
   const s0 = NOW - 160 * MIN;
   const s1 = NOW - 90 * MIN;
   const speed = (t: number) => (t >= s0 && t <= s1 ? 5.2 + wobble(t, 0.3, 4 * MIN) : 12.1 + wobble(t, 0.2));
-  const dRef = routeDistOf(route, toLL([19.2, 57.247]));
+  // Echo Sentinel-1 nad kablem: przelot PASS1 w miejscu, gdzie tor przecina BCS (trasa z assets.json).
+  const dRef = crossingOnRoute(route, asset("bcs")).d;
   const track = buildTrack({
     route, t0: T0, t1: T1, speed, ref: { t: PASS1.t, d: dRef },
     aisOff: (t) => t >= g0 && t < g1,
@@ -373,7 +433,8 @@ const [PASS1, PASS2] = SAR_PASSES;
   const after = trackState(track, g1 + 1000);
   const jump = distKm([before.aLat, before.aLon], [after.aLat, after.aLon]);
   const avg = jump / KN / ((g1 - g0) / H);
-  const echoKm = nearestOnLine([st1.lat, st1.lon], assetById.bcs.line).km;
+  const echoKm = nearestOnParts([st1.lat, st1.lon], asset("bcs").parts).km;
+  const preKm = dRef - routeDistOf(route, [before.lat, before.lon]);
   const incident: Incident = {
     id: "INC-B-0438",
     shipId: "aurora-bay",
@@ -384,7 +445,7 @@ const [PASS1, PASS2] = SAR_PASSES;
     severity: "high",
     evidence: "DARK",
     summary:
-      "Masowiec przestał nadawać AIS 25 km przed kablem BCS East-West Interlink. W trakcie luki Sentinel-1 zarejestrował echo bez sygnału AIS tuż nad kablem. Po wznowieniu pozycja przesunęła się tylko o tyle, ile wynika z prędkości ~6 kn, a nie typowych 12 kn.",
+      `Masowiec przestał nadawać AIS ${f1(preKm)} km przed kablem BCS East-West Interlink. W trakcie luki Sentinel-1 zarejestrował echo bez sygnału AIS tuż nad kablem. Po wznowieniu pozycja przesunęła się tylko o tyle, ile wynika z prędkości ~6 kn, a nie typowych 12 kn.`,
     metrics: [
       ["Długość luki AIS", fmtDur(g1 - g0)],
       ["Przesunięcie po wznowieniu", `${f1(jump)} km`],
@@ -400,6 +461,7 @@ const [PASS1, PASS2] = SAR_PASSES;
       { t: g1, kind: "ais", text: `AIS wznowiony — pozycja ${f1(jump)} km dalej` },
     ],
     track: slice(track, g0 - 25 * MIN, g1 + 20 * MIN),
+    trackReconstructed: false,
     sar: [{ t: PASS1.t, sat: PASS1.sat, lat: st1.lat, lon: st1.lon, match: "dark" }],
     status: "Otwarty — czeka na decyzję operatora",
   };
@@ -411,7 +473,7 @@ const [PASS1, PASS2] = SAR_PASSES;
   const og1 = og0 + 52 * MIN;
   const oTrack = buildTrack({
     route: oRoute, t0: ob, t1: ob + 2.4 * H, speed: (t) => 11.8 + wobble(t, 0.3),
-    ref: { t: og0 + 26 * MIN, d: routeDistOf(oRoute, toLL([24.08, 59.64])) },
+    ref: { t: og0 + 26 * MIN, d: crossingOnRoute(oRoute, asset("balticconnector")).d },
     aisOff: (t) => t >= og0 && t < og1,
   });
   const old: Incident = {
@@ -435,13 +497,14 @@ const [PASS1, PASS2] = SAR_PASSES;
       { t: og1, kind: "ais", text: "AIS wznowiony — pozycja spójna z prędkością" },
     ],
     track: oTrack,
+    trackReconstructed: false,
     sar: [],
     status: "Zamknięty — DEFER, bez dalszych działań",
   };
   ships.push({
     id: "aurora-bay", name: "AURORA BAY", mmsi: mmsiFor("MT"), imo: imo(), callsign: `9HA${digits(4)}`,
     flag: "MT", type: "cargo", length: 189, beam: 28, draught: 10.2, destination: "RU ULU",
-    eta: etaStr(NOW + 22 * H), built: 2009, navStatus: "W drodze (silnik)",
+    eta: (NOW + 22 * H), built: 2009, navStatus: "W drodze (silnik)",
     risk: mkRisk({ proximity: 0.9, anchor: 0.85, behavior: 0.8, trap: 0.9 }, "anomaly", [
       "AIS był wyłączony przez 1 h 30 min dokładnie w rejonie kabla BCS.",
       "Sentinel-1 zarejestrował echo bez AIS nad kablem (ciemny statek).",
@@ -456,16 +519,19 @@ const [PASS1, PASS2] = SAR_PASSES;
 
 // ── C: MARIS K — fałszowanie pozycji, rejs wzdłuż C-Lion1 ────────
 {
-  const route = makeRoute(([
-    [23.8, 59.6], [22.5, 59.4], [21.3, 59.0], [20.2, 58.2], [19.815, 57.81], [19.015, 56.61],
-    [17.8, 56.2], [16.6, 55.75], [15.5, 55.55], [14.45, 55.25], [13.2, 54.85],
-  ] as LonLat[]).map(toLL));
+  // Rejs równoległy do C-Lion1 (0,9 km od kabla, ±10 km) w części kabla najbliższej Gotlandii.
+  const along = parallelSection(asset("clion1"), toLL([19.415, 57.21]), 10, 0.9);
+  const route = makeRoute([
+    ...([[23.8, 59.6], [22.5, 59.4], [21.3, 59.0], [20.2, 58.2]] as LonLat[]).map(toLL),
+    ...along,
+    ...([[17.8, 56.2], [16.6, 55.75], [15.5, 55.55], [14.45, 55.25], [13.2, 54.85]] as LonLat[]).map(toLL),
+  ]);
   const c0 = NOW - 160 * MIN;
   const c1 = NOW - 90 * MIN;
   const speed = (t: number) => (t >= c0 && t <= c1 ? 7.8 + wobble(t, 0.3, 4 * MIN) : 11.5 + wobble(t, 0.2));
   const track = buildTrack({
     route, t0: T0, t1: T1, speed,
-    ref: { t: PASS1.t, d: routeDistOf(route, toLL([19.415, 57.21])) },
+    ref: { t: c0, d: routeDistOf(route, along[0]) + 1 },
     spoof: (t) => ramp(t, c0, c1), spoofBrg: 285, spoofKm: 8.6,
   });
   const st1 = trackState(track, PASS1.t);
@@ -481,7 +547,7 @@ const [PASS1, PASS2] = SAR_PASSES;
     severity: "high",
     evidence: "SPOOF",
     summary:
-      "AIS pokazywał statek na torze wodnym, ale echo Sentinel-1 było 8,6 km dalej, tuż nad kablem C-Lion1. Rekonstrukcja wskazuje, że statek płynął wzdłuż kabla z obniżoną prędkością przez ~70 min.",
+      `AIS pokazywał statek w innym miejscu niż echo Sentinel-1: echo było ${f1(delta)} km dalej, tuż przy kablu C-Lion1. Rekonstrukcja wskazuje, że statek płynął wzdłuż kabla z obniżoną prędkością przez ~70 min.`,
     metrics: [
       ["Rozbieżność AIS ↔ SAR", `${f1(delta)} km`],
       ["Odcinek wzdłuż kabla", `${f1(alongNm)} Mm`],
@@ -496,13 +562,14 @@ const [PASS1, PASS2] = SAR_PASSES;
       { t: c1, kind: "ais", text: "Pozycja AIS ponownie zgodna z ruchem statku" },
     ],
     track: slice(track, c0 - 25 * MIN, c1 + 20 * MIN),
+    trackReconstructed: false,
     sar: [{ t: PASS1.t, sat: PASS1.sat, lat: st1.lat, lon: st1.lon, match: "spoof", aisLat: st1.aLat, aisLon: st1.aLon }],
     status: "Otwarty — czeka na decyzję operatora",
   };
   ships.push({
     id: "maris-k", name: "MARIS K", mmsi: mmsiFor("TG"), imo: imo(), callsign: `5VC${digits(3)}`,
     flag: "TG", type: "cargo", length: 142, beam: 21, draught: 8.1, destination: "TR IST",
-    eta: etaStr(NOW + 11 * DAY), built: 1998, navStatus: "W drodze (silnik)",
+    eta: (NOW + 11 * DAY), built: 1998, navStatus: "W drodze (silnik)",
     risk: mkRisk({ proximity: 0.95, anchor: 0.8, behavior: 0.85, trap: 0.9 }, "anomaly", [
       "Pozycja z AIS różniła się o 8,6 km od echa radarowego Sentinel-1.",
       "Według echa i rekonstrukcji statek płynął wzdłuż kabla C-Lion1, ~0,9 km od niego.",
@@ -515,12 +582,15 @@ const [PASS1, PASS2] = SAR_PASSES;
   });
 }
 
-// ── D: AMBER LYNX — krążenie nad Baltic Pipe ─────────────────────
+// ── D: AMBER LYNX — krążenie nad kablem SE-D 5 ───────────────────
 {
-  const center = toLL([13.55, 54.925]);
+  // Okrąg r = 1 km wokół punktu 0,3 km od kabla SE-D 5, tam gdzie kabel przecina tor Sund–Bornholm.
+  const cable = asset("se-d-5");
+  const laneR = makeRoute(([[12.85, 55.25], [13.3, 55.0], [14.45, 55.25]] as LonLat[]).map(toLL));
+  const center = offsetLL(nearestOnParts(crossingOnRoute(laneR, cable).at, cable.parts).at, 90, 0.3);
   const circle: LL[] = [];
   for (let i = 0; i <= 24; i++) circle.push(offsetLL(center, 270 + (i * 360) / 24, 1.0));
-  const head: LL[] = ([[12.85, 55.55], [12.85, 55.25], [13.3, 55.0]] as LonLat[]).map(toLL);
+  const head: LL[] = ([[12.85, 55.55], [12.85, 55.25]] as LonLat[]).map(toLL);
   const tail: LL[] = ([[14.45, 55.25], [15.5, 55.55], [16.6, 55.75], [17.8, 56.5], [19.3, 57.3]] as LonLat[]).map(toLL);
   const route = makeRoute([...head, ...circle, ...tail]);
   const l0 = NOW - 5 * H;
@@ -531,35 +601,35 @@ const [PASS1, PASS2] = SAR_PASSES;
     id: "INC-D-0402",
     shipId: "amber-lynx",
     type: "LOITERING",
-    title: "Krążenie nad rurociągiem Baltic Pipe",
+    title: "Krążenie nad kablem SE-D 5",
     start: l0, end: l1, ongoing: false,
-    assetIds: ["balticpipe"],
+    assetIds: ["se-d-5"],
     severity: "medium",
     evidence: "AIS_ONLY",
     summary:
-      "Drobnicowiec przez 1,5 h krążył z prędkością ~2 kn po okręgu o promieniu ~1 km, który przecina Baltic Pipe. Statek nie zgłosił awarii, a w tym miejscu nie ma kotwicowiska.",
+      "Drobnicowiec przez 1,5 h krążył z prędkością ~2 kn po okręgu o promieniu ~1 km, który przecina kabel telekomunikacyjny SE-D 5 (Szwecja–Niemcy). Statek nie zgłosił awarii, a w tym miejscu nie ma kotwicowiska.",
     metrics: [
       ["Czas krążenia", fmtDur(l1 - l0)],
       ["Śr. prędkość", "2,3 kn"],
       ["Promień", "~1 km"],
-      ["Min. odległość od Baltic Pipe", m(minDistKm(track, "balticpipe", l0, l1))],
-      ["Głębokość (EMODnet)", "~44 m"],
+      ["Min. odległość od SE-D 5", m(minDistKm(track, "se-d-5", l0, l1))],
     ],
     events: ([
       { t: l0, kind: "speed", text: "Zwolnienie 10,8 → 2,3 kn i zmiana kursu w lewo" },
-      ...crossings(track, "balticpipe", l0, l1, 0.5).map((c) => ({ t: c.t, kind: "cable" as const, text: `Przejście nad Baltic Pipe (odl. ${m(c.km)})` })),
+      ...crossings(track, "se-d-5", l0, l1, 0.5).map((c) => ({ t: c.t, kind: "cable" as const, text: `Przejście nad SE-D 5 (odl. ${m(c.km)})` })),
       { t: l1, kind: "speed", text: "Wyjście z okręgu, powrót na tor (10,8 kn)" },
     ] as IncidentEvent[]).sort((x, y) => x.t - y.t),
     track: slice(track, l0 - 20 * MIN, l1 + 20 * MIN),
+    trackReconstructed: false,
     sar: [],
     status: "Otwarty — DEFER (monitoruj)",
   };
   ships.push({
     id: "amber-lynx", name: "AMBER LYNX", mmsi: mmsiFor("KM"), imo: imo(), callsign: `D6A${digits(4)}`,
     flag: "KM", type: "cargo", length: 118, beam: 17, draught: 6.9, destination: "LV RIX",
-    eta: etaStr(NOW + 30 * H), built: 2001, navStatus: "W drodze (silnik)",
+    eta: (NOW + 30 * H), built: 2001, navStatus: "W drodze (silnik)",
     risk: mkRisk({ proximity: 0.85, anchor: 0.7, behavior: 0.6, trap: 0.55 }, "anomaly", [
-      "Krążył przez 1,5 h nad Baltic Pipe z prędkością ~2 kn.",
+      "Krążył przez 1,5 h nad kablem SE-D 5 z prędkością ~2 kn.",
       "Nie zgłosił awarii ani nie wysłał statusu „ograniczona zdolność manewrowa”.",
       "W pobliżu tor wodny, co obniża wymiar „odległość od pułapek”.",
     ]),
@@ -571,7 +641,10 @@ const [PASS1, PASS2] = SAR_PASSES;
 
 // ── E: WŁA-117 — kuter trałujący nad SwePol (ryzyko przypadkowe) ─
 {
-  const route = zigzag([16.0, 55.125], 141, 10, 1.1, 4.2);
+  // Zygzak w poprzek kabla SwePol (oś wzdłuż kabla) w połowie odcinka z assets.json.
+  const swepol = makeRoute(asset("swepol").parts[0]);
+  const mid = pointAt(swepol, swepol.len / 2);
+  const route = zigzag([mid.p[1], mid.p[0]], mid.brg, 10, 1.1, 4.2);
   const e0 = NOW - 3 * H;
   const kn = 3.4;
   const st = laneState(route, 4, kn, 0, 1.3);
@@ -596,16 +669,17 @@ const [PASS1, PASS2] = SAR_PASSES;
     ],
     events: [
       { t: e0, kind: "info", text: "Wejście w strefę buforową SwePol Link (500 m)" },
-      { t: NOW - 80 * MIN, kind: "info", text: `Wzorzec połowu: ${n} przejść nad kablem w 3 h` },
+      { t: NOW - 80 * MIN, kind: "info", text: `Wzorzec połowu: ${n} ${n === 1 ? "przejście" : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20) ? "przejścia" : "przejść"} nad kablem w 3 h` },
     ],
     track: slice(track, e0 - 15 * MIN, NOW),
+    trackReconstructed: false,
     sar: [],
     status: "W toku — sugerowany kontakt z armatorem",
   };
   ships.push({
     id: "wla-117", name: "WŁA-117", mmsi: mmsiFor("PL"), imo: "—", callsign: `SP${digits(4)}`,
     flag: "PL", type: "fishing", length: 24, beam: 7, draught: 3.1, destination: "PL WLA",
-    eta: etaStr(NOW + 14 * H), built: 1987, navStatus: "Połów (włok)",
+    eta: (NOW + 14 * H), built: 1987, navStatus: "Połów (włok)",
     risk: mkRisk({ proximity: 0.9, anchor: 0.9, behavior: 0.08, trap: 0.9 }, "accidental", [
       "Kuter trałujący w strefie buforowej kabla SwePol.",
       "Zachowanie typowe dla połowu (zygzak 3–4 kn), więc brak anomalii.",
@@ -623,16 +697,20 @@ const [PASS1, PASS2] = SAR_PASSES;
   const s0 = routeDistOf(lane, toLL([18.9, 57.05]));
   const st = laneState(lane, s0, 12.4, 1.2, 2.2);
 
-  const oRoute = makeRoute(([
-    [21.0, 55.75], [20.4, 55.86], [19.8, 55.745], [19.0, 55.79], [18.2, 55.85], [16.6, 55.75],
-  ] as LonLat[]).map(toLL));
+  // Rejs na zachód równolegle do NordBalt (0,6 km od kabla, ±14 km).
+  const along = parallelSection(asset("nordbalt"), toLL([19.65, 55.75]), 14, 0.6, toLL([16.6, 55.75]));
+  const oRoute = makeRoute([
+    ...([[21.0, 55.75], [20.4, 55.86]] as LonLat[]).map(toLL),
+    ...along,
+    ...([[18.2, 55.85], [16.6, 55.75]] as LonLat[]).map(toLL),
+  ]);
   const ob = NOW - 4 * DAY - 2 * H;
   const d0 = ob + 30 * MIN;
   const d1 = d0 + 2.6 * H;
   const speed = (t: number) => (t >= d0 && t <= d1 ? 5.6 + wobble(t, 0.3, 4 * MIN) : 11 + wobble(t, 0.2));
   const oTrack = buildTrack({
     route: oRoute, t0: ob, t1: d1 + 35 * MIN, speed,
-    ref: { t: d0, d: oRoute.cum[2] },
+    ref: { t: d0, d: routeDistOf(oRoute, along[0]) },
   });
   const old: Incident = {
     id: "INC-F-0377",
@@ -657,6 +735,7 @@ const [PASS1, PASS2] = SAR_PASSES;
       { t: d1, kind: "speed", text: "Powrót do 11 kn" },
     ],
     track: oTrack,
+    trackReconstructed: false,
     sar: [],
     status: "Zamknięty — DISPATCH, zgłoszono do MRCC",
   };
@@ -664,7 +743,7 @@ const [PASS1, PASS2] = SAR_PASSES;
   ships.push({
     id: "koral-star", name: "KORAL STAR", mmsi: mmsiFor("PA"), imo: imo(), callsign: `3E${letters(2)}${digits(1)}`,
     flag: "PA", type: "tanker", length: 183, beam: 32, draught: 10.9, destination: fwd ? "RU ULU" : "DE KEL",
-    eta: etaStr(NOW + 19 * H), built: 2004, navStatus: "W drodze (silnik)",
+    eta: (NOW + 19 * H), built: 2004, navStatus: "W drodze (silnik)",
     risk: mkRisk({ proximity: 0.15, anchor: 0.4, behavior: 0.05, trap: 0.9 }, "normal", [
       "Teraz płynie normalnie torem wodnym, z typową prędkością.",
       "Historia: incydent przy NordBalt 4 dni temu (zamknięty).",
@@ -714,7 +793,7 @@ for (const [lane, count, kind] of LANE_FLEET) {
       beam: Math.round(len / rand(6.2, 7.4)),
       draught: Math.round(rand(5.5, 12.5) * 10) / 10,
       destination: fwd ? LANES[lane].ports[1] : LANES[lane].ports[0],
-      eta: etaStr(NOW + rand(2, 40) * H),
+      eta: (NOW + rand(2, 40) * H),
       built: Math.round(rand(1999, 2023)),
       navStatus: "W drodze (silnik)",
       risk: normalRisk(),
@@ -735,7 +814,7 @@ for (const [c, axis] of FISH) {
     name: flag === "PL" ? `${pick(["ŁEB", "UST", "KOŁ", "DAR", "HEL", "JAS"])}-${Math.round(rand(10, 260))}` : `${shipName().split(" ")[1]} ${Math.round(rand(2, 99))}`,
     mmsi: mmsiFor(flag), imo: "—", callsign: `${letters(2)}${digits(3)}`, flag, type: "fishing",
     length: Math.round(rand(16, 32)), beam: Math.round(rand(5, 8)), draught: Math.round(rand(2.5, 4) * 10) / 10,
-    destination: "—", eta: "—", built: Math.round(rand(1979, 2012)), navStatus: "Połów (włok)",
+    destination: "—", eta: null, built: Math.round(rand(1979, 2012)), navStatus: "Połów (włok)",
     risk: mkRisk({ proximity: rand(0.05, 0.3), anchor: rand(0.3, 0.9), behavior: 0.05, trap: rand(0.6, 1) }, "normal", [
       "Kuter na łowisku, z dala od infrastruktury.",
     ]),
@@ -751,7 +830,7 @@ for (const p of [[18.9, 54.52], [18.84, 54.565], [18.97, 54.5]] as LonLat[]) {
   ships.push({
     id: `v${++idSeq}`, name: shipName(), mmsi: mmsiFor(flag), imo: imo(), callsign: `${letters(2)}${digits(4)}`,
     flag, type, length: Math.round(rand(140, 240)), beam: Math.round(rand(22, 36)), draught: Math.round(rand(8, 13) * 10) / 10,
-    destination: "PL GDN", eta: etaStr(NOW + rand(6, 30) * H), built: Math.round(rand(2000, 2020)),
+    destination: "PL GDN", eta: (NOW + rand(6, 30) * H), built: Math.round(rand(2000, 2020)),
     navStatus: "Na kotwicy",
     risk: mkRisk({ proximity: 0.6, anchor: 0.9, behavior: 0.4, trap: 0 }, "trap", [
       "Stoi na wyznaczonym kotwicowisku Gdańsk. To pułapka: legalny postój, więc wynik wyzerowany.",
@@ -761,9 +840,6 @@ for (const p of [[18.9, 54.52], [18.84, 54.565], [18.97, 54.5]] as LonLat[]) {
   });
 }
 
-export const SHIPS: Ship[] = ships;
-export const shipById: Record<string, Ship> = Object.fromEntries(ships.map((s) => [s.id, s]));
-export const ALL_INCIDENTS: Incident[] = ships.flatMap((s) => s.incidents);
 
 // ── detekcje SAR (dopasowanie echo ↔ AIS) ────────────────────────
 for (const pass of SAR_PASSES) {
@@ -781,6 +857,108 @@ for (const pass of SAR_PASSES) {
 // echo bez AIS niezwiązane z żadnym znanym statkiem (np. mała jednostka)
 PASS1.detections.push({ shipId: null, lat: 57.62, lon: 20.31, match: "dark" });
 
-export function evidenceRank(e: Evidence) {
-  return { AIS_ONLY: 0, RADAR_CONFIRMED: 1, DARK: 2, SPOOF: 3 }[e];
+// ═════════════════════════════════════════════════════════════════
+// Zapis w formacie kontraktu (lib/data/contract.ts)
+// ═════════════════════════════════════════════════════════════════
+const iso = (t: number) => new Date(t).toISOString().replace(".000Z", "Z");
+const r5 = (v: number) => Math.round(v * 1e5) / 1e5;
+const r2 = (v: number) => Math.round(v * 100) / 100;
+const r1 = (v: number) => Math.round(v * 10) / 10;
+
+function row(p: ShipState): TrackRow {
+  const base: [number, number, number, number, number, 0 | 1] = [
+    Math.round(p.t / 1000), r5(p.lat), r5(p.lon), r2(p.sog), r1(p.cog), p.ais === "on" ? 1 : 0,
+  ];
+  const spoofed = Math.abs(p.aLat - p.lat) > 1e-5 || Math.abs(p.aLon - p.lon) > 1e-5;
+  return spoofed ? [...base, r5(p.aLat), r5(p.aLon)] : base;
 }
+
+function sample(s: GenShip): TrackRow[] {
+  const step = s.trackStep ?? (s.incidents.length ? 30_000 : 60_000);
+  const out: TrackRow[] = [];
+  for (let t = T0; t <= T1; t += step) out.push(row(s.stateAt(t)));
+  return out;
+}
+
+/** Ograniczenia sensorów dla konkretnego statku (karta alertu: „Sensor Blind Spots”). */
+function blindSpots(s: GenShip): string[] {
+  const out = ["Satelita nie widzi kotwicy pod wodą: wynik opiera się na zachowaniu statku na powierzchni."];
+  const hits = SAR_PASSES.filter((p) => p.detections.some((d) => d.shipId === s.id));
+  if (hits.length)
+    out.push(`Sentinel-1 to zdjęcie chwili (${hits.map((p) => `${p.sat} ${new Date(p.t).toISOString().slice(11, 16)} UTC`).join(", ")}), a nie śledzenie.`);
+  else out.push("W oknie snapshotu nie było przelotu Sentinel-1 nad statkiem, więc nic nie potwierdza AIS niezależnie.");
+  out.push("Brak kursu dziobu i gęstego AIS: cechy „rozjazd kursu” i „wahania prędkości” niepoliczone.");
+  if (s.incidents.some((i) => i.type === "AIS_GAP")) out.push("W czasie luki AIS trasa jest rekonstrukcją, a nie obserwacją.");
+  if (s.type === "fishing") out.push("Małe kutry bez AIS są niewidoczne, a przy fali gubi je też radar.");
+  return out;
+}
+
+const vessels: WireVessel[] = [];
+const tracks: TracksFile["vessels"] = {};
+for (const s of ships) {
+  const st = s.stateAt(NOW);
+  tracks[s.id] = sample(s);
+  vessels.push({
+    id: s.id, name: s.name, mmsi: s.mmsi, imo: s.imo === "—" ? null : s.imo, callsign: s.callsign, flag: s.flag,
+    ship_type: s.type, length_m: s.length, beam_m: s.beam, draught_m: s.draught,
+    destination: s.destination === "—" ? null : s.destination, eta_utc: s.eta == null ? null : iso(Math.round(s.eta / MIN) * MIN),
+    built: s.built, nav_status: s.navStatus,
+    position: {
+      lat: r5(st.ais === "on" ? st.aLat : st.kLat), lon: r5(st.ais === "on" ? st.aLon : st.kLon),
+      sog_kn: r2(st.sog), cog_deg: r1(st.cog), ais: st.ais, last_ais_utc: iso(st.ais === "on" ? NOW : st.kT),
+    },
+    risk: {
+      score: Math.round(s.risk.score * 1e4) / 1e4,
+      dims: { proximity: r2(s.risk.dims.proximity), anchor_reach: r2(s.risk.dims.anchor), behavior: r2(s.risk.dims.behavior), trap_distance: r2(s.risk.dims.trap) },
+      category: s.risk.category, reasons: s.risk.reasons, features: s.risk.features,
+    },
+    evidence: s.evidence,
+    blind_spots: blindSpots(s),
+    incidents: s.incidents.map((i): WireIncident => ({
+      id: i.id, type: i.type, title: i.title, start_utc: iso(i.start), end_utc: iso(i.end), ongoing: i.ongoing,
+      asset_ids: i.assetIds, severity: i.severity, evidence: i.evidence, summary: i.summary, metrics: i.metrics,
+      events: i.events.map((e) => ({ t_utc: iso(e.t), kind: e.kind, text: e.text })),
+      track: i.track.map(row), track_reconstructed: i.trackReconstructed,
+      sar: i.sar.map((h) => ({
+        t_utc: iso(h.t), satellite: h.sat, lat: r5(h.lat), lon: r5(h.lon), match: h.match,
+        ...(h.aisLat != null && h.aisLon != null ? { ais_lat: r5(h.aisLat), ais_lon: r5(h.aisLon) } : {}),
+      })),
+      status: i.status,
+    })),
+  });
+}
+
+const deck: AlertsDeckFile = {
+  schema_version: SCHEMA_VERSION,
+  snapshot_utc: iso(NOW),
+  window_start_utc: iso(T0),
+  synthetic: true,
+  generator: "scripts/mock/build_mock.ts",
+  scoring_config_version: CONFIG.version,
+  vessels,
+  sar_passes: SAR_PASSES.map((p) => ({
+    id: p.id, t_utc: iso(p.t), satellite: p.sat,
+    footprint: p.poly.map(([lat, lon]) => [lon, lat] as [number, number]),
+    detections: p.detections.map((d) => ({
+      vessel_id: d.shipId, lat: r5(d.lat), lon: r5(d.lon), match: d.match,
+      ...(d.aisLat != null && d.aisLon != null ? { ais_lat: r5(d.aisLat), ais_lon: r5(d.aisLon) } : {}),
+    })),
+  })),
+};
+const tracksFile: TracksFile = {
+  schema_version: SCHEMA_VERSION,
+  snapshot_utc: iso(NOW),
+  columns: ["t_unix_s", "lat", "lon", "sog_kn", "cog_deg", "ais_on", "ais_lat?", "ais_lon?"],
+  vessels: tracks,
+};
+
+mkdirSync(path.join(DATA, "tracks"), { recursive: true });
+// czytelny JSON, ale tablice liczb (punkty śladów, współrzędne) w jednej linii
+const pretty = JSON.stringify(deck, null, 1).replace(/\[\s+([-\d.,\s]+?)\s+\]/g, (_m, inner: string) => `[${inner.replace(/\s+/g, "")}]`);
+writeFileSync(path.join(DATA, "alerts_deck.json"), pretty + "\n");
+writeFileSync(path.join(DATA, "tracks/snapshot.json"), JSON.stringify(tracksFile) + "\n");
+const nAlerts = vessels.filter((v) => v.risk.score >= CONFIG.thresholds.alert).length;
+console.log(
+  `[mock] snapshot ${deck.snapshot_utc} · ${vessels.length} statków · ${nAlerts} z wynikiem ≥ ${CONFIG.thresholds.alert} · ` +
+    `${Object.values(tracks).reduce((s, t) => s + t.length, 0)} punktów śladów · config ${CONFIG.version}`,
+);

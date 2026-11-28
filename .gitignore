@@ -15,3 +15,6 @@ data/cache/
 data/derived/
 data/*.log
 __pycache__/
+
+# kafle podkładu offline (scripts/fetch_basemap.py --tiles; odtwarzalne)
+public/basemap/tiles/

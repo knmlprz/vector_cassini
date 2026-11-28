@@ -1,5 +1,5 @@
 {
-  "generated_utc": "2026-11-28T11:43:48+00:00",
+  "generated_utc": "2026-11-28T12:38:17+00:00",
   "by_source": [
     {
       "source": "EMODnet HA: Pipelines",
@@ -79,7 +79,7 @@
       "status": "FOUND_BY_NAME",
       "matches": [
         {
-          "id": "ln_00563",
+          "id": "osm-hvdc-estlink-2",
           "name": "HVDC Estlink 2",
           "source": "OpenStreetMap (power=cable, underwater)",
           "route_quality": "community",
@@ -93,14 +93,14 @@
       "status": "FOUND_BY_NAME",
       "matches": [
         {
-          "id": "ln_00010",
+          "id": "emodnet-tel-bshcontiscables-27",
           "name": "C-Lion",
           "source": "EMODnet HA: Telecom cables DE BSH-CONTIS",
           "route_quality": "reported",
           "length_km": 95.5
         },
         {
-          "id": "ln_00587",
+          "id": "tg-c-lion1-0",
           "name": "C-Lion1",
           "source": "TeleGeography Submarine Cable Map",
           "route_quality": "schematic",
@@ -109,37 +109,16 @@
       ]
     },
     {
-      "id": "se_lt",
-      "label": "Kabel Szwecja–Litwa (Yi Peng 3, 17.11.2024)",
+      "id": "bcs",
+      "label": "Kabel Szwecja–Litwa, BCS East-West Interlink (Yi Peng 3, 17.11.2024)",
       "status": "FOUND_BY_NAME",
       "matches": [
         {
-          "id": "ln_00590",
+          "id": "tg-bcs-east-west-interlink-0",
           "name": "BCS East-West Interlink",
           "source": "TeleGeography Submarine Cable Map",
           "route_quality": "schematic",
           "length_km": 212.1
-        },
-        {
-          "id": "ln_00591",
-          "name": "BCS North - Phase 1",
-          "source": "TeleGeography Submarine Cable Map",
-          "route_quality": "schematic",
-          "length_km": 503.6
-        },
-        {
-          "id": "ln_00592",
-          "name": "BCS North - Phase 2",
-          "source": "TeleGeography Submarine Cable Map",
-          "route_quality": "schematic",
-          "length_km": 258.1
-        },
-        {
-          "id": "ln_00612",
-          "name": "BCS East",
-          "source": "TeleGeography Submarine Cable Map",
-          "route_quality": "schematic",
-          "length_km": 66.6
         }
       ]
     },
@@ -149,7 +128,7 @@
       "status": "FOUND_BY_NAME",
       "matches": [
         {
-          "id": "ln_00038",
+          "id": "emodnet-pipe-balticconnector",
           "name": "Balticconnector",
           "source": "EMODnet HA: Pipelines",
           "route_quality": "reported",

@@ -1,4 +1,5 @@
 import type { RouteQuality, SeabedKind, SeabedState } from "./data/seabed";
+import type { FeatureBasis, FeatureId } from "./data/contract";
 import type { AssetKind, Evidence, IncidentType, RiskCategory, Severity, ShipType } from "./types";
 
 export const SHIP_TYPE_LABEL: Record<ShipType, string> = {
@@ -66,11 +67,26 @@ export const SEVERITY_COLOR: Record<Severity, string> = {
   low: "#94a3b8",
 };
 
-export function riskLevel(score: number): { label: string; color: string; cls: string } {
-  if (score >= 0.7) return { label: "wysokie", color: "#ef4444", cls: "risk-high" };
-  if (score >= 0.4) return { label: "średnie", color: "#f59e0b", cls: "risk-med" };
+/** Poziom ryzyka wg progów z scoring_config.json (thresholds.high / thresholds.alert). */
+export function riskLevel(score: number, th: { alert: number; high: number }): { label: string; color: string; cls: string } {
+  if (score >= th.high) return { label: "wysokie", color: "#ef4444", cls: "risk-high" };
+  if (score >= th.alert) return { label: "średnie", color: "#f59e0b", cls: "risk-med" };
   return { label: "niskie", color: "#64748b", cls: "risk-low" };
 }
+
+export const FEATURE_LABEL: Record<FeatureId, string> = {
+  speed_drop: "Spadek prędkości",
+  heading_divergence: "Rozjazd kursu dziobu i COG",
+  slow_distance: "Odcinek z obniżoną prędkością nad kablem",
+  speed_jitter: "Wahania prędkości",
+};
+
+export const FEATURE_BASIS_LABEL: Record<FeatureBasis, string> = {
+  real: "prawdziwy AIS",
+  reconstructed: "trasa odtworzona",
+  synthetic: "dane przykładowe",
+  missing: "brak danych",
+};
 
 // ── infrastruktura z danych źródłowych (lib/data/seabed.ts) ─────
 

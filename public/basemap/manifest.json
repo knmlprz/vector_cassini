@@ -1,0 +1,38 @@
+{
+ "land": {
+  "file": "public/basemap/land.geojson",
+  "source": "https://naciscdn.org/naturalearth/10m/physical/ne_10m_land.zip",
+  "license": "Natural Earth, public domain",
+  "bytes": 324357
+ },
+ "places": {
+  "file": "public/basemap/places.geojson",
+  "source": "https://naciscdn.org/naturalearth/10m/cultural/ne_10m_populated_places_simple.zip",
+  "license": "Natural Earth, public domain",
+  "max_scalerank": 6,
+  "n": 56
+ },
+ "generated_utc": "2026-11-28T12:44:54+00:00",
+ "script": "scripts/fetch_basemap.py",
+ "bbox": [
+  7.0,
+  52.0,
+  33.0,
+  67.0
+ ],
+ "tiles": {
+  "dir": "public/basemap/tiles/emodnet",
+  "source": "https://tiles.emodnet-bathymetry.eu/2020/baselayer/web_mercator/{z}/{x}/{y}.png",
+  "license": "EMODnet Bathymetry, CC BY 4.0 (cite: EMODnet Bathymetry Consortium)",
+  "min_zoom": 4,
+  "max_zoom": 8,
+  "bbox": [
+   7.0,
+   52.0,
+   33.0,
+   67.0
+  ],
+  "n": 613,
+  "failed": 0
+ }
+}
