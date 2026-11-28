@@ -1,7 +1,7 @@
 {
-  "version": "0.2.0-mock",
-  "frozen": false,
-  "frozen_note": "Progi i wagi robocze. Przed uruchomieniem walidacji: ustaw frozen=true, zacommituj ten plik i nie zmieniaj go do końca walidacji. Hash commita trafia do manifest.json i jest widoczny w aplikacji.",
+  "version": "1.0.0",
+  "frozen": true,
+  "frozen_note": "Frozen before validation (pre-registered thresholds and weights). Do not change this file until validation ends; any change requires a new version and re-validation. run_scoring.py copies it byte for byte to public/data/scoring_config.json; the commit hash goes to manifest.json and is shown in the app.",
   "aggregation": "weighted_geometric_mean",
   "floor": 0.01,
   "weights": {
@@ -12,16 +12,8 @@
   },
   "trap_zeroes_score": true,
   "traps": {
-    "zeroing_types": [
-      "anchorage",
-      "wind_farm",
-      "platform",
-      "port_approach"
-    ],
-    "context_types": [
-      "tss",
-      "fairway"
-    ],
+    "zeroing_types": ["anchorage", "wind_farm", "platform", "port_approach"],
+    "context_types": ["tss", "fairway"],
     "distance_scale_km": 5
   },
   "thresholds": {
@@ -29,15 +21,157 @@
     "high": 0.7
   },
   "dimensions": {
-    "proximity": "Bliskość kabla lub rurociągu (bufor trasy).",
-    "anchor_reach": "Czy kotwica może sięgnąć dna: głębokość (EMODnet) wobec założonej długości łańcucha dla wielkości statku.",
-    "behavior": "Anomalia zachowania z AIS, z cech kotwicy.",
-    "trap_distance": "Odległość od najbliższej pułapki zerującej (traps.zeroing_types z traps.geojson), min(1, km / traps.distance_scale_km). 1 = daleko; w środku pułapki wynik = 0."
+    "proximity": "Closest approach to a cable or pipeline during the episode (lower distance = higher value).",
+    "anchor_reach": "Whether an anchor can reach the seabed: EMODnet depth versus the assumed reach for the vessel length class.",
+    "behavior": "Anchor-drag behaviour from AIS: weighted mean of the available features 1-4, weights renormalised over non-null features.",
+    "trap_distance": "Clearance from the nearest zeroing normal-traffic zone (traps.zeroing_types), min(1, km / traps.distance_scale_km); inside a zone = floor, and the score is zeroed when trap_zeroes_score is true."
   },
   "features": {
-    "speed_drop": "1. Spadek prędkości względem normalnej dla statku lub toru, przy trwającym ruchu.",
-    "heading_divergence": "2. Rozjazd kursu dziobu i kursu nad dnem (tylko gdy heading jest w danych).",
-    "slow_distance": "3. Długość odcinka z obniżoną prędkością nad buforem kabla na płytkiej wodzie.",
-    "speed_jitter": "4. Nieregularne wahania prędkości (tylko przy gęstym AIS)."
+    "speed_drop": "1. SOG drop versus the vessel's own baseline (or same class in the same grid cell) while still moving.",
+    "heading_divergence": "2. Median |heading - COG| while moving; only with dense AIS, valid heading and calm sea.",
+    "slow_distance": "3. Along-track km inside the asset buffer at reduced speed where depth is within anchor reach.",
+    "speed_jitter": "4. Robust std of SOG changes between consecutive reports; only with dense AIS."
+  },
+
+  "trajectory": {
+    "dense_interval_s": 30,
+    "max_future_s": 60,
+    "max_past_s": 604800,
+    "sog_not_available_kn": 102.3,
+    "cog_not_available_deg": 360,
+    "heading_not_available_deg": 511
+  },
+  "episode": {
+    "buffer_m": 2000,
+    "max_gap_s": 1800,
+    "min_points": 2
+  },
+  "proximity": {
+    "full_m": 250,
+    "zero_m": 2000
+  },
+  "anchor_reach": {
+    "classes": [
+      { "name": "small", "max_length_m": 80, "reach_depth_m": 50 },
+      { "name": "medium", "max_length_m": 180, "reach_depth_m": 100 },
+      { "name": "large", "max_length_m": null, "reach_depth_m": 150 }
+    ],
+    "unknown_length_class": "medium",
+    "margin_fraction": 0.25,
+    "unknown_depth_value": 0.5
+  },
+  "behavior": {
+    "feature_weights": {
+      "speed_drop": 0.4,
+      "heading_divergence": 0.15,
+      "slow_distance": 0.3,
+      "speed_jitter": 0.15
+    },
+    "all_null_value": 0.5,
+    "min_moving_kn": 1.0,
+    "min_valid_points": 5
+  },
+  "speed_drop": {
+    "baseline_window_h": 3,
+    "min_baseline_points": 5,
+    "post_episode_fallback": true,
+    "fleet_grid_deg": 0.5,
+    "fleet_min_points": 20,
+    "band": { "lo_zero": 0.25, "lo_full": 0.4, "hi_full": 0.7, "hi_zero": 0.9 }
+  },
+  "heading_divergence": {
+    "lo_deg": 15,
+    "hi_deg": 25,
+    "calm_sea_max_hs_m": 2.5,
+    "sea_state_stat": "hs_p90",
+    "sea_state_max_lag_h": 3
+  },
+  "slow_distance": {
+    "lo_km": 1,
+    "hi_km": 5
+  },
+  "speed_jitter": {
+    "lo_kn": 0.3,
+    "hi_kn": 1.0,
+    "mad_scale": 1.4826
+  },
+  "integrity": {
+    "max_plausible_kn": 50,
+    "min_dt_s": 10,
+    "duplicate_window_s": 120,
+    "duplicate_min_km": 5,
+    "duplicate_return_km": 1
+  },
+  "category": {
+    "accidental_ais_type_codes": [30],
+    "accidental_ship_classes": ["fishing"],
+    "behavior_anomaly_min": 0.5,
+    "require_episode": true
+  },
+  "ais_ship_type_classes": {
+    "fishing": [[30, 30]],
+    "tug": [[31, 32], [52, 52]],
+    "passenger": [[60, 69]],
+    "cargo": [[70, 79]],
+    "tanker": [[80, 89]]
+  },
+  "output": {
+    "decimals": 4,
+    "max_episodes": 5
+  },
+
+  "rationale": {
+    "floor": { "tag": "assumption", "text": "Design choice (docs/VECTOR_MARITIME_zarys.md section 5): a geometric mean needs a floor so that one weak dimension lowers the score without a hard zero, and missing data never produces log(0)." },
+    "weights": { "tag": "assumption", "text": "Equal weights: no prior evidence that any of the four always-available dimensions matters more. To be revisited only with a new config version." },
+    "trap_zeroes_score": { "tag": "assumption", "text": "Design choice (zarys section 5, 'a trap zeroes the score'): slow movement inside an anchorage, wind farm, platform zone or port approach is normal traffic." },
+    "traps.zeroing_types": { "tag": "assumption", "text": "Zones where slow movement or stopping is expected by design (zarys section 4.7). TSS and fairways only give context: they are where traffic crosses cables at normal speed." },
+    "traps.context_types": { "tag": "assumption", "text": "Shipping lanes are where a real drag would also happen, so they must not zero the score." },
+    "traps.distance_scale_km": { "tag": "assumption", "text": "Beyond about 5 km a vessel is clearly outside the zone, given that zone boundaries are approximate (zarys section 4.7)." },
+    "thresholds.alert": { "tag": "assumption", "text": "With equal weights, one dimension at the floor caps the score at 0.01^(1/4) = 0.32; 0.4 therefore requires all four dimensions to be above the floor." },
+    "thresholds.high": { "tag": "assumption", "text": "High = every dimension roughly at or above 0.7 on a geometric-mean scale." },
+    "trajectory.dense_interval_s": { "tag": "assumption", "text": "Features 2 and 4 need consecutive reports close in time; a moving large vessel reports every few seconds (zarys 4.1), so a median interval of 30 s or less is treated as dense." },
+    "trajectory.max_future_s": { "tag": "assumption", "text": "Reports stamped later than the snapshot plus a small clock tolerance are impossible and are dropped." },
+    "trajectory.max_past_s": { "tag": "assumption", "text": "Reports older than 7 days before the snapshot are outside any snapshot window and treated as bad timestamps." },
+    "trajectory.sog_not_available_kn": { "tag": "sourced", "url": "https://www.itu.int/rec/R-REC-M.1371", "text": "ITU-R M.1371: SOG 102.3 kn means 'not available'." },
+    "trajectory.cog_not_available_deg": { "tag": "sourced", "url": "https://www.itu.int/rec/R-REC-M.1371", "text": "ITU-R M.1371: COG 360 means 'not available'." },
+    "trajectory.heading_not_available_deg": { "tag": "sourced", "url": "https://www.itu.int/rec/R-REC-M.1371", "text": "ITU-R M.1371: true heading 511 means 'not available'." },
+    "episode.buffer_m": { "tag": "assumption", "text": "Charted cable routes can be hundreds of metres off the real cable (zarys 4.2); 2 km covers that uncertainty plus anchor chain scope." },
+    "episode.max_gap_s": { "tag": "assumption", "text": "A gap longer than 30 min inside the buffer splits the episode: the vessel's behaviour during the gap is unknown (AIS gaps are handled as evidence later, PROMPT_05)." },
+    "episode.min_points": { "tag": "assumption", "text": "At least two reports are needed for any along-track distance." },
+    "proximity": { "tag": "assumption", "text": "Lower-better ramp: 1 within 250 m (inside route uncertainty), down to the floor at the buffer edge." },
+    "anchor_reach.classes": { "tag": "assumption", "text": "Reach depth by AIS length class. Chain length of a specific vessel is unknown (zarys 4.3); larger vessels carry longer chain, and a drag needs chain longer than depth. Values are working assumptions, not published figures." },
+    "anchor_reach.unknown_length_class": { "tag": "assumption", "text": "Unknown AIS dimensions: use the middle class and flag it, rather than favouring either extreme." },
+    "anchor_reach.margin_fraction": { "tag": "assumption", "text": "Desirability ramps from 1 at the reach depth to the floor at reach x 1.25, because depth (115 m grid) and reach are both approximate." },
+    "anchor_reach.unknown_depth_value": { "tag": "assumption", "text": "Neutral value when no EMODnet depth is available: missing data neither raises nor zeroes the score (zarys 4.4)." },
+    "behavior.feature_weights": { "tag": "assumption", "text": "Features 1 and 3 work on every track including reconstructed ones and carry most weight; 2 and 4 exist only on dense AIS (zarys 4.4)." },
+    "behavior.all_null_value": { "tag": "assumption", "text": "Neutral behaviour when no feature can be computed: missing is not zero (zarys 4.4)." },
+    "behavior.min_moving_kn": { "tag": "assumption", "text": "Below about 1 kn a vessel is anchored or drifting, not dragging an anchor while under way." },
+    "behavior.min_valid_points": { "tag": "assumption", "text": "A median over fewer than 5 reports is too noisy for features 2 and 4." },
+    "speed_drop.baseline_window_h": { "tag": "assumption", "text": "Three hours before the episode is long enough for a cruising-speed median and short enough to stay on the same leg." },
+    "speed_drop.min_baseline_points": { "tag": "assumption", "text": "Minimum moving reports for an own-vessel baseline median." },
+    "speed_drop.post_episode_fallback": { "tag": "assumption", "text": "When there are too few reports before the episode (e.g. the vessel is already over the asset when the snapshot window opens), use the vessel's own median speed in the window after the episode, still outside any buffer, before falling back to the fleet cell." },
+    "speed_drop.fleet_grid_deg": { "tag": "assumption", "text": "Grid cell for the same-class fallback baseline; 0.5 degrees is roughly 30 x 55 km in the Baltic, about one lane segment." },
+    "speed_drop.fleet_min_points": { "tag": "assumption", "text": "Minimum reports from other vessels of the same class in the cell for the fallback baseline." },
+    "speed_drop.band": { "tag": "assumption", "text": "Band desirability: full between a 40% and 70% drop (slowed but still under way, the drag pattern described in zarys 4.4), ramps to zero at 25% and 90%." },
+    "heading_divergence.lo_deg": { "tag": "assumption", "text": "Below 15 degrees, heading-COG difference is within normal leeway and current set." },
+    "heading_divergence.hi_deg": { "tag": "assumption", "text": "Above 25 degrees the bow points well off the track, consistent with a dragged anchor yawing the hull." },
+    "heading_divergence.calm_sea_max_hs_m": { "tag": "assumption", "text": "Above 2.5 m significant wave height, drift and yaw from the sea confound the feature (zarys 4.4), so it is set to null." },
+    "heading_divergence.sea_state_stat": { "tag": "assumption", "text": "Use the 90th percentile of Hs over the window AOI: conservative, since the value is area-level model data, not a measurement at the vessel (zarys 4.6)." },
+    "heading_divergence.sea_state_max_lag_h": { "tag": "assumption", "text": "Ignore sea-state samples more than 3 h from the episode." },
+    "slow_distance": { "tag": "assumption", "text": "Higher-better ramp from 1 km to 5 km of slow travel over the asset at reachable depth; a perpendicular crossing of the 2 km buffer is about 4 km long." },
+    "speed_jitter.lo_kn": { "tag": "assumption", "text": "Report-to-report SOG noise below about 0.3 kn is normal GPS and AIS rounding (0.1 kn resolution)." },
+    "speed_jitter.hi_kn": { "tag": "assumption", "text": "A robust std of 1 kn between consecutive dense reports means irregular jerking, consistent with an anchor snagging and releasing." },
+    "speed_jitter.mad_scale": { "tag": "sourced", "url": "https://en.wikipedia.org/wiki/Median_absolute_deviation", "text": "1.4826 x MAD is a consistent estimator of the standard deviation for normally distributed data." },
+    "integrity.max_plausible_kn": { "tag": "assumption", "text": "No merchant vessel sustains 50 kn; an implied speed above that between two reports is a position integrity anomaly, not necessarily spoofing (zarys 4.8)." },
+    "integrity.min_dt_s": { "tag": "assumption", "text": "For reports closer than 10 s, position noise dominates the implied speed, so they are not tested." },
+    "integrity.duplicate_window_s": { "tag": "assumption", "text": "Duplicate MMSI pattern: two positions far apart within 2 min, with the track returning to the first position." },
+    "integrity.duplicate_min_km": { "tag": "assumption", "text": "Distance between the two interleaved positions for a duplicate-MMSI suspicion." },
+    "integrity.duplicate_return_km": { "tag": "assumption", "text": "How close the next report must return to the previous position for the alternating pattern." },
+    "category.accidental_ais_type_codes": { "tag": "sourced", "url": "https://www.itu.int/rec/R-REC-M.1371", "text": "AIS ship type 30 = fishing (ITU-R M.1371). Zarys 4.7 and 5: fishing over a cable is accidental risk, not sabotage." },
+    "category.accidental_ship_classes": { "tag": "assumption", "text": "Snapshot files carry a class name instead of the numeric code; 'fishing' maps to the same category." },
+    "category.behavior_anomaly_min": { "tag": "assumption", "text": "Behaviour at or above 0.5 means at least half of the weighted evidence points to a drag pattern." },
+    "category.require_episode": { "tag": "assumption", "text": "A category other than routine needs an episode inside an asset buffer: a fishing vessel far from any cable is not an accidental cable risk." },
+    "ais_ship_type_classes": { "tag": "sourced", "url": "https://www.itu.int/rec/R-REC-M.1371", "text": "ITU-R M.1371 ship type codes: 30 fishing, 31-32 and 52 towing/tug, 60-69 passenger, 70-79 cargo, 80-89 tanker; anything else is 'other'." },
+    "output": { "tag": "assumption", "text": "Presentation only: rounding of numbers in alerts_deck.json and how many episodes per vessel are kept." }
   }
 }

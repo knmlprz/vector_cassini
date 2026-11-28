@@ -1,25 +1,25 @@
 {
  "schema_version": 1,
- "generated_utc": "2026-11-28T13:53:10Z",
+ "generated_utc": "2026-11-28T14:45:14Z",
  "snapshot_utc": "2026-11-28T12:00:00Z",
  "synthetic": true,
  "git": {
-  "commit": "ba52743f322a68ffe6bfb235e824b17204302221",
+  "commit": "27a15732dcfc6a6c5db38245886d60d57ddb33ce",
   "dirty": true,
   "branch": "snapshot-kontrakt-offline"
  },
  "scoring_config": {
-  "version": "0.2.0-mock",
-  "sha256": "1a0a3658f64161b69856739ab6564c90ff53783a3dc41dba8ecd0c7d04409318",
-  "frozen": false,
-  "committed_in": "f30e583f9dd71e041642ec58c6777c15cba43e99",
+  "version": "1.0.0",
+  "sha256": "0b28585bf73bae18074152d5655efc3c61994a88d98fa80bd9593ace4ba862d9",
+  "frozen": true,
+  "committed_in": "27a15732dcfc6a6c5db38245886d60d57ddb33ce",
   "modified_since_commit": false
  },
  "files": [
   {
    "path": "alerts_deck.json",
-   "bytes": 241271,
-   "sha256": "6fb75aa53f7b65202f0109992053ae53a058c10f96ba821191e82c55617a77b6"
+   "bytes": 461384,
+   "sha256": "380b3f6f2041a16559501cdf92f9f8e3ffca3fca40db7db8a8b14035fb825253"
   },
   {
    "path": "assets.json",
@@ -53,8 +53,8 @@
   },
   {
    "path": "scoring_config.json",
-   "bytes": 1646,
-   "sha256": "1a0a3658f64161b69856739ab6564c90ff53783a3dc41dba8ecd0c7d04409318"
+   "bytes": 13807,
+   "sha256": "0b28585bf73bae18074152d5655efc3c61994a88d98fa80bd9593ace4ba862d9"
   },
   {
    "path": "sea_state.json",
