@@ -230,7 +230,7 @@ body {
 
 /* tryb podglądu incydentu: ukryj ruch tła */
 .preview-mode .ship-mk:not(.pv),
-.preview-mode path.trail,
+.preview-mode .leaflet-trails-pane,
 .preview-mode path.focus,
 .preview-mode .sar-swath {
   display: none;

@@ -122,8 +122,6 @@ function seabedStyle(l: SeabedLine): L.PolylineOptions {
     opacity: base,
     dashArray: dash,
     lineCap: dash ? "butt" : "round",
-    interactive: false,
-    pane: "seabed",
   };
 }
 
@@ -141,8 +139,8 @@ function trapTip(t: Trap, zeroing: boolean) {
 function trapStyle(t: Trap, zeroing: boolean): L.PathOptions {
   const c = TRAP_COLOR[t.type];
   return zeroing
-    ? { color: c, weight: 1, opacity: 0.7, fillColor: c, fillOpacity: 0.12, pane: "traps" }
-    : { color: c, weight: 0.6, opacity: 0.3, fillColor: c, fillOpacity: 0.03, dashArray: "3 4", pane: "traps" };
+    ? { color: c, weight: 1, opacity: 0.7, fillColor: c, fillOpacity: 0.12 }
+    : { color: c, weight: 0.6, opacity: 0.3, fillColor: c, fillOpacity: 0.03, dashArray: "3 4" };
 }
 
 
@@ -223,23 +221,34 @@ export default function MapView({ snapshot, layers, basemap, apiRef, onShipClick
     L.control.zoom({ position: "bottomright" }).addTo(map);
     map.attributionControl.setPrefix(false);
 
-    // Kolejność (zIndex): podkład + batymetria (tilePane 200) → fale 380 → pułapki 385 → podpisy 390
-    // → kable tła 395 → chronione kable 396 → obrysy SAR 398 → ślady statków (overlayPane 400) → statki (markerPane 600).
+    // Kolejność (zIndex): podkład + batymetria (tilePane 200) → fale 380 → infrastruktura 385 (jeden canvas:
+    // pułapki, kable tła, chronione kable) → podpisy 390 → odcinek trybu śledczego 396 → obrysy SAR 398
+    // → ślady statków 399 (canvas) → fokus i podgląd (overlayPane 400) → statki (markerPane 600).
     const wavesPane = map.createPane("waves");
     wavesPane.style.zIndex = "380";
     wavesPane.style.pointerEvents = "none";
-    const trapsPane = map.createPane("traps");
-    trapsPane.style.zIndex = "385";
+    const infraPane = map.createPane("infra");
+    infraPane.style.zIndex = "385";
     const labelsPane = map.createPane("labels");
     labelsPane.style.zIndex = "390";
     labelsPane.style.pointerEvents = "none";
-    const seabedPane = map.createPane("seabed");
-    seabedPane.style.zIndex = "395";
     const assetsPane = map.createPane("assets");
     assetsPane.style.zIndex = "396";
+    // nic tu nie jest klikalne, a canvas infrastruktury pod spodem musi dostawać zdarzenia myszy
+    assetsPane.style.pointerEvents = "none";
     const sarCatPane = map.createPane("sarcat");
     sarCatPane.style.zIndex = "398";
     sarCatPane.style.pointerEvents = "none";
+    const trailsPane = map.createPane("trails");
+    trailsPane.style.zIndex = "399";
+    trailsPane.style.pointerEvents = "none";
+
+    // Jeden canvas na całą statyczną infrastrukturę (zamiast ~1300 ścieżek SVG): mniej DOM, jedno przerysowanie
+    // i jeden odbiorca zdarzeń myszy (canvasy nałożone na siebie zasłaniałyby sobie kliknięcia).
+    // padding 0.5: canvas sięga pół ekranu poza widok, więc przy przesuwaniu nie widać pustych krawędzi przed moveend.
+    // tolerance: klikalność cienkich linii bez osobnych, niewidocznych linii „hit”.
+    const infraRenderer = L.canvas({ pane: "infra", padding: 0.5, tolerance: 5 });
+    const trailsRenderer = L.canvas({ pane: "trails", padding: 0.3 });
 
     const groups = {
       cables: L.layerGroup(),
@@ -266,33 +275,30 @@ export default function MapView({ snapshot, layers, basemap, apiRef, onShipClick
     });
     for (const a of ASSETS) {
       const s = baseStyle(a);
-      const glow = L.polyline(a.parts, { ...s.glow, interactive: false, pane: "assets" });
-      const line = L.polyline(a.parts, { ...s.line, interactive: false, pane: "assets" });
-      const hit = L.polyline(a.parts, { color: "#000", opacity: 0, weight: 14, pane: "assets" });
-      hit.bindTooltip(assetTip(a), { sticky: true, className: "vt-tip", direction: "top", offset: [0, -8] });
-      hit.on("click", (e: L.LeafletMouseEvent) => {
+      const glow = L.polyline(a.parts, { ...s.glow, interactive: false, renderer: infraRenderer });
+      const line = L.polyline(a.parts, { ...s.line, renderer: infraRenderer });
+      line.bindTooltip(assetTip(a), { sticky: true, className: "vt-tip", direction: "top", offset: [0, -8] });
+      line.on("click", (e: L.LeafletMouseEvent) => {
         L.DomEvent.stopPropagation(e);
         cb.current.onAssetClick(a.id, [e.latlng.lat, e.latlng.lng]);
       });
       const g = a.kind === "gas" ? groups.pipes : groups.cables;
-      g.addLayer(glow).addLayer(line).addLayer(hit);
+      g.addLayer(glow).addLayer(line);
       assetLayers.set(a.id, { glow, line, a });
     }
     // ── pozostała infrastruktura ze źródeł (tło, bez przypisanego obiektu) ──
     const seabedLines: { line: L.Polyline; l: SeabedLine }[] = [];
     map.attributionControl.addAttribution("Routes: EMODnet · HELCOM · © OpenStreetMap · TeleGeography (CC BY-NC-SA)");
     for (const l of snapshot.seabed.lines) {
-      const st = seabedStyle(l);
-      const line = L.polyline(l.parts, st);
-      const hit = L.polyline(l.parts, { color: "#000", opacity: 0, weight: 12, pane: "seabed" });
-      hit.bindTooltip(seabedTip(l), { sticky: true, className: "vt-tip", direction: "top", offset: [0, -8] });
-      groups.seabed.addLayer(line).addLayer(hit);
+      const line = L.polyline(l.parts, { ...seabedStyle(l), renderer: infraRenderer });
+      line.bindTooltip(seabedTip(l), { sticky: true, className: "vt-tip", direction: "top", offset: [0, -8] });
+      groups.seabed.addLayer(line);
       seabedLines.push({ line, l });
     }
 
     // ── pułapki (traps.geojson): canvas, bo poligonów jest ponad tysiąc ──
     if (snapshot.traps.length) {
-      const renderer = L.canvas({ pane: "traps", padding: 0.3 });
+      const renderer = infraRenderer;
       const zeroing = new Set(snapshot.config.traps.zeroing_types);
       map.attributionControl.addAttribution("Normal-traffic zones: EMODnet HA · OpenSeaMap (ODbL)");
       // najpierw duże obszary kontekstu, na wierzchu pułapki zerujące
@@ -398,6 +404,8 @@ export default function MapView({ snapshot, layers, basemap, apiRef, onShipClick
       ship: Ship;
       m: L.Marker;
       trail: L.Polyline;
+      /** Ślad ma punkty (statek poza widokiem dostaje pusty ślad zamiast przeliczania). */
+      trailOn: boolean;
       el: HTMLElement | null;
       inner: HTMLElement | null;
       rot: HTMLElement | null;
@@ -414,11 +422,11 @@ export default function MapView({ snapshot, layers, basemap, apiRef, onShipClick
         weight: 1.5,
         opacity: 0.32,
         interactive: false,
-        className: "trail",
+        renderer: trailsRenderer,
       });
       groups.ships.addLayer(m);
       groups.trails.addLayer(trail);
-      markers.push({ ship: s, m, trail, el: null, inner: null, rot: null });
+      markers.push({ ship: s, m, trail, trailOn: false, el: null, inner: null, rot: null });
     }
 
     // ── fokus (wybrany statek) ──────────────────────────────────
@@ -645,12 +653,21 @@ export default function MapView({ snapshot, layers, basemap, apiRef, onShipClick
     let flying = false;
     let lastTrail = 0;
     let animZoom = false;
+    // render() jest wołane w każdej klatce; przeliczamy tylko wtedy, gdy zmienił się czas, stan z App albo widok mapy.
+    let lastT = NaN;
+    let lastS: RenderState | null = null;
+    let viewDirty = true;
+    let trailsPending = true;
     map.on("zoomanim", () => {
       animZoom = true;
     });
     map.on("zoomend", () => {
       animZoom = false;
       lastTrail = 0;
+    });
+    // po przesunięciu widać statki, których dotąd nie aktualizowaliśmy; dodane od nowa markery mają świeży DOM bez obrotu i klas
+    map.on("moveend zoomend layeradd", () => {
+      viewDirty = true;
     });
     let lastPanel = false;
     const panelOffset = (): [number, number] => (lastPanel && el.clientWidth > 900 ? [215, 45] : [0, 45]);
@@ -712,6 +729,14 @@ export default function MapView({ snapshot, layers, basemap, apiRef, onShipClick
         lastPanel = s.panelOpen;
         // W trakcie animowanego zoomu Leaflet sam skaluje warstwy — nie ruszamy DOM, żeby nie było szarpania i artefaktów.
         if (animZoom) return;
+        const changed = viewDirty || t !== lastT || s !== lastS;
+        if (changed) trailsPending = true;
+        if (!changed && !trailsPending) return;
+        const now = performance.now();
+        if (!changed && now - lastTrail <= 110) return;
+        lastT = t;
+        lastS = s;
+        viewDirty = false;
         showWindows(s.windowIds);
         showSegment(s.segment, s.segmentPick);
         applyVisible(s.visibleIds);
@@ -727,6 +752,7 @@ export default function MapView({ snapshot, layers, basemap, apiRef, onShipClick
           if (!s.preview) highlightAssets(s.highlight?.length ? s.highlight : null);
         }
         if (s.preview) {
+          trailsPending = false;
           updatePreview(t);
           focusNorm.setLatLngs([]);
           focusInc.setLatLngs([]);
@@ -739,11 +765,16 @@ export default function MapView({ snapshot, layers, basemap, apiRef, onShipClick
         let followPos: LL | null = null;
         let selPos: LL | null = null;
         let selShip: Ship | null = null;
+        // Statki poza widokiem (z zapasem) nie dostają zmian DOM; po przesunięciu mapy moveend wymusza przeliczenie.
+        // Aktualizujemy też te, których marker wciąż stoi w widoku (statek właśnie z niego wypłynął).
+        const vb = map.getBounds().pad(0.25);
         for (const e of markers) {
           if (curVisible && !curVisible.has(e.ship.id)) continue;
           const st = stateAt(e.ship, t);
           const off = st.ais === "off";
           const pos = displayPos(st);
+          const key = e.ship.id === s.selectedId || e.ship.id === s.followId;
+          if (!key && !vb.contains(pos) && !vb.contains(e.m.getLatLng())) continue;
           e.m.setLatLng(pos);
           const el2 = e.m.getElement();
           if (el2) {
@@ -768,12 +799,20 @@ export default function MapView({ snapshot, layers, basemap, apiRef, onShipClick
           if (target.distanceTo(cur) > 1.5) map.panTo(map.unproject(target, map.getZoom()), { animate: false });
         }
 
-        const now = performance.now();
         if (now - lastTrail > 110) {
           lastTrail = now;
-          // krótkie ślady wszystkich statków (30 min)
+          trailsPending = false;
+          // krótkie ślady statków w widoku (30 min); poza widokiem ślad jest czyszczony raz
           for (const e of markers) {
             if (curVisible && !curVisible.has(e.ship.id)) continue;
+            if (!vb.contains(e.m.getLatLng())) {
+              if (e.trailOn) {
+                e.trail.setLatLngs([]);
+                e.trailOn = false;
+              }
+              continue;
+            }
+            e.trailOn = true;
             const pts: LL[] = [];
             for (let k = 0; k <= 15; k++) {
               const st = stateAt(e.ship, t - k * 2 * MIN);
@@ -902,6 +941,11 @@ export default function MapView({ snapshot, layers, basemap, apiRef, onShipClick
     set(g.pipes, layers.pipes);
     set(g.trails, layers.ships);
     set(g.ships, layers.ships);
+    // Pułapki i linie dzielą jeden canvas, w którym kolejność rysowania = kolejność dodania:
+    // po włączeniu pułapek albo kabli tła przywracamy linie nad pułapkami, a chronione kable na sam wierzch.
+    for (const lg of [g.seabed, g.cables, g.pipes]) {
+      if (map.hasLayer(lg)) lg.eachLayer((l) => (l as L.Path).bringToFront());
+    }
   }, [layers]);
 
   return <div ref={elRef} className="absolute inset-0" />;
