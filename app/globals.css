@@ -62,7 +62,9 @@ body {
   padding: 7px 10px;
   font-size: 12px;
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
-  max-width: 280px;
+  /* panel Leafleta ma szerokość 0 — bez max-content zawijany tekst kurczy się do jednego słowa */
+  width: max-content;
+  max-width: 300px;
   white-space: normal;
 }
 .vt-tip::before {
@@ -260,3 +262,4 @@ body {
   scrollbar-width: thin;
   scrollbar-color: rgba(255, 255, 255, 0.12) transparent;
 }
+

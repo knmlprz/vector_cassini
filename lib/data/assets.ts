@@ -1,6 +1,8 @@
 /**
- * Infrastruktura na dnie — PRZEBIEGI PRZYBLIŻONE, tylko do demo UI.
- * Docelowo: EMODnet Human Activities (kable, rurociągi) + Submarine Cable Map.
+ * Infrastruktura na dnie używana przez scenariusze demo. Przebiegi są PRZYBLIŻONE,
+ * chyba że obiekt ma `source` (np. Estlink 2 — trasa z OpenStreetMap).
+ * Trasy ze źródeł (EMODnet) są w osobnej warstwie: lib/data/seabed.ts. Obiekty, które EMODnet
+ * już pokrywa (Nord Stream, Baltic Cable, Kontek), zostały stąd usunięte, żeby nie dublować tras.
  */
 import { distKm, toLL, type LonLat } from "../geo";
 import type { Asset, AssetKind } from "../types";
@@ -14,11 +16,12 @@ function asset(
   status: string,
   coords: LonLat[],
   inactive = false,
+  source?: string,
 ): Asset {
   const line = coords.map(toLL);
   let lengthKm = 0;
   for (let i = 1; i < line.length; i++) lengthKm += distKm(line[i - 1], line[i]);
-  return { id, name, kind, operator, year, status, inactive, line, lengthKm };
+  return { id, name, kind, operator, year, status, inactive, line, lengthKm, source };
 }
 
 export const ASSETS: Asset[] = [
@@ -26,9 +29,18 @@ export const ASSETS: Asset[] = [
   asset("estlink1", "Estlink 1", "power", "Elering / Fingrid", 2006, "czynny", [
     [24.55, 60.08], [24.5, 59.75], [24.42, 59.47],
   ]),
+  // Trasa z OpenStreetMap (way 265086462 „HVDC Estlink 2”, uproszczona do ~200 m), Nikuviken (FI) – Aseri (EE).
+  // Punkty końcowe zgodne z Fingrid; generuje scripts/fetch_seabed_data.py (źródło OSM) — tu kopia dla scenariuszy.
   asset("estlink2", "Estlink 2", "power", "Elering / Fingrid", 2014, "czynny", [
-    [25.85, 60.3], [26.05, 59.95], [26.45, 59.55],
-  ]),
+    [25.5281, 60.2930], [25.5307, 60.2913], [25.5314, 60.2799], [25.5127, 60.2632], [25.5038, 60.2483],
+    [25.4617, 60.2272], [25.4367, 60.2201], [25.4340, 60.2071], [25.4232, 60.1934], [25.4043, 60.1834],
+    [25.3938, 60.1735], [25.3829, 60.1694], [25.3801, 60.1640], [25.3986, 60.1516], [25.4723, 60.1452],
+    [25.4946, 60.1383], [25.5204, 60.1152], [25.5255, 60.0998], [25.5326, 60.0962], [25.5628, 60.0650],
+    [25.6131, 60.0527], [25.6160, 60.0443], [25.6807, 60.0243], [25.7599, 60.0088], [25.7774, 60.0007],
+    [25.8063, 59.9996], [25.8926, 59.9845], [25.9815, 59.9731], [25.9951, 59.9665], [26.0801, 59.9557],
+    [26.1014, 59.9514], [26.0992, 59.9485], [26.1027, 59.9510], [26.3984, 59.9002], [26.6167, 59.6967],
+    [26.9151, 59.4863], [26.9477, 59.4569], [26.9495, 59.4409], [26.9451, 59.4372],
+  ], false, "OpenStreetMap (© współtwórcy OSM, ODbL)"),
   asset("fennoskan", "Fenno-Skan 1/2", "power", "Fingrid / Svenska kraftnät", 1989, "czynny", [
     [18.5, 60.45], [19.8, 60.65], [21.3, 61.1],
   ]),
@@ -37,12 +49,6 @@ export const ASSETS: Asset[] = [
   ]),
   asset("swepol", "SwePol Link", "power", "Svenska kraftnät / PSE", 2000, "czynny", [
     [14.9, 56.05], [15.6, 55.4], [16.4, 54.85], [16.83, 54.62],
-  ]),
-  asset("balticcable", "Baltic Cable", "power", "Baltic Cable AB", 1994, "czynny", [
-    [13.1, 55.3], [12.8, 54.95], [12.3, 54.6], [11.5, 54.35], [10.95, 54.02],
-  ]),
-  asset("kontek", "Kontek", "power", "Energinet / 50Hertz", 1995, "czynny", [
-    [12.05, 54.55], [12.15, 54.25],
   ]),
   asset("bp-export", "Kabel eksportowy MFW (przykład)", "power", "operator MFW", 2026, "czynny", [
     [17.95, 54.98], [17.8, 54.8],
@@ -70,11 +76,6 @@ export const ASSETS: Asset[] = [
   asset("balticpipe", "Baltic Pipe", "gas", "Energinet / GAZ-SYSTEM", 2022, "czynny", [
     [12.55, 55.15], [13.5, 54.95], [14.4, 54.6], [15.07, 54.12],
   ]),
-  asset("nordstream", "Nord Stream 1 i 2", "gas", "Nord Stream AG", 2011, "nieczynny (uszkodzony 09.2022)", [
-    [27.9, 60.35], [26.6, 60.05], [25.0, 59.9], [23.6, 59.7], [22.2, 59.35], [20.6, 58.6],
-    [19.9, 57.6], [19.3, 56.5], [17.0, 55.6], [15.4, 54.92], [14.4, 54.55], [13.9, 54.3],
-    [13.75, 54.2], [13.65, 54.15],
-  ], true),
 ];
 
 export const assetById: Record<string, Asset> = Object.fromEntries(ASSETS.map((a) => [a.id, a]));

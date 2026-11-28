@@ -297,7 +297,10 @@ const [PASS1, PASS2] = SAR_PASSES;
   const a0 = NOW - 4 * H;
   const a1 = NOW - 36 * MIN;
   const speed = (t: number) => (t < a0 ? 11.2 + wobble(t, 0.2) : t < a1 ? 6.3 + wobble(t, 0.35, 5 * MIN) : 10.6 + wobble(t, 0.2));
-  const track = buildTrack({ route, t0: T0, t1: T1, speed, ref: { t: a0, d: route.cum[3] } });
+  // Start zwalniania ~4 km przed przecięciem Estlink 2 (trasa z OSM przecina tor ok. 26,42°E),
+  // tak żeby w oknie incydentu mieściły się oba przecięcia: Estlink 2 i kabel FI–EE (~25,86°E).
+  const slowStart = route.cum[2] + 0.785 * (route.cum[3] - route.cum[2]);
+  const track = buildTrack({ route, t0: T0, t1: T1, speed, ref: { t: a0, d: slowStart } });
   const inc = slice(track, a0 - 25 * MIN, a1 + 20 * MIN);
   const st2 = trackState(track, PASS2.t);
   const cross = [...crossings(track, "estlink2", a0, a1), ...crossings(track, "fi-ee-tel", a0, a1)];
@@ -325,7 +328,8 @@ const [PASS1, PASS2] = SAR_PASSES;
       ["Spadek prędkości", "−44% (11,2 → 6,3 kn)"],
       ["Min. odległość od Estlink 2", m(minDistKm(track, "estlink2", a0, a1))],
       ["Przecięte obiekty", String(cross.length)],
-      ["Głębokość (EMODnet)", "62–84 m · w zasięgu kotwicy"],
+      // EMODnet DTM (data/derived/dtm_gulf_finland.tif) w miejscach przecięć: ok. 75 m
+      ["Głębokość (EMODnet)", "ok. 75 m przy kablach · w zasięgu kotwicy"],
     ],
     events,
     track: inc,

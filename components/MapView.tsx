@@ -4,9 +4,19 @@ import L from "leaflet";
 import { useEffect, useRef, type MutableRefObject } from "react";
 import { BASEMAP_BG, makeBasemap, type BasemapId } from "@/lib/basemap";
 import { ASSETS } from "@/lib/data/assets";
+import { loadSeabed, type SeabedLine } from "@/lib/data/seabed";
 import { SAR_PASSES, SHIPS, shipById } from "@/lib/data/fleet";
 import { nearestOnLine, type LL } from "@/lib/geo";
-import { ASSET_COLOR, ASSET_KIND_LABEL, SHIP_COLOR, riskLevel } from "@/lib/labels";
+import {
+  ASSET_COLOR,
+  ASSET_KIND_LABEL,
+  ROUTE_QUALITY_LABEL,
+  SEABED_COLOR,
+  SEABED_KIND_LABEL,
+  SEABED_STATE_LABEL,
+  SHIP_COLOR,
+  riskLevel,
+} from "@/lib/labels";
 import { H, MIN, f1 } from "@/lib/time";
 import type { Asset, Incident, Ship, ShipState, TrackPoint } from "@/lib/types";
 
@@ -14,6 +24,8 @@ export interface Layers {
   ships: boolean;
   cables: boolean;
   pipes: boolean;
+  /** Infrastruktura z danych źródłowych (EMODnet, HELCOM, TeleGeography) — public/data/cables.geojson */
+  seabed: boolean;
 }
 
 export interface RenderState {
@@ -56,7 +68,33 @@ function assetTip(a: Asset) {
   <div class="tip-row">${ASSET_KIND_LABEL[a.kind]} · ${f1(a.lengthKm)} km</div>
   <div class="tip-row">${a.operator} · od ${a.year}</div>
   <div class="tip-row ${a.inactive ? "tip-warn" : ""}">${a.status}</div>
-  <div class="tip-note">przebieg przybliżony (dane przykładowe)</div>`;
+  <div class="tip-note">${a.source ? `trasa: ${a.source}` : "przebieg przybliżony (scenariusz demo)"}</div>`;
+}
+
+const esc = (v: string) => v.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
+
+function seabedTip(l: SeabedLine) {
+  const kind = l.kind === "pipeline" && l.medium ? `${SEABED_KIND_LABEL.pipeline} (${l.medium.toLowerCase() === "gas" ? "gaz" : esc(l.medium)})` : SEABED_KIND_LABEL[l.kind];
+  return `<div class="tip-title">${l.name ? esc(l.name) : "Obiekt bez nazwy"}</div>
+  <div class="tip-row">${kind} · ${f1(l.lengthKm)} km</div>
+  <div class="tip-row ${l.state === "inactive" ? "tip-warn" : ""}">${l.note ? esc(l.note) : SEABED_STATE_LABEL[l.state]}</div>
+  <div class="tip-row">${esc(l.source)}</div>
+  <div class="tip-note">${ROUTE_QUALITY_LABEL[l.quality]}</div>`;
+}
+
+function seabedStyle(l: SeabedLine): L.PolylineOptions {
+  const dash =
+    l.state === "inactive" ? "2 6" : l.state === "planned" ? "1 5" : l.kind === "telecom" ? "5 4" : undefined;
+  const base = l.state === "inactive" ? 0.4 : l.quality === "schematic" ? 0.5 : 0.8;
+  return {
+    color: SEABED_COLOR[l.kind],
+    weight: l.kind === "pipeline" ? 2 : 1.6,
+    opacity: base,
+    dashArray: dash,
+    lineCap: dash ? "butt" : "round",
+    interactive: false,
+    pane: "seabed",
+  };
 }
 
 function sarIcon(match: string, label?: string) {
@@ -102,7 +140,7 @@ function trackIndex(tr: TrackPoint[], t: number) {
 
 export default function MapView({ layers, basemap, apiRef, onShipClick, onMapClick, onUserPan }: Props) {
   const elRef = useRef<HTMLDivElement>(null);
-  const groupsRef = useRef<Record<"ships" | "trails" | "cables" | "pipes", L.LayerGroup> | null>(null);
+  const groupsRef = useRef<Record<"ships" | "trails" | "cables" | "pipes" | "seabed", L.LayerGroup> | null>(null);
   const mapRef = useRef<L.Map | null>(null);
   const cb = useRef({ onShipClick, onMapClick, onUserPan });
   cb.current = { onShipClick, onMapClick, onUserPan };
@@ -136,10 +174,14 @@ export default function MapView({ layers, basemap, apiRef, onShipClick, onMapCli
     const labelsPane = map.createPane("labels");
     labelsPane.style.zIndex = "390";
     labelsPane.style.pointerEvents = "none";
+    // dane źródłowe pod przybliżonymi przebiegami scenariuszy (overlayPane = 400)
+    const seabedPane = map.createPane("seabed");
+    seabedPane.style.zIndex = "395";
 
     const groups = {
       cables: L.layerGroup(),
       pipes: L.layerGroup(),
+      seabed: L.layerGroup(),
       trails: L.layerGroup(),
       ships: L.layerGroup(),
     };
@@ -166,7 +208,32 @@ export default function MapView({ layers, basemap, apiRef, onShipClick, onMapCli
       g.addLayer(glow).addLayer(line).addLayer(hit);
       assetLayers.set(a.id, { glow, line, a });
     }
+    // ── infrastruktura z danych źródłowych (ładowana asynchronicznie) ──
+    const seabedLines: { line: L.Polyline; l: SeabedLine }[] = [];
+    let seabedDim = false;
+    let disposed = false;
+    loadSeabed().then((lines) => {
+      if (disposed) return;
+      if (lines.length)
+        map.attributionControl.addAttribution(
+          "Trasy: EMODnet · HELCOM · © OpenStreetMap · TeleGeography (CC BY-NC-SA)",
+        );
+      for (const l of lines) {
+        const st = seabedStyle(l);
+        const line = L.polyline(l.parts, seabedDim ? { ...st, opacity: 0.08 } : st);
+        const hit = L.polyline(l.parts, { color: "#000", opacity: 0, weight: 12, pane: "seabed" });
+        hit.bindTooltip(seabedTip(l), { sticky: true, className: "vt-tip", direction: "top", offset: [0, -8] });
+        groups.seabed.addLayer(line).addLayer(hit);
+        seabedLines.push({ line, l });
+      }
+    });
+
     const highlightAssets = (ids: string[] | null) => {
+      seabedDim = !!ids;
+      for (const { line, l } of seabedLines) {
+        const st = seabedStyle(l);
+        line.setStyle(ids ? { ...st, opacity: 0.08 } : st);
+      }
       for (const { glow, line, a } of assetLayers.values()) {
         const s = baseStyle(a);
         if (!ids) {
@@ -585,6 +652,7 @@ export default function MapView({ layers, basemap, apiRef, onShipClick, onMapCli
     map.on("click", () => cb.current.onMapClick());
 
     return () => {
+      disposed = true;
       apiRef.current = null;
       map.remove();
       mapRef.current = null;
@@ -612,6 +680,7 @@ export default function MapView({ layers, basemap, apiRef, onShipClick, onMapCli
       if (on && !map.hasLayer(layer)) layer.addTo(map);
       if (!on && map.hasLayer(layer)) map.removeLayer(layer);
     };
+    set(g.seabed, layers.seabed);
     set(g.cables, layers.cables);
     set(g.pipes, layers.pipes);
     set(g.trails, layers.ships);

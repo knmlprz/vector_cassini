@@ -1,3 +1,4 @@
+import type { RouteQuality, SeabedKind, SeabedState } from "./data/seabed";
 import type { AssetKind, Evidence, IncidentType, RiskCategory, Severity, ShipType } from "./types";
 
 export const SHIP_TYPE_LABEL: Record<ShipType, string> = {
@@ -70,3 +71,35 @@ export function riskLevel(score: number): { label: string; color: string; cls: s
   if (score >= 0.4) return { label: "średnie", color: "#f59e0b", cls: "risk-med" };
   return { label: "niskie", color: "#64748b", cls: "risk-low" };
 }
+
+// ── infrastruktura z danych źródłowych (lib/data/seabed.ts) ─────
+
+export const SEABED_COLOR: Record<SeabedKind, string> = {
+  power: ASSET_COLOR.power,
+  telecom: ASSET_COLOR.telecom,
+  cable: "#a5b4fc",
+  pipeline: ASSET_COLOR.gas,
+};
+
+export const SEABED_KIND_LABEL: Record<SeabedKind, string> = {
+  power: "Kabel energetyczny",
+  telecom: "Kabel telekomunikacyjny",
+  cable: "Kabel (typ nieokreślony)",
+  pipeline: "Rurociąg",
+};
+
+export const SEABED_STATE_LABEL: Record<SeabedState, string> = {
+  active: "czynny",
+  inactive: "nieczynny",
+  planned: "planowany / w budowie",
+  unknown: "stan nieznany",
+};
+
+export const ROUTE_QUALITY_LABEL: Record<RouteQuality, string> = {
+  reported: "trasa zgłoszona przez operatora / urząd",
+  schematic: "trasa schematyczna (poglądowa, nie z pomiarów)",
+  planned: "trasa planowana (decyzja lokalizacyjna)",
+  permit: "trasa z pozwolenia Urzędu Morskiego (przebieg projektowy)",
+  community: "trasa z OpenStreetMap (mapowanie społeczności, ODbL)",
+  reconstructed: "trasa zrekonstruowana z raportów",
+};

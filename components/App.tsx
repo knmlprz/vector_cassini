@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { BasemapId } from "@/lib/basemap";
+import { isBasemapId, type BasemapId } from "@/lib/basemap";
 import { ALL_INCIDENTS, SAR_PASSES, shipById } from "@/lib/data/fleet";
 import { H, f1, fmtUTC } from "@/lib/time";
 import type { Incident } from "@/lib/types";
@@ -35,11 +35,11 @@ interface PClock {
 
 export default function App() {
   const mapApi = useRef<MapApi | null>(null);
-  const [layers, setLayers] = useState<Layers>({ ships: true, cables: true, pipes: true });
+  const [layers, setLayers] = useState<Layers>({ ships: true, cables: true, pipes: true, seabed: true });
   const [basemap, setBasemapState] = useState<BasemapId>(() => {
     try {
       const v = localStorage.getItem("vector.basemap");
-      if (v === "bathy" || v === "satellite" || v === "dark") return v;
+      if (isBasemapId(v)) return v;
     } catch {}
     return "bathy";
   });

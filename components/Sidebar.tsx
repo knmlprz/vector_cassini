@@ -1,11 +1,12 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ASSETS } from "@/lib/data/assets";
+import { loadSeabed } from "@/lib/data/seabed";
 import { SHIPS } from "@/lib/data/fleet";
 import { ASSET_COLOR, INCIDENT_LABEL, SHIP_COLOR, riskLevel } from "@/lib/labels";
 import { f2, fmtAgo } from "@/lib/time";
-import { BASEMAPS, type BasemapId } from "@/lib/basemap";
+import { BASEMAPS, BATHY_LEGEND, type BasemapId } from "@/lib/basemap";
 import type { Layers } from "./MapView";
 
 interface Props {
@@ -25,6 +26,14 @@ const PIPES = ASSETS.filter((a) => a.kind === "gas").length;
 
 export default function Sidebar({ layers, onLayers, basemap, onBasemap, selectedId, onSelect }: Props) {
   const [legend, setLegend] = useState(false);
+  const [seabedCount, setSeabedCount] = useState<number | null>(null);
+  useEffect(() => {
+    let alive = true;
+    loadSeabed().then((l) => alive && setSeabedCount(l.length));
+    return () => {
+      alive = false;
+    };
+  }, []);
   const toggle = (k: keyof Layers) => onLayers({ ...layers, [k]: !layers[k] });
 
   return (
@@ -42,7 +51,7 @@ export default function Sidebar({ layers, onLayers, basemap, onBasemap, selected
             <div className="whitespace-nowrap text-[10.5px] uppercase tracking-[0.14em] text-slate-500">Maritime · Bałtyk</div>
           </div>
           <span className="shrink-0 rounded-md border border-amber-300/30 bg-amber-300/10 px-1.5 py-1 text-center text-[9px] font-semibold uppercase leading-tight tracking-wider text-amber-200">
-            dane<br />przykładowe
+            scenariusze<br />demo
           </span>
         </div>
       </div>
@@ -75,6 +84,19 @@ export default function Sidebar({ layers, onLayers, basemap, onBasemap, selected
           count={PIPES}
           swatch={<span className="h-[3px] w-4 rounded" style={{ background: ASSET_COLOR.gas }} />}
         />
+        <LayerRow
+          on={layers.seabed}
+          onClick={() => toggle("seabed")}
+          label="Trasy ze źródeł"
+          title="EMODnet Human Activities (kable DE, rurociągi) · HELCOM (pozwolenia UM, PL) · TeleGeography (kable telekom., schematycznie, CC BY-NC-SA)"
+          count={seabedCount ?? "…"}
+          swatch={
+            <span className="flex flex-col gap-[3px] opacity-80">
+              <span className="h-[1.5px] w-4 rounded" style={{ background: ASSET_COLOR.power }} />
+              <span className="h-[1.5px] w-4 rounded" style={{ background: ASSET_COLOR.gas }} />
+            </span>
+          }
+        />
         <div className="mx-2 mb-1 mt-1.5 border-t border-white/[0.06] pt-2.5">
           <div className="mb-1.5 text-[10.5px] font-semibold uppercase tracking-[0.14em] text-slate-500">Podkład</div>
           <div className="grid grid-cols-3 gap-1 rounded-xl border border-white/10 p-1">
@@ -91,10 +113,10 @@ export default function Sidebar({ layers, onLayers, basemap, onBasemap, selected
               </button>
             ))}
           </div>
-          {basemap === "bathy" && (
+          {BATHY_LEGEND[basemap] && (
             <div className="mt-2 flex items-center gap-2 text-[10.5px] text-slate-500">
               <span>głęboko</span>
-              <span className="h-1.5 flex-1 rounded-full" style={{ background: "linear-gradient(90deg,#050c17,#091b2e,#11364c,#1e5265)" }} />
+              <span className="h-1.5 flex-1 rounded-full" style={{ background: BATHY_LEGEND[basemap] }} />
               <span>płytko</span>
             </div>
           )}
@@ -164,10 +186,25 @@ export default function Sidebar({ layers, onLayers, basemap, onBasemap, selected
   );
 }
 
-function LayerRow({ on, onClick, label, count, swatch }: { on: boolean; onClick: () => void; label: string; count: number; swatch: React.ReactNode }) {
+function LayerRow({
+  on,
+  onClick,
+  label,
+  count,
+  swatch,
+  title,
+}: {
+  on: boolean;
+  onClick: () => void;
+  label: string;
+  count: number | string;
+  swatch: React.ReactNode;
+  title?: string;
+}) {
   return (
     <button
       onClick={onClick}
+      title={title}
       role="switch"
       aria-checked={on}
       className="flex w-full items-center gap-3 rounded-xl px-2 py-2 text-left transition hover:bg-white/[0.05]"

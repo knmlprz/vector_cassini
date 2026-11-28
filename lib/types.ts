@@ -110,6 +110,8 @@ export interface Asset {
   operator: string;
   status: string;
   inactive?: boolean;
+  /** Źródło przebiegu, gdy nie jest przybliżony (np. „OpenStreetMap”). */
+  source?: string;
   year: number;
   line: LL[];
   lengthKm: number;
