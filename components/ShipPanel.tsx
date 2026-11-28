@@ -11,16 +11,21 @@ import { isAlert, type Snapshot } from "@/lib/data/snapshot";
 import { FLAGS } from "@/lib/flags";
 import { fmtLat, fmtLon, nearestOnParts, type LL } from "@/lib/geo";
 import {
-  CATEGORY_LABEL, EVIDENCE_HINT, EVIDENCE_LABEL, FEATURE_BASIS_LABEL, FEATURE_LABEL, INCIDENT_LABEL,
-  SEVERITY_COLOR, SHIP_COLOR, SHIP_TYPE_LABEL, riskLevel,
+  CATEGORY_COLOR, CATEGORY_LABEL, EVIDENCE_HINT, EVIDENCE_LABEL, EVIDENCE_TIER_COLOR, EVIDENCE_TIER_HINT, EVIDENCE_TIER_LABEL,
+  FEATURE_BASIS_LABEL, FEATURE_LABEL, INCIDENT_LABEL, SEVERITY_COLOR, SHIP_COLOR, SHIP_TYPE_LABEL, nullReason, riskLevel,
 } from "@/lib/labels";
 import { MIN, f1, f2, fmtAgo, fmtDayMonth, fmtDur, fmtUTC } from "@/lib/time";
 import { stateAt } from "@/lib/track";
-import type { Incident, Ship } from "@/lib/types";
+import type { Incident, Ship, Vessel } from "@/lib/types";
+import type { Mission } from "@/lib/mission";
+import { alertFit } from "@/lib/response/alert";
+import { RESPONSE } from "@/lib/response/units";
+import { FitSection } from "./ResponseFit";
 import { useSnapshot } from "./SnapshotContext";
 
 interface Props {
-  ship: Ship;
+  ship: Vessel;
+  mission: Mission;
   t: number;
   rangeH: number;
   following: boolean;
@@ -87,6 +92,10 @@ export default function ShipPanel(p: Props) {
     };
   }, [ship, snap, tb]);
   const hs = ctx.hs;
+  const tier = ship.evidenceTier;
+  // Response Fit w chwili snapshotu (chwila alertu); przelicza się od razu po zmianie konfiguratora
+  const fit = useMemo(() => alertFit(ship, snap.t, p.mission.units, snap.seaState), [ship, snap, p.mission.units]);
+  const role = RESPONSE.roles[p.mission.role];
   const zeroing = new Set(snap.config.traps.zeroing_types);
 
   return (
@@ -111,39 +120,85 @@ export default function ShipPanel(p: Props) {
           <span>{ship.callsign}</span>
         </div>
         <div className="mt-3 flex flex-wrap gap-1.5">
+          <Chip color={CATEGORY_COLOR[ship.risk.category]}>{CATEGORY_LABEL[ship.risk.category]}</Chip>
+          <Chip color={lvl.color}>{lvl.label} risk</Chip>
           <Chip color={off ? "#ef4444" : "#22c55e"} pulse={off}>
             {off ? `AIS OFF · ${fmtDur(t - st.kT)}` : "AIS active"}
           </Chip>
-          <Chip color={lvl.color}>{lvl.label} risk</Chip>
-          <Chip color="#94a3b8">{CATEGORY_LABEL[ship.risk.category]}</Chip>
           {activeInc && <Chip color="#ef4444" pulse>{INCIDENT_LABEL[activeInc.type]} — now</Chip>}
         </div>
       </header>
 
       <div className="scroll-thin min-h-0 flex-1 overflow-y-auto">
-        {/* akcje replay */}
-        <div className="grid grid-cols-2 gap-2 px-5 pt-4">
-          <button
-            onClick={p.onCloseUp}
-            className={`flex items-center justify-center gap-2 rounded-xl border px-3 py-2.5 text-[13px] font-medium transition ${
-              p.closeUpActive
-                ? "border-cyan-300/50 bg-cyan-400/20 text-cyan-50"
-                : "border-cyan-300/25 bg-cyan-400/10 text-cyan-100 hover:bg-cyan-400/20"
-            }`}
-          >
-            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6"><circle cx="7" cy="7" r="5" /><path d="M11 11l3.5 3.5M5.5 4.8v4.4L9.2 7z" fill="currentColor" /></svg>
-            Close-up replay · {p.rangeH} h
-          </button>
-          <button
-            onClick={p.onFollow}
-            className={`flex items-center justify-center gap-2 rounded-xl border px-3 py-2.5 text-[13px] font-medium transition ${
-              p.following ? "border-white/30 bg-white/15 text-white" : "border-white/10 bg-white/[0.04] text-slate-200 hover:bg-white/10"
-            }`}
-          >
-            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6"><circle cx="8" cy="8" r="2.2" fill="currentColor" /><path d="M8 1v3M8 12v3M1 8h3M12 8h3" /></svg>
-            {p.following ? "Camera following" : "Follow with camera"}
-          </button>
-        </div>
+        {/* wynik naukowy + poziom dowodu (zamrożony w pipeline) */}
+        <Section title="Cable Risk Score" aside={configProvenance(snap)}>
+          <div className="flex items-end gap-4">
+            <div className="font-mono text-[40px] font-semibold leading-none tabular-nums" style={{ color: lvl.color }}>
+              {f2(ship.risk.score)}
+            </div>
+            <div className="pb-1 text-[12px] leading-tight text-slate-400">
+              Evidence tier
+              <div className="mt-0.5 text-[13px] font-medium" style={{ color: tier ? EVIDENCE_TIER_COLOR[tier] : "#f1f5f9" }}>
+                {tier ? EVIDENCE_TIER_LABEL[tier] : EVIDENCE_LABEL[ship.evidence]}
+              </div>
+            </div>
+          </div>
+          <div className="mt-1 text-[11.5px] text-slate-500">
+            {tier ? EVIDENCE_TIER_HINT[tier] : EVIDENCE_HINT[ship.evidence]} Computed in the pipeline with the frozen config; the browser does not change it.
+          </div>
+        </Section>
+
+        {/* Response Fit: operacyjny, liczony w przeglądarce, nigdy nie zmienia wyniku */}
+        <Section title="Response Fit" aside={`${RESPONSE.roles[p.mission.role].label} · at snapshot`}>
+          <FitSection fit={fit} />
+        </Section>
+
+        {/* uzasadnienie */}
+        <Section title="Why this score">
+          <ul className="space-y-1.5">
+            {ship.risk.reasons.map((r, i) => (
+              <li key={i} className="flex gap-2 text-[12.5px] leading-snug text-slate-300">
+                <span className="mt-[7px] h-1 w-1 shrink-0 rounded-full bg-slate-500" />
+                {r}
+              </li>
+            ))}
+          </ul>
+        </Section>
+
+        {/* wymiary wyniku */}
+        <Section title="Score dimensions">
+          <div className="space-y-2">
+            {DIMS.map(([k, label]) => {
+              const v = ship.risk.dims[k];
+              return (
+                <div key={k}>
+                  <div className="flex justify-between text-[11.5px]">
+                    <span className="text-slate-400">{label}</span>
+                    <span className="font-mono text-slate-300">{f2(v)}</span>
+                  </div>
+                  <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-white/[0.06]">
+                    <div className="h-full rounded-full" style={{ width: `${Math.max(2, v * 100)}%`, background: v >= 0.7 ? "#ef4444" : v >= 0.4 ? "#f59e0b" : "#64748b" }} />
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+          <dl className="mt-3 grid grid-cols-[1fr_auto] gap-x-3 gap-y-0.5 text-[11px]">
+            {FEATURES.map((f) => {
+              const fv = ship.featureValues?.[f];
+              return (
+                <div key={f} className="contents">
+                  <dt className="text-slate-500">{FEATURE_LABEL[f]}</dt>
+                  <dd className={`text-right ${ship.risk.features[f] === "missing" ? "text-slate-600" : ship.risk.features[f] === "real" ? "text-emerald-300/90" : "text-slate-400"}`}>
+                    {fv && fv.value != null ? <span className="mr-1.5 font-mono text-slate-300">{f2(fv.value)}</span> : null}
+                    {FEATURE_BASIS_LABEL[ship.risk.features[f]]}
+                    {fv && fv.value == null && fv.null_reason ? <span className="text-slate-600"> · {nullReason(fv.null_reason)}</span> : null}
+                  </dd>
+                </div>
+              );
+            })}
+          </dl>
+        </Section>
 
         {/* podejrzana aktywność */}
         <Section title="Suspicious activity">
@@ -274,54 +329,6 @@ export default function ShipPanel(p: Props) {
           </dl>
         </Section>
 
-        {/* ryzyko */}
-        <Section title="Cable Risk Score" aside={configProvenance(snap)}>
-          <div className="flex items-end gap-4">
-            <div className="font-mono text-[40px] font-semibold leading-none tabular-nums" style={{ color: lvl.color }}>
-              {f2(ship.risk.score)}
-            </div>
-            <div className="pb-1 text-[12px] leading-tight text-slate-400">
-              Evidence level
-              <div className="mt-0.5 text-[13px] font-medium text-slate-100">{EVIDENCE_LABEL[ship.evidence]}</div>
-            </div>
-          </div>
-          <div className="mt-1 text-[11.5px] text-slate-500">{EVIDENCE_HINT[ship.evidence]}</div>
-          <div className="mt-3 space-y-2">
-            {DIMS.map(([k, label]) => {
-              const v = ship.risk.dims[k];
-              return (
-                <div key={k}>
-                  <div className="flex justify-between text-[11.5px]">
-                    <span className="text-slate-400">{label}</span>
-                    <span className="font-mono text-slate-300">{f2(v)}</span>
-                  </div>
-                  <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-white/[0.06]">
-                    <div className="h-full rounded-full" style={{ width: `${Math.max(2, v * 100)}%`, background: v >= 0.7 ? "#ef4444" : v >= 0.4 ? "#f59e0b" : "#64748b" }} />
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-          <dl className="mt-3 grid grid-cols-[1fr_auto] gap-x-3 gap-y-0.5 text-[11px]">
-            {FEATURES.map((f) => (
-              <div key={f} className="contents">
-                <dt className="text-slate-500">{FEATURE_LABEL[f]}</dt>
-                <dd className={`text-right ${ship.risk.features[f] === "missing" ? "text-slate-600" : ship.risk.features[f] === "real" ? "text-emerald-300/90" : "text-slate-400"}`}>
-                  {FEATURE_BASIS_LABEL[ship.risk.features[f]]}
-                </dd>
-              </div>
-            ))}
-          </dl>
-          <ul className="mt-3.5 space-y-1.5">
-            {ship.risk.reasons.map((r, i) => (
-              <li key={i} className="flex gap-2 text-[12.5px] leading-snug text-slate-300">
-                <span className="mt-[7px] h-1 w-1 shrink-0 rounded-full bg-slate-500" />
-                {r}
-              </li>
-            ))}
-          </ul>
-        </Section>
-
         {/* ograniczenia: z reguł na danych kontekstu (lib/data/blindSpots.ts) */}
         <section className="px-5 pt-5">
           <details open className="group">
@@ -344,12 +351,36 @@ export default function ShipPanel(p: Props) {
             </ul>
           </details>
         </section>
+        {/* akcje replay */}
+        <div className="grid grid-cols-2 gap-2 px-5 pt-5">
+          <button
+            onClick={p.onCloseUp}
+            className={`flex items-center justify-center gap-2 rounded-xl border px-3 py-2.5 text-[13px] font-medium transition ${
+              p.closeUpActive
+                ? "border-cyan-300/50 bg-cyan-400/20 text-cyan-50"
+                : "border-cyan-300/25 bg-cyan-400/10 text-cyan-100 hover:bg-cyan-400/20"
+            }`}
+          >
+            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6"><circle cx="7" cy="7" r="5" /><path d="M11 11l3.5 3.5M5.5 4.8v4.4L9.2 7z" fill="currentColor" /></svg>
+            Close-up replay · {p.rangeH} h
+          </button>
+          <button
+            onClick={p.onFollow}
+            className={`flex items-center justify-center gap-2 rounded-xl border px-3 py-2.5 text-[13px] font-medium transition ${
+              p.following ? "border-white/30 bg-white/15 text-white" : "border-white/10 bg-white/[0.04] text-slate-200 hover:bg-white/10"
+            }`}
+          >
+            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6"><circle cx="8" cy="8" r="2.2" fill="currentColor" /><path d="M8 1v3M8 12v3M1 8h3M12 8h3" /></svg>
+            {p.following ? "Camera following" : "Follow with camera"}
+          </button>
+        </div>
+
         <div className="h-3" />
       </div>
 
       {showDecision && (
         <footer className="grid grid-cols-3 gap-2 border-t border-white/[0.07] bg-black/20 px-4 py-3">
-          <DecisionBtn color="#ef4444" onClick={() => p.onDecision("DISPATCH")} sub="export GeoJSON">DISPATCH</DecisionBtn>
+          <DecisionBtn color="#ef4444" onClick={() => p.onDecision("DISPATCH")} sub={role.dispatch_label} title={`${role.dispatch_note} Exports GeoJSON.`}>DISPATCH</DecisionBtn>
           <DecisionBtn color="#f59e0b" onClick={() => p.onDecision("DEFER")} sub="monitor">DEFER</DecisionBtn>
           <DecisionBtn color="#64748b" onClick={() => p.onDecision("FALSE_ALARM")} sub="save as normal zone">FALSE ALARM</DecisionBtn>
         </footer>
@@ -392,10 +423,11 @@ function Chip({ color, children, pulse }: { color: string; children: React.React
   );
 }
 
-function DecisionBtn({ color, onClick, children, sub }: { color: string; onClick: () => void; children: React.ReactNode; sub: string }) {
+function DecisionBtn({ color, onClick, children, sub, title }: { color: string; onClick: () => void; children: React.ReactNode; sub: string; title?: string }) {
   return (
     <button
       onClick={onClick}
+      title={title}
       className="rounded-xl border px-2 py-2 text-center transition hover:brightness-125"
       style={{ borderColor: color + "55", background: color + "18" }}
     >

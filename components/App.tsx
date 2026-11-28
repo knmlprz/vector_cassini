@@ -6,16 +6,38 @@ import { groupPasses, orbitLabel, passesInWindows, satShort, windowFrom, windows
 import { H, f1, fmtDateUTC, fmtUTC } from "@/lib/time";
 import { stateAt } from "@/lib/track";
 import type { Incident } from "@/lib/types";
+import { kmAlong, segmentLines, type Segment } from "@/lib/forensics/crossings";
+import {
+  DEMO_PRESET_ID, DEMO_VESSEL_ID, REPLAY_SPEEDS, defaultReplaySpeed, failureName, replayIncident, rowKey, sarPassesOver, windowPresets,
+} from "@/lib/forensics/helpers";
+import { firstAlertEpisode, rankCrossings, type ForensicsRow } from "@/lib/forensics/rank";
+import { buildReport, reportFilename, reportHtml } from "@/lib/forensics/report";
+import { parseMission, serializeMission, type Mission } from "@/lib/mission";
+import { RESPONSE } from "@/lib/response/units";
+import type { LL } from "@/lib/geo";
+import ForensicsPanel from "./ForensicsPanel";
+import Header from "./Header";
 import IncidentPanel from "./IncidentPanel";
 import MapView, { type Layers, type MapApi, type RenderState } from "./MapView";
 import ShipPanel from "./ShipPanel";
-import Sidebar from "./Sidebar";
+import Sidebar, { relatesToAsset } from "./Sidebar";
+import SourcesModal from "./SourcesModal";
 import { useSnapshot } from "./SnapshotContext";
 import Timeline, { type TimeMarker } from "./Timeline";
 
 const SPEEDS = [10, 30, 60, 120, 300, 600];
 const DEFAULT_SPEED: Record<number, number> = { 1: 60, 3: 120, 5: 300 };
 const RANGES = [1, 3, 5];
+const MIN_MS = 60_000;
+
+function download(name: string, body: string, type: string) {
+  const blob = new Blob([body], { type });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = name;
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
 
 /**
  * Zegar aplikacji. Nie ma trybu „na żywo”: koniec osi czasu to zawsze chwila snapshotu z danych.
@@ -71,12 +93,45 @@ export default function App() {
   const [pSpeed, setPSpeed] = useState(1);
   const pBase = useRef(1);
   const [toast, setToast] = useState<{ text: string; color: string } | null>(null);
+  const [previewKind, setPreviewKind] = useState<"incident" | "forensics">("incident");
+  const [sources, setSources] = useState(false);
+
+  // ── konfigurator misji: stan w URL (link do udostępnienia) ─────
+  const assetIds = useMemo(() => snap.assets.map((a) => a.id), [snap]);
+  const [mission, setMissionState] = useState<Mission>(() => parseMission(window.location.search, assetIds));
+  const setMission = useCallback((m: Mission) => setMissionState(m), []);
+  useEffect(() => {
+    const q = serializeMission(mission);
+    if (q !== window.location.search) window.history.replaceState(null, "", `${window.location.pathname}${q}${window.location.hash}`);
+  }, [mission]);
+  const forensics = mission.mode === "forensics";
+  const mAsset = mission.asset === "all" ? null : snap.assetById[mission.asset] ?? null;
+
+  // ── tryb śledczy: przecięcia odcinka w oknie (geometria w przeglądarce, wynik z pipeline'u) ──
+  const bufferKm = (snap.config.episode?.buffer_m ?? 2000) / 1000;
+  const maxGapMs = (snap.config.episode?.max_gap_s ?? 1800) * 1000;
+  const fFrom = mission.from ?? snap.windowStart;
+  const fTo = mission.to ?? snap.t;
+  const seg: Segment = mission.seg ?? { part: null, fromKm: 0, toKm: 0 };
+  const segKey = `${seg.part}:${seg.fromKm}:${seg.toKm}`;
+  const fLines = useMemo(() => (forensics && mAsset ? segmentLines(mAsset.parts, seg) : null), [forensics, mAsset, segKey]); // eslint-disable-line react-hooks/exhaustive-deps
+  const rows = useMemo<ForensicsRow[]>(
+    () => (forensics && mAsset ? rankCrossings([...snap.ships, ...snap.benchmarks], mAsset, seg, { bufferKm, from: fFrom, to: fTo, maxGapMs }) : []),
+    [forensics, mAsset, segKey, fFrom, fTo, snap, bufferKm, maxGapMs], // eslint-disable-line react-hooks/exhaustive-deps
+  );
+  const [selKey, setSelKey] = useState<string | null>(null);
+  const selRow = rows.find((r) => rowKey(r) === selKey) ?? null;
+  const [picking, setPicking] = useState(false);
+  const [pick, setPick] = useState<{ part: number; km: number; ll: LL } | null>(null);
 
   const clock = useRef<Clock>({
     t: SNAP_T, start: SNAP_T - H, end: SNAP_T, pinned: true, playing: false, speed: 60, hold: false, rangeH: 1,
   });
   const pclock = useRef<PClock | null>(null);
-  const rs = useRef<RenderState>({ selectedId: null, followId: null, preview: null, trailFrom: null, panelOpen: false, windowIds: [] });
+  const rs = useRef<RenderState>({
+    selectedId: null, followId: null, preview: null, trailFrom: null, panelOpen: false, windowIds: [],
+    visibleIds: null, highlight: null, segment: null, segmentPick: null,
+  });
 
   // okna z config/windows.json: podgląd incydentu → okna incydentu, inaczej → okna obejmujące chwilę z osi czasu
   const allWindows = useMemo(() => snap.sarCatalog?.windows ?? snap.seaState?.windows.map(windowFrom) ?? [], [snap]);
@@ -86,6 +141,12 @@ export default function App() {
     [allWindows, preview, hourBucket],
   );
 
+  // statki na mapie: Triage + obiekt → statki z epizodem/incydentem na obiekcie; Forensics → statki z wyników
+  const visibleIds = useMemo(() => {
+    if (forensics) return mAsset ? new Set(rows.map((r) => r.vessel.id)) : new Set<string>();
+    return mAsset ? new Set(snap.ships.filter((s) => relatesToAsset(s, mAsset)).map((s) => s.id)) : null;
+  }, [forensics, mAsset, rows, snap]);
+
   useEffect(() => {
     rs.current = {
       selectedId,
@@ -94,8 +155,12 @@ export default function App() {
       trailFrom: pinned ? null : clock.current.start,
       panelOpen: !!selectedId,
       windowIds,
+      visibleIds,
+      highlight: mAsset ? [mAsset.id] : null,
+      segment: forensics && fLines && seg.part != null ? fLines : null,
+      segmentPick: picking && pick ? pick.ll : null,
     };
-  }, [selectedId, followId, preview, pinned, ui.start, windowIds]);
+  }, [selectedId, followId, preview, pinned, ui.start, windowIds, visibleIds, mAsset, forensics, fLines, seg.part, picking, pick]);
 
   // ── pętla symulacji ───────────────────────────────────────────
   useEffect(() => {
@@ -249,6 +314,7 @@ export default function App() {
 
   // ── podgląd incydentu ─────────────────────────────────────────
   const openPreview = async (inc: Incident) => {
+    setPreviewKind("incident");
     clock.current.hold = true;
     const start = inc.track[0].t;
     const end = inc.track[inc.track.length - 1].t;
@@ -267,7 +333,145 @@ export default function App() {
     }
   };
 
+  // ── replay w trybie śledczym (ten sam podgląd na mapie, prędkości 1×/10×/60×/600×) ──
+  const openForensics = async (row: ForensicsRow) => {
+    if (!mAsset) return;
+    const flag = firstAlertEpisode(row.vessel, snap.config.thresholds.alert, fFrom, fTo);
+    const inc = replayIncident(snap, row, mAsset, fFrom, fTo, flag);
+    const start = inc.track[0].t;
+    const end = inc.track[inc.track.length - 1].t;
+    const sp = defaultReplaySpeed(end - start);
+    clock.current.hold = true;
+    const pc: PClock = { t: start, start, end, playing: false, speed: sp };
+    pclock.current = pc;
+    setPreviewKind("forensics");
+    setPSpeed(sp);
+    setPPlaying(false);
+    setPreview(inc);
+    setSelectedId(null);
+    setFollowId(null);
+    setSelKey(rowKey(row));
+    await mapApi.current?.flyToIncident(inc);
+    if (pclock.current === pc) {
+      pc.playing = true;
+      setPPlaying(true);
+    }
+  };
+
+  const autoKeyOf = (vessel: string, entry: number | null) => `${vessel}@${entry ?? ""}@${fFrom}@${fTo}@${mission.asset}@${segKey}`;
+  const selectRow = (row: ForensicsRow) => {
+    // wiersz kliknięty ręcznie: efekt auto-replay z URL nie może go otworzyć drugi raz
+    manualKey.current = autoKeyOf(row.vessel.id, row.crossing.entry);
+    setMission({ ...mission, vessel: row.vessel.id, entry: row.crossing.entry });
+    void openForensics(row);
+  };
+
+  const applyPreset = (id: string) => {
+    const pr = windowPresets(snap).find((x) => x.id === id);
+    if (!pr || !pr.assetId) {
+      flash(`Preset ${id}: benchmark data not loaded`, "#f59e0b");
+      return;
+    }
+    if (preview) closePreview(false);
+    autoKey.current = "";
+    manualKey.current = "";
+    setPicking(false);
+    setPick(null);
+    setMission({
+      ...mission, mode: "forensics", asset: pr.assetId, seg: null, from: pr.from, to: pr.to, preset: pr.id,
+      vessel: id === DEMO_PRESET_ID ? DEMO_VESSEL_ID : pr.vesselId, entry: null,
+    });
+  };
+
+  // wiersz z URL (albo z presetu) otwiera replay sam, raz na wybór
+  const autoKey = useRef("");
+  const manualKey = useRef("");
+  useEffect(() => {
+    if (!forensics || !mission.vessel || !rows.length) return;
+    const k = autoKeyOf(mission.vessel, mission.entry);
+    if (autoKey.current === k || manualKey.current === k) return;
+    const row = rows.find((r) => r.vessel.id === mission.vessel && (mission.entry == null || Math.abs(r.crossing.entry - mission.entry) < MIN_MS)) ??
+      rows.find((r) => r.vessel.id === mission.vessel);
+    autoKey.current = k;
+    if (row && preview?.id !== `forensics-${row.vessel.id}-${row.crossing.entry}`) void openForensics(row);
+    // StrictMode (dev) montuje mapę dwa razy: lot kamery na usuniętej mapie nie może „zużyć” klucza
+    return () => {
+      autoKey.current = "";
+    };
+  }, [forensics, mission.vessel, mission.entry, rows, fFrom, fTo, mission.asset, segKey]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // wejście w tryb śledczy / zmiana obiektu: kadr na odcinek
+  const lastFly = useRef("");
+  useEffect(() => {
+    if (!forensics || !fLines?.length || mission.vessel) return;
+    const k = `${mission.asset}|${segKey}`;
+    if (lastFly.current === k) return;
+    lastFly.current = k;
+    mapApi.current?.flyToLines(fLines);
+    return () => {
+      lastFly.current = "";
+    };
+  }, [forensics, fLines, mission.asset, segKey, mission.vessel]);
+
+  // wyjście z trybu śledczego zamyka jego replay
+  useEffect(() => {
+    if (!forensics && preview && previewKind === "forensics") closePreview(false);
+    if (!forensics) {
+      setPicking(false);
+      setPick(null);
+    }
+  }, [forensics]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const exportEvidence = (kind: "json" | "html") => {
+    if (!mAsset) return;
+    const rep = buildReport({
+      snap, asset: mAsset, segment: seg, from: fFrom, to: fTo, bufferKm, rows,
+      presetLabel: mission.preset ? windowPresets(snap).find((x) => x.id === mission.preset)?.label ?? mission.preset : null,
+    });
+    if (kind === "json") download(reportFilename(rep, "json"), JSON.stringify(rep, null, 2), "application/json");
+    else download(reportFilename(rep, "html"), reportHtml(rep), "text/html");
+    flash(`Evidence exported: ${reportFilename(rep, kind)}`, "#fb923c");
+  };
+
+  // ── kliknięcia w mapę: wybór kabla i odcinka (dwa kliknięcia) ──
+  const pickAt = (ll: LL, assetId?: string) => {
+    const a = mAsset;
+    if (!a) return;
+    if (assetId && assetId !== a.id) return;
+    // rzut na część trasy: przy drugim kliknięciu ta sama część co przy pierwszym
+    const parts = pick ? [pick.part] : a.parts.map((_, i) => i);
+    let best = { part: -1, km: 0, off: Infinity };
+    for (const i of parts) {
+      if (a.parts[i].length < 2) continue;
+      const k = kmAlong(a.parts[i], ll);
+      if (k.offKm < best.off) best = { part: i, km: k.km, off: k.offKm };
+    }
+    if (best.part < 0 || best.off > 10) {
+      flash(`Click on ${a.name} (within 10 km of the route)`, "#f59e0b");
+      return;
+    }
+    if (!pick) {
+      setPick({ part: best.part, km: best.km, ll });
+      return;
+    }
+    const s2 = { part: best.part, fromKm: Math.min(pick.km, best.km), toKm: Math.max(pick.km, best.km) };
+    setPick(null);
+    setPicking(false);
+    if (s2.toKm - s2.fromKm < 0.5) s2.toKm = s2.fromKm + 0.5;
+    setMission({ ...mission, seg: s2, vessel: null, entry: null, preset: null });
+  };
+
+  const onAssetClick = (id: string, ll: LL) => {
+    if (!forensics) return;
+    if (picking && mAsset) return pickAt(ll, id);
+    if (id !== mission.asset) {
+      setPick(null);
+      setMission({ ...mission, asset: id, seg: null, vessel: null, entry: null, preset: null });
+    }
+  };
+
   function closePreview(flyBack = true) {
+    if (previewKind === "forensics") setMission({ ...mission, vessel: null, entry: null });
     pclock.current = null;
     setPreview(null);
     clock.current.hold = false;
@@ -306,6 +510,10 @@ export default function App() {
               cable_risk_score: Math.round(s.risk.score * 100) / 100, evidence: s.evidence,
               incidents: s.incidents.map((i) => i.id),
               snapshot_utc: new Date(SNAP_T).toISOString(), scoring_config: snap.config.version,
+              responder_role: RESPONSE.roles[mission.role].label,
+              recommended_action: RESPONSE.roles[mission.role].dispatch_label,
+              action_note: RESPONSE.roles[mission.role].dispatch_note,
+              responder_navigation: "Galileo OSNMA-authenticated GNSS required for responding units (pilot-ready, not part of the demo)",
               data_commit: snap.manifest?.git.commit ?? null,
               ...(snap.synthetic ? { note: "SAMPLE DATA" } : {}),
             },
@@ -318,7 +526,7 @@ export default function App() {
       a.download = `dispatch_${s.name.replace(/\s+/g, "_")}_${fmtUTC(clock.current.t, false).replace(":", "")}Z.geojson`;
       a.click();
       URL.revokeObjectURL(a.href);
-      flash(`DISPATCH · ${s.name}: coordinates exported (GeoJSON)`, "#ef4444");
+      flash(`DISPATCH · ${RESPONSE.roles[mission.role].dispatch_label} · ${s.name}: coordinates exported (GeoJSON)`, "#ef4444");
     } else if (d === "DEFER") {
       flash(`DEFER · ${s.name}: added to monitoring`, "#f59e0b");
     } else {
@@ -335,7 +543,11 @@ export default function App() {
       if (preview) pToggle();
       else togglePlay();
     } else if (e.key === "Escape") {
-      if (preview) closePreview();
+      if (sources) setSources(false);
+      else if (picking) {
+        setPicking(false);
+        setPick(null);
+      } else if (preview) closePreview();
       else if (selectedId) closeShip();
     }
   };
@@ -372,9 +584,30 @@ export default function App() {
       ]
     : [];
 
+  const th = snap.config.thresholds;
+  const fFlag = previewKind === "forensics" && selRow ? firstAlertEpisode(selRow.vessel, th.alert, fFrom, fTo) : null;
+  const fvMarkers: TimeMarker[] =
+    preview && previewKind === "forensics" && selRow && mAsset
+      ? [
+          { t: selRow.crossing.entry, t2: Math.max(selRow.crossing.exit, selRow.crossing.entry + MIN_MS), kind: `incident-${preview.severity}` as TimeMarker["kind"], label: `In the ${mAsset.name} segment buffer` },
+          ...snap.failures
+            .filter((f) => f.t >= fFrom && f.t <= fTo && (f.windowId === selRow.vessel.benchmark?.windowId || f.assetId === mAsset.id || (f.lineId != null && mAsset.lineIds.includes(f.lineId))))
+            .map((f) => ({ t: f.t, kind: "failure" as const, label: `Sourced failure time: ${failureName(snap, f)} ${fmtUTC(f.t, false)} UTC (${f.source})`, caption: `${failureName(snap, f)} failure` })),
+          ...(fFlag
+            ? [{ t: fFlag.start, kind: "flag" as const, label: `V.E.C.T.O.R. would have flagged here: first episode scoring ≥ ${th.alert} (${fFlag.score.toFixed(2)}). Score covers the whole episode.`, caption: "V.E.C.T.O.R. would have flagged here" }]
+            : []),
+          ...(sarPassesOver(snap, fLines ?? [], fFrom, fTo) ?? []).map((g) => ({ t: g.t, kind: "sar" as const, label: `${satShort(g.sat)} pass over segment · ${orbitLabel(g.orbit)}` })),
+        ]
+      : [];
+  const pst = preview && previewKind === "forensics" ? stateAt(shipById[preview.shipId], ui.pt) : null;
+
   const selected = selectedId ? shipById[selectedId] : null;
   const followShip = closeUp && selected ? selected : null;
   const fst = followShip ? stateAt(followShip, ui.t) : null;
+
+  const snapLabel = `${fmtDateUTC(SNAP_T).slice(0, 5)} ${fmtUTC(SNAP_T, false)} UTC${snap.synthetic ? " · synthetic vessels" : ""}`;
+  const fReplay = !!preview && previewKind === "forensics";
+  const colTop = "top-[80px]";
 
   return (
     <main className="fixed inset-0 overflow-hidden bg-[#070b11]">
@@ -384,7 +617,10 @@ export default function App() {
         basemap={basemap}
         apiRef={mapApi}
         onShipClick={selectShip}
-        onMapClick={() => {}}
+        onMapClick={(ll) => {
+          if (forensics && picking) pickAt(ll);
+        }}
+        onAssetClick={onAssetClick}
         onUserPan={() => {
           if (followId) setFollowId(null);
         }}
@@ -398,22 +634,56 @@ export default function App() {
       />
 
       <div className="pointer-events-none absolute inset-0 z-[1000]">
-        {/* lewa kolumna */}
-        <div className={`absolute bottom-[104px] left-4 top-4 w-[300px] ${selected ? "max-lg:hidden" : ""} ${preview ? "hidden" : ""}`}>
-          <Sidebar layers={layers} onLayers={setLayers} basemap={basemap} onBasemap={setBasemap} selectedId={selectedId} onSelect={selectShip} />
+        {/* nagłówek: snapshot, config, odznaki, konfigurator misji (zarys, sekcja 2: nigdy „live”) */}
+        <div className="absolute inset-x-4 top-4 z-20">
+          <Header mission={mission} onMission={setMission} reconstructed={fReplay && !!preview?.trackReconstructed} onSources={() => setSources(true)} />
         </div>
 
-        {preview && (
-          <div className="absolute bottom-[104px] left-4 top-4 w-[min(400px,calc(100vw-2rem))]">
+        {/* lewa kolumna */}
+        {forensics ? (
+          <div className={`absolute bottom-[104px] left-4 ${colTop} w-[min(480px,calc(100vw-2rem))] ${selected ? "max-lg:hidden" : ""}`}>
+            <ForensicsPanel
+              mission={mission}
+              onMission={(m) => {
+                if (fReplay && (m.asset !== mission.asset || m.seg !== mission.seg || m.from !== mission.from || m.to !== mission.to)) closePreview(false);
+                setMission(m);
+              }}
+              rows={rows}
+              from={fFrom}
+              to={fTo}
+              bufferKm={bufferKm}
+              picking={picking}
+              pickFirst={!!pick}
+              onPicking={(on) => {
+                setPicking(on);
+                setPick(null);
+              }}
+              selectedKey={fReplay ? selKey : null}
+              onSelectRow={selectRow}
+              onPreset={applyPreset}
+              onExport={exportEvidence}
+              onSources={() => setSources(true)}
+              replayT={fReplay ? ui.pt : null}
+            />
+          </div>
+        ) : (
+          <div className={`absolute bottom-[104px] left-4 ${colTop} w-[300px] ${selected ? "max-lg:hidden" : ""} ${preview ? "hidden" : ""}`}>
+            <Sidebar layers={layers} onLayers={setLayers} basemap={basemap} onBasemap={setBasemap} selectedId={selectedId} onSelect={selectShip} mission={mission} />
+          </div>
+        )}
+
+        {preview && previewKind === "incident" && (
+          <div className={`absolute bottom-[104px] left-4 ${colTop} w-[min(400px,calc(100vw-2rem))]`}>
             <IncidentPanel inc={preview} t={ui.pt} onClose={() => closePreview()} onSeek={pSeek} />
           </div>
         )}
 
         {/* prawa kolumna */}
         {selected && !preview && (
-          <div className="absolute bottom-[104px] right-4 top-4 w-[min(400px,calc(100vw-2rem))]">
+          <div className={`absolute bottom-[104px] right-4 ${colTop} w-[min(400px,calc(100vw-2rem))]`}>
             <ShipPanel
               ship={selected}
+              mission={mission}
               t={ui.t}
               rangeH={rangeH}
               following={followId === selected.id}
@@ -427,30 +697,32 @@ export default function App() {
           </div>
         )}
 
-        {/* snapshot: zawsze widoczny (zarys, sekcja 2: nigdy „live”) */}
-        <div className="absolute left-1/2 top-4 -translate-x-1/2 max-[1100px]:hidden">
-          <div
-            title={[
-              `Track window from ${fmtUTC(snap.windowStart, false)} UTC`,
-              snap.manifest?.git.commit ? `data from commit ${snap.manifest.git.commit.slice(0, 10)}${snap.manifest.git.dirty ? " (with uncommitted changes)" : ""}` : "no commit information",
-              ...snap.warnings,
-            ].join("\n")}
-            className="pointer-events-auto flex items-center gap-2 whitespace-nowrap rounded-full border border-white/10 bg-[#0a1018]/90 px-3.5 py-1.5 text-[11.5px] shadow-xl backdrop-blur-md"
-          >
-            <span className="font-semibold uppercase tracking-[0.14em] text-slate-400">Snapshot ·</span>
-            <span className="font-mono tabular-nums text-white">
-              {snap.manifestT == null ? "— (manifest.json missing)" : `${fmtDateUTC(snap.manifestT)} ${fmtUTC(snap.manifestT, false)} UTC`}
-            </span>
-            {snap.manifestSynthetic && (
-              <span className="rounded bg-amber-300/15 px-1.5 py-px text-[10px] font-semibold uppercase tracking-wider text-amber-200">SYNTHETIC VESSELS</span>
-            )}
-            {snap.warnings.length > 0 && <span className="text-amber-300" aria-label="warnings">⚠</span>}
+        {/* HUD replay w trybie śledczym: SOG i pochodzenie śladu */}
+        {fReplay && preview && pst && (
+          <div className="absolute left-1/2 top-[80px] -translate-x-1/2 max-lg:hidden min-[1400px]:left-[calc(50%+250px)]">
+            <div className="pointer-events-auto flex items-center gap-3 rounded-full border border-orange-300/25 bg-[#0a1018]/92 py-1.5 pl-4 pr-1.5 shadow-xl backdrop-blur-md">
+              <span className="h-2 w-2 animate-pulse rounded-full bg-orange-400" />
+              <span className="whitespace-nowrap text-[11px] font-semibold uppercase tracking-[0.14em] text-orange-200">Forensics replay</span>
+              <span className="whitespace-nowrap text-[13px] font-medium text-white">{shipById[preview.shipId].name}</span>
+              <span className="whitespace-nowrap font-mono text-[12px] tabular-nums text-slate-300">SOG {f1(pst.sog)} kn</span>
+              {preview.trackReconstructed && (
+                <button
+                  onClick={() => setSources(true)}
+                  className="whitespace-nowrap rounded-full border border-orange-300/40 bg-orange-400/15 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-orange-100 hover:bg-orange-400/25"
+                >
+                  Reconstructed from public reports · sources
+                </button>
+              )}
+              <button onClick={() => closePreview()} className="rounded-full bg-white/5 px-3 py-1 text-[12px] text-slate-300 hover:bg-white/15">
+                End
+              </button>
+            </div>
           </div>
-        </div>
+        )}
 
         {/* HUD replay z bliska */}
         {followShip && fst && !preview && (
-          <div className="absolute left-1/2 top-[60px] -translate-x-1/2 max-[1100px]:hidden">
+          <div className="absolute left-1/2 top-[80px] -translate-x-1/2 max-[1100px]:hidden">
             <div className="pointer-events-auto flex items-center gap-3 rounded-full border border-cyan-300/25 bg-[#0a1018]/90 py-1.5 pl-4 pr-1.5 shadow-xl backdrop-blur-md">
               <span className="h-2 w-2 animate-pulse rounded-full bg-cyan-300" />
               <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-cyan-200">Close-up replay</span>
@@ -472,10 +744,38 @@ export default function App() {
 
         {/* pasek czasu */}
         <div className="absolute inset-x-4 bottom-4">
-          {preview ? (
+          {preview && fReplay ? (
             <Timeline
               pinned={false}
-              snapshotLabel={`${fmtDateUTC(SNAP_T).slice(0, 5)} ${fmtUTC(SNAP_T, false)} UTC${snap.synthetic ? " · synthetic vessels" : ""}`}
+              snapshotLabel={snapLabel}
+              playing={pPlaying}
+              speed={pSpeed}
+              speeds={REPLAY_SPEEDS}
+              t={ui.pt}
+              start={preview.track[0].t}
+              end={preview.track[preview.track.length - 1].t}
+              markers={fvMarkers}
+              accent="red"
+              hideBehind
+              onPlay={pToggle}
+              onSeek={pSeek}
+              onSpeed={(sp) => {
+                if (pclock.current) pclock.current.speed = sp;
+                setPSpeed(sp);
+              }}
+              left={
+                <div className="flex flex-col">
+                  <span className="text-[10px] font-semibold uppercase tracking-[0.14em] text-orange-300">Forensics</span>
+                  <button onClick={() => closePreview()} className="mt-0.5 rounded-lg border border-white/10 px-2.5 py-1 text-[12px] text-slate-200 hover:bg-white/10">
+                    ← Back
+                  </button>
+                </div>
+              }
+            />
+          ) : preview ? (
+            <Timeline
+              pinned={false}
+              snapshotLabel={snapLabel}
               playing={pPlaying}
               speed={pSpeed}
               speeds={[0.5, 1, 2, 4].map((k) => pBase.current * k)}
@@ -487,9 +787,9 @@ export default function App() {
               hideBehind
               onPlay={pToggle}
               onSeek={pSeek}
-              onSpeed={(s) => {
-                if (pclock.current) pclock.current.speed = s;
-                setPSpeed(s);
+              onSpeed={(sp) => {
+                if (pclock.current) pclock.current.speed = sp;
+                setPSpeed(sp);
               }}
               left={
                 <div className="flex flex-col">
@@ -503,7 +803,7 @@ export default function App() {
           ) : (
             <Timeline
               pinned={pinned}
-              snapshotLabel={`${fmtDateUTC(SNAP_T).slice(0, 5)} ${fmtUTC(SNAP_T, false)} UTC${snap.synthetic ? " · synthetic vessels" : ""}`}
+              snapshotLabel={snapLabel}
               playing={playing}
               speed={speed}
               speeds={SPEEDS}
@@ -513,9 +813,9 @@ export default function App() {
               markers={mainMarkers}
               onPlay={togglePlay}
               onSeek={seek}
-              onSpeed={(s) => {
-                clock.current.speed = s;
-                setSpeed(s);
+              onSpeed={(sp) => {
+                clock.current.speed = sp;
+                setSpeed(sp);
               }}
               left={
                 <>
@@ -529,7 +829,7 @@ export default function App() {
                     <span className={`h-2 w-2 rounded-sm ${pinned ? "bg-cyan-300" : "bg-slate-500"}`} />
                     SNAPSHOT
                   </button>
-                  <div className="flex flex-col">
+                  <div className="flex flex-col max-sm:hidden">
                     <span className="text-[10px] uppercase tracking-wider text-slate-500">Replay — before snapshot</span>
                     <div className="mt-0.5 flex rounded-lg border border-white/10 p-0.5">
                       {RANGES.map((h) => (
@@ -552,7 +852,7 @@ export default function App() {
         </div>
 
         {toast && (
-          <div className="absolute left-1/2 top-16 -translate-x-1/2">
+          <div className="absolute left-1/2 top-[80px] z-30 -translate-x-1/2">
             <div
               className="rounded-xl border bg-[#0a1018]/95 px-4 py-2.5 text-[13px] text-slate-100 shadow-2xl backdrop-blur"
               style={{ borderColor: toast.color + "66" }}
@@ -561,6 +861,8 @@ export default function App() {
             </div>
           </div>
         )}
+
+        {sources && <SourcesModal onClose={() => setSources(false)} only={preview && fReplay ? shipById[preview.shipId]?.benchmark?.windowId : null} />}
       </div>
     </main>
   );

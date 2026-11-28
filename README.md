@@ -68,6 +68,8 @@ Vessels and incidents in `alerts_deck.json` are currently **synthetic** (`script
 - [Next.js](https://nextjs.org/), [React](https://react.dev/), [Tailwind CSS](https://tailwindcss.com/), [Leaflet](https://leafletjs.com/)
 - Tests: [Vitest](https://vitest.dev/) (MIT), devDependencies only
 - Python: [GeoPandas](https://geopandas.org/), [Shapely](https://shapely.readthedocs.io/), [rasterio](https://rasterio.readthedocs.io/), [requests](https://requests.readthedocs.io/), [copernicusmarine](https://pypi.org/project/copernicusmarine/), [NumPy](https://numpy.org/) (BSD) and [pyproj](https://pyproj4.github.io/pyproj/) (MIT) in the scoring engine `scripts/scoring/`
+- Day/night flag in Response Fit: solar elevation from the U.S. Naval Observatory [Approximate Solar Coordinates](https://aa.usno.navy.mil/faq/sun_approx) algorithm (public domain, US government work), in `lib/response/sun.ts`
+- Response Fit unit parameters and bases in `config/response_units.json` are team assumptions (each flagged `"assumption": true` with a rationale), not data from manufacturers or services
 - AIS codes (ship type, “not available” values) per [ITU-R M.1371](https://www.itu.int/rec/R-REC-M.1371); used in `config/scoring_config.json`
 - Flag from MMSI using the MID table from [ITU MARS](https://www.itu.int/en/ITU-R/terrestrial/fmd/Pages/mid.aspx) (ITU reference data), in `scripts/ais/build_snapshot.py`
 - Fonts [IBM Plex Sans](https://github.com/IBM/plex) and [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono), [SIL Open Font License 1.1](https://openfontlicense.org/), files in `public/fonts/`

@@ -56,10 +56,13 @@ Before handing off a TS/TSX change: `npm run typecheck` and `npm test`; for UI c
 | Path | Contents |
 | --- | --- |
 | `app/` | layout, page, `globals.css` (Tailwind 4) |
-| `components/` | `MapView` (Leaflet), `Sidebar` (triage), `ShipPanel`, `IncidentPanel`, `Timeline`, `SnapshotContext` |
+| `components/` | `MapView` (Leaflet), `Header` (snapshot + mission configurator), `Sidebar` (triage), `ShipPanel`, `ForensicsPanel`, `IncidentPanel`, `Timeline`, `Limitations` (`/limitations`), `SnapshotContext` |
 | `lib/data/` | contract, snapshot loading, seabed infrastructure (`seabed.ts`), context (normal-traffic zones, SAR passes) |
 | `lib/` | app types, labels, geometry, time, track decoding, flags, basemaps |
-| `config/` | cable registry and time windows (input for scripts) |
+| `config/` | cable registry and time windows (input for scripts); `response_units.json` = assumed Response Fit unit parameters (imported by the UI at build time) |
+| `lib/response/` | Response Fit (pure, tested): never reads or changes the Cable Risk Score |
+| `lib/forensics/` | Cable Cut Forensics: buffer crossings, ranking by precomputed pipeline episodes, evidence report |
+| `lib/mission.ts` | mission configurator state in URL query params |
 | `scripts/` | Python pipeline, TS mock (`scripts/mock/`), AIS recorder (`scripts/ais/`) |
 | `public/data/` | generated, committed contract files and `manifest.json` |
 | `public/basemap/`, `public/fonts/` | offline basemap, local fonts |

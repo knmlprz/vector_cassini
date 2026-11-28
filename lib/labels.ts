@@ -1,5 +1,6 @@
 import type { RouteQuality, SeabedKind, SeabedState } from "./data/seabed";
-import type { FeatureBasis, FeatureId } from "./data/contract";
+import type { FeatureBasis, FeatureId, WireDensity, WireEvidenceTier } from "./data/contract";
+import type { UnitId } from "./response/units";
 import type { AssetKind, Evidence, IncidentType, RiskCategory, Severity, ShipType } from "./types";
 
 export const SHIP_TYPE_LABEL: Record<ShipType, string> = {
@@ -59,6 +60,14 @@ export const CATEGORY_LABEL: Record<RiskCategory, string> = {
   accidental: "Accidental risk",
   normal: "Normal traffic",
   trap: "Normal-traffic zone",
+};
+
+/** Kolor odznaki kategorii na karcie alertu. */
+export const CATEGORY_COLOR: Record<RiskCategory, string> = {
+  anomaly: "#f97316",
+  accidental: "#eab308",
+  normal: "#94a3b8",
+  trap: "#34d399",
 };
 
 export const SEVERITY_COLOR: Record<Severity, string> = {
@@ -139,3 +148,54 @@ export function hsColor(v: number): string {
   return "rgb(239,68,68)";
 }
 export const HS_LEGEND = `linear-gradient(90deg, ${HS_STOPS.map(([v, c]) => `rgb(${c.join(",")}) ${(v / 3.5) * 100}%`).join(", ")})`;
+
+// ── poziom dowodu z pipeline'u SAR, gęstość danych, tryb śledczy ─
+
+export const EVIDENCE_TIER_LABEL: Record<WireEvidenceTier, string> = {
+  ais_only: "AIS only",
+  sar_confirmed: "SAR confirmed",
+  dark_vessel: "Dark vessel",
+  position_integrity_anomaly: "Position integrity anomaly",
+};
+
+export const EVIDENCE_TIER_HINT: Record<WireEvidenceTier, string> = {
+  ais_only: "No Sentinel-1 echo checked against this vessel; the score rests on AIS alone.",
+  sar_confirmed: "A Sentinel-1 echo matches the AIS position.",
+  dark_vessel: "A Sentinel-1 echo over the asset with no matching AIS.",
+  position_integrity_anomaly: "AIS position and the Sentinel-1 echo disagree (manual review).",
+};
+
+export const EVIDENCE_TIER_COLOR: Record<WireEvidenceTier, string> = {
+  ais_only: "#94a3b8",
+  sar_confirmed: "#22d3ee",
+  dark_vessel: "#ef4444",
+  position_integrity_anomaly: "#a855f7",
+};
+
+export const DENSITY_LABEL: Record<WireDensity, string> = {
+  dense: "dense AIS",
+  sparse: "sparse AIS",
+  reconstructed: "reconstructed",
+};
+
+/** Powody braku wartości cechy (null_reason z pipeline'u) prostym językiem. */
+export const NULL_REASON_LABEL: Record<string, string> = {
+  no_episode: "no episode over an asset",
+  no_baseline: "no speed baseline",
+  depth_missing: "no depth data",
+  sparse_ais: "AIS reports too sparse",
+  reconstructed_track: "reconstructed track",
+  no_heading: "no heading in AIS",
+  rough_sea: "sea too rough",
+  too_few_valid_points: "too few valid points",
+  not_scored: "crossing not scored",
+  features_only_for_top_episode: "published only for the top-scored episode",
+  missing_in_file: "missing in file",
+};
+export const nullReason = (r: string | null | undefined) => (r ? NULL_REASON_LABEL[r] ?? r.replace(/_/g, " ") : "—");
+
+export const UNIT_SHORT: Record<UnitId, string> = {
+  patrol_vessel: "Patrol",
+  helicopter: "Helo",
+  usv: "USV",
+};

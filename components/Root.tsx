@@ -29,7 +29,7 @@ export default function Root() {
           <div className="font-mono text-xs tracking-[0.2em] text-red-300">V.E.C.T.O.R. · FAILED TO LOAD DATA</div>
           <div className="mt-3 font-mono text-[12px] text-slate-400">{error}</div>
           <div className="mt-2 text-[12px] text-slate-500">
-            Wygeneruj dane: <code className="text-slate-300">npm run data:mock</code>
+            Generate data: <code className="text-slate-300">npm run data:mock</code>
           </div>
         </div>
       </div>
@@ -37,7 +37,7 @@ export default function Root() {
   if (!snap)
     return (
       <div className="fixed inset-0 grid place-items-center bg-[#070b11] font-mono text-xs tracking-[0.2em] text-slate-500">
-        V.E.C.T.O.R. · WCZYTYWANIE SNAPSHOTU
+        V.E.C.T.O.R. · LOADING SNAPSHOT
       </div>
     );
   return (

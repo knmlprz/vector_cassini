@@ -1,0 +1,83 @@
+{
+  "_comment": "Parametry jednostek reagowania dla Response Fit (lib/response/fit.ts). WSZYSTKIE wartości to założenia zespołu, nie dane producentów ani służb: każda ma assumption: true i uzasadnienie, a UI pokazuje przy nich „assumed”. Bazy są umowne (porty z jednostkami straży wybrzeża / marynarki), dystans liczony po łuku wielkiego koła, bez omijania lądu. Response Fit nigdy nie zmienia Cable Risk Score.",
+  "version": "0.1.0",
+  "assumption": true,
+  "fit": {
+    "time_full_min": {
+      "value": 45,
+      "assumption": true,
+      "rationale": "A drag over a cable lasts tens of minutes to hours (Eagle S: hours); arriving within 45 min still lets the unit observe the act."
+    },
+    "time_zero_min": {
+      "value": 360,
+      "assumption": true,
+      "rationale": "After about 6 h the vessel has left the area at typical speeds; arrival then only supports later inspection, so the time factor is 0."
+    },
+    "night_sun_elevation_deg": {
+      "value": -6,
+      "assumption": true,
+      "rationale": "Civil twilight: below -6 degrees solar elevation visual identification without night equipment is not possible."
+    }
+  },
+  "bases": [
+    { "id": "gdynia", "name": "Gdynia (PL)", "lat": 54.53, "lon": 18.55, "assumption": true, "rationale": "Naval port and Border Guard Maritime Division; position of the harbour, not of a specific unit." },
+    { "id": "karlskrona", "name": "Karlskrona (SE)", "lat": 56.16, "lon": 15.59, "assumption": true, "rationale": "Naval base on the southern Swedish coast; nominal harbour position." },
+    { "id": "visby", "name": "Visby (SE)", "lat": 57.64, "lon": 18.29, "assumption": true, "rationale": "Central Baltic coverage from Gotland; nominal harbour position." },
+    { "id": "rostock", "name": "Rostock-Warnemünde (DE)", "lat": 54.18, "lon": 12.09, "assumption": true, "rationale": "Federal Coast Guard and navy presence in the western Baltic; nominal harbour position." },
+    { "id": "klaipeda", "name": "Klaipėda (LT)", "lat": 55.71, "lon": 21.12, "assumption": true, "rationale": "Naval port of Lithuania; nominal harbour position." },
+    { "id": "tallinn", "name": "Tallinn (EE)", "lat": 59.45, "lon": 24.75, "assumption": true, "rationale": "Estonian Police and Border Guard maritime base; nominal harbour position." },
+    { "id": "helsinki", "name": "Helsinki (FI)", "lat": 60.16, "lon": 24.95, "assumption": true, "rationale": "Finnish Border Guard Gulf of Finland district; nominal harbour position." }
+  ],
+  "units": {
+    "patrol_vessel": {
+      "label": "Patrol vessel",
+      "speed_kn": { "value": 22, "assumption": true, "rationale": "Typical sustained speed of a 50-90 m offshore patrol vessel; top speed is higher but not held for long transits." },
+      "range_km": { "value": 900, "assumption": true, "rationale": "One-way radius well within the endurance of an offshore patrol vessel; covers the Baltic from any base." },
+      "hs_limit_m": { "value": 4.0, "assumption": true, "rationale": "Above about 4 m significant wave height a patrol vessel can transit but boarding and close shadowing become unsafe." },
+      "mobilisation_min": { "value": 30, "assumption": true, "rationale": "Crew on standby, engines warm: time from tasking to leaving harbour." },
+      "night_capable": { "value": true, "assumption": true, "rationale": "Radar, searchlights and thermal cameras allow shadowing at night." }
+    },
+    "helicopter": {
+      "label": "Helicopter",
+      "speed_kn": { "value": 130, "assumption": true, "rationale": "Cruise speed of a medium maritime helicopter." },
+      "range_km": { "value": 250, "assumption": true, "rationale": "Radius of action with time on scene and fuel reserve; less than half the ferry range." },
+      "hs_limit_m": { "value": null, "assumption": true, "rationale": "Transit and observation are limited by wind and visibility, not wave height; wind is not in sea_state.json, so this limit is not checked." },
+      "mobilisation_min": { "value": 20, "assumption": true, "rationale": "Readiness state of a search-and-rescue or patrol helicopter crew." },
+      "night_capable": { "value": true, "assumption": true, "rationale": "Night-vision equipped crews are assumed." }
+    },
+    "usv": {
+      "label": "USV drone",
+      "speed_kn": { "value": 10, "assumption": true, "rationale": "Sustained speed of a mid-size uncrewed surface vessel used for survey and patrol." },
+      "range_km": { "value": 150, "assumption": true, "rationale": "One-way radius from the launch harbour, limited by battery or fuel and the communication link." },
+      "hs_limit_m": { "value": 2.0, "assumption": true, "rationale": "Small USVs lose camera stability and station keeping above about 2 m significant wave height." },
+      "mobilisation_min": { "value": 60, "assumption": true, "rationale": "Launch and system checks from a harbour slipway." },
+      "night_capable": { "value": false, "assumption": true, "rationale": "Identification relies on the daylight camera; no thermal payload is assumed." }
+    }
+  },
+  "roles": {
+    "cable_operator": {
+      "label": "Cable / pipeline operator",
+      "default_units": ["usv"],
+      "dispatch_label": "Notify VTS / Border Guard",
+      "dispatch_note": "An operator has no authority over a vessel at sea: report to the VTS centre and the Border Guard with the exported coordinates."
+    },
+    "windfarm_operator": {
+      "label": "Wind-farm operator",
+      "default_units": ["usv"],
+      "dispatch_label": "Notify VTS / Border Guard",
+      "dispatch_note": "Report to the VTS centre and the Border Guard; a USV from the farm can document the vessel."
+    },
+    "border_guard": {
+      "label": "Border Guard",
+      "default_units": ["patrol_vessel", "helicopter"],
+      "dispatch_label": "Hail via VHF / dispatch patrol",
+      "dispatch_note": "Hail on VHF channel 16 and dispatch a patrol. Outside territorial waters the action is shadow, hail and report, not stop."
+    },
+    "navy": {
+      "label": "Navy",
+      "default_units": ["patrol_vessel", "helicopter", "usv"],
+      "dispatch_label": "Shadow / hail / report",
+      "dispatch_note": "Shadow the vessel, hail it and report. Outside territorial waters the action is shadow, hail and report, not stop."
+    }
+  }
+}

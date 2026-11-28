@@ -1,5 +1,5 @@
 import type { LL } from "./geo";
-import type { FeatureBasis, FeatureId, RouteQuality } from "./data/contract";
+import type { FeatureBasis, FeatureId, RouteQuality, WireDensity, WireEvidenceTier, WireFeatureValue } from "./data/contract";
 
 export type ShipType = "cargo" | "tanker" | "passenger" | "fishing" | "tug" | "other";
 export type AisState = "on" | "off";
@@ -110,6 +110,36 @@ export interface Ship {
   incidents: Incident[];
   /** Ślad w oknie snapshotu; stan w chwili t daje stateAt() z lib/track.ts. */
   track: TrackPoint[];
+}
+
+/**
+ * Statek z polami scoringu z pipeline'u. Osobny typ, bo generator mocka (scripts/mock/) buduje sam Ship;
+ * loader (lib/data/snapshot.ts) zawsze zwraca Vessel.
+ */
+export interface Vessel extends Ship {
+  /** Poziom dowodu z pipeline'u SAR (null = pole nieobecne w pliku). */
+  evidenceTier: WireEvidenceTier | null;
+  /** Epizody policzone w Pythonie (tylko najwyżej punktowane, malejąco). Pusta lista = brak epizodów w pliku. */
+  episodes: ScoredEpisode[];
+  /** Wartości cech epizodu z najwyższym wynikiem; null = pole nieobecne w pliku. */
+  featureValues: Partial<Record<FeatureId, WireFeatureValue>> | null;
+  /** Gęstość śladu AIS (null = brak w pliku). */
+  density: WireDensity | null;
+  /** Benchmark z trasą odtworzoną z raportów; null = statek z snapshotu. */
+  benchmark: { windowId: string; reconstructed: boolean; sources: string[] } | null;
+}
+
+/** Epizod z pipeline'u (scoring_detail.episodes albo validation_report.json → damaged_assets). */
+export interface ScoredEpisode {
+  /** Id obiektu z rejestru albo id linii z cables.geojson. */
+  assetId: string;
+  start: number;
+  end: number;
+  distanceKm: number | null;
+  minDistM: number | null;
+  score: number;
+  /** Skąd wynik: alerts_deck.json albo validation_report.json (epizody na uszkodzonych obiektach benchmarków). */
+  source: "alerts_deck" | "validation_report";
 }
 
 export type AssetKind = "power" | "telecom" | "gas";

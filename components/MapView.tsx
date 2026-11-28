@@ -47,12 +47,21 @@ export interface RenderState {
   panelOpen: boolean;
   /** Okna z config/windows.json, których przeloty SAR i siatkę Hs pokazuje mapa (oś czasu albo podgląd incydentu). */
   windowIds: string[];
+  /** Statki widoczne na mapie (filtr chronionego obiektu / wyniki trybu śledczego); null = wszystkie. Zmiana = nowy obiekt. */
+  visibleIds: Set<string> | null;
+  /** Obiekty podświetlone poza podglądem (wybrany chroniony obiekt). */
+  highlight: string[] | null;
+  /** Odcinek w trybie śledczym (linie [lat, lon]) i pierwszy punkt wyboru dwoma kliknięciami. */
+  segment: LL[][] | null;
+  segmentPick: LL | null;
 }
 
 export interface MapApi {
   render(t: number, s: RenderState): void;
   flyToShip(id: string, t: number, zoom: number, duration?: number): Promise<void>;
   flyToIncident(inc: Incident): Promise<void>;
+  /** Kadr na linie (odcinek kabla w trybie śledczym). */
+  flyToLines(lines: LL[][]): void;
   zoom(): number;
 }
 
@@ -62,7 +71,9 @@ interface Props {
   basemap: BasemapId;
   apiRef: MutableRefObject<MapApi | null>;
   onShipClick: (id: string) => void;
-  onMapClick: () => void;
+  onMapClick: (ll: LL) => void;
+  /** Kliknięcie w chroniony obiekt (wybór kabla w trybie śledczym). */
+  onAssetClick: (id: string, ll: LL) => void;
   onUserPan: () => void;
   /** Kafle podkładu się nie ładują (brak sieci albo brak kafli lokalnych). */
   onBasemapFail: (id: BasemapId) => void;
@@ -176,12 +187,12 @@ function trackIndex(tr: TrackPoint[], t: number) {
   return lo;
 }
 
-export default function MapView({ snapshot, layers, basemap, apiRef, onShipClick, onMapClick, onUserPan, onBasemapFail }: Props) {
+export default function MapView({ snapshot, layers, basemap, apiRef, onShipClick, onMapClick, onAssetClick, onUserPan, onBasemapFail }: Props) {
   const elRef = useRef<HTMLDivElement>(null);
   const groupsRef = useRef<Record<"ships" | "trails" | "cables" | "pipes" | "seabed" | "traps" | "sarCat" | "waves", L.LayerGroup> | null>(null);
   const mapRef = useRef<L.Map | null>(null);
-  const cb = useRef({ onShipClick, onMapClick, onUserPan, onBasemapFail });
-  cb.current = { onShipClick, onMapClick, onUserPan, onBasemapFail };
+  const cb = useRef({ onShipClick, onMapClick, onAssetClick, onUserPan, onBasemapFail });
+  cb.current = { onShipClick, onMapClick, onAssetClick, onUserPan, onBasemapFail };
 
   useEffect(() => {
     // snapshot jest stały przez całe życie komponentu (Root montuje mapę dopiero po wczytaniu danych)
@@ -259,6 +270,10 @@ export default function MapView({ snapshot, layers, basemap, apiRef, onShipClick
       const line = L.polyline(a.parts, { ...s.line, interactive: false, pane: "assets" });
       const hit = L.polyline(a.parts, { color: "#000", opacity: 0, weight: 14, pane: "assets" });
       hit.bindTooltip(assetTip(a), { sticky: true, className: "vt-tip", direction: "top", offset: [0, -8] });
+      hit.on("click", (e: L.LeafletMouseEvent) => {
+        L.DomEvent.stopPropagation(e);
+        cb.current.onAssetClick(a.id, [e.latlng.lat, e.latlng.lng]);
+      });
       const g = a.kind === "gas" ? groups.pipes : groups.cables;
       g.addLayer(glow).addLayer(line).addLayer(hit);
       assetLayers.set(a.id, { glow, line, a });
@@ -588,6 +603,44 @@ export default function MapView({ snapshot, layers, basemap, apiRef, onShipClick
       }
     };
 
+    // ── tryb śledczy: wybrany odcinek ──────────────────────────
+    const segG = L.layerGroup().addTo(map);
+    const segGlow = L.polyline([], { color: "#fb923c", weight: 16, opacity: 0.22, interactive: false, pane: "assets" }).addTo(segG);
+    const segLine = L.polyline([], { color: "#fdba74", weight: 4, opacity: 1, interactive: false, pane: "assets" }).addTo(segG);
+    const segPick = L.circleMarker([0, 0], { radius: 6, color: "#0b1119", weight: 2, fillColor: "#fdba74", fillOpacity: 1, interactive: false });
+    let curSegment: LL[][] | null = null;
+    let curPick: LL | null = null;
+    const showSegment = (seg: LL[][] | null, pick: LL | null) => {
+      if (seg !== curSegment) {
+        curSegment = seg;
+        segGlow.setLatLngs(seg ?? []);
+        segLine.setLatLngs(seg ?? []);
+      }
+      if (pick !== curPick) {
+        curPick = pick;
+        if (pick) segPick.setLatLng(pick).addTo(segG);
+        else segG.removeLayer(segPick);
+      }
+    };
+
+    // ── filtr statków i podświetlenie obiektu ──────────────────
+    let curVisible: Set<string> | null = null;
+    const applyVisible = (v: Set<string> | null) => {
+      if (v === curVisible) return;
+      curVisible = v;
+      for (const e of markers) {
+        const on = !v || v.has(e.ship.id);
+        if (on && !groups.ships.hasLayer(e.m)) {
+          groups.ships.addLayer(e.m);
+          groups.trails.addLayer(e.trail);
+        } else if (!on && groups.ships.hasLayer(e.m)) {
+          groups.ships.removeLayer(e.m);
+          groups.trails.removeLayer(e.trail);
+        }
+      }
+    };
+    let curHighlight = "";
+
     // ── kamera ──────────────────────────────────────────────────
     let flying = false;
     let lastTrail = 0;
@@ -648,15 +701,30 @@ export default function MapView({ snapshot, layers, basemap, apiRef, onShipClick
         });
         await p;
       },
+      flyToLines(lines) {
+        const pts = lines.flat();
+        if (!pts.length) return;
+        const wide = el.clientWidth > 900;
+        map.stop();
+        map.flyToBounds(L.latLngBounds(pts), { paddingTopLeft: [wide ? 500 : 30, 90], paddingBottomRight: [wide ? 60 : 30, 150], duration: 1.2, maxZoom: 10 });
+      },
       render(t, s) {
         lastPanel = s.panelOpen;
         // W trakcie animowanego zoomu Leaflet sam skaluje warstwy — nie ruszamy DOM, żeby nie było szarpania i artefaktów.
         if (animZoom) return;
         showWindows(s.windowIds);
+        showSegment(s.segment, s.segmentPick);
+        applyVisible(s.visibleIds);
         if (s.preview !== curPreview) {
           curPreview = s.preview;
           buildPreview(s.preview);
           lastFocusKey = "";
+          curHighlight = "";
+        }
+        const hk = s.preview ? "pv" : (s.highlight ?? []).join("|");
+        if (hk !== curHighlight) {
+          curHighlight = hk;
+          if (!s.preview) highlightAssets(s.highlight?.length ? s.highlight : null);
         }
         if (s.preview) {
           updatePreview(t);
@@ -672,6 +740,7 @@ export default function MapView({ snapshot, layers, basemap, apiRef, onShipClick
         let selPos: LL | null = null;
         let selShip: Ship | null = null;
         for (const e of markers) {
+          if (curVisible && !curVisible.has(e.ship.id)) continue;
           const st = stateAt(e.ship, t);
           const off = st.ais === "off";
           const pos = displayPos(st);
@@ -704,6 +773,7 @@ export default function MapView({ snapshot, layers, basemap, apiRef, onShipClick
           lastTrail = now;
           // krótkie ślady wszystkich statków (30 min)
           for (const e of markers) {
+            if (curVisible && !curVisible.has(e.ship.id)) continue;
             const pts: LL[] = [];
             for (let k = 0; k <= 15; k++) {
               const st = stateAt(e.ship, t - k * 2 * MIN);
@@ -780,10 +850,12 @@ export default function MapView({ snapshot, layers, basemap, apiRef, onShipClick
     apiRef.current = api;
 
     map.on("dragstart", () => cb.current.onUserPan());
-    map.on("click", () => cb.current.onMapClick());
+    map.on("click", (e: L.LeafletMouseEvent) => cb.current.onMapClick([e.latlng.lat, e.latlng.lng]));
 
     return () => {
       apiRef.current = null;
+      // przerwany lot kamery na usuniętej mapie wywołuje redraw canvasu bez kontekstu (StrictMode w dev)
+      map.stop();
       map.remove();
       mapRef.current = null;
     };
