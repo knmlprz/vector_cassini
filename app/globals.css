@@ -320,3 +320,30 @@ body {
   font-size: 12px;
   color: rgba(226, 232, 240, 0.7);
 }
+
+/* popupy (pułapki, przeloty Sentinel-1) w stylu tooltipów */
+.vt-pop .leaflet-popup-content-wrapper {
+  background: rgba(10, 16, 24, 0.96);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: #e2e8f0;
+  border-radius: 10px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+}
+.vt-pop .leaflet-popup-content {
+  margin: 9px 12px;
+  font-size: 12px;
+  line-height: 1.4;
+}
+.vt-pop .leaflet-popup-tip {
+  background: rgba(10, 16, 24, 0.96);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+.vt-pop a.leaflet-popup-close-button {
+  color: #64748b;
+}
+.vt-pop a.leaflet-popup-close-button:hover {
+  color: #e2e8f0;
+}
+.sar-label-real {
+  cursor: pointer;
+}

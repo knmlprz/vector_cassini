@@ -1,7 +1,8 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { BASEMAPS, FALLBACK_BASEMAP, isBasemapId, type BasemapId } from "@/lib/basemap";
+import { groupPasses, orbitLabel, passesInWindows, satShort, windowFrom, windowsAt, windowsForIncident } from "@/lib/data/context";
 import { H, f1, fmtDateUTC, fmtUTC } from "@/lib/time";
 import { stateAt } from "@/lib/track";
 import type { Incident } from "@/lib/types";
@@ -43,7 +44,7 @@ export default function App() {
   const SNAP_T = snap.t;
   const { shipById } = snap;
   const mapApi = useRef<MapApi | null>(null);
-  const [layers, setLayers] = useState<Layers>({ ships: true, cables: true, pipes: true, seabed: true, traps: true, sar: true });
+  const [layers, setLayers] = useState<Layers>({ ships: true, cables: true, pipes: true, seabed: true, traps: true, sar: true, waves: false });
   const [basemap, setBasemapState] = useState<BasemapId>(() => {
     try {
       const v = localStorage.getItem("vector.basemap");
@@ -75,7 +76,15 @@ export default function App() {
     t: SNAP_T, start: SNAP_T - H, end: SNAP_T, pinned: true, playing: false, speed: 60, hold: false, rangeH: 1,
   });
   const pclock = useRef<PClock | null>(null);
-  const rs = useRef<RenderState>({ selectedId: null, followId: null, preview: null, trailFrom: null, panelOpen: false });
+  const rs = useRef<RenderState>({ selectedId: null, followId: null, preview: null, trailFrom: null, panelOpen: false, windowIds: [] });
+
+  // okna z config/windows.json: podgląd incydentu → okna incydentu, inaczej → okna obejmujące chwilę z osi czasu
+  const allWindows = useMemo(() => snap.sarCatalog?.windows ?? snap.seaState?.windows.map(windowFrom) ?? [], [snap]);
+  const hourBucket = Math.floor(ui.t / H);
+  const windowIds = useMemo(
+    () => (preview ? windowsForIncident(allWindows, preview) : windowsAt(allWindows, hourBucket * H)).map((w) => w.id),
+    [allWindows, preview, hourBucket],
+  );
 
   useEffect(() => {
     rs.current = {
@@ -84,8 +93,9 @@ export default function App() {
       preview,
       trailFrom: pinned ? null : clock.current.start,
       panelOpen: !!selectedId,
+      windowIds,
     };
-  }, [selectedId, followId, preview, pinned, ui.start]);
+  }, [selectedId, followId, preview, pinned, ui.start, windowIds]);
 
   // ── pętla symulacji ───────────────────────────────────────────
   useEffect(() => {
@@ -343,17 +353,22 @@ export default function App() {
       kind: `incident-${i.severity}` as TimeMarker["kind"],
       label: `${shipById[i.shipId].name}: ${i.title}`,
     })),
-    ...snap.sarPasses.filter((p) => p.t >= ui.start && p.t <= ui.end).map((p) => ({
-      t: p.t,
-      kind: "sar" as const,
-      label: `${p.sat} pass${p.synthetic ? " (sample)" : ""}`,
-    })),
+    // prawdziwe przeloty z katalogu; przykładowe z mocka tylko, gdy katalogu brak
+    ...(snap.sarCatalog
+      ? groupPasses(passesInWindows(snap.sarCatalog, windowIds)).map((g) => ({ t: g.t, label: `${satShort(g.sat)} pass · ${orbitLabel(g.orbit)}` }))
+      : snap.sarPasses.map((p) => ({ t: p.t, label: `${p.sat} pass${p.synthetic ? " (sample)" : ""}` }))
+    )
+      .filter((p) => p.t >= ui.start && p.t <= ui.end)
+      .map((p) => ({ ...p, kind: "sar" as const })),
   ];
   const pvMarkers: TimeMarker[] = preview
     ? [
         { t: preview.start, t2: preview.end, kind: `incident-${preview.severity}` as TimeMarker["kind"], label: "Incident window" },
         ...preview.events.filter((e) => e.kind !== "sar").map((e) => ({ t: e.t, kind: "event" as const, label: e.text })),
-        ...preview.sar.map((s) => ({ t: s.t, kind: "sar" as const, label: `${s.sat} pass` })),
+        ...preview.sar.map((s) => ({ t: s.t, kind: "sar" as const, label: `${s.sat} detection${snap.synthetic ? " (synthetic)" : ""}` })),
+        ...(snap.sarCatalog ? groupPasses(passesInWindows(snap.sarCatalog, windowIds)) : [])
+          .filter((g) => g.t >= preview.track[0].t && g.t <= preview.track[preview.track.length - 1].t)
+          .map((g) => ({ t: g.t, kind: "sar" as const, label: `${satShort(g.sat)} pass · ${orbitLabel(g.orbit)}` })),
       ]
     : [];
 
@@ -422,11 +437,13 @@ export default function App() {
             ].join("\n")}
             className="pointer-events-auto flex items-center gap-2 whitespace-nowrap rounded-full border border-white/10 bg-[#0a1018]/90 px-3.5 py-1.5 text-[11.5px] shadow-xl backdrop-blur-md"
           >
-            <span className="font-semibold uppercase tracking-[0.14em] text-slate-400">Snapshot at</span>
+            <span className="font-semibold uppercase tracking-[0.14em] text-slate-400">Snapshot ·</span>
             <span className="font-mono tabular-nums text-white">
-              {fmtDateUTC(SNAP_T)}, {fmtUTC(SNAP_T, false)} UTC
+              {snap.manifestT == null ? "— (manifest.json missing)" : `${fmtDateUTC(snap.manifestT)} ${fmtUTC(snap.manifestT, false)} UTC`}
             </span>
-            {snap.synthetic && <span className="rounded bg-amber-300/15 px-1.5 py-px text-[10px] font-semibold uppercase tracking-wider text-amber-200">sample data</span>}
+            {snap.manifestSynthetic && (
+              <span className="rounded bg-amber-300/15 px-1.5 py-px text-[10px] font-semibold uppercase tracking-wider text-amber-200">SYNTHETIC VESSELS</span>
+            )}
             {snap.warnings.length > 0 && <span className="text-amber-300" aria-label="warnings">⚠</span>}
           </div>
         </div>
@@ -458,7 +475,7 @@ export default function App() {
           {preview ? (
             <Timeline
               pinned={false}
-              snapshotLabel={`${fmtDateUTC(SNAP_T).slice(0, 5)} ${fmtUTC(SNAP_T, false)} UTC${snap.synthetic ? " · sample" : ""}`}
+              snapshotLabel={`${fmtDateUTC(SNAP_T).slice(0, 5)} ${fmtUTC(SNAP_T, false)} UTC${snap.synthetic ? " · synthetic vessels" : ""}`}
               playing={pPlaying}
               speed={pSpeed}
               speeds={[0.5, 1, 2, 4].map((k) => pBase.current * k)}
@@ -486,7 +503,7 @@ export default function App() {
           ) : (
             <Timeline
               pinned={pinned}
-              snapshotLabel={`${fmtDateUTC(SNAP_T).slice(0, 5)} ${fmtUTC(SNAP_T, false)} UTC${snap.synthetic ? " · sample" : ""}`}
+              snapshotLabel={`${fmtDateUTC(SNAP_T).slice(0, 5)} ${fmtUTC(SNAP_T, false)} UTC${snap.synthetic ? " · synthetic vessels" : ""}`}
               playing={playing}
               speed={speed}
               speeds={SPEEDS}

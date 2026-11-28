@@ -2,10 +2,11 @@
 
 import { useMemo, useState } from "react";
 import { isAlert } from "@/lib/data/snapshot";
-import { ASSET_COLOR, INCIDENT_LABEL, SHIP_COLOR, riskLevel } from "@/lib/labels";
-import { H, f2, fmtAgo } from "@/lib/time";
+import { ASSET_COLOR, HS_LEGEND, INCIDENT_LABEL, SHIP_COLOR, riskLevel } from "@/lib/labels";
+import { f2, fmtAgo } from "@/lib/time";
 import { BASEMAPS, BATHY_LEGEND, type BasemapId } from "@/lib/basemap";
-import { SAR_HISTORY_H, TRAP_COLOR, TRAP_LABEL } from "@/lib/data/context";
+import { TRAP_COLOR, TRAP_LABEL, groupPasses, passesInWindows, windowLabel, windowsAt } from "@/lib/data/context";
+import type { TrapType } from "@/lib/data/contract";
 import type { Layers } from "./MapView";
 import { useSnapshot } from "./SnapshotContext";
 
@@ -27,9 +28,8 @@ export default function Sidebar({ layers, onLayers, basemap, onBasemap, selected
   const missingNote = snap.seabed.missing.length
     ? ` Missing from sources: ${snap.seabed.missing.map((m) => m.name).join(", ")}.`
     : "";
-  const sarCount = snap.sarCatalog
-    ? snap.sarCatalog.passes.filter((p) => p.t <= snap.t && p.t >= snap.t - SAR_HISTORY_H * H).length
-    : 0;
+  const snapWindows = snap.sarCatalog ? windowsAt(snap.sarCatalog.windows, snap.t) : [];
+  const sarCount = snap.sarCatalog ? groupPasses(passesInWindows(snap.sarCatalog, snapWindows.map((w) => w.id))).length : 0;
   const toggle = (k: keyof Layers) => onLayers({ ...layers, [k]: !layers[k] });
 
   return (
@@ -51,7 +51,7 @@ export default function Sidebar({ layers, onLayers, basemap, onBasemap, selected
               title="Vessels and incidents are fictional (scripts/mock/build_mock.ts). Cables, normal-traffic zones and SAR passes come from real sources."
               className="shrink-0 rounded-md border border-amber-300/30 bg-amber-300/10 px-1.5 py-1 text-center text-[9px] font-semibold uppercase leading-tight tracking-wider text-amber-200"
             >
-              sample<br />data
+              synthetic<br />vessels
             </span>
           )}
         </div>
@@ -117,10 +117,27 @@ export default function Sidebar({ layers, onLayers, basemap, onBasemap, selected
           on={layers.sar}
           onClick={() => toggle("sar")}
           label="Sentinel-1 passes"
-          title={`Real IW GRD scenes from the CDSE catalogue (sar_passes.json), last ${SAR_HISTORY_H} h before the snapshot. ${snap.sarCatalog ? snap.sarCatalog.license : "sar_passes.json missing."}`}
-          count={sarCount}
+          title={`Real IW GRD passes from the CDSE catalogue (sar_passes.json) for the config/windows.json window of the timeline or the open incident. Snapshot windows: ${snapWindows.map(windowLabel).join(", ") || "none"}. ${snap.sarCatalog ? snap.sarCatalog.license : "sar_passes.json missing or invalid: layer hidden."}`}
+          count={snap.sarCatalog ? sarCount : "—"}
           swatch={<span className="h-2.5 w-4 rounded-sm border border-dashed border-cyan-300/80 bg-cyan-300/10" />}
         />
+        {snap.seaState && (
+          <LayerRow
+            on={layers.waves}
+            onClick={() => toggle("waves")}
+            label="Wave height Hs (model)"
+            title={`Copernicus Marine Baltic wave model (sea_state.json), one grid time per window. ${snap.seaState.license}`}
+            count="m"
+            swatch={<span className="h-2.5 w-4 rounded-sm" style={{ background: HS_LEGEND }} />}
+          />
+        )}
+        {layers.waves && snap.seaState && (
+          <div className="mx-2 mb-1 flex items-center gap-2 text-[10.5px] text-slate-500">
+            <span>0 m</span>
+            <span className="h-1.5 flex-1 rounded-full" style={{ background: HS_LEGEND }} />
+            <span>3.5 m</span>
+          </div>
+        )}
         <div className="mx-2 mb-1 mt-1.5 border-t border-white/[0.06] pt-2.5">
           <div className="mb-1.5 text-[10.5px] font-semibold uppercase tracking-[0.14em] text-slate-500">Basemap</div>
           <div className={`grid ${BASEMAPS.length % 2 ? "grid-cols-3" : "grid-cols-2"} gap-1 rounded-xl border border-white/10 p-1`}>
@@ -164,7 +181,13 @@ export default function Sidebar({ layers, onLayers, basemap, onBasemap, selected
             <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-full border-[1.5px] border-amber-500/70" />Medium risk</span>
             <span className="flex items-center gap-1.5"><span className="h-2 w-2" style={{ background: ASSET_COLOR.power }} />Power cable</span>
             <span className="flex items-center gap-1.5"><span className="h-2 w-2" style={{ background: ASSET_COLOR.telecom }} />Telecom cable</span>
-            <span className="flex items-center gap-1.5"><span className="h-2 w-2 border border-cyan-300 bg-cyan-300/20" />Echo Sentinel-1</span>
+            <span className="flex items-center gap-1.5"><span className="h-2 w-3 border border-dashed border-cyan-300 bg-cyan-300/10" />Sentinel-1 footprint</span>
+            {(Object.keys(TRAP_COLOR) as TrapType[]).map((k) => (
+              <span key={k} className="flex items-center gap-1.5">
+                <span className="h-2.5 w-2.5 rounded-sm border" style={{ borderColor: TRAP_COLOR[k], background: `${TRAP_COLOR[k]}33` }} />
+                {TRAP_LABEL[k] === "traffic separation scheme (TSS)" ? "TSS" : TRAP_LABEL[k] === "platform safety zone" ? "Platform zone" : TRAP_LABEL[k][0].toUpperCase() + TRAP_LABEL[k].slice(1)}
+              </span>
+            ))}
             <span className="flex items-center gap-1.5"><span className="font-mono text-[8px] font-bold text-red-400">AIS OFF</span>No AIS</span>
           </div>
         )}

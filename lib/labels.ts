@@ -119,3 +119,23 @@ export const ROUTE_QUALITY_LABEL: Record<RouteQuality, string> = {
   community: "route from OpenStreetMap (community mapping, ODbL)",
   reconstructed: "route reconstructed from reports",
 };
+
+/** Skala Hs (m) dla opcjonalnej warstwy fal: spokojnie → próg radaru dla małych łodzi (2 m) → sztorm. */
+const HS_STOPS: [number, [number, number, number]][] = [
+  [0, [12, 74, 110]],
+  [1, [14, 165, 233]],
+  [2, [250, 204, 21]],
+  [3.5, [239, 68, 68]],
+];
+export function hsColor(v: number): string {
+  for (let i = 1; i < HS_STOPS.length; i++) {
+    const [b, cb] = HS_STOPS[i];
+    const [a, ca] = HS_STOPS[i - 1];
+    if (v <= b || i === HS_STOPS.length - 1) {
+      const f = Math.max(0, Math.min(1, (v - a) / (b - a)));
+      return `rgb(${ca.map((x, k) => Math.round(x + (cb[k] - x) * f)).join(",")})`;
+    }
+  }
+  return "rgb(239,68,68)";
+}
+export const HS_LEGEND = `linear-gradient(90deg, ${HS_STOPS.map(([v, c]) => `rgb(${c.join(",")}) ${(v / 3.5) * 100}%`).join(", ")})`;

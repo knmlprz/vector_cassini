@@ -1,8 +1,12 @@
 "use client";
 
 import { useMemo } from "react";
-import { TRAP_LABEL, lastPassOver, nearestTrap, seaStateAt, trapName } from "@/lib/data/context";
-import type { FeatureId } from "@/lib/data/contract";
+import { blindSpots } from "@/lib/data/blindSpots";
+import {
+  HIGH_SEA_STATE_HS_M, SAR_AUDIT_WINDOW_H, TRAP_LABEL, nearestTrap, orbitLabel, passNear, satShort, seaStateAt, trapName,
+  trapSourceShort, trapsAt,
+} from "@/lib/data/context";
+import type { FeatureId, TrapType } from "@/lib/data/contract";
 import { isAlert, type Snapshot } from "@/lib/data/snapshot";
 import { FLAGS } from "@/lib/flags";
 import { fmtLat, fmtLon, nearestOnParts, type LL } from "@/lib/geo";
@@ -10,7 +14,7 @@ import {
   CATEGORY_LABEL, EVIDENCE_HINT, EVIDENCE_LABEL, FEATURE_BASIS_LABEL, FEATURE_LABEL, INCIDENT_LABEL,
   SEVERITY_COLOR, SHIP_COLOR, SHIP_TYPE_LABEL, riskLevel,
 } from "@/lib/labels";
-import { f1, f2, fmtAgo, fmtDayMonth, fmtDur, fmtUTC } from "@/lib/time";
+import { MIN, f1, f2, fmtAgo, fmtDayMonth, fmtDur, fmtUTC } from "@/lib/time";
 import { stateAt } from "@/lib/track";
 import type { Incident, Ship } from "@/lib/types";
 import { useSnapshot } from "./SnapshotContext";
@@ -35,6 +39,13 @@ const DIMS: [keyof Ship["risk"]["dims"], string][] = [
   ["trap", "Distance from normal-traffic zones"],
 ];
 
+const ALL_TRAP_TYPES: TrapType[] = ["anchorage", "wind_farm", "platform", "port_approach", "tss", "fairway"];
+/** Kontekst liczymy co 5 min czasu osi, nie w każdej klatce odtwarzania. */
+const CTX_STEP = 5 * MIN;
+const TRAP_SEARCH_KM = 50;
+
+const fmtKm = (km: number) => `${km < 10 ? km.toFixed(2) : km.toFixed(1)} km`;
+
 const FEATURES: FeatureId[] = ["speed_drop", "heading_divergence", "slow_distance", "speed_jitter"];
 
 /** Pochodzenie progów: wersja configu i commit, w którym go zapisano (z manifest.json). */
@@ -51,28 +62,32 @@ export default function ShipPanel(p: Props) {
   const st = stateAt(ship, t);
   const off = st.ais === "off";
   const pos: LL = off ? [st.kLat, st.kLon] : [st.aLat, st.aLon];
-  let near = { km: Infinity, name: "" };
+  let near = { km: Infinity, name: "", sources: [] as string[] };
   for (const a of snap.assets) {
     if (a.inactive) continue;
     const n = nearestOnParts(pos, a.parts);
-    if (n.km < near.km) near = { km: n.km, name: a.name };
+    if (n.km < near.km) near = { km: n.km, name: a.name, sources: a.sources };
   }
   const lvl = riskLevel(ship.risk.score, snap.config.thresholds);
   const showDecision = isAlert(ship, snap);
   const activeInc = ship.incidents.find((i) => t >= i.start && t <= i.end);
+  // kontekst w pozycji i chwili z osi czasu (zaokrąglonej do CTX_STEP)
+  const tb = Math.min(snap.t, Math.round(t / CTX_STEP) * CTX_STEP);
   const ctx = useMemo(() => {
-    // kontekst w chwili snapshotu (tak liczy go pipeline), nie w chwili z osi czasu
-    const s0 = stateAt(ship, snap.t);
+    const s0 = stateAt(ship, tb);
     const p0: LL = s0.ais === "on" ? [s0.aLat, s0.aLon] : [s0.kLat, s0.kLon];
-    const cfg = snap.config.traps;
+    const sea = snap.seaState ? seaStateAt(snap.seaState, p0, tb) : null;
+    const pass = snap.sarCatalog ? passNear(snap.sarCatalog, p0, tb) : null;
+    const hs = sea?.hsCell ?? sea?.hsP90 ?? null;
     return {
-      trap: nearestTrap(p0, snap.traps, cfg.zeroing_types, 3 * cfg.distance_scale_km),
-      trapRange: 3 * cfg.distance_scale_km,
-      sea: snap.seaState ? seaStateAt(snap.seaState, p0, snap.t) : null,
-      pass: snap.sarCatalog ? lastPassOver(snap.sarCatalog, p0, snap.t) : null,
+      nearest: nearestTrap(p0, snap.traps, ALL_TRAP_TYPES, TRAP_SEARCH_KM),
+      inside: trapsAt(p0, snap.traps, ALL_TRAP_TYPES),
+      sea, pass, hs,
+      blind: blindSpots({ pass, sarCatalogLoaded: !!snap.sarCatalog, hs }),
     };
-  }, [ship, snap]);
-  const hs = ctx.sea?.hsCell ?? ctx.sea?.hsP90 ?? null;
+  }, [ship, snap, tb]);
+  const hs = ctx.hs;
+  const zeroing = new Set(snap.config.traps.zeroing_types);
 
   return (
     <aside className="pointer-events-auto flex max-h-full flex-col overflow-hidden rounded-2xl border border-white/10 bg-[#0a1018]/92 shadow-2xl shadow-black/60 backdrop-blur-md">
@@ -178,7 +193,7 @@ export default function ShipPanel(p: Props) {
             <Field label="Last message" mono>
               <span className={off ? "text-red-300" : ""}>{off ? `${fmtDur(t - st.kT)} ago` : "< 1 min"}</span>
             </Field>
-            <Field label="Nearest infrastructure" wide>
+            <Field label="Nearest infrastructure" wide source={[...new Set(near.sources.map(trapSourceShort))].join(" · ")}>
               <span className={near.km < 1 ? "text-red-300" : near.km < 3 ? "text-amber-200" : ""}>
                 {near.name} — {near.km < 1 ? `${Math.round(near.km * 1000)} m` : `${f1(near.km)} km`}
               </span>
@@ -191,38 +206,69 @@ export default function ShipPanel(p: Props) {
           </dl>
         </Section>
 
-        {/* otoczenie z danych źródłowych */}
-        <Section title="Surroundings (source data)" aside={`snapshot ${fmtUTC(snap.t, false)} UTC`}>
+        {/* kontekst z danych źródłowych */}
+        <Section title="Context" aside={`${fmtDayMonth(tb)} ${fmtUTC(tb, false)} UTC · vessel position`}>
           <dl className="grid grid-cols-2 gap-x-4 gap-y-2.5">
-            <Field label="Nearest normal-traffic zone" wide>
+            <Field
+              label="Nearest normal-traffic zone"
+              wide
+              source={ctx.nearest ? `${trapSourceShort(ctx.nearest.trap.source)} · ${ctx.nearest.trap.quality}` : "EMODnet · OSM"}
+            >
               {!snap.traps.length ? (
-                <span className="text-slate-500">traps.geojson missing</span>
-              ) : ctx.trap ? (
-                <span className={ctx.trap.km === 0 ? "text-emerald-300" : ""} title={`${ctx.trap.trap.source} · ${ctx.trap.trap.quality}`}>
-                  {ctx.trap.km === 0 ? "inside: " : ""}
-                  {trapName(ctx.trap.trap)}
-                  {ctx.trap.km > 0 && ` — ${ctx.trap.km < 1 ? `${Math.round(ctx.trap.km * 1000)} m` : `${f1(ctx.trap.km)} km`}`}
+                <span className="text-slate-500">— (traps.geojson not loaded)</span>
+              ) : ctx.nearest ? (
+                <span className={ctx.nearest.km === 0 ? "text-emerald-300" : ""}>
+                  {trapName(ctx.nearest.trap)} — <span className="font-mono tabular-nums">{fmtKm(ctx.nearest.km)}</span>
+                  {zeroing.has(ctx.nearest.trap.type) ? "" : <span className="text-slate-500"> · context only</span>}
                 </span>
               ) : (
-                <span className="text-slate-400">none within {ctx.trapRange} km ({snap.config.traps.zeroing_types.map((t) => TRAP_LABEL[t]).join(", ")})</span>
+                <span className="text-slate-400">none within {TRAP_SEARCH_KM} km</span>
               )}
             </Field>
-            <Field label="Wave height Hs (Copernicus Marine)" mono>
+            <Field
+              label="Inside a zone"
+              wide
+              source={ctx.inside.length ? [...new Set(ctx.inside.map((z) => trapSourceShort(z.source)))].join(" · ") : "EMODnet · OSM"}
+            >
+              {!snap.traps.length ? (
+                "—"
+              ) : ctx.inside.length ? (
+                <span className="text-emerald-300">
+                  yes — {[...new Set(ctx.inside.map((z) => TRAP_LABEL[z.type]))].join(", ")}
+                  {ctx.inside.some((z) => zeroing.has(z.type)) && <span className="text-slate-400"> (zeroes the score)</span>}
+                </span>
+              ) : (
+                "no"
+              )}
+            </Field>
+            <Field
+              label="Wave height Hs"
+              mono
+              source={ctx.sea ? `Copernicus Marine · ${ctx.sea.hsCell != null ? "grid cell" : "area p90"} · model` : "Copernicus Marine"}
+            >
               {hs == null ? (
-                <span className="font-sans text-slate-500">no data for this area</span>
+                <span title="No sea_state.json window covers this position and time.">—</span>
               ) : (
-                <span className={ctx.sea && hs > ctx.sea.sarThreshold ? "text-amber-200" : ""} title={`${ctx.sea!.dataset} · ${ctx.sea!.hsCell != null ? "model grid cell" : "90th percentile for the window area"} · model data, not a measurement`}>
-                  {f1(hs)} m{ctx.sea!.hsCell == null ? " (p90)" : ""}
+                <span className={hs > HIGH_SEA_STATE_HS_M ? "text-amber-200" : ""} title={`${ctx.sea!.dataset} · model data for the area, not a measurement at the vessel`}>
+                  {f1(hs)} m
                 </span>
               )}
             </Field>
-            <Field label="Last Sentinel-1 pass" mono>
-              {ctx.pass ? (
-                <span title={`${ctx.pass.name} · ${ctx.pass.orbit} · CDSE catalogue`}>
-                  {ctx.pass.sat.replace("Sentinel-", "S")} · {fmtAgo(snap.t - ctx.pass.t)}
+            <Field label="Wind" mono source="Copernicus Marine · not in sea_state.json">
+              —
+            </Field>
+            <Field label={`Sentinel-1 pass ±${SAR_AUDIT_WINDOW_H} h`} wide source="Copernicus Sentinel-1 · CDSE catalogue">
+              {!snap.sarCatalog ? (
+                <span className="text-slate-500">— (sar_passes.json not loaded)</span>
+              ) : ctx.pass ? (
+                <span className="font-mono tabular-nums" title={ctx.pass.name}>
+                  {satShort(ctx.pass.sat)} · {fmtDayMonth(ctx.pass.t)} {fmtUTC(ctx.pass.t, false)} UTC · {orbitLabel(ctx.pass.orbit)}
+                  <span className="text-slate-500">
+                    {" "}({fmtDur(Math.abs(ctx.pass.t - tb))} {ctx.pass.t <= tb ? "before" : "after"})
+                  </span>
                 </span>
               ) : (
-                <span className="font-sans text-slate-500">none in the last 72 h</span>
+                <span className="text-slate-400">No SAR pass in window</span>
               )}
             </Field>
           </dl>
@@ -276,14 +322,28 @@ export default function ShipPanel(p: Props) {
           </ul>
         </Section>
 
-        {/* ograniczenia */}
-        <Section title="Sensor Blind Spots">
-          <ul className="space-y-1 text-[12px] leading-snug text-slate-400">
-            {ship.blindSpots.map((b, i) => (
-              <li key={i}>{b}</li>
-            ))}
-          </ul>
-        </Section>
+        {/* ograniczenia: z reguł na danych kontekstu (lib/data/blindSpots.ts) */}
+        <section className="px-5 pt-5">
+          <details open className="group">
+            <summary className="mb-2.5 flex cursor-pointer list-none items-baseline justify-between gap-2">
+              <h3 className="text-[11px] font-semibold uppercase tracking-[0.12em] text-slate-500">
+                <span className="mr-1 inline-block transition group-open:rotate-90">›</span>Sensor Blind Spots
+              </h3>
+              <span className="font-mono text-[10px] text-slate-600">{ctx.blind.length}</span>
+            </summary>
+            <ul className="space-y-2 text-[12px] leading-snug text-slate-300">
+              {ctx.blind.map((b) => (
+                <li key={b.id} className="flex gap-2">
+                  <span className="mt-[6px] h-1 w-1 shrink-0 rounded-full bg-amber-300/70" />
+                  <span>
+                    {b.text}
+                    <span className="block text-[10px] text-slate-500">{b.basis}</span>
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </details>
+        </section>
         <div className="h-3" />
       </div>
 
@@ -310,11 +370,12 @@ function Section({ title, aside, children }: { title: string; aside?: string; ch
   );
 }
 
-function Field({ label, children, mono, wide }: { label: string; children: React.ReactNode; mono?: boolean; wide?: boolean }) {
+function Field({ label, children, mono, wide, source }: { label: string; children: React.ReactNode; mono?: boolean; wide?: boolean; source?: string }) {
   return (
     <div className={wide ? "col-span-2" : ""}>
       <dt className="text-[10.5px] uppercase tracking-wider text-slate-500">{label}</dt>
       <dd className={`mt-0.5 text-[13px] text-slate-100 ${mono ? "font-mono tabular-nums" : ""}`}>{children}</dd>
+      {source && <dd className="mt-0.5 text-[9.5px] tracking-wide text-slate-600">{source}</dd>}
     </div>
   );
 }
