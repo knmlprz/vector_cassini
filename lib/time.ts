@@ -32,13 +32,13 @@ export function fmtDur(ms: number): string {
 }
 
 export function fmtAgo(ms: number): string {
-  if (ms < MIN) return "przed chwilą";
-  if (ms < DAY) return `${fmtDur(ms)} temu`;
+  if (ms < MIN) return "just now";
+  if (ms < DAY) return `${fmtDur(ms)} ago`;
   const d = Math.round(ms / DAY);
-  return d === 1 ? "1 dzień temu" : `${d} dni temu`;
+  return d === 1 ? "1 day ago" : `${d} days ago`;
 }
 
 export const f1 = (n: number) =>
-  n.toLocaleString("pl-PL", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+  n.toLocaleString("en-GB", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 export const f2 = (n: number) =>
-  n.toLocaleString("pl-PL", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  n.toLocaleString("en-GB", { minimumFractionDigits: 2, maximumFractionDigits: 2 });

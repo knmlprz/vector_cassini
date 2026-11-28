@@ -1,0 +1,224 @@
+{
+ "asset_buffer_m": 2000,
+ "sog_flag_kn": 20,
+ "source_file": "public/data/tracks/benchmarks.json",
+ "results": [
+  {
+   "id": "eagle_s",
+   "waypoints": 3,
+   "points": 723,
+   "start_utc": "2024-12-25T10:26:00Z",
+   "end_utc": "2024-12-25T22:28:00Z",
+   "duration_h": 12.03,
+   "assets": [
+    {
+     "asset_id": "estlink2",
+     "line_id": null,
+     "line_ids": [
+      "osm-hvdc-estlink-2"
+     ],
+     "failure_utc": "2024-12-25T10:26:00Z",
+     "crossings_utc": [],
+     "first_in_buffer_utc": "2024-12-25T10:26:00Z",
+     "min_dist_km": 0.03,
+     "t_min_dist_utc": "2024-12-25T10:26:00Z",
+     "offset_vs_failure_min": 0.0,
+     "status": "IN_BUFFER",
+     "waypoints_on_line": [
+      0
+     ],
+     "by_construction": true
+    },
+    {
+     "asset_id": "clion1",
+     "line_id": null,
+     "line_ids": [
+      "emodnet-tel-bshcontiscables-27",
+      "tg-c-lion1-0"
+     ],
+     "failure_utc": "2024-12-25T16:44:00Z",
+     "crossings_utc": [
+      "2024-12-25T16:13:01Z"
+     ],
+     "first_in_buffer_utc": "2024-12-25T15:58:00Z",
+     "min_dist_km": 0.0,
+     "t_min_dist_utc": "2024-12-25T16:13:01Z",
+     "offset_vs_failure_min": -31.0,
+     "status": "CROSSES",
+     "waypoints_on_line": [
+      1
+     ],
+     "by_construction": true,
+     "fault_ref": {
+      "lat": 59.7248,
+      "lon": 24.3544,
+      "uncertainty_m": 15000
+     },
+     "track_min_dist_to_fault_ref_km": 0.0,
+     "t_nearest_fault_ref_utc": "2024-12-25T16:30:00Z",
+     "nearest_fault_ref_offset_vs_failure_min": -14.0,
+     "track_to_fault_ref_at_failure_km": 0.56,
+     "within_combined_uncertainty": true
+    }
+   ],
+   "speed": {
+    "segments_kn": [
+     7.22,
+     1.31
+    ],
+    "max_kn": 7.22,
+    "flag_over_kn": 20,
+    "flagged": []
+   }
+  },
+  {
+   "id": "yi_peng_3",
+   "waypoints": 2,
+   "points": 882,
+   "start_utc": "2024-11-17T08:00:00Z",
+   "end_utc": "2024-11-17T22:41:00Z",
+   "duration_h": 14.68,
+   "assets": [
+    {
+     "asset_id": "bcs",
+     "line_id": null,
+     "line_ids": [
+      "tg-bcs-east-west-interlink-0"
+     ],
+     "failure_utc": "2024-11-17T08:00:00Z",
+     "crossings_utc": [],
+     "first_in_buffer_utc": "2024-11-17T08:00:00Z",
+     "min_dist_km": 0.0,
+     "t_min_dist_utc": "2024-11-17T08:00:00Z",
+     "offset_vs_failure_min": 0.0,
+     "status": "IN_BUFFER",
+     "waypoints_on_line": [
+      0
+     ],
+     "by_construction": true,
+     "fault_ref": {
+      "lat": 57.2242,
+      "lon": 19.2669,
+      "uncertainty_m": 25000
+     },
+     "track_min_dist_to_fault_ref_km": 0.0,
+     "t_nearest_fault_ref_utc": "2024-11-17T08:00:00Z",
+     "nearest_fault_ref_offset_vs_failure_min": 0.0,
+     "track_to_fault_ref_at_failure_km": 0.0,
+     "within_combined_uncertainty": true
+    },
+    {
+     "asset_id": "clion1",
+     "line_id": null,
+     "line_ids": [
+      "emodnet-tel-bshcontiscables-27",
+      "tg-c-lion1-0"
+     ],
+     "failure_utc": "2024-11-18T02:04:00Z",
+     "crossings_utc": [],
+     "first_in_buffer_utc": null,
+     "min_dist_km": 33.49,
+     "t_min_dist_utc": "2024-11-17T08:00:00Z",
+     "offset_vs_failure_min": -1084.0,
+     "status": "MISSES",
+     "waypoints_on_line": [],
+     "by_construction": false,
+     "fault_ref": {
+      "lat": 56.196,
+      "lon": 17.958,
+      "uncertainty_m": 20000
+     },
+     "track_min_dist_to_fault_ref_km": 46.13,
+     "t_nearest_fault_ref_utc": "2024-11-17T16:53:00Z",
+     "nearest_fault_ref_offset_vs_failure_min": -551.0,
+     "track_to_fault_ref_at_failure_km": null,
+     "note": "failure time outside the reconstructed track"
+    }
+   ],
+   "speed": {
+    "segments_kn": [
+     8.01
+    ],
+    "max_kn": 8.01,
+    "flag_over_kn": 20,
+    "flagged": []
+   }
+  },
+  {
+   "id": "newnew_polar_bear",
+   "waypoints": 2,
+   "points": 421,
+   "start_utc": "2023-10-07T15:20:00Z",
+   "end_utc": "2023-10-07T22:20:00Z",
+   "duration_h": 7.0,
+   "assets": [
+    {
+     "asset_id": "balticconnector",
+     "line_id": null,
+     "line_ids": [
+      "emodnet-pipe-balticconnector"
+     ],
+     "failure_utc": "2023-10-07T22:20:00Z",
+     "crossings_utc": [],
+     "first_in_buffer_utc": "2023-10-07T22:15:00Z",
+     "min_dist_km": 0.0,
+     "t_min_dist_utc": "2023-10-07T22:20:00Z",
+     "offset_vs_failure_min": -5.0,
+     "status": "IN_BUFFER",
+     "waypoints_on_line": [
+      1
+     ],
+     "by_construction": true,
+     "fault_ref": {
+      "lat": 59.6749,
+      "lon": 24.0786,
+      "uncertainty_m": 3000
+     },
+     "track_min_dist_to_fault_ref_km": 0.0,
+     "t_nearest_fault_ref_utc": "2023-10-07T22:20:00Z",
+     "nearest_fault_ref_offset_vs_failure_min": 0.0,
+     "track_to_fault_ref_at_failure_km": 0.0,
+     "within_combined_uncertainty": true
+    },
+    {
+     "asset_id": null,
+     "line_id": "tg-sweden-estonia-ee-s-1-0",
+     "line_ids": [
+      "tg-sweden-estonia-ee-s-1-0"
+     ],
+     "failure_utc": "2023-10-07T15:20:00Z",
+     "crossings_utc": [
+      "2023-10-07T15:20:01Z"
+     ],
+     "first_in_buffer_utc": "2023-10-07T15:20:00Z",
+     "min_dist_km": 0.0,
+     "t_min_dist_utc": "2023-10-07T15:20:01Z",
+     "offset_vs_failure_min": 0.0,
+     "status": "CROSSES",
+     "waypoints_on_line": [
+      0
+     ],
+     "by_construction": true,
+     "fault_ref": {
+      "lat": 59.142,
+      "lon": 21.684,
+      "uncertainty_m": 12000
+     },
+     "track_min_dist_to_fault_ref_km": 0.0,
+     "t_nearest_fault_ref_utc": "2023-10-07T15:20:00Z",
+     "nearest_fault_ref_offset_vs_failure_min": 0.0,
+     "track_to_fault_ref_at_failure_km": 0.0,
+     "within_combined_uncertainty": true
+    }
+   ],
+   "speed": {
+    "segments_kn": [
+     11.41
+    ],
+    "max_kn": 11.41,
+    "flag_over_kn": 20,
+    "flagged": []
+   }
+  }
+ ]
+}

@@ -1,0 +1,87 @@
+{
+  "id": "eagle_s",
+  "window_id": "eagle_s",
+  "reconstructed": true,
+  "_comment": "Trasa odtworzona z publicznych raportów, NIE nagrany AIS. Pozycje wyprowadzone z opisów źródeł i geometrii public/data/cables.geojson; sposób wyprowadzenia w polu note, pełne uzasadnienie w docs/benchmarks/SOURCES.md. Czasy UTC (Finlandia w grudniu: EET = UTC+2).",
+  "vessel": {
+    "name": "Eagle S",
+    "imo": "9329760",
+    "mmsi": "518998865",
+    "flag": "CK",
+    "type": "tanker",
+    "length_m": 229,
+    "sources": [
+      "https://maritimeoptima.com/public/vessels/pages/imo:9329760/mmsi:518998865/EAGLE_S.html",
+      "https://www.vesselfinder.com/vessels/details/9329760",
+      "https://news.err.ee/1609562608/finnish-police-eagle-s-dragged-anchor-for-almost-100-km"
+    ]
+  },
+  "waypoints": [
+    {
+      "t": "2024-12-25T10:26:00Z",
+      "lat": 60.024,
+      "lon": 25.681,
+      "uncertainty_m": 25000,
+      "sog_kn": null,
+      "source": "https://en.wikipedia.org/wiki/2024_Estlink_2_incident",
+      "sources": [
+        "https://en.wikipedia.org/wiki/2024_Estlink_2_incident",
+        "https://news.err.ee/1609560733/estlink-2-suspected-fault-location-on-the-bottom-of-the-gulf-of-finland",
+        "https://maritime-executive.com/article/dark-fleet-tanker-might-have-damaged-more-subsea-lines-if-not-stopped"
+      ],
+      "note": "Time: Wikipedia says Eagle S crossed Estlink 2 at 10:26 GMT (= outage 12:26 EET). Position: on the Estlink 2 line (osm-hvdc-estlink-2), restricted to the Finnish side of the submarine section (Elering via ERR) and to points within ~50 nmi (93 km) of the drag-trace end near Porkkala (MarEx sonar survey). That leaves ~20-68 km along the line from the Finnish landfall; point = middle (~43 km), radius = half that span. No source gives coordinates."
+    },
+    {
+      "t": "2024-12-25T16:30:00Z",
+      "lat": 59.7248,
+      "lon": 24.3544,
+      "uncertainty_m": 15000,
+      "sog_kn": null,
+      "source": "https://yle.fi/a/74-20133606",
+      "sources": [
+        "https://yle.fi/a/74-20133606",
+        "https://www.cinia.fi/en/news/fault-detected-in-cinia-c-lion1-submarine-cable"
+      ],
+      "note": "Time: Yle (MarineTraffic) says the tanker passed over the data cables between 18:00 and 19:00 local (16:00-17:00 UTC); midpoint used, +-30 min. Position: Cinia places the C-Lion1 fault 'southeast of Porkkalanniemi, approximately 60 km from Helsinki'. Read as 60 km along the cable from the Helsinki landing on tg-c-lion1-0 (cable operators locate faults by fibre length), which lands ~29 km S of the Porkkala tip; the straight-line reading would put it ~54 km SE of Porkkala, far from where the anchor was found. Radius covers the schematic route and the direction mismatch."
+    },
+    {
+      "t": "2024-12-25T22:28:00Z",
+      "lat": 59.8484,
+      "lon": 24.433,
+      "uncertainty_m": 8000,
+      "sog_kn": null,
+      "source": "https://yle.fi/a/74-20133606",
+      "sources": [
+        "https://yle.fi/a/74-20133606",
+        "https://en.wikipedia.org/wiki/2024_Estlink_2_incident",
+        "https://en.wikipedia.org/wiki/Porkkala"
+      ],
+      "note": "Time: boarding at 00:28 EET on 26 Dec (Wikipedia; ERR quotes 12:28 a.m.). Position: Yle says the tanker was held 'off Porkkalanniemi, about 15 kilometres offshore'; direction not stated, placed 15 km due south of the Porkkala tip (59.983 N, 24.433 E, Wikipedia). Radius covers the unknown bearing. Yle's statement is from 26 Dec; the ship was escorted there on the evening of 25 Dec (ERR)."
+    }
+  ],
+  "ais_gaps": [],
+  "damaged": [
+    {
+      "asset_id": "estlink2",
+      "line_id": null,
+      "failure_utc": "2024-12-25T10:26:00Z",
+      "failure_source": "https://news.err.ee/1609560631/yle-russian-shadow-fleet-tanker-in-the-area-when-estlink-2-goes-offline",
+      "fault_ref": null,
+      "note": "Elering via ERR: shut down at 12:26 p.m. (EET). Fault location: Finnish side of the submarine section, not physically verified (ERR). No coordinates published."
+    },
+    {
+      "asset_id": "clion1",
+      "line_id": null,
+      "failure_utc": "2024-12-25T16:44:00Z",
+      "failure_source": "https://www.cinia.fi/en/news/fault-detected-in-cinia-c-lion1-submarine-cable",
+      "fault_ref": {"lat": 59.7248, "lon": 24.3544, "uncertainty_m": 15000},
+      "note": "Cinia: fault on 25 Dec at 6:44 p.m.; timezone not printed, EET assumed (Finnish operator, local time) -> 16:44 UTC. Location as in waypoint 2."
+    }
+  ],
+  "todo_verify": [
+    "Fault times of the Elisa (x2) and other Finland-Estonia telecom cables: sources say only 'evening' / 'a few hours after' Estlink 2.",
+    "Exact Estlink 2 fault position: no coordinates or km from shore published.",
+    "Position of the U-turn at 13:50-14:20 EET (Yle/Wikipedia give time only).",
+    "Departure time from Ust-Luga (date/time not in the sources read)."
+  ]
+}

@@ -3,6 +3,10 @@
 import L from "leaflet";
 import { useEffect, useRef, type MutableRefObject } from "react";
 import { BASEMAP_BG, makeBasemap, type BasemapId } from "@/lib/basemap";
+import {
+  TRAP_COLOR, TRAP_LABEL, groupPasses, orbitLabel, passesInWindows, satShort, seaStateCells, seaStateGridTime, trapSourceShort,
+  windowLabel, type Trap,
+} from "@/lib/data/context";
 import type { SeabedLine } from "@/lib/data/seabed";
 import type { Snapshot } from "@/lib/data/snapshot";
 import { nearestOnParts, type LL } from "@/lib/geo";
@@ -14,9 +18,10 @@ import {
   SEABED_KIND_LABEL,
   SEABED_STATE_LABEL,
   SHIP_COLOR,
+  hsColor,
   riskLevel,
 } from "@/lib/labels";
-import { H, MIN, f1 } from "@/lib/time";
+import { H, MIN, f1, fmtDayMonth, fmtUTC } from "@/lib/time";
 import { stateAt } from "@/lib/track";
 import type { Asset, Incident, Ship, ShipState, TrackPoint } from "@/lib/types";
 
@@ -26,6 +31,12 @@ export interface Layers {
   pipes: boolean;
   /** Infrastruktura z danych źródłowych (EMODnet, HELCOM, TeleGeography) — public/data/cables.geojson */
   seabed: boolean;
+  /** Pułapki — public/data/traps.geojson */
+  traps: boolean;
+  /** Prawdziwe przeloty Sentinel-1 z katalogu CDSE — public/data/sar_passes.json */
+  sar: boolean;
+  /** Siatka Hs z Copernicus Marine — public/data/sea_state.json (domyślnie wyłączona) */
+  waves: boolean;
 }
 
 export interface RenderState {
@@ -34,6 +45,8 @@ export interface RenderState {
   preview: Incident | null;
   trailFrom: number | null;
   panelOpen: boolean;
+  /** Okna z config/windows.json, których przeloty SAR i siatkę Hs pokazuje mapa (oś czasu albo podgląd incydentu). */
+  windowIds: string[];
 }
 
 export interface MapApi {
@@ -69,19 +82,19 @@ const displayPos = (st: ShipState): LL => (st.ais === "on" ? [st.aLat, st.aLon] 
 const esc = (v: string) => v.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
 
 function assetTip(a: Asset) {
-  const who = [a.operator, a.year ? `od ${a.year}` : null].filter(Boolean).join(" · ");
+  const who = [a.operator, a.year ? `since ${a.year}` : null].filter(Boolean).join(" · ");
   return `<div class="tip-title">${esc(a.name)}</div>
   <div class="tip-row">${ASSET_KIND_LABEL[a.kind]} · ${f1(a.lengthKm)} km</div>
   ${who ? `<div class="tip-row">${esc(who)}</div>` : ""}
-  <div class="tip-row ${a.inactive ? "tip-warn" : ""}">${a.inactive ? "nieczynny" : "czynny"}</div>
+  <div class="tip-row ${a.inactive ? "tip-warn" : ""}">${a.inactive ? "out of service" : "in service"}</div>
   ${a.benchmark ? `<div class="tip-row">benchmark: ${esc(a.benchmark)}</div>` : ""}
   <div class="tip-row">${a.sources.map(esc).join(" · ")}</div>
   <div class="tip-note">${a.quality.map((q) => ROUTE_QUALITY_LABEL[q]).join(" · ")}${a.note ? `<br>${esc(a.note)}` : ""}</div>`;
 }
 
 function seabedTip(l: SeabedLine) {
-  const kind = l.kind === "pipeline" && l.medium ? `${SEABED_KIND_LABEL.pipeline} (${l.medium.toLowerCase() === "gas" ? "gaz" : esc(l.medium)})` : SEABED_KIND_LABEL[l.kind];
-  return `<div class="tip-title">${l.name ? esc(l.name) : "Obiekt bez nazwy"}</div>
+  const kind = l.kind === "pipeline" && l.medium ? `${SEABED_KIND_LABEL.pipeline} (${l.medium.toLowerCase() === "gas" ? "gas" : esc(l.medium)})` : SEABED_KIND_LABEL[l.kind];
+  return `<div class="tip-title">${l.name ? esc(l.name) : "Unnamed asset"}</div>
   <div class="tip-row">${kind} · ${f1(l.lengthKm)} km</div>
   <div class="tip-row ${l.state === "inactive" ? "tip-warn" : ""}">${SEABED_STATE_LABEL[l.state]}</div>
   <div class="tip-row">${esc(l.source)}</div>
@@ -102,6 +115,25 @@ function seabedStyle(l: SeabedLine): L.PolylineOptions {
     pane: "seabed",
   };
 }
+
+function trapTip(t: Trap, zeroing: boolean) {
+  const p = t.props;
+  return `<div class="tip-title">${TRAP_LABEL[t.type][0].toUpperCase() + TRAP_LABEL[t.type].slice(1)}</div>
+  ${t.name ? `<div class="tip-row" style="color:#e2e8f0">${esc(t.name)}</div>` : ""}
+  <div class="tip-row">${p.area_km2 ? `${f1(p.area_km2)} km²` : "area —"}</div>
+  <div class="tip-row ${zeroing ? "" : "tip-warn"}">${zeroing ? "zeroes the Cable Risk Score" : "context only, does not zero the score"}</div>
+  <div class="tip-row">Source: ${esc(t.source)}</div>
+  <div class="tip-row">${esc(p.license)}</div>
+  <div class="tip-note">${esc(p.quality)}${p.buffered ? " · outline buffered from a point or line" : ""}${p.status_raw ? ` · ${esc(p.status_raw)}` : ""}</div>`;
+}
+
+function trapStyle(t: Trap, zeroing: boolean): L.PathOptions {
+  const c = TRAP_COLOR[t.type];
+  return zeroing
+    ? { color: c, weight: 1, opacity: 0.7, fillColor: c, fillOpacity: 0.12, pane: "traps" }
+    : { color: c, weight: 0.6, opacity: 0.3, fillColor: c, fillOpacity: 0.03, dashArray: "3 4", pane: "traps" };
+}
+
 
 function sarIcon(match: string, label?: string) {
   return L.divIcon({
@@ -146,7 +178,7 @@ function trackIndex(tr: TrackPoint[], t: number) {
 
 export default function MapView({ snapshot, layers, basemap, apiRef, onShipClick, onMapClick, onUserPan, onBasemapFail }: Props) {
   const elRef = useRef<HTMLDivElement>(null);
-  const groupsRef = useRef<Record<"ships" | "trails" | "cables" | "pipes" | "seabed", L.LayerGroup> | null>(null);
+  const groupsRef = useRef<Record<"ships" | "trails" | "cables" | "pipes" | "seabed" | "traps" | "sarCat" | "waves", L.LayerGroup> | null>(null);
   const mapRef = useRef<L.Map | null>(null);
   const cb = useRef({ onShipClick, onMapClick, onUserPan, onBasemapFail });
   cb.current = { onShipClick, onMapClick, onUserPan, onBasemapFail };
@@ -180,17 +212,31 @@ export default function MapView({ snapshot, layers, basemap, apiRef, onShipClick
     L.control.zoom({ position: "bottomright" }).addTo(map);
     map.attributionControl.setPrefix(false);
 
+    // Kolejność (zIndex): podkład + batymetria (tilePane 200) → fale 380 → pułapki 385 → podpisy 390
+    // → kable tła 395 → chronione kable 396 → obrysy SAR 398 → ślady statków (overlayPane 400) → statki (markerPane 600).
+    const wavesPane = map.createPane("waves");
+    wavesPane.style.zIndex = "380";
+    wavesPane.style.pointerEvents = "none";
+    const trapsPane = map.createPane("traps");
+    trapsPane.style.zIndex = "385";
     const labelsPane = map.createPane("labels");
     labelsPane.style.zIndex = "390";
     labelsPane.style.pointerEvents = "none";
-    // dane źródłowe pod przybliżonymi przebiegami scenariuszy (overlayPane = 400)
     const seabedPane = map.createPane("seabed");
     seabedPane.style.zIndex = "395";
+    const assetsPane = map.createPane("assets");
+    assetsPane.style.zIndex = "396";
+    const sarCatPane = map.createPane("sarcat");
+    sarCatPane.style.zIndex = "398";
+    sarCatPane.style.pointerEvents = "none";
 
     const groups = {
       cables: L.layerGroup(),
       pipes: L.layerGroup(),
       seabed: L.layerGroup(),
+      traps: L.layerGroup(),
+      sarCat: L.layerGroup(),
+      waves: L.layerGroup(),
       trails: L.layerGroup(),
       ships: L.layerGroup(),
     };
@@ -209,9 +255,9 @@ export default function MapView({ snapshot, layers, basemap, apiRef, onShipClick
     });
     for (const a of ASSETS) {
       const s = baseStyle(a);
-      const glow = L.polyline(a.parts, { ...s.glow, interactive: false });
-      const line = L.polyline(a.parts, { ...s.line, interactive: false });
-      const hit = L.polyline(a.parts, { color: "#000", opacity: 0, weight: 14 });
+      const glow = L.polyline(a.parts, { ...s.glow, interactive: false, pane: "assets" });
+      const line = L.polyline(a.parts, { ...s.line, interactive: false, pane: "assets" });
+      const hit = L.polyline(a.parts, { color: "#000", opacity: 0, weight: 14, pane: "assets" });
       hit.bindTooltip(assetTip(a), { sticky: true, className: "vt-tip", direction: "top", offset: [0, -8] });
       const g = a.kind === "gas" ? groups.pipes : groups.cables;
       g.addLayer(glow).addLayer(line).addLayer(hit);
@@ -219,7 +265,7 @@ export default function MapView({ snapshot, layers, basemap, apiRef, onShipClick
     }
     // ── pozostała infrastruktura ze źródeł (tło, bez przypisanego obiektu) ──
     const seabedLines: { line: L.Polyline; l: SeabedLine }[] = [];
-    map.attributionControl.addAttribution("Trasy: EMODnet · HELCOM · © OpenStreetMap · TeleGeography (CC BY-NC-SA)");
+    map.attributionControl.addAttribution("Routes: EMODnet · HELCOM · © OpenStreetMap · TeleGeography (CC BY-NC-SA)");
     for (const l of snapshot.seabed.lines) {
       const st = seabedStyle(l);
       const line = L.polyline(l.parts, st);
@@ -228,6 +274,89 @@ export default function MapView({ snapshot, layers, basemap, apiRef, onShipClick
       groups.seabed.addLayer(line).addLayer(hit);
       seabedLines.push({ line, l });
     }
+
+    // ── pułapki (traps.geojson): canvas, bo poligonów jest ponad tysiąc ──
+    if (snapshot.traps.length) {
+      const renderer = L.canvas({ pane: "traps", padding: 0.3 });
+      const zeroing = new Set(snapshot.config.traps.zeroing_types);
+      map.attributionControl.addAttribution("Normal-traffic zones: EMODnet HA · OpenSeaMap (ODbL)");
+      // najpierw duże obszary kontekstu, na wierzchu pułapki zerujące
+      const ordered = [...snapshot.traps].sort((a, b) => Number(zeroing.has(a.type)) - Number(zeroing.has(b.type)));
+      for (const t of ordered) {
+        const z = zeroing.has(t.type);
+        const poly = L.polygon(t.polys, { ...trapStyle(t, z), renderer });
+        // popup po kliknięciu, nie tooltip: tory i TSS pokrywają szlaki, tooltip przy każdym ruchu myszy przeszkadzałby
+        poly.bindPopup(() => trapTip(t, z), { className: "vt-pop", maxWidth: 300, autoPanPadding: [40, 40] });
+        groups.traps.addLayer(poly);
+      }
+    }
+
+    // ── prawdziwe przeloty Sentinel-1 (sar_passes.json): osobna grupa na każde okno z config/windows.json ──
+    const sarByWindow = new Map<string, L.LayerGroup>();
+    if (snapshot.sarCatalog) {
+      const cat = snapshot.sarCatalog;
+      map.attributionControl.addAttribution("Contains modified Copernicus Sentinel data 2023–2026 (CDSE)");
+      for (const w of cat.windows) {
+        const g = L.layerGroup();
+        for (const pass of groupPasses(passesInWindows(cat, [w.id]))) {
+          for (const sc of pass.scenes)
+            for (const poly of sc.polys)
+              g.addLayer(
+                L.polygon(poly, {
+                  pane: "sarcat", interactive: false, color: "#67e8f9", weight: 1, opacity: 0.7, dashArray: "2 5",
+                  fillColor: "#67e8f9", fillOpacity: 0.04,
+                }),
+              );
+          const pts = pass.scenes.flatMap((p) => p.polys.flat());
+          const top = pts.reduce((a, b) => (b[0] > a[0] ? b : a));
+          const when = `${fmtDayMonth(pass.t)} ${fmtUTC(pass.t, false)} UTC`;
+          const m = L.marker(top, {
+            pane: "sarcat", keyboard: false,
+            icon: L.divIcon({ className: "", html: `<div class="sar-label sar-label-real">${satShort(pass.sat)} · ${when}</div>`, iconSize: [0, 0] }),
+          });
+          m.bindPopup(
+            `<div class="tip-title">Sentinel-1 pass · ${satShort(pass.sat)}</div>
+            <div class="tip-row" style="color:#e2e8f0">${when}</div>
+            <div class="tip-row">Orbit: ${orbitLabel(pass.orbit)} · relative orbit ${pass.scenes[0].relOrbit}</div>
+            <div class="tip-row">${pass.scenes.length} scene${pass.scenes.length > 1 ? "s" : ""} (IW GRD) · ${Math.round(Math.max(...pass.scenes.map((sc) => sc.cover)) * 100)}% of window AOI</div>
+            <div class="tip-row">Window: ${esc(windowLabel(w))}</div>
+            <div class="tip-row">Source: Copernicus Sentinel-1 · CDSE catalogue</div>
+            <div class="tip-note">${pass.scenes.map((sc) => esc(sc.name)).join("<br>")}</div>`,
+            { className: "vt-pop", maxWidth: 340 },
+          );
+          g.addLayer(m);
+        }
+        sarByWindow.set(w.id, g);
+      }
+    }
+
+    // ── stan morza (sea_state.json): siatka Hs okna, opcjonalnie ──
+    const wavesByWindow = new Map<string, L.LayerGroup>();
+    if (snapshot.seaState) {
+      const renderer = L.canvas({ pane: "waves", padding: 0.2 });
+      for (const w of snapshot.seaState.windows) {
+        const g = L.layerGroup();
+        for (const c of seaStateCells(snapshot.seaState, w.id)) {
+          const [a, b, cc, d] = c.bounds;
+          g.addLayer(L.rectangle([[a, b], [cc, d]], { renderer, pane: "waves", interactive: false, stroke: false, fillColor: hsColor(c.hs), fillOpacity: 0.45 }));
+        }
+        wavesByWindow.set(w.id, g);
+      }
+    }
+    let shownWindows = "";
+    const showWindows = (ids: string[]) => {
+      const key = ids.join("|");
+      if (key === shownWindows) return;
+      shownWindows = key;
+      groups.sarCat.clearLayers();
+      groups.waves.clearLayers();
+      for (const id of ids) {
+        const sg = sarByWindow.get(id);
+        if (sg) groups.sarCat.addLayer(sg);
+        const wg = wavesByWindow.get(id);
+        if (wg) groups.waves.addLayer(wg);
+      }
+    };
 
     const highlightAssets = (ids: string[] | null) => {
       for (const { line, l } of seabedLines) {
@@ -292,7 +421,8 @@ export default function MapView({ snapshot, layers, basemap, apiRef, onShipClick
     let labelText = "";
 
     // ── SAR ─────────────────────────────────────────────────────
-    const sarObjs = SAR_PASSES.map((p) => {
+    // przykładowe przeloty z mocka tylko wtedy, gdy prawdziwego katalogu nie ma
+    const sarObjs = (snapshot.sarCatalog ? [] : SAR_PASSES).map((p) => {
       const g = L.layerGroup();
       const poly = L.polygon(p.poly, {
         color: "#22d3ee",
@@ -307,7 +437,7 @@ export default function MapView({ snapshot, layers, basemap, apiRef, onShipClick
       const label = L.marker(p.poly[3], {
         icon: L.divIcon({
           className: "",
-          html: `<div class="sar-label">${p.sat} · IW · przelot</div>`,
+          html: `<div class="sar-label">${p.sat} · IW · ${p.synthetic ? "sample pass" : "pass"}</div>`,
           iconSize: [0, 0],
         }),
         interactive: false,
@@ -316,10 +446,10 @@ export default function MapView({ snapshot, layers, basemap, apiRef, onShipClick
       const echoes: L.Marker[] = [];
       for (const d of p.detections) {
         const e = L.marker([d.lat, d.lon], { icon: sarIcon(d.match), interactive: true, keyboard: false });
-        const name = d.shipId ? shipById[d.shipId].name : "nieznany obiekt";
+        const name = d.shipId ? shipById[d.shipId].name : "unknown object";
         e.bindTooltip(
           `<div class="tip-title">Echo SAR · ${p.sat}</div><div class="tip-row">${
-            d.match === "ok" ? `zgodne z AIS: ${name}` : d.match === "dark" ? `brak AIS — ${d.shipId ? `rekonstrukcja: ${name}` : "nieznany obiekt"}` : `rozbieżne z AIS: ${name}`
+            d.match === "ok" ? `matches AIS: ${name}` : d.match === "dark" ? `no AIS — ${d.shipId ? `reconstruction: ${name}` : "unknown object"}` : `differs from AIS: ${name}`
           }</div>`,
           { className: "vt-tip", direction: "top" },
         );
@@ -387,12 +517,12 @@ export default function MapView({ snapshot, layers, basemap, apiRef, onShipClick
             icon: L.divIcon({ className: "", html: shipIconHtml(ship, TH, "pv is-ghost"), iconSize: [26, 26], iconAnchor: [13, 13] }),
             interactive: false,
           })
-            .bindTooltip("pozycja wg AIS", { permanent: true, className: "vt-tip vt-mini", direction: "right", offset: [10, 0] })
+            .bindTooltip("AIS-reported position", { permanent: true, className: "vt-tip vt-mini", direction: "right", offset: [10, 0] })
             .addTo(pvG)
         : null;
       const sar = inc.sar.map((hit) => {
         const m = L.marker([hit.lat, hit.lon], {
-          icon: sarIcon(hit.match, hit.match === "ok" ? "S1 ✓" : hit.match === "dark" ? "S1 · brak AIS" : "S1 ≠ AIS"),
+          icon: sarIcon(hit.match, hit.match === "ok" ? "S1 ✓" : hit.match === "dark" ? "S1 · no AIS" : "S1 ≠ AIS"),
           interactive: false,
         });
         const link =
@@ -522,6 +652,7 @@ export default function MapView({ snapshot, layers, basemap, apiRef, onShipClick
         lastPanel = s.panelOpen;
         // W trakcie animowanego zoomu Leaflet sam skaluje warstwy — nie ruszamy DOM, żeby nie było szarpania i artefaktów.
         if (animZoom) return;
+        showWindows(s.windowIds);
         if (s.preview !== curPreview) {
           curPreview = s.preview;
           buildPreview(s.preview);
@@ -691,6 +822,9 @@ export default function MapView({ snapshot, layers, basemap, apiRef, onShipClick
       if (on && !map.hasLayer(layer)) layer.addTo(map);
       if (!on && map.hasLayer(layer)) map.removeLayer(layer);
     };
+    set(g.traps, layers.traps);
+    set(g.sarCat, layers.sar);
+    set(g.waves, layers.waves);
     set(g.seabed, layers.seabed);
     set(g.cables, layers.cables);
     set(g.pipes, layers.pipes);

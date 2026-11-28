@@ -1,0 +1,74 @@
+{
+  "id": "newnew_polar_bear",
+  "window_id": "newnew_polar_bear",
+  "reconstructed": true,
+  "_comment": "Trasa odtworzona z publicznych raportów, NIE nagrany AIS. Czasy UTC (Finlandia i Estonia w październiku 2023: EEST = UTC+3). Pełne uzasadnienie: docs/benchmarks/SOURCES.md.",
+  "vessel": {
+    "name": "NewNew Polar Bear",
+    "imo": "9313204",
+    "mmsi": "477893800",
+    "flag": "HK",
+    "type": "cargo",
+    "length_m": 169,
+    "sources": [
+      "https://en.wikipedia.org/wiki/Newnew_Polar_Bear",
+      "https://maritimeoptima.com/public/vessels/pages/imo:9313204/mmsi:477893800/NEWNEW_POLAR_BEAR.html",
+      "https://news.err.ee/1609470556/new-balticconnector-pipeline-damage-facts-come-to-light"
+    ]
+  },
+  "waypoints": [
+    {
+      "t": "2023-10-07T15:20:00Z",
+      "lat": 59.142,
+      "lon": 21.684,
+      "uncertainty_m": 12000,
+      "sog_kn": null,
+      "source": "https://news.err.ee/1609470556/new-balticconnector-pipeline-damage-facts-come-to-light",
+      "sources": [
+        "https://news.err.ee/1609470556/new-balticconnector-pipeline-damage-facts-come-to-light",
+        "https://en.wikipedia.org/wiki/Tahkuna_Lighthouse"
+      ],
+      "note": "Time: ERR says the ship entered Estonia's maritime zone a little before 17:20 on 7 Oct and crossed the Sweden-Estonia cable an hour later; EEST assumed -> ~15:20 UTC (derived). Position: ERR puts the EE-S1 damage '52 kilometers off Hiiumaa'. Points on tg-sweden-estonia-ee-s-1-0 52 km from Tahkuna (northern tip of Hiiumaa) lie at 21.68 E and 23.40 E; the western one is used because it is consistent with 'an hour after entering the Estonian zone' and with ~11 kn to the Balticconnector crossing 7 h later (the eastern one would need ~4 kn)."
+    },
+    {
+      "t": "2023-10-07T22:20:00Z",
+      "lat": 59.6749,
+      "lon": 24.0786,
+      "uncertainty_m": 3000,
+      "sog_kn": 11,
+      "source": "https://lngprime.com/europe/finland-says-balticconnector-pipeline-damage-likely-caused-by-external-activity/94372/",
+      "sources": [
+        "https://lngprime.com/europe/finland-says-balticconnector-pipeline-damage-likely-caused-by-external-activity/94372/",
+        "https://maritime-executive.com/article/chinese-boxship-is-the-main-suspect-in-baltic-pipeline-breach",
+        "https://news.err.ee/1609470556/new-balticconnector-pipeline-damage-facts-come-to-light",
+        "https://valtioneuvosto.fi/en/-/10616/location-of-leak-in-balticconnector-gas-pipeline-identified-in-finland-s-economic-zone"
+      ],
+      "note": "Time: NORSAR seismic event at 01:20 Finnish time = 22:20 UTC (LNG Prime; BBC quoted on Metabunk gives 22:20 GMT); MarEx: ship crossed the pipeline at about 01:12-01:20. Position: NORSAR places the event ~40 km north of Paldiski close to where Balticconnector crosses Nord Stream 1; used the intersection of the EMODnet Balticconnector and Nord Stream 1 lines (~36 km N of Paldiski), in Finland's EEZ (Finnish Government). SOG: ERR says the anchor struck at 11 kn and speed then dropped to 6 kn; Postimees says the speed did not change (conflict, see SOURCES.md)."
+    }
+  ],
+  "ais_gaps": [],
+  "damaged": [
+    {
+      "asset_id": "balticconnector",
+      "line_id": null,
+      "failure_utc": "2023-10-07T22:20:00Z",
+      "failure_source": "https://lngprime.com/europe/finland-says-balticconnector-pipeline-damage-likely-caused-by-external-activity/94372/",
+      "fault_ref": {"lat": 59.6749, "lon": 24.0786, "uncertainty_m": 3000},
+      "note": "Pressure-drop clock time is not published; the NORSAR event (01:20 EEST) 'corresponds with the approximate time' of the pressure drop (LNG Prime). Depth ~60 m (Yle)."
+    },
+    {
+      "asset_id": null,
+      "line_id": "tg-sweden-estonia-ee-s-1-0",
+      "failure_utc": "2023-10-07T15:20:00Z",
+      "failure_source": "https://news.err.ee/1609470556/new-balticconnector-pipeline-damage-facts-come-to-light",
+      "fault_ref": {"lat": 59.142, "lon": 21.684, "uncertainty_m": 12000},
+      "note": "EE-S1 (Arelion): damaged or deformed, not severed (ERR). Time derived as in waypoint 1; no operator timestamp found. Not in config/assets.json, so checked by line id."
+    }
+  ],
+  "todo_verify": [
+    "Operator timestamps for the Balticconnector pressure drop and for EE-S1.",
+    "The Elisa Finland-Estonia cable: damaged 'around three o'clock' (ERR, date and timezone implied, not stated); the cable is not identified, so no waypoint.",
+    "Speed conflict: 11 -> 6 kn (ERR) vs unchanged speed (Postimees).",
+    "Start of the voyage (Kaliningrad) and the rest of the track to St Petersburg: no sourced times or positions."
+  ]
+}

@@ -1,6 +1,12 @@
 "use client";
 
-import type { FeatureId } from "@/lib/data/contract";
+import { useMemo } from "react";
+import { blindSpots } from "@/lib/data/blindSpots";
+import {
+  HIGH_SEA_STATE_HS_M, SAR_AUDIT_WINDOW_H, TRAP_LABEL, nearestTrap, orbitLabel, passNear, satShort, seaStateAt, trapName,
+  trapSourceShort, trapsAt,
+} from "@/lib/data/context";
+import type { FeatureId, TrapType } from "@/lib/data/contract";
 import { isAlert, type Snapshot } from "@/lib/data/snapshot";
 import { FLAGS } from "@/lib/flags";
 import { fmtLat, fmtLon, nearestOnParts, type LL } from "@/lib/geo";
@@ -8,7 +14,7 @@ import {
   CATEGORY_LABEL, EVIDENCE_HINT, EVIDENCE_LABEL, FEATURE_BASIS_LABEL, FEATURE_LABEL, INCIDENT_LABEL,
   SEVERITY_COLOR, SHIP_COLOR, SHIP_TYPE_LABEL, riskLevel,
 } from "@/lib/labels";
-import { f1, f2, fmtAgo, fmtDayMonth, fmtDur, fmtUTC } from "@/lib/time";
+import { MIN, f1, f2, fmtAgo, fmtDayMonth, fmtDur, fmtUTC } from "@/lib/time";
 import { stateAt } from "@/lib/track";
 import type { Incident, Ship } from "@/lib/types";
 import { useSnapshot } from "./SnapshotContext";
@@ -27,19 +33,26 @@ interface Props {
 }
 
 const DIMS: [keyof Ship["risk"]["dims"], string][] = [
-  ["proximity", "Bliskość kabla / rurociągu"],
-  ["anchor", "Zasięg kotwicy (głęb. vs łańcuch)"],
-  ["behavior", "Anomalia zachowania (AIS)"],
-  ["trap", "Odległość od pułapek"],
+  ["proximity", "Cable / pipeline proximity"],
+  ["anchor", "Anchor reach (depth vs chain)"],
+  ["behavior", "Behaviour anomaly (AIS)"],
+  ["trap", "Distance from normal-traffic zones"],
 ];
+
+const ALL_TRAP_TYPES: TrapType[] = ["anchorage", "wind_farm", "platform", "port_approach", "tss", "fairway"];
+/** Kontekst liczymy co 5 min czasu osi, nie w każdej klatce odtwarzania. */
+const CTX_STEP = 5 * MIN;
+const TRAP_SEARCH_KM = 50;
+
+const fmtKm = (km: number) => `${km < 10 ? km.toFixed(2) : km.toFixed(1)} km`;
 
 const FEATURES: FeatureId[] = ["speed_drop", "heading_divergence", "slow_distance", "speed_jitter"];
 
 /** Pochodzenie progów: wersja configu i commit, w którym go zapisano (z manifest.json). */
 function configProvenance(snap: Snapshot): string {
   const c = snap.manifest?.scoring_config;
-  const state = snap.config.frozen ? "zamrożony" : "roboczy";
-  const commit = !c ? "brak manifestu" : c.committed_in ? `commit ${c.committed_in.slice(0, 7)}${c.modified_since_commit ? " + zmiany" : ""}` : "niezacommitowany";
+  const state = snap.config.frozen ? "frozen" : "draft";
+  const commit = !c ? "no manifest" : c.committed_in ? `commit ${c.committed_in.slice(0, 7)}${c.modified_since_commit ? " + changes" : ""}` : "uncommitted";
   return `config ${snap.config.version} · ${state} · ${commit}`;
 }
 
@@ -49,15 +62,32 @@ export default function ShipPanel(p: Props) {
   const st = stateAt(ship, t);
   const off = st.ais === "off";
   const pos: LL = off ? [st.kLat, st.kLon] : [st.aLat, st.aLon];
-  let near = { km: Infinity, name: "" };
+  let near = { km: Infinity, name: "", sources: [] as string[] };
   for (const a of snap.assets) {
     if (a.inactive) continue;
     const n = nearestOnParts(pos, a.parts);
-    if (n.km < near.km) near = { km: n.km, name: a.name };
+    if (n.km < near.km) near = { km: n.km, name: a.name, sources: a.sources };
   }
   const lvl = riskLevel(ship.risk.score, snap.config.thresholds);
   const showDecision = isAlert(ship, snap);
   const activeInc = ship.incidents.find((i) => t >= i.start && t <= i.end);
+  // kontekst w pozycji i chwili z osi czasu (zaokrąglonej do CTX_STEP)
+  const tb = Math.min(snap.t, Math.round(t / CTX_STEP) * CTX_STEP);
+  const ctx = useMemo(() => {
+    const s0 = stateAt(ship, tb);
+    const p0: LL = s0.ais === "on" ? [s0.aLat, s0.aLon] : [s0.kLat, s0.kLon];
+    const sea = snap.seaState ? seaStateAt(snap.seaState, p0, tb) : null;
+    const pass = snap.sarCatalog ? passNear(snap.sarCatalog, p0, tb) : null;
+    const hs = sea?.hsCell ?? sea?.hsP90 ?? null;
+    return {
+      nearest: nearestTrap(p0, snap.traps, ALL_TRAP_TYPES, TRAP_SEARCH_KM),
+      inside: trapsAt(p0, snap.traps, ALL_TRAP_TYPES),
+      sea, pass, hs,
+      blind: blindSpots({ pass, sarCatalogLoaded: !!snap.sarCatalog, hs }),
+    };
+  }, [ship, snap, tb]);
+  const hs = ctx.hs;
+  const zeroing = new Set(snap.config.traps.zeroing_types);
 
   return (
     <aside className="pointer-events-auto flex max-h-full flex-col overflow-hidden rounded-2xl border border-white/10 bg-[#0a1018]/92 shadow-2xl shadow-black/60 backdrop-blur-md">
@@ -65,7 +95,7 @@ export default function ShipPanel(p: Props) {
       <header className="relative border-b border-white/[0.07] px-5 pb-4 pt-4">
         <button
           onClick={p.onClose}
-          aria-label="Zamknij"
+          aria-label="Close"
           className="absolute right-3 top-3 grid h-8 w-8 place-items-center rounded-lg text-slate-400 hover:bg-white/5 hover:text-white"
         >
           <svg width="14" height="14" viewBox="0 0 14 14" stroke="currentColor" strokeWidth="1.8"><path d="M2 2l10 10M12 2L2 12" /></svg>
@@ -82,11 +112,11 @@ export default function ShipPanel(p: Props) {
         </div>
         <div className="mt-3 flex flex-wrap gap-1.5">
           <Chip color={off ? "#ef4444" : "#22c55e"} pulse={off}>
-            {off ? `AIS OFF · ${fmtDur(t - st.kT)}` : "AIS aktywny"}
+            {off ? `AIS OFF · ${fmtDur(t - st.kT)}` : "AIS active"}
           </Chip>
-          <Chip color={lvl.color}>Ryzyko {lvl.label}</Chip>
+          <Chip color={lvl.color}>{lvl.label} risk</Chip>
           <Chip color="#94a3b8">{CATEGORY_LABEL[ship.risk.category]}</Chip>
-          {activeInc && <Chip color="#ef4444" pulse>{INCIDENT_LABEL[activeInc.type]} — teraz</Chip>}
+          {activeInc && <Chip color="#ef4444" pulse>{INCIDENT_LABEL[activeInc.type]} — now</Chip>}
         </div>
       </header>
 
@@ -102,7 +132,7 @@ export default function ShipPanel(p: Props) {
             }`}
           >
             <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6"><circle cx="7" cy="7" r="5" /><path d="M11 11l3.5 3.5M5.5 4.8v4.4L9.2 7z" fill="currentColor" /></svg>
-            Replay z bliska · {p.rangeH} h
+            Close-up replay · {p.rangeH} h
           </button>
           <button
             onClick={p.onFollow}
@@ -111,16 +141,16 @@ export default function ShipPanel(p: Props) {
             }`}
           >
             <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6"><circle cx="8" cy="8" r="2.2" fill="currentColor" /><path d="M8 1v3M8 12v3M1 8h3M12 8h3" /></svg>
-            {p.following ? "Kamera śledzi" : "Śledź kamerą"}
+            {p.following ? "Camera following" : "Follow with camera"}
           </button>
         </div>
 
         {/* podejrzana aktywność */}
-        <Section title="Podejrzana aktywność">
+        <Section title="Suspicious activity">
           {ship.incidents.length === 0 ? (
             <div className="flex items-center gap-2 rounded-xl border border-emerald-400/15 bg-emerald-400/[0.06] px-3 py-2.5 text-[13px] text-emerald-200/90">
               <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2"><path d="M3 8.5l3 3 7-7" /></svg>
-              Brak w ostatnich 30 dniach
+              None in the last 30 days
             </div>
           ) : (
             <div className="space-y-2">
@@ -130,7 +160,7 @@ export default function ShipPanel(p: Props) {
                     <div className="min-w-0">
                       <div className="text-[13.5px] font-medium leading-snug text-white">{inc.title}</div>
                       <div className="mt-0.5 text-[11.5px] text-slate-400">
-                        {inc.ongoing ? <span className="text-red-300">w toku</span> : fmtAgo(snap.t - inc.end)} · {fmtDur(inc.end - inc.start)} · {EVIDENCE_LABEL[inc.evidence]}
+                        {inc.ongoing ? <span className="text-red-300">ongoing</span> : fmtAgo(snap.t - inc.end)} · {fmtDur(inc.end - inc.start)} · {EVIDENCE_LABEL[inc.evidence]}
                       </div>
                     </div>
                     <button
@@ -138,12 +168,12 @@ export default function ShipPanel(p: Props) {
                       className="flex shrink-0 items-center gap-1.5 rounded-lg border border-red-300/30 bg-red-500/15 px-2.5 py-1.5 text-[12px] font-medium text-red-100 transition hover:bg-red-500/25"
                     >
                       <svg width="10" height="10" viewBox="0 0 14 14" fill="currentColor"><path d="M3 1.5v11l9.5-5.5z" /></svg>
-                      Podgląd
+                      Preview
                     </button>
                   </div>
                   <div className="mt-1.5 text-[11.5px] text-slate-500">
                     {inc.status}
-                    {inc.trackReconstructed && <span className="ml-1.5 text-amber-300/80">· trasa odtworzona</span>}
+                    {inc.trackReconstructed && <span className="ml-1.5 text-amber-300/80">· reconstructed track</span>}
                   </div>
                 </div>
               ))}
@@ -152,27 +182,95 @@ export default function ShipPanel(p: Props) {
         </Section>
 
         {/* dane na żywo */}
-        <Section title={off ? "Ostatnia znana pozycja (AIS)" : "Dane AIS"} aside={`${fmtUTC(t)} UTC`}>
+        <Section title={off ? "Last known position (AIS)" : "AIS data"} aside={`${fmtUTC(t)} UTC`}>
           <dl className="grid grid-cols-2 gap-x-4 gap-y-2.5">
-            <Field label="Pozycja" mono wide>
+            <Field label="Position" mono wide>
               {fmtLat(pos[0])} · {fmtLon(pos[1])}
             </Field>
             <Field label="SOG" mono>{off ? "—" : `${f1(st.sog)} kn`}</Field>
             <Field label="COG" mono>{off ? "—" : `${Math.round(st.cog).toString().padStart(3, "0")}°`}</Field>
-            <Field label="Status nawig.">{ship.navStatus}</Field>
-            <Field label="Ostatni komunikat" mono>
-              <span className={off ? "text-red-300" : ""}>{off ? `${fmtDur(t - st.kT)} temu` : "< 1 min"}</span>
+            <Field label="Nav status">{ship.navStatus}</Field>
+            <Field label="Last message" mono>
+              <span className={off ? "text-red-300" : ""}>{off ? `${fmtDur(t - st.kT)} ago` : "< 1 min"}</span>
             </Field>
-            <Field label="Najbliższa infrastruktura" wide>
+            <Field label="Nearest infrastructure" wide source={[...new Set(near.sources.map(trapSourceShort))].join(" · ")}>
               <span className={near.km < 1 ? "text-red-300" : near.km < 3 ? "text-amber-200" : ""}>
                 {near.name} — {near.km < 1 ? `${Math.round(near.km * 1000)} m` : `${f1(near.km)} km`}
               </span>
             </Field>
-            <Field label="Cel / ETA" mono>
+            <Field label="Destination / ETA" mono>
               {ship.destination} · {ship.eta == null ? "—" : `${fmtDayMonth(ship.eta)} ${fmtUTC(ship.eta, false)}`}
             </Field>
-            <Field label="Wymiary / zanurzenie" mono>{ship.length}×{ship.beam} m · {f1(ship.draught)} m</Field>
-            <Field label="Rok budowy" mono>{ship.built ?? "—"}</Field>
+            <Field label="Dimensions / draught" mono>{ship.length}×{ship.beam} m · {f1(ship.draught)} m</Field>
+            <Field label="Built" mono>{ship.built ?? "—"}</Field>
+          </dl>
+        </Section>
+
+        {/* kontekst z danych źródłowych */}
+        <Section title="Context" aside={`${fmtDayMonth(tb)} ${fmtUTC(tb, false)} UTC · vessel position`}>
+          <dl className="grid grid-cols-2 gap-x-4 gap-y-2.5">
+            <Field
+              label="Nearest normal-traffic zone"
+              wide
+              source={ctx.nearest ? `${trapSourceShort(ctx.nearest.trap.source)} · ${ctx.nearest.trap.quality}` : "EMODnet · OSM"}
+            >
+              {!snap.traps.length ? (
+                <span className="text-slate-500">— (traps.geojson not loaded)</span>
+              ) : ctx.nearest ? (
+                <span className={ctx.nearest.km === 0 ? "text-emerald-300" : ""}>
+                  {trapName(ctx.nearest.trap)} — <span className="font-mono tabular-nums">{fmtKm(ctx.nearest.km)}</span>
+                  {zeroing.has(ctx.nearest.trap.type) ? "" : <span className="text-slate-500"> · context only</span>}
+                </span>
+              ) : (
+                <span className="text-slate-400">none within {TRAP_SEARCH_KM} km</span>
+              )}
+            </Field>
+            <Field
+              label="Inside a zone"
+              wide
+              source={ctx.inside.length ? [...new Set(ctx.inside.map((z) => trapSourceShort(z.source)))].join(" · ") : "EMODnet · OSM"}
+            >
+              {!snap.traps.length ? (
+                "—"
+              ) : ctx.inside.length ? (
+                <span className="text-emerald-300">
+                  yes — {[...new Set(ctx.inside.map((z) => TRAP_LABEL[z.type]))].join(", ")}
+                  {ctx.inside.some((z) => zeroing.has(z.type)) && <span className="text-slate-400"> (zeroes the score)</span>}
+                </span>
+              ) : (
+                "no"
+              )}
+            </Field>
+            <Field
+              label="Wave height Hs"
+              mono
+              source={ctx.sea ? `Copernicus Marine · ${ctx.sea.hsCell != null ? "grid cell" : "area p90"} · model` : "Copernicus Marine"}
+            >
+              {hs == null ? (
+                <span title="No sea_state.json window covers this position and time.">—</span>
+              ) : (
+                <span className={hs > HIGH_SEA_STATE_HS_M ? "text-amber-200" : ""} title={`${ctx.sea!.dataset} · model data for the area, not a measurement at the vessel`}>
+                  {f1(hs)} m
+                </span>
+              )}
+            </Field>
+            <Field label="Wind" mono source="Copernicus Marine · not in sea_state.json">
+              —
+            </Field>
+            <Field label={`Sentinel-1 pass ±${SAR_AUDIT_WINDOW_H} h`} wide source="Copernicus Sentinel-1 · CDSE catalogue">
+              {!snap.sarCatalog ? (
+                <span className="text-slate-500">— (sar_passes.json not loaded)</span>
+              ) : ctx.pass ? (
+                <span className="font-mono tabular-nums" title={ctx.pass.name}>
+                  {satShort(ctx.pass.sat)} · {fmtDayMonth(ctx.pass.t)} {fmtUTC(ctx.pass.t, false)} UTC · {orbitLabel(ctx.pass.orbit)}
+                  <span className="text-slate-500">
+                    {" "}({fmtDur(Math.abs(ctx.pass.t - tb))} {ctx.pass.t <= tb ? "before" : "after"})
+                  </span>
+                </span>
+              ) : (
+                <span className="text-slate-400">No SAR pass in window</span>
+              )}
+            </Field>
           </dl>
         </Section>
 
@@ -183,7 +281,7 @@ export default function ShipPanel(p: Props) {
               {f2(ship.risk.score)}
             </div>
             <div className="pb-1 text-[12px] leading-tight text-slate-400">
-              Poziom dowodu
+              Evidence level
               <div className="mt-0.5 text-[13px] font-medium text-slate-100">{EVIDENCE_LABEL[ship.evidence]}</div>
             </div>
           </div>
@@ -224,22 +322,36 @@ export default function ShipPanel(p: Props) {
           </ul>
         </Section>
 
-        {/* ograniczenia */}
-        <Section title="Sensor Blind Spots">
-          <ul className="space-y-1 text-[12px] leading-snug text-slate-400">
-            {ship.blindSpots.map((b, i) => (
-              <li key={i}>{b}</li>
-            ))}
-          </ul>
-        </Section>
+        {/* ograniczenia: z reguł na danych kontekstu (lib/data/blindSpots.ts) */}
+        <section className="px-5 pt-5">
+          <details open className="group">
+            <summary className="mb-2.5 flex cursor-pointer list-none items-baseline justify-between gap-2">
+              <h3 className="text-[11px] font-semibold uppercase tracking-[0.12em] text-slate-500">
+                <span className="mr-1 inline-block transition group-open:rotate-90">›</span>Sensor Blind Spots
+              </h3>
+              <span className="font-mono text-[10px] text-slate-600">{ctx.blind.length}</span>
+            </summary>
+            <ul className="space-y-2 text-[12px] leading-snug text-slate-300">
+              {ctx.blind.map((b) => (
+                <li key={b.id} className="flex gap-2">
+                  <span className="mt-[6px] h-1 w-1 shrink-0 rounded-full bg-amber-300/70" />
+                  <span>
+                    {b.text}
+                    <span className="block text-[10px] text-slate-500">{b.basis}</span>
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </details>
+        </section>
         <div className="h-3" />
       </div>
 
       {showDecision && (
         <footer className="grid grid-cols-3 gap-2 border-t border-white/[0.07] bg-black/20 px-4 py-3">
-          <DecisionBtn color="#ef4444" onClick={() => p.onDecision("DISPATCH")} sub="eksport GeoJSON">DISPATCH</DecisionBtn>
-          <DecisionBtn color="#f59e0b" onClick={() => p.onDecision("DEFER")} sub="monitoruj">DEFER</DecisionBtn>
-          <DecisionBtn color="#64748b" onClick={() => p.onDecision("FALSE_ALARM")} sub="zapisz pułapkę">FALSE ALARM</DecisionBtn>
+          <DecisionBtn color="#ef4444" onClick={() => p.onDecision("DISPATCH")} sub="export GeoJSON">DISPATCH</DecisionBtn>
+          <DecisionBtn color="#f59e0b" onClick={() => p.onDecision("DEFER")} sub="monitor">DEFER</DecisionBtn>
+          <DecisionBtn color="#64748b" onClick={() => p.onDecision("FALSE_ALARM")} sub="save as normal zone">FALSE ALARM</DecisionBtn>
         </footer>
       )}
     </aside>
@@ -258,11 +370,12 @@ function Section({ title, aside, children }: { title: string; aside?: string; ch
   );
 }
 
-function Field({ label, children, mono, wide }: { label: string; children: React.ReactNode; mono?: boolean; wide?: boolean }) {
+function Field({ label, children, mono, wide, source }: { label: string; children: React.ReactNode; mono?: boolean; wide?: boolean; source?: string }) {
   return (
     <div className={wide ? "col-span-2" : ""}>
       <dt className="text-[10.5px] uppercase tracking-wider text-slate-500">{label}</dt>
       <dd className={`mt-0.5 text-[13px] text-slate-100 ${mono ? "font-mono tabular-nums" : ""}`}>{children}</dd>
+      {source && <dd className="mt-0.5 text-[9.5px] tracking-wide text-slate-600">{source}</dd>}
     </div>
   );
 }

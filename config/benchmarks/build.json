@@ -1,0 +1,7 @@
+{
+  "_comment": "Parametry scripts/benchmarks/build_tracks.py i check_tracks.py. step_s = krok interpolacji. asset_buffer_m = pół szerokości bufora wokół linii obiektu przy kontroli przecięcia (założenie: trasy w cables.geojson są poglądowe, zarys 4.2). sog_flag_kn = próg prędkości, powyżej którego kontrola oznacza odcinek jako nieprawdopodobny. Szczegóły i źródła: docs/benchmarks/SOURCES.md.",
+  "step_s": 60,
+  "asset_buffer_m": 2000,
+  "sog_flag_kn": 20,
+  "benchmarks": ["eagle_s", "yi_peng_3", "newnew_polar_bear"]
+}

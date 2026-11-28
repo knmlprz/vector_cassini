@@ -196,6 +196,8 @@ class Stats:
         self.connects = 0
         self.disconnects = 0
         self.last_error: str | None = None
+        self.last_error_utc: dt.datetime | None = None
+        self.connected_since: dt.datetime | None = None
         self.window_start = time.monotonic()
 
     def add(self, t: dt.datetime, mtype: str, mmsi: int | None) -> None:
@@ -223,7 +225,9 @@ class Stats:
             "unique_mmsi_last_window": len(self.mmsi_window),
             "connects": self.connects,
             "disconnects": self.disconnects,
+            "connected_since_utc": iso_ms(self.connected_since) if self.connected_since else None,
             "last_error": self.last_error,
+            "last_error_utc": iso_ms(self.last_error_utc) if self.last_error_utc else None,
             "disk_free_mb": free_mb,
             "bbox_lon_lat": BALTIC_BBOX,
             "message_types": MESSAGE_TYPES,
@@ -252,6 +256,7 @@ async def session(key: str, writer: HourlyWriter, stats: Stats) -> None:
                        max_size=2**20, close_timeout=5) as ws:
         await ws.send(subscription(key))      # aisstream wymaga subskrypcji w ciągu 3 s
         stats.connects += 1
+        stats.connected_since = utc_now()
         log.info("połączono, subskrypcja wysłana")
         while True:
             try:
@@ -309,6 +314,8 @@ async def run(key: str, out: Path, duration: float | None) -> None:
                 stats.last_error = f"{type(e).__name__}: {e}"
                 log.exception("nieoczekiwany błąd")
             stats.disconnects += 1
+            stats.last_error_utc = utc_now()
+            stats.connected_since = None
             writer.flush()
             if time.monotonic() - t0 > STABLE_AFTER_S:
                 backoff = BACKOFF_MIN_S

@@ -38,7 +38,7 @@
    "kind": "power",
    "operator": "Elering / Fingrid",
    "year": 2006,
-   "note": "Brak w pobranych źródłach. Dopisz nazwę z OSM do OSM_CABLES w fetch_seabed_data.py.",
+   "note": "Not found in the downloaded sources. Add the OSM name to OSM_CABLES in fetch_seabed_data.py.",
    "benchmark": null,
    "state": "active",
    "status": "MISSING",
@@ -53,7 +53,7 @@
    "kind": "power",
    "operator": "Fingrid / Svenska kraftnät",
    "year": 1989,
-   "note": "Brak w pobranych źródłach. Dopisz nazwę z OSM do OSM_CABLES w fetch_seabed_data.py.",
+   "note": "Not found in the downloaded sources. Add the OSM name to OSM_CABLES in fetch_seabed_data.py.",
    "benchmark": null,
    "state": "active",
    "status": "MISSING",
@@ -68,7 +68,7 @@
    "kind": "power",
    "operator": "Litgrid / Svenska kraftnät",
    "year": 2016,
-   "note": "Trasa schematyczna z TeleGeography (kabel HVDC z linią światłowodową).",
+   "note": "Schematic route from TeleGeography (HVDC cable with a fibre-optic line).",
    "benchmark": null,
    "state": "active",
    "status": "FOUND",
@@ -89,7 +89,7 @@
    "kind": "power",
    "operator": "Svenska kraftnät / PSE",
    "year": 2000,
-   "note": "Tylko odcinek w wodach PL (pozwolenie UM, HELCOM). Identyfikacja po inwestorze (ABB) i przebiegu z Ustki: do potwierdzenia.",
+   "note": "Only the section in Polish waters (Maritime Office permit, HELCOM). Identified by investor (ABB) and the route from Ustka: to be confirmed.",
    "benchmark": null,
    "state": "active",
    "status": "FOUND",
@@ -97,7 +97,7 @@
     "helcom-pl-kabel-energetyczny-abb-elbud"
    ],
    "sources": [
-    "HELCOM BalticSea2Land: PL pozwolenia UM (kable i rurociągi)"
+    "HELCOM BalticSea2Land: PL Maritime Office permits (cables and pipelines)"
    ],
    "route_quality": [
     "permit"
@@ -144,7 +144,7 @@
    "year": 1997,
    "note": null,
    "benchmark": {
-    "label": "Kabel Szwecja–Litwa, BCS East-West Interlink (Yi Peng 3, 17.11.2024)",
+    "label": "Sweden–Lithuania cable, BCS East-West Interlink (Yi Peng 3, 17.11.2024)",
     "corridor": [
      18.0,
      55.5,
@@ -171,7 +171,7 @@
    "kind": "telecom",
    "operator": null,
    "year": null,
-   "note": "Kabel telekomunikacyjny Szwecja–Niemcy; trasa z BSH-CONTIS (EMODnet).",
+   "note": "Sweden–Germany telecom cable; route from BSH-CONTIS (EMODnet).",
    "benchmark": null,
    "state": "active",
    "status": "FOUND",
@@ -221,7 +221,7 @@
    "kind": "gas",
    "operator": "Energinet / GAZ-SYSTEM",
    "year": 2022,
-   "note": "Brak w pobranych źródłach (EMODnet nie ma odcinka DK/PL, HELCOM PL ma tylko pozwolenia o innych nazwach).",
+   "note": "Not found in the downloaded sources (EMODnet lacks the DK/PL section; HELCOM PL only has permits under other names).",
    "benchmark": null,
    "state": "active",
    "status": "MISSING",
@@ -232,11 +232,11 @@
   },
   {
    "id": "nordstream",
-   "name": "Nord Stream 1 i 2",
+   "name": "Nord Stream 1 and 2",
    "kind": "gas",
    "operator": "Nord Stream AG / Nord Stream 2 AG",
    "year": 2011,
-   "note": "Uszkodzone 26.09.2022 (eksplozje), nieczynne. Źródło (EMODnet) podaje nieaktualny status.",
+   "note": "Damaged on 26.09.2022 (explosions), out of service. The source (EMODnet) gives an outdated status.",
    "benchmark": null,
    "state": "inactive",
    "status": "FOUND",

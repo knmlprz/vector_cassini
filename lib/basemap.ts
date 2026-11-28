@@ -21,10 +21,10 @@ const OFFLINE_TILE_BOUNDS = L.latLngBounds([52.0, 7.0], [67.0, 33.0]);
 export type BasemapId = "bathy" | "satellite" | "graphite" | "vector";
 
 const ALL_BASEMAPS: { id: BasemapId; label: string; source: string }[] = [
-  { id: "bathy", label: "Batymetria", source: OFFLINE ? `EMODnet Bathymetry (UE) · kafle lokalne do zoomu ${OFFLINE_TILE_MAX_ZOOM}` : "EMODnet Bathymetry (UE)" },
-  { id: "satellite", label: "Sentinel-2", source: "Sentinel-2 cloudless · EOX (Copernicus) · wymaga internetu" },
-  { id: "graphite", label: "Grafit", source: "EMODnet Bathymetry (UE) · paleta grafitowa" },
-  { id: "vector", label: "Wektor", source: "Natural Earth (kontur lądu) · działa bez internetu" },
+  { id: "bathy", label: "Bathymetry", source: OFFLINE ? `EMODnet Bathymetry (EU) · local tiles up to zoom ${OFFLINE_TILE_MAX_ZOOM}` : "EMODnet Bathymetry (EU)" },
+  { id: "satellite", label: "Sentinel-2", source: "Sentinel-2 cloudless · EOX (Copernicus) · requires internet" },
+  { id: "graphite", label: "Graphite", source: "EMODnet Bathymetry (EU) · graphite palette" },
+  { id: "vector", label: "Vector", source: "Natural Earth (land outline) · works offline" },
 ];
 export const BASEMAPS = ALL_BASEMAPS.filter((b) => !(OFFLINE && b.id === "satellite"));
 /** Podkład zapasowy, gdy kafle się nie ładują (brak sieci albo brak kafli lokalnych). */
@@ -202,7 +202,7 @@ function landLayer(): L.Layer {
         style: { color: "#3a4b60", weight: 1, fillColor: "#1c2430", fillOpacity: 1 },
       }).addTo(g);
     },
-    'Ląd: <a href="https://www.naturalearthdata.com/">Natural Earth</a>',
+    'Land: <a href="https://www.naturalearthdata.com/">Natural Earth</a>',
   );
 }
 
@@ -241,7 +241,7 @@ export function makeBasemap(id: BasemapId): L.Layer[] {
       maxZoom: 16,
       maxNativeZoom: OFFLINE ? OFFLINE_TILE_MAX_ZOOM : 13,
       ...(OFFLINE ? { bounds: OFFLINE_TILE_BOUNDS } : {}),
-      attribution: `Batymetria: <a href="https://emodnet.ec.europa.eu/en/bathymetry">EMODnet</a>${OFFLINE ? " · etykiety: Natural Earth" : " · etykiety: Esri"}`,
+      attribution: `Bathymetry: <a href="https://emodnet.ec.europa.eu/en/bathymetry">EMODnet</a>${OFFLINE ? " · labels: Natural Earth" : " · labels: Esri"}`,
     });
     return [base, labels];
   }

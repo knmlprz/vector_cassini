@@ -128,8 +128,8 @@ HELCOM_LICENSE = 'CC-BY, cite "HELCOM HOLAS 3 Dataset (2023)"'
 HELCOM_ARCGIS = "https://maps.helcom.fi/arcgis/rest/services/BalticSea2Land/BalticSea2Land/MapServer"
 HELCOM_PL_PERMITS_LAYER = 71  # "PL - cable_pipeline_permitLine"
 HELCOM_PL_MIN_KM = 2.0
-HELCOM_PL_LABEL = "HELCOM BalticSea2Land: PL pozwolenia UM (kable i rurociągi)"
-HELCOM_PL_LICENSE = "HELCOM Map and Data Service; dane: Urzędy Morskie (PL), cite source"
+HELCOM_PL_LABEL = "HELCOM BalticSea2Land: PL Maritime Office permits (cables and pipelines)"
+HELCOM_PL_LICENSE = "HELCOM Map and Data Service; data: Polish Maritime Offices, cite source"
 # cable_pip0 -> (kind, medium, etykieta typu)
 HELCOM_PL_TYPES = {
     "energy": ("power", None, "Kabel energetyczny"),
@@ -158,7 +158,7 @@ SOURCE_PREFIX = {
     "EMODnet HA: Pipelines": "emodnet-pipe",
     "HELCOM HOLAS 3: Cables": "helcom-cab",
     "HELCOM HOLAS 3: Pipelines": "helcom-pipe",
-    "HELCOM BalticSea2Land: PL pozwolenia UM (kable i rurociągi)": "helcom-pl",
+    "HELCOM BalticSea2Land: PL Maritime Office permits (cables and pipelines)": "helcom-pl",
     "OpenStreetMap (power=cable, underwater)": "osm",
     "TeleGeography Submarine Cable Map": "tg",
     "Manual reconstruction (public reports)": "manual",

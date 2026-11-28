@@ -17,7 +17,7 @@
       "operator": "Elering / Fingrid",
       "year": 2006,
       "patterns": ["^(?:HVDC )?Estlink 1$"],
-      "note": "Brak w pobranych źródłach. Dopisz nazwę z OSM do OSM_CABLES w fetch_seabed_data.py."
+      "note": "Not found in the downloaded sources. Add the OSM name to OSM_CABLES in fetch_seabed_data.py."
     },
     {
       "id": "fennoskan",
@@ -26,7 +26,7 @@
       "operator": "Fingrid / Svenska kraftnät",
       "year": 1989,
       "patterns": ["fenno[\\s-]?skan"],
-      "note": "Brak w pobranych źródłach. Dopisz nazwę z OSM do OSM_CABLES w fetch_seabed_data.py."
+      "note": "Not found in the downloaded sources. Add the OSM name to OSM_CABLES in fetch_seabed_data.py."
     },
     {
       "id": "nordbalt",
@@ -35,7 +35,7 @@
       "operator": "Litgrid / Svenska kraftnät",
       "year": 2016,
       "patterns": ["^NordBalt$"],
-      "note": "Trasa schematyczna z TeleGeography (kabel HVDC z linią światłowodową)."
+      "note": "Schematic route from TeleGeography (HVDC cable with a fibre-optic line)."
     },
     {
       "id": "swepol",
@@ -44,7 +44,7 @@
       "operator": "Svenska kraftnät / PSE",
       "year": 2000,
       "patterns": ["^Kabel energetyczny · abb elbud$"],
-      "note": "Tylko odcinek w wodach PL (pozwolenie UM, HELCOM). Identyfikacja po inwestorze (ABB) i przebiegu z Ustki: do potwierdzenia."
+      "note": "Only the section in Polish waters (Maritime Office permit, HELCOM). Identified by investor (ABB) and the route from Ustka: to be confirmed."
     },
     {
       "id": "clion1",
@@ -62,7 +62,7 @@
       "operator": "Arelion",
       "year": 1997,
       "patterns": ["^BCS East-West Interlink$"],
-      "benchmark": { "label": "Kabel Szwecja–Litwa, BCS East-West Interlink (Yi Peng 3, 17.11.2024)", "corridor": [18.0, 55.5, 21.5, 57.5] }
+      "benchmark": { "label": "Sweden–Lithuania cable, BCS East-West Interlink (Yi Peng 3, 17.11.2024)", "corridor": [18.0, 55.5, 21.5, 57.5] }
     },
     {
       "id": "se-d-5",
@@ -71,7 +71,7 @@
       "operator": null,
       "year": null,
       "patterns": ["^SE-D 5$"],
-      "note": "Kabel telekomunikacyjny Szwecja–Niemcy; trasa z BSH-CONTIS (EMODnet)."
+      "note": "Sweden–Germany telecom cable; route from BSH-CONTIS (EMODnet)."
     },
     {
       "id": "balticconnector",
@@ -89,17 +89,17 @@
       "operator": "Energinet / GAZ-SYSTEM",
       "year": 2022,
       "patterns": ["baltic\\s?pipe"],
-      "note": "Brak w pobranych źródłach (EMODnet nie ma odcinka DK/PL, HELCOM PL ma tylko pozwolenia o innych nazwach)."
+      "note": "Not found in the downloaded sources (EMODnet lacks the DK/PL section; HELCOM PL only has permits under other names)."
     },
     {
       "id": "nordstream",
-      "name": "Nord Stream 1 i 2",
+      "name": "Nord Stream 1 and 2",
       "kind": "gas",
       "operator": "Nord Stream AG / Nord Stream 2 AG",
       "year": 2011,
       "patterns": ["nord\\s?stream"],
       "state": "inactive",
-      "note": "Uszkodzone 26.09.2022 (eksplozje), nieczynne. Źródło (EMODnet) podaje nieaktualny status."
+      "note": "Damaged on 26.09.2022 (explosions), out of service. The source (EMODnet) gives an outdated status."
     }
   ]
 }

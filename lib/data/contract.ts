@@ -101,6 +101,8 @@ export interface WireSarPass {
   id: string;
   t_utc: string;
   satellite: string;
+  /** true = przelot wymyślony na potrzeby scenariusza (mock); prawdziwe przeloty są w sar_passes.json. */
+  synthetic?: boolean;
   /** Obrys sceny, kolejność GeoJSON: [lon, lat]. */
   footprint: [number, number][];
   detections: { vessel_id: string | null; lat: number; lon: number; match: SarMatch; ais_lat?: number; ais_lon?: number }[];
@@ -123,6 +125,15 @@ export interface ScoringConfigFile {
   floor: number;
   weights: { proximity: number; anchor_reach: number; behavior: number; trap_distance: number };
   trap_zeroes_score: boolean;
+  /** Które typy z traps.geojson zerują wynik i jak skalować odległość od nich (wymiar trap_distance). */
+  traps: {
+    /** Pozycja w środku = legalny powolny ruch: wynik 0, kategoria „pułapka”. */
+    zeroing_types: TrapType[];
+    /** Tylko kontekst w uzasadnieniu (tory, TSS): nie zerują i nie wpływają na wymiar. */
+    context_types: TrapType[];
+    /** trap_distance = min(1, odległość do najbliższej pułapki zerującej / distance_scale_km). */
+    distance_scale_km: number;
+  };
   thresholds: { alert: number; high: number };
   dimensions: Record<string, string>;
   features: Record<FeatureId, string>;
@@ -165,6 +176,90 @@ export type CableGeometry =
 export interface CablesFile {
   type: "FeatureCollection";
   features: { type: "Feature"; properties: CableProps; geometry: CableGeometry | null }[];
+}
+
+// ── traps.geojson (generuje scripts/fetch_traps.py) ──────────────
+export type TrapType = "anchorage" | "wind_farm" | "platform" | "port_approach" | "tss" | "fairway";
+
+export interface TrapProps {
+  id: string;
+  trap_type: TrapType;
+  subtype: string | null;
+  name: string | null;
+  source: string;
+  source_id: string | null;
+  quality: string;
+  license: string;
+  buffered: boolean;
+  area_km2: number;
+  status_raw?: string | null;
+}
+
+export type TrapGeometry =
+  | { type: "Polygon"; coordinates: [number, number][][] }
+  | { type: "MultiPolygon"; coordinates: [number, number][][][] };
+
+export interface TrapsFile {
+  type: "FeatureCollection";
+  features: { type: "Feature"; properties: TrapProps; geometry: TrapGeometry }[];
+}
+
+// ── sar_passes.json (generuje scripts/sentinel1_search.py) ───────
+/** Okno czasowo-obszarowe z config/windows.json (benchmark albo dzień demo). */
+export interface WireWindow {
+  id: string;
+  kind: "benchmark" | "demo";
+  label: string;
+  event_utc: string | null;
+  start_utc: string;
+  end_utc: string;
+  /** [lon_min, lat_min, lon_max, lat_max] */
+  aoi: [number, number, number, number];
+}
+
+export interface WireCatalogPass {
+  id: string;
+  name: string;
+  start_utc: string;
+  end_utc: string;
+  platform: string;
+  orbit_direction: string;
+  relative_orbit: number;
+  polarisation: string;
+  /** Jaka część AOI okna leży w scenie (0–1). */
+  aoi_cover_fraction: number;
+  online: boolean;
+  size_mb: number;
+  footprint: { type: "Polygon"; coordinates: [number, number][][] } | { type: "MultiPolygon"; coordinates: [number, number][][][] };
+  /** Brak w oknach demo (nie mają event_utc). */
+  hours_from_event?: number | null;
+}
+
+export interface SarCatalogFile {
+  /** Uwaga: zapisywany z przesunięciem „+00:00”, nie „Z”. */
+  generated_utc: string;
+  source: string;
+  license: string;
+  windows: (WireWindow & { n_scenes: number; passes: WireCatalogPass[] })[];
+}
+
+// ── sea_state.json (generuje scripts/fetch_sea_state.py) ─────────
+export interface SeaStateFile {
+  generated_utc: string;
+  source: string;
+  license: string;
+  note: string;
+  assumptions: { hs_sar_small_boat_m: number; grid_step_deg: number };
+  windows: (WireWindow & {
+    dataset: string;
+    variable: string;
+    n_hours: number;
+    hours_hs_p90_above_sar_threshold: number;
+    /** Szereg godzinowy dla AOI: średnia, 90. percentyl i maksimum Hs (m). */
+    series: { t: string; hs_mean: number | null; hs_p90: number | null; hs_max: number | null }[];
+    /** Siatka Hs w jednej chwili (czas zdarzenia albo snapshotu); null = ląd. */
+    grid: { time_utc: string; lat: number[]; lon: number[]; hs: (number | null)[][] };
+  })[];
 }
 
 // ── assets.json (generuje scripts/fetch_seabed_data.py z config/assets.json) ──

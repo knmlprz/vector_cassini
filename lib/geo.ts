@@ -123,7 +123,7 @@ export function pointInPoly(p: LL, poly: LL[]): boolean {
   return inside;
 }
 
-/** 59.8731 → 59°52,39′N */
+/** 59.8731 → 59°52.39′N */
 export function fmtLat(v: number): string {
   return fmtDM(Math.abs(v)) + (v >= 0 ? "N" : "S");
 }
@@ -133,5 +133,5 @@ export function fmtLon(v: number): string {
 function fmtDM(v: number): string {
   const d = Math.floor(v);
   const m = (v - d) * 60;
-  return `${d}°${m.toFixed(2).replace(".", ",").padStart(5, "0")}′`;
+  return `${d}°${m.toFixed(2).padStart(5, "0")}′`;
 }

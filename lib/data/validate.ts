@@ -1,0 +1,203 @@
+/**
+ * Walidacja w czasie działania plików kontekstu (traps.geojson, sar_passes.json, sea_state.json).
+ *
+ * Typy z lib/data/contract.ts znikają po kompilacji, więc plik o złym kształcie wywróciłby UI
+ * w przypadkowym miejscu. Tu sprawdzamy KAŻDY rekord przy wczytaniu:
+ *   dev  (strict)  → wyjątek z dokładną ścieżką pola (głośno, od razu widać, co poprawić w skrypcie),
+ *   prod (lenient) → warstwa ukryta, jedno ostrzeżenie w konsoli i w nagłówku.
+ * Bez zależności od przeglądarki i Node.
+ */
+import type { SarCatalogFile, SeaStateFile, TrapsFile, TrapType } from "./contract";
+
+export class ContractError extends Error {
+  constructor(
+    readonly file: string,
+    readonly path: string,
+    readonly problem: string,
+  ) {
+    super(`${file}: ${path}: ${problem}`);
+    this.name = "ContractError";
+  }
+}
+
+type Check = (cond: boolean, path: string, problem: string) => asserts cond;
+
+function checker(file: string): Check {
+  return (cond, path, problem) => {
+    if (!cond) throw new ContractError(file, path, problem);
+  };
+}
+
+const isObj = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
+const isStr = (v: unknown): v is string => typeof v === "string";
+const isNum = (v: unknown): v is number => typeof v === "number" && Number.isFinite(v);
+const isStrOrNull = (v: unknown) => v === null || isStr(v);
+const isNumOrNull = (v: unknown) => v === null || isNum(v);
+/**
+ * ISO 8601 UTC. W plikach występują trzy warianty: „…:00Z”, godziny bez sekund („2026-11-28T12:00Z”, sea_state.json)
+ * i przesunięcie „+00:00” zamiast „Z” (generated_utc w sar_passes.json i sea_state.json).
+ */
+const isIsoUtc = (v: unknown) =>
+  isStr(v) &&
+  /^\d{4}-\d\d-\d\dT\d\d:\d\d(:\d\d(\.\d+)?)?(Z|\+00:00)$/.test(v) &&
+  Number.isFinite(Date.parse(v.replace(/T(\d\d:\d\d)Z$/, "T$1:00Z")));
+
+const TRAP_TYPES: readonly TrapType[] = ["anchorage", "wind_farm", "platform", "port_approach", "tss", "fairway"];
+
+function checkRing(c: Check, ring: unknown, path: string) {
+  c(Array.isArray(ring) && ring.length >= 4, path, "ring needs at least 4 positions");
+  for (let i = 0; i < ring.length; i++) {
+    const pt = ring[i];
+    c(Array.isArray(pt) && pt.length >= 2 && isNum(pt[0]) && isNum(pt[1]), `${path}[${i}]`, "position must be [lon, lat]");
+    c(pt[0] >= -180 && pt[0] <= 180 && pt[1] >= -90 && pt[1] <= 90, `${path}[${i}]`, "position out of WGS84 range");
+  }
+}
+
+function checkPolygonal(c: Check, g: unknown, path: string) {
+  c(isObj(g), path, "geometry must be an object");
+  if (g.type === "Polygon") {
+    c(Array.isArray(g.coordinates) && g.coordinates.length > 0, `${path}.coordinates`, "Polygon needs rings");
+    g.coordinates.forEach((r, i) => checkRing(c, r, `${path}.coordinates[${i}]`));
+  } else if (g.type === "MultiPolygon") {
+    c(Array.isArray(g.coordinates) && g.coordinates.length > 0, `${path}.coordinates`, "MultiPolygon needs polygons");
+    g.coordinates.forEach((poly, i) => {
+      c(Array.isArray(poly) && poly.length > 0, `${path}.coordinates[${i}]`, "polygon needs rings");
+      poly.forEach((r, j) => checkRing(c, r, `${path}.coordinates[${i}][${j}]`));
+    });
+  } else c(false, `${path}.type`, `expected Polygon or MultiPolygon, got ${JSON.stringify(g.type)}`);
+}
+
+function checkWindow(c: Check, w: Record<string, unknown>, path: string) {
+  c(isStr(w.id) && w.id.length > 0, `${path}.id`, "missing window id");
+  c(w.kind === "benchmark" || w.kind === "demo", `${path}.kind`, "expected benchmark | demo");
+  c(isStr(w.label), `${path}.label`, "missing label");
+  c(w.event_utc === null || isIsoUtc(w.event_utc), `${path}.event_utc`, "expected ISO UTC or null");
+  c(isIsoUtc(w.start_utc), `${path}.start_utc`, "expected ISO UTC");
+  c(isIsoUtc(w.end_utc), `${path}.end_utc`, "expected ISO UTC");
+  c(Array.isArray(w.aoi) && w.aoi.length === 4 && w.aoi.every(isNum), `${path}.aoi`, "expected [lon_min, lat_min, lon_max, lat_max]");
+  const [a, b, cc, d] = w.aoi as number[];
+  c(a < cc && b < d, `${path}.aoi`, "min must be below max");
+}
+
+export function validateTraps(raw: unknown): TrapsFile {
+  const c: Check = checker("traps.geojson");
+  c(isObj(raw) && raw.type === "FeatureCollection", "$", "expected a GeoJSON FeatureCollection");
+  c(Array.isArray(raw.features), "$.features", "expected an array");
+  raw.features.forEach((f: unknown, i: number) => {
+    const at = `features[${i}]`;
+    c(isObj(f) && isObj(f.properties), `${at}.properties`, "missing properties");
+    const p = f.properties;
+    c(isStr(p.id) && p.id.length > 0, `${at}.properties.id`, "missing id");
+    c(TRAP_TYPES.includes(p.trap_type as TrapType), `${at}.properties.trap_type`, `unknown trap_type ${JSON.stringify(p.trap_type)}`);
+    c(isStrOrNull(p.subtype), `${at}.properties.subtype`, "expected string or null");
+    c(isStrOrNull(p.name), `${at}.properties.name`, "expected string or null");
+    c(isStr(p.source) && p.source.length > 0, `${at}.properties.source`, "missing source");
+    c(isStrOrNull(p.source_id), `${at}.properties.source_id`, "expected string or null");
+    c(isStr(p.quality), `${at}.properties.quality`, "missing quality");
+    c(isStr(p.license), `${at}.properties.license`, "missing license");
+    c(typeof p.buffered === "boolean", `${at}.properties.buffered`, "expected boolean");
+    c(isNum(p.area_km2), `${at}.properties.area_km2`, "expected number");
+    c(p.status_raw === undefined || isStrOrNull(p.status_raw), `${at}.properties.status_raw`, "expected string or null");
+    checkPolygonal(c, f.geometry, `${at}.geometry`);
+  });
+  return raw as unknown as TrapsFile;
+}
+
+export function validateSarCatalog(raw: unknown): SarCatalogFile {
+  const c: Check = checker("sar_passes.json");
+  c(isObj(raw), "$", "expected an object");
+  c(isIsoUtc(raw.generated_utc), "$.generated_utc", "expected ISO UTC");
+  c(isStr(raw.source), "$.source", "missing source");
+  c(isStr(raw.license), "$.license", "missing license");
+  c(Array.isArray(raw.windows), "$.windows", "expected an array");
+  raw.windows.forEach((w: unknown, i: number) => {
+    const at = `windows[${i}]`;
+    c(isObj(w), at, "expected an object");
+    checkWindow(c, w, at);
+    c(isNum(w.n_scenes), `${at}.n_scenes`, "expected number");
+    c(Array.isArray(w.passes), `${at}.passes`, "expected an array");
+    w.passes.forEach((p: unknown, j: number) => {
+      const pa = `${at}.passes[${j}]`;
+      c(isObj(p), pa, "expected an object");
+      c(isStr(p.id) && p.id.length > 0, `${pa}.id`, "missing id");
+      c(isStr(p.name), `${pa}.name`, "missing name");
+      c(isIsoUtc(p.start_utc), `${pa}.start_utc`, "expected ISO UTC");
+      c(isIsoUtc(p.end_utc), `${pa}.end_utc`, "expected ISO UTC");
+      c(isStr(p.platform) && /^SENTINEL-1[A-Z]$/i.test(p.platform), `${pa}.platform`, `expected SENTINEL-1x, got ${JSON.stringify(p.platform)}`);
+      c(p.orbit_direction === "ASCENDING" || p.orbit_direction === "DESCENDING", `${pa}.orbit_direction`, "expected ASCENDING | DESCENDING");
+      c(isNum(p.relative_orbit), `${pa}.relative_orbit`, "expected number");
+      c(isStr(p.polarisation), `${pa}.polarisation`, "missing polarisation");
+      c(isNum(p.aoi_cover_fraction) && p.aoi_cover_fraction >= 0 && p.aoi_cover_fraction <= 1, `${pa}.aoi_cover_fraction`, "expected 0–1");
+      c(typeof p.online === "boolean", `${pa}.online`, "expected boolean");
+      c(isNum(p.size_mb), `${pa}.size_mb`, "expected number");
+      c(p.hours_from_event === undefined || isNumOrNull(p.hours_from_event), `${pa}.hours_from_event`, "expected number, null or absent");
+      checkPolygonal(c, p.footprint, `${pa}.footprint`);
+    });
+  });
+  return raw as unknown as SarCatalogFile;
+}
+
+export function validateSeaState(raw: unknown): SeaStateFile {
+  const c: Check = checker("sea_state.json");
+  c(isObj(raw), "$", "expected an object");
+  c(isIsoUtc(raw.generated_utc), "$.generated_utc", "expected ISO UTC");
+  c(isStr(raw.source), "$.source", "missing source");
+  c(isStr(raw.license), "$.license", "missing license");
+  c(isStr(raw.note), "$.note", "missing note");
+  c(isObj(raw.assumptions), "$.assumptions", "expected an object");
+  c(isNum(raw.assumptions.hs_sar_small_boat_m), "$.assumptions.hs_sar_small_boat_m", "expected number");
+  c(isNum(raw.assumptions.grid_step_deg), "$.assumptions.grid_step_deg", "expected number");
+  c(Array.isArray(raw.windows), "$.windows", "expected an array");
+  raw.windows.forEach((w: unknown, i: number) => {
+    const at = `windows[${i}]`;
+    c(isObj(w), at, "expected an object");
+    checkWindow(c, w, at);
+    c(isStr(w.dataset), `${at}.dataset`, "missing dataset");
+    c(isStr(w.variable), `${at}.variable`, "missing variable");
+    c(isNum(w.n_hours), `${at}.n_hours`, "expected number");
+    c(isNum(w.hours_hs_p90_above_sar_threshold), `${at}.hours_hs_p90_above_sar_threshold`, "expected number");
+    c(Array.isArray(w.series), `${at}.series`, "expected an array");
+    w.series.forEach((r: unknown, j: number) => {
+      const ra = `${at}.series[${j}]`;
+      c(isObj(r) && isIsoUtc(r.t), `${ra}.t`, "expected ISO UTC");
+      for (const k of ["hs_mean", "hs_p90", "hs_max"] as const) c(isNumOrNull(r[k]), `${ra}.${k}`, "expected number or null");
+    });
+    const g = w.grid;
+    c(isObj(g), `${at}.grid`, "expected an object");
+    c(isIsoUtc(g.time_utc), `${at}.grid.time_utc`, "expected ISO UTC");
+    c(Array.isArray(g.lat) && g.lat.every(isNum), `${at}.grid.lat`, "expected number[]");
+    c(Array.isArray(g.lon) && g.lon.every(isNum), `${at}.grid.lon`, "expected number[]");
+    c(Array.isArray(g.hs) && g.hs.length === g.lat.length, `${at}.grid.hs`, `expected ${g.lat.length} rows (one per lat)`);
+    g.hs.forEach((row: unknown, j: number) => {
+      c(Array.isArray(row) && row.length === (g.lon as number[]).length, `${at}.grid.hs[${j}]`, "row length must equal lon length");
+      c(row.every(isNumOrNull), `${at}.grid.hs[${j}]`, "expected (number | null)[]");
+    });
+  });
+  return raw as unknown as SeaStateFile;
+}
+
+export interface OptionalResult<T> {
+  data: T | null;
+  /** Komunikat dla nagłówka (brak pliku albo zły kształt); null = wszystko w porządku. */
+  warning: string | null;
+}
+
+/**
+ * Plik opcjonalny: brak (raw === undefined) → warstwa ukryta z ostrzeżeniem.
+ * Zły kształt: strict → wyjątek (dev), w przeciwnym razie warstwa ukryta i ostrzeżenie (prod).
+ */
+export function parseOptional<T>(
+  file: string,
+  raw: unknown,
+  validate: (raw: unknown) => T,
+  opts: { strict: boolean; missingHint: string },
+): OptionalResult<T> {
+  if (raw === undefined) return { data: null, warning: `${file} missing: ${opts.missingHint}. Layer hidden.` };
+  try {
+    return { data: validate(raw), warning: null };
+  } catch (e) {
+    if (opts.strict) throw e;
+    const msg = e instanceof Error ? e.message : String(e);
+    return { data: null, warning: `${file} failed validation (${msg}). Layer hidden.` };
+  }
+}

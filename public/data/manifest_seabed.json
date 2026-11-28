@@ -50,10 +50,10 @@
         "expected_dir": "data/raw/helcom/pipelines"
       },
       {
-        "source": "HELCOM BalticSea2Land: PL pozwolenia UM (kable i rurociągi)",
+        "source": "HELCOM BalticSea2Land: PL Maritime Office permits (cables and pipelines)",
         "method": "ArcGIS REST (API)",
         "url": "https://maps.helcom.fi/arcgis/rest/services/BalticSea2Land/BalticSea2Land/MapServer/71",
-        "license": "HELCOM Map and Data Service; dane: Urzędy Morskie (PL), cite source",
+        "license": "HELCOM Map and Data Service; data: Polish Maritime Offices, cite source",
         "min_length_km": 2.0,
         "n": 11,
         "status": "ok"

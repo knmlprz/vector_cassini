@@ -1,0 +1,39 @@
+{
+  "_note": "Parametry PROMPT_04 (snapshot AIS, walidacja, siatka). To nie są parametry wyniku: progi i wagi Cable Risk Score są tylko w config/scoring_config.json (zamrożony).",
+  "ais_snapshot": {
+    "raw_dir": "data/ais/raw",
+    "start_utc": null,
+    "end_utc": null,
+    "min_hours": 3,
+    "gap_s": 10,
+    "bbox_lon_lat": [9.0, 53.0, 31.0, 66.0],
+    "min_reports": 2,
+    "coord_decimals": 5,
+    "message_types": ["PositionReport", "ShipStaticData"]
+  },
+  "monte_carlo": {
+    "runs": 200,
+    "seed": 20261128,
+    "weight_frac": 0.25,
+    "threshold_frac": 0.15,
+    "weight_paths": [
+      "weights.proximity", "weights.anchor_reach", "weights.behavior", "weights.trap_distance",
+      "behavior.feature_weights.speed_drop", "behavior.feature_weights.heading_divergence",
+      "behavior.feature_weights.slow_distance", "behavior.feature_weights.speed_jitter"
+    ],
+    "threshold_paths": [
+      "thresholds.alert", "thresholds.high",
+      "proximity.full_m", "proximity.zero_m",
+      "speed_drop.band.lo_zero", "speed_drop.band.lo_full", "speed_drop.band.hi_full", "speed_drop.band.hi_zero",
+      "heading_divergence.lo_deg", "heading_divergence.hi_deg",
+      "slow_distance.lo_km", "slow_distance.hi_km",
+      "speed_jitter.lo_kn", "speed_jitter.hi_kn",
+      "category.behavior_anomaly_min", "anchor_reach.margin_fraction", "traps.distance_scale_km"
+    ]
+  },
+  "grid": {
+    "cell_deg": 0.05,
+    "bbox_lon_lat": [9.0, 53.0, 31.0, 66.0],
+    "exposure_length_class": "large"
+  }
+}

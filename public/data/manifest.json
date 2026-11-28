@@ -1,40 +1,50 @@
 {
  "schema_version": 1,
- "generated_utc": "2026-11-28T12:46:49Z",
- "snapshot_utc": "2026-11-28T12:00:00Z",
- "synthetic": true,
+ "generated_utc": "2026-11-28T15:19:58Z",
+ "snapshot_utc": "2026-11-28T14:59:59Z",
+ "synthetic": false,
  "git": {
-  "commit": "bf7d4efa34433557f1c1c7d7ae65d8ab41a9d7b3",
-  "dirty": true,
-  "branch": "main"
+  "commit": "13c1ab7a433047ff89ce11b94a6b7a0f1cd70180",
+  "dirty": false,
+  "branch": "snapshot-kontrakt-offline"
  },
  "scoring_config": {
-  "version": "0.1.0-mock",
-  "sha256": "092038aaee2bd724df013489d1d253ac73becd4559e43f14f974da78bc4eddb1",
-  "frozen": false,
-  "committed_in": null,
-  "modified_since_commit": null
+  "version": "1.0.0",
+  "sha256": "0b28585bf73bae18074152d5655efc3c61994a88d98fa80bd9593ace4ba862d9",
+  "frozen": true,
+  "committed_in": "27a15732dcfc6a6c5db38245886d60d57ddb33ce",
+  "modified_since_commit": false
  },
  "files": [
   {
+   "path": "ais_snapshot_summary.json",
+   "bytes": 1259,
+   "sha256": "07e5133eab28d231892caa7810f1bd3e8cfa8a46b00264ad9cec0548229343f4"
+  },
+  {
    "path": "alerts_deck.json",
-   "bytes": 229437,
-   "sha256": "b5d833036d2c7e239fb2ed968287c1816abe34e07f90a55db5a27c340ca5c5a2"
+   "bytes": 9356114,
+   "sha256": "d70e16796fc09c73a2221276c87c8607256febe916f07f5b35c19a44d3eb4878"
   },
   {
    "path": "assets.json",
-   "bytes": 5713,
-   "sha256": "4405812c5262981553751e746904753e606c48a165f36d5b3b82c5f8cfefdbc3"
+   "bytes": 5761,
+   "sha256": "cf37419781407cfbc8adad9478668d27921ccb39970a5e3c55a1aa4c0bba94d7"
   },
   {
    "path": "cables.geojson",
-   "bytes": 441552,
-   "sha256": "3bbb6dd2c6bb62034e74b0c9d94c5463199adc87ef141f3358ca92c6b705b011"
+   "bytes": 441630,
+   "sha256": "60e267b5897cdc4c007c8ac8e19881f1c758a73572020e2d3fda0908dd70846c"
+  },
+  {
+   "path": "manifest_benchmarks.json",
+   "bytes": 2956,
+   "sha256": "eb0d7f37d6beb124353ed3ce2ac8c3e4dbe5831b420f8dbe214d3c393bd738b1"
   },
   {
    "path": "manifest_seabed.json",
-   "bytes": 4442,
-   "sha256": "d734c2d50b8d3b8fd71df3c36286f940edb0e9bf367b255caf4de487d81d82c7"
+   "bytes": 4458,
+   "sha256": "b051c478d4223fa68efe9294de2799099d2f73b4d77817567421b19b7f618914"
   },
   {
    "path": "manifest_traps.json",
@@ -47,9 +57,19 @@
    "sha256": "e9a1d10ff38c06fab976779fd9b7a4c33cf61d7ceaee7a28164716edf094b13e"
   },
   {
+   "path": "scan_grid.bin",
+   "bytes": 343200,
+   "sha256": "1015d0863e441884afe3c543470578595f29b962f82a66d81d165545402b4508"
+  },
+  {
+   "path": "scan_grid.meta.json",
+   "bytes": 1530,
+   "sha256": "a6c1eec90eba19fa46f06390cf9e87e80a60c9b5e7c28754158229a19739d926"
+  },
+  {
    "path": "scoring_config.json",
-   "bytes": 1354,
-   "sha256": "092038aaee2bd724df013489d1d253ac73becd4559e43f14f974da78bc4eddb1"
+   "bytes": 13807,
+   "sha256": "0b28585bf73bae18074152d5655efc3c61994a88d98fa80bd9593ace4ba862d9"
   },
   {
    "path": "sea_state.json",
@@ -58,21 +78,85 @@
   },
   {
    "path": "seabed_coverage.json",
-   "bytes": 3517,
-   "sha256": "04dc97308ad26e50992941d1bc79b37b28e60c38da31d950a9524d3e8522e427"
+   "bytes": 3554,
+   "sha256": "56724a0fae0a2ad388771674e7902da917a0012243778ace836ebb409b131f3c"
+  },
+  {
+   "path": "tracks/benchmarks.json",
+   "bytes": 144401,
+   "sha256": "6cf8e8ac56752bd75ccda9ff9e5763b48a10149de735f91dae9ae9ef3dc15946"
   },
   {
    "path": "tracks/snapshot.json",
-   "bytes": 1228269,
-   "sha256": "4ec7e5fb6086602c33e1508f7895f64bf3598112785ade3b7def8855fb510fa7"
+   "bytes": 2580720,
+   "sha256": "c481d767ddaff1c74ffe70822ad1a39656efc1563bebf1f92359d4535aea9176"
   },
   {
    "path": "traps.geojson",
    "bytes": 2902210,
    "sha256": "0c30a8fa4db9daacce4585e06d3d5f746c5a1e581c35e613fc3dd28a7276818e"
+  },
+  {
+   "path": "validation_report.json",
+   "bytes": 11253,
+   "sha256": "7948d72cfc055a701342ed3b27da400e354d85a39f8950c54f2e1e93554086b9"
   }
  ],
  "sources": {
+  "benchmarks": {
+   "generated_utc": "2026-11-28T13:53:10Z",
+   "script": "scripts/benchmarks/build_tracks.py",
+   "file": "public/data/tracks/benchmarks.json",
+   "inputs": [
+    "config/benchmarks/build.json",
+    "config/benchmarks/eagle_s.waypoints.json",
+    "config/benchmarks/yi_peng_3.waypoints.json",
+    "config/benchmarks/newnew_polar_bear.waypoints.json"
+   ],
+   "method": "Great-circle interpolation every 60 s between sourced waypoints; SOG from segment distance/time unless sourced; heading null; density 'reconstructed'.",
+   "reconstructed": true,
+   "benchmarks": {
+    "eagle_s": {
+     "waypoints": 3,
+     "points": 723
+    },
+    "yi_peng_3": {
+     "waypoints": 2,
+     "points": 882
+    },
+    "newnew_polar_bear": {
+     "waypoints": 2,
+     "points": 421
+    }
+   },
+   "dossier": "docs/benchmarks/SOURCES.md",
+   "sources": [
+    "https://blog.cloudflare.com/resilient-internet-connectivity-baltic-cable-cuts/",
+    "https://en.wikipedia.org/wiki/2024_Baltic_Sea_submarine_cable_disruptions",
+    "https://en.wikipedia.org/wiki/2024_Estlink_2_incident",
+    "https://en.wikipedia.org/wiki/L%C3%A5nge_Jan",
+    "https://en.wikipedia.org/wiki/Newnew_Polar_Bear",
+    "https://en.wikipedia.org/wiki/Porkkala",
+    "https://en.wikipedia.org/wiki/Tahkuna_Lighthouse",
+    "https://lngprime.com/europe/finland-says-balticconnector-pipeline-damage-likely-caused-by-external-activity/94372/",
+    "https://maritime-executive.com/article/chinese-boxship-is-the-main-suspect-in-baltic-pipeline-breach",
+    "https://maritime-executive.com/article/dark-fleet-tanker-might-have-damaged-more-subsea-lines-if-not-stopped",
+    "https://maritimeoptima.com/public/vessels/pages/imo:9313204/mmsi:477893800/NEWNEW_POLAR_BEAR.html",
+    "https://maritimeoptima.com/public/vessels/pages/imo:9329760/mmsi:518998865/EAGLE_S.html",
+    "https://news.err.ee/1609470556/new-balticconnector-pipeline-damage-facts-come-to-light",
+    "https://news.err.ee/1609560631/yle-russian-shadow-fleet-tanker-in-the-area-when-estlink-2-goes-offline",
+    "https://news.err.ee/1609560733/estlink-2-suspected-fault-location-on-the-bottom-of-the-gulf-of-finland",
+    "https://news.err.ee/1609562608/finnish-police-eagle-s-dragged-anchor-for-almost-100-km",
+    "https://valtioneuvosto.fi/en/-/10616/location-of-leak-in-balticconnector-gas-pipeline-identified-in-finland-s-economic-zone",
+    "https://www.cinia.fi/en/news/a-fault-in-the-cinia-c-lion1-submarine-cable-between-finland-and-germany",
+    "https://www.cinia.fi/en/news/fault-detected-in-cinia-c-lion1-submarine-cable",
+    "https://www.lloydslist.com/LL1151512/Chinese-bulker-suspected-of-cutting-Baltic-cables",
+    "https://www.lrt.lt/en/news-in-english/19/2416311/sweden-probing-undersea-cable-incident-lithuania-clarifying-details",
+    "https://www.vesselfinder.com/vessels/details/9329760",
+    "https://yle.fi/a/74-20133606"
+   ],
+   "license": "Positions derived from cited public reporting (facts, paraphrased). Cable/pipeline geometry: see manifest_seabed.json (EMODnet, OSM ODbL, TeleGeography non-commercial)."
+  },
   "seabed": {
    "generated_utc": "2026-11-28T12:38:15+00:00",
    "script": "scripts/fetch_seabed_data.py",
@@ -125,10 +209,10 @@
       "expected_dir": "data/raw/helcom/pipelines"
      },
      {
-      "source": "HELCOM BalticSea2Land: PL pozwolenia UM (kable i rurociągi)",
+      "source": "HELCOM BalticSea2Land: PL Maritime Office permits (cables and pipelines)",
       "method": "ArcGIS REST (API)",
       "url": "https://maps.helcom.fi/arcgis/rest/services/BalticSea2Land/BalticSea2Land/MapServer/71",
-      "license": "HELCOM Map and Data Service; dane: Urzędy Morskie (PL), cite source",
+      "license": "HELCOM Map and Data Service; data: Polish Maritime Offices, cite source",
       "min_length_km": 2.0,
       "n": 11,
       "status": "ok"
@@ -333,5 +417,25 @@
    "license": "Copernicus Marine Service: free, cite 'E.U. Copernicus Marine Service Information'",
    "note": "Dane modelowe dla obszaru, nie pomiar przy statku."
   }
- }
+ },
+ "snapshot_time": "2026-11-28T14:59:59Z",
+ "config_commit": "27a15732dcfc6a6c5db38245886d60d57ddb33ce",
+ "ais_recording": {
+  "status": "ok",
+  "recorded_start_utc": "2026-11-28T11:53:06Z",
+  "recorded_end_utc": "2026-11-28T14:59:59Z",
+  "hours_covered": 3.115,
+  "gaps": [
+   {
+    "start_utc": "2026-11-28T12:49:29Z",
+    "end_utc": "2026-11-28T12:49:44Z",
+    "duration_s": 15.8,
+    "kind": "reconnect"
+   }
+  ],
+  "messages_total": 158127,
+  "unique_mmsi_position": 3039,
+  "vessels_kept": 2587
+ },
+ "notes": []
 }

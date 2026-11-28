@@ -1,0 +1,52 @@
+{
+ "schema_version": 1,
+ "generated_utc": "2026-11-28T15:11:03Z",
+ "generator": "scripts/grid/build_grid.py",
+ "file": "scan_grid.bin",
+ "bytes": 343200,
+ "snapshot_utc": "2026-11-28T14:59:59Z",
+ "synthetic": false,
+ "scoring_config_version": "1.0.0",
+ "config_commit": "27a15732dcfc6a6c5db38245886d60d57ddb33ce",
+ "bbox_lon_lat": [
+  9.0,
+  53.0,
+  31.0,
+  66.0
+ ],
+ "cell_deg": 0.05,
+ "nx": 440,
+ "ny": 260,
+ "layout": {
+  "dtype": "uint8",
+  "order": "layer-major, then row-major: offset = layer * nx * ny + row * nx + col",
+  "row_0": "southernmost row (lat from bbox[1]); col 0 = westernmost (lon from bbox[0])",
+  "cell_bounds": "lon in [bbox[0] + col*cell_deg, +cell_deg), lat in [bbox[1] + row*cell_deg, +cell_deg)"
+ },
+ "layers": [
+  {
+   "index": 0,
+   "name": "max_score",
+   "encoding": "value / 254 = max Cable Risk Score of episodes in the snapshot touching the cell; 255 = no episode"
+  },
+  {
+   "index": 1,
+   "name": "exposure",
+   "encoding": "value / 254 = asset present × anchor_reach (class 'large', reach 150 m, depth at cell centre; unknown depth = 0.5) × not in a zeroing trap; 255 = no asset in cell"
+  },
+  {
+   "index": 2,
+   "name": "flags",
+   "encoding": "bit 1 = asset in cell, bit 2 = depth known (EMODnet), bit 4 = cell centre inside a zeroing normal-traffic zone"
+  }
+ ],
+ "stats": {
+  "cells": 114400,
+  "cells_with_episode": 710,
+  "cells_score_above_alert": 220,
+  "cells_with_asset": 4637,
+  "cells_with_asset_depth_known": 2273,
+  "cells_with_asset_in_trap": 214,
+  "episodes": 3219
+ }
+}
