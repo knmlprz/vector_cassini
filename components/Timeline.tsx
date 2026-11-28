@@ -1,0 +1,162 @@
+"use client";
+
+import { useRef, type ReactNode } from "react";
+import { fmtDateUTC, fmtDur, fmtUTC } from "@/lib/time";
+
+export interface TimeMarker {
+  t: number;
+  t2?: number;
+  kind: "incident-high" | "incident-medium" | "incident-low" | "sar" | "event";
+  label: string;
+}
+
+interface Props {
+  live: boolean;
+  playing: boolean;
+  speed: number;
+  speeds: number[];
+  t: number;
+  start: number;
+  end: number;
+  markers: TimeMarker[];
+  left: ReactNode;
+  onPlay: () => void;
+  onSeek: (t: number) => void;
+  onSpeed: (s: number) => void;
+  accent?: "cyan" | "red";
+  hideBehind?: boolean;
+}
+
+const MARK_COLOR: Record<TimeMarker["kind"], string> = {
+  "incident-high": "#ef4444",
+  "incident-medium": "#f59e0b",
+  "incident-low": "#94a3b8",
+  sar: "#22d3ee",
+  event: "#e2e8f0",
+};
+
+export default function Timeline(p: Props) {
+  const barRef = useRef<HTMLDivElement>(null);
+  const span = Math.max(1, p.end - p.start);
+  const pct = (t: number) => Math.max(0, Math.min(100, ((t - p.start) / span) * 100));
+  const seekFromEvent = (clientX: number) => {
+    const r = barRef.current!.getBoundingClientRect();
+    const f = Math.max(0, Math.min(1, (clientX - r.left) / r.width));
+    p.onSeek(p.start + f * span);
+  };
+
+  // podziałka co 15/30/60 min
+  const tickStep = span <= 1.5 * 3_600_000 ? 15 * 60_000 : span <= 3.5 * 3_600_000 ? 30 * 60_000 : 60 * 60_000;
+  const ticks: number[] = [];
+  for (let t = Math.ceil(p.start / tickStep) * tickStep; t <= p.end; t += tickStep) ticks.push(t);
+
+  const behind = p.end - p.t;
+
+  return (
+    <div className="pointer-events-auto flex items-stretch gap-3 rounded-2xl border border-white/10 bg-[#0a1018]/90 px-3 py-2.5 shadow-2xl shadow-black/50 backdrop-blur-md sm:gap-4 sm:px-4">
+      <div className="flex shrink-0 items-center gap-2">{p.left}</div>
+
+      <div className="flex shrink-0 items-center gap-2">
+        <button
+          onClick={p.onPlay}
+          aria-label={p.playing ? "Pauza" : "Odtwórz"}
+          className={`grid h-10 w-10 place-items-center rounded-full border transition ${
+            p.accent === "red"
+              ? "border-red-400/40 bg-red-500/15 text-red-200 hover:bg-red-500/25"
+              : "border-cyan-300/30 bg-cyan-400/10 text-cyan-100 hover:bg-cyan-400/20"
+          }`}
+        >
+          {p.playing && !p.live ? (
+            <svg width="14" height="14" viewBox="0 0 14 14" fill="currentColor"><rect x="2" y="1" width="3.5" height="12" rx="1" /><rect x="8.5" y="1" width="3.5" height="12" rx="1" /></svg>
+          ) : p.live ? (
+            <svg width="14" height="14" viewBox="0 0 14 14" fill="currentColor"><rect x="2" y="1" width="3.5" height="12" rx="1" /><rect x="8.5" y="1" width="3.5" height="12" rx="1" /></svg>
+          ) : (
+            <svg width="14" height="14" viewBox="0 0 14 14" fill="currentColor"><path d="M3 1.5v11l9.5-5.5z" /></svg>
+          )}
+        </button>
+        <div className="hidden flex-col md:flex">
+          <span className="text-[10px] uppercase tracking-wider text-slate-500">Prędkość</span>
+          <div className="flex gap-0.5">
+            {p.speeds.map((s) => (
+              <button
+                key={s}
+                disabled={p.live}
+                onClick={() => p.onSpeed(s)}
+                className={`rounded px-1.5 py-0.5 font-mono text-[11px] transition disabled:opacity-30 ${
+                  Math.abs(s - p.speed) < 0.01 && !p.live ? "bg-white/15 text-white" : "text-slate-400 hover:bg-white/5 hover:text-slate-200"
+                }`}
+              >
+                ×{s >= 10 ? Math.round(s) : s.toFixed(1).replace(".", ",")}
+              </button>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      {/* oś czasu */}
+      <div className="flex min-w-0 flex-1 flex-col justify-center">
+        <div
+          ref={barRef}
+          className="group relative h-9 cursor-pointer touch-none select-none"
+          onPointerDown={(e) => {
+            (e.target as HTMLElement).setPointerCapture(e.pointerId);
+            seekFromEvent(e.clientX);
+          }}
+          onPointerMove={(e) => {
+            if (e.buttons === 1) seekFromEvent(e.clientX);
+          }}
+        >
+          {/* tło */}
+          <div className="absolute inset-x-0 top-[14px] h-[6px] rounded-full bg-white/[0.07]" />
+          {/* postęp */}
+          <div
+            className={`absolute left-0 top-[14px] h-[6px] rounded-full ${p.accent === "red" ? "bg-red-400/40" : "bg-cyan-300/35"}`}
+            style={{ width: `${pct(p.t)}%` }}
+          />
+          {/* markery */}
+          {p.markers.map((m, i) =>
+            m.t2 != null ? (
+              <div
+                key={i}
+                title={m.label}
+                className="absolute top-[12px] h-[10px] rounded-sm opacity-80"
+                style={{ left: `${pct(m.t)}%`, width: `${Math.max(0.4, pct(m.t2) - pct(m.t))}%`, background: MARK_COLOR[m.kind] + "66", border: `1px solid ${MARK_COLOR[m.kind]}` }}
+              />
+            ) : (
+              <div
+                key={i}
+                title={m.label}
+                className="absolute top-[7px] h-[20px] w-[2px] -translate-x-1/2 rounded"
+                style={{ left: `${pct(m.t)}%`, background: MARK_COLOR[m.kind], boxShadow: `0 0 6px ${MARK_COLOR[m.kind]}` }}
+              >
+                {m.kind === "sar" && (
+                  <span className="absolute -top-[9px] left-1/2 -translate-x-1/2 font-mono text-[8px] font-semibold text-cyan-300">S1</span>
+                )}
+              </div>
+            ),
+          )}
+          {/* podziałka */}
+          {ticks.map((t) => (
+            <div key={t} className="absolute top-[24px] -translate-x-1/2 font-mono text-[9.5px] text-slate-500" style={{ left: `${pct(t)}%` }}>
+              {fmtUTC(t, false)}
+            </div>
+          ))}
+          {/* kursor */}
+          <div className="absolute top-[3px] h-[28px] w-0 -translate-x-1/2" style={{ left: `${pct(p.t)}%` }}>
+            <div className={`absolute left-1/2 top-0 h-full w-[2px] -translate-x-1/2 rounded ${p.live ? "bg-red-400" : "bg-white"}`} />
+            <div className={`absolute left-1/2 top-[11px] h-3 w-3 -translate-x-1/2 rounded-full border-2 ${p.live ? "border-red-300 bg-red-500" : "border-white bg-slate-900"}`} />
+          </div>
+        </div>
+      </div>
+
+      {/* zegar */}
+      <div className="hidden shrink-0 flex-col items-end justify-center sm:flex">
+        <div className="font-mono text-lg leading-none tabular-nums text-white">{fmtUTC(p.t)}</div>
+        <div className="mt-1 font-mono text-[10px] text-slate-500">
+          {fmtDateUTC(p.t)} UTC
+          {!p.live && !p.hideBehind && behind > 30_000 && <span className="ml-1.5 text-amber-300/80">−{fmtDur(behind)}</span>}
+        </div>
+      </div>
+    </div>
+  );
+}

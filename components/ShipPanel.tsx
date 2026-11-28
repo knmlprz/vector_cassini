@@ -1,0 +1,265 @@
+"use client";
+
+import { ASSETS } from "@/lib/data/assets";
+import { FLAGS } from "@/lib/data/fleet";
+import { fmtLat, fmtLon, nearestOnLine, type LL } from "@/lib/geo";
+import {
+  CATEGORY_LABEL, EVIDENCE_HINT, EVIDENCE_LABEL, INCIDENT_LABEL, SEVERITY_COLOR, SHIP_COLOR,
+  SHIP_TYPE_LABEL, riskLevel,
+} from "@/lib/labels";
+import { f1, f2, fmtAgo, fmtDur, fmtUTC } from "@/lib/time";
+import type { Incident, Ship } from "@/lib/types";
+
+interface Props {
+  ship: Ship;
+  t: number;
+  rangeH: number;
+  following: boolean;
+  closeUpActive: boolean;
+  onClose: () => void;
+  onPreview: (inc: Incident) => void;
+  onCloseUp: () => void;
+  onFollow: () => void;
+  onDecision: (d: "DISPATCH" | "DEFER" | "FALSE_ALARM") => void;
+}
+
+const DIMS: [keyof Ship["risk"]["dims"], string][] = [
+  ["proximity", "Bliskość kabla / rurociągu"],
+  ["anchor", "Zasięg kotwicy (głęb. vs łańcuch)"],
+  ["behavior", "Anomalia zachowania (AIS)"],
+  ["trap", "Odległość od pułapek"],
+];
+
+export default function ShipPanel(p: Props) {
+  const { ship, t } = p;
+  const st = ship.stateAt(t);
+  const off = st.ais === "off";
+  const pos: LL = off ? [st.kLat, st.kLon] : [st.aLat, st.aLon];
+  let near = { km: Infinity, name: "" };
+  for (const a of ASSETS) {
+    if (a.inactive) continue;
+    const n = nearestOnLine(pos, a.line);
+    if (n.km < near.km) near = { km: n.km, name: a.name };
+  }
+  const lvl = riskLevel(ship.risk.score);
+  const showDecision = ship.risk.score >= 0.4 || ship.incidents.some((i) => i.status.startsWith("Otwarty") || i.ongoing);
+  const activeInc = ship.incidents.find((i) => t >= i.start && t <= i.end);
+
+  return (
+    <aside className="pointer-events-auto flex max-h-full flex-col overflow-hidden rounded-2xl border border-white/10 bg-[#0a1018]/92 shadow-2xl shadow-black/60 backdrop-blur-md">
+      {/* nagłówek */}
+      <header className="relative border-b border-white/[0.07] px-5 pb-4 pt-4">
+        <button
+          onClick={p.onClose}
+          aria-label="Zamknij"
+          className="absolute right-3 top-3 grid h-8 w-8 place-items-center rounded-lg text-slate-400 hover:bg-white/5 hover:text-white"
+        >
+          <svg width="14" height="14" viewBox="0 0 14 14" stroke="currentColor" strokeWidth="1.8"><path d="M2 2l10 10M12 2L2 12" /></svg>
+        </button>
+        <div className="flex items-center gap-2 text-[11px] uppercase tracking-wider text-slate-400">
+          <span className="inline-block h-2 w-2 rounded-full" style={{ background: SHIP_COLOR[ship.type] }} />
+          {SHIP_TYPE_LABEL[ship.type]} · {FLAGS[ship.flag]?.name ?? ship.flag}
+        </div>
+        <h2 className="mt-1 pr-8 text-[22px] font-semibold tracking-tight text-white">{ship.name}</h2>
+        <div className="mt-1 flex flex-wrap gap-x-3 gap-y-0.5 font-mono text-[11px] text-slate-400">
+          <span>MMSI {ship.mmsi}</span>
+          <span>IMO {ship.imo}</span>
+          <span>{ship.callsign}</span>
+        </div>
+        <div className="mt-3 flex flex-wrap gap-1.5">
+          <Chip color={off ? "#ef4444" : "#22c55e"} pulse={off}>
+            {off ? `AIS OFF · ${fmtDur(t - st.kT)}` : "AIS aktywny"}
+          </Chip>
+          <Chip color={lvl.color}>Ryzyko {lvl.label}</Chip>
+          <Chip color="#94a3b8">{CATEGORY_LABEL[ship.risk.category]}</Chip>
+          {activeInc && <Chip color="#ef4444" pulse>{INCIDENT_LABEL[activeInc.type]} — teraz</Chip>}
+        </div>
+      </header>
+
+      <div className="scroll-thin min-h-0 flex-1 overflow-y-auto">
+        {/* akcje replay */}
+        <div className="grid grid-cols-2 gap-2 px-5 pt-4">
+          <button
+            onClick={p.onCloseUp}
+            className={`flex items-center justify-center gap-2 rounded-xl border px-3 py-2.5 text-[13px] font-medium transition ${
+              p.closeUpActive
+                ? "border-cyan-300/50 bg-cyan-400/20 text-cyan-50"
+                : "border-cyan-300/25 bg-cyan-400/10 text-cyan-100 hover:bg-cyan-400/20"
+            }`}
+          >
+            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6"><circle cx="7" cy="7" r="5" /><path d="M11 11l3.5 3.5M5.5 4.8v4.4L9.2 7z" fill="currentColor" /></svg>
+            Replay z bliska · {p.rangeH} h
+          </button>
+          <button
+            onClick={p.onFollow}
+            className={`flex items-center justify-center gap-2 rounded-xl border px-3 py-2.5 text-[13px] font-medium transition ${
+              p.following ? "border-white/30 bg-white/15 text-white" : "border-white/10 bg-white/[0.04] text-slate-200 hover:bg-white/10"
+            }`}
+          >
+            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6"><circle cx="8" cy="8" r="2.2" fill="currentColor" /><path d="M8 1v3M8 12v3M1 8h3M12 8h3" /></svg>
+            {p.following ? "Kamera śledzi" : "Śledź kamerą"}
+          </button>
+        </div>
+
+        {/* podejrzana aktywność */}
+        <Section title="Podejrzana aktywność">
+          {ship.incidents.length === 0 ? (
+            <div className="flex items-center gap-2 rounded-xl border border-emerald-400/15 bg-emerald-400/[0.06] px-3 py-2.5 text-[13px] text-emerald-200/90">
+              <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2"><path d="M3 8.5l3 3 7-7" /></svg>
+              Brak w ostatnich 30 dniach
+            </div>
+          ) : (
+            <div className="space-y-2">
+              {ship.incidents.map((inc) => (
+                <div key={inc.id} className="rounded-xl border border-white/[0.08] bg-white/[0.03] p-3" style={{ borderLeft: `3px solid ${SEVERITY_COLOR[inc.severity]}` }}>
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="min-w-0">
+                      <div className="text-[13.5px] font-medium leading-snug text-white">{inc.title}</div>
+                      <div className="mt-0.5 text-[11.5px] text-slate-400">
+                        {inc.ongoing ? <span className="text-red-300">w toku</span> : fmtAgo(Date.now() - inc.end)} · {fmtDur(inc.end - inc.start)} · {EVIDENCE_LABEL[inc.evidence]}
+                      </div>
+                    </div>
+                    <button
+                      onClick={() => p.onPreview(inc)}
+                      className="flex shrink-0 items-center gap-1.5 rounded-lg border border-red-300/30 bg-red-500/15 px-2.5 py-1.5 text-[12px] font-medium text-red-100 transition hover:bg-red-500/25"
+                    >
+                      <svg width="10" height="10" viewBox="0 0 14 14" fill="currentColor"><path d="M3 1.5v11l9.5-5.5z" /></svg>
+                      Podgląd
+                    </button>
+                  </div>
+                  <div className="mt-1.5 text-[11.5px] text-slate-500">{inc.status}</div>
+                </div>
+              ))}
+            </div>
+          )}
+        </Section>
+
+        {/* dane na żywo */}
+        <Section title={off ? "Ostatnia znana pozycja (AIS)" : "Dane AIS"} aside={`${fmtUTC(t)} UTC`}>
+          <dl className="grid grid-cols-2 gap-x-4 gap-y-2.5">
+            <Field label="Pozycja" mono wide>
+              {fmtLat(pos[0])} · {fmtLon(pos[1])}
+            </Field>
+            <Field label="SOG" mono>{off ? "—" : `${f1(st.sog)} kn`}</Field>
+            <Field label="COG" mono>{off ? "—" : `${Math.round(st.cog).toString().padStart(3, "0")}°`}</Field>
+            <Field label="Status nawig.">{ship.navStatus}</Field>
+            <Field label="Ostatni komunikat" mono>
+              <span className={off ? "text-red-300" : ""}>{off ? `${fmtDur(t - st.kT)} temu` : "< 1 min"}</span>
+            </Field>
+            <Field label="Najbliższa infrastruktura" wide>
+              <span className={near.km < 1 ? "text-red-300" : near.km < 3 ? "text-amber-200" : ""}>
+                {near.name} — {near.km < 1 ? `${Math.round(near.km * 1000)} m` : `${f1(near.km)} km`}
+              </span>
+            </Field>
+            <Field label="Cel / ETA" mono>{ship.destination} · {ship.eta}</Field>
+            <Field label="Wymiary / zanurzenie" mono>{ship.length}×{ship.beam} m · {f1(ship.draught)} m</Field>
+            <Field label="Rok budowy" mono>{ship.built}</Field>
+          </dl>
+        </Section>
+
+        {/* ryzyko */}
+        <Section title="Cable Risk Score" aside="progi: mock · commit TODO">
+          <div className="flex items-end gap-4">
+            <div className="font-mono text-[40px] font-semibold leading-none tabular-nums" style={{ color: lvl.color }}>
+              {f2(ship.risk.score)}
+            </div>
+            <div className="pb-1 text-[12px] leading-tight text-slate-400">
+              Poziom dowodu
+              <div className="mt-0.5 text-[13px] font-medium text-slate-100">{EVIDENCE_LABEL[ship.evidence]}</div>
+            </div>
+          </div>
+          <div className="mt-1 text-[11.5px] text-slate-500">{EVIDENCE_HINT[ship.evidence]}</div>
+          <div className="mt-3 space-y-2">
+            {DIMS.map(([k, label]) => {
+              const v = ship.risk.dims[k];
+              return (
+                <div key={k}>
+                  <div className="flex justify-between text-[11.5px]">
+                    <span className="text-slate-400">{label}</span>
+                    <span className="font-mono text-slate-300">{f2(v)}</span>
+                  </div>
+                  <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-white/[0.06]">
+                    <div className="h-full rounded-full" style={{ width: `${Math.max(2, v * 100)}%`, background: v >= 0.7 ? "#ef4444" : v >= 0.4 ? "#f59e0b" : "#64748b" }} />
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+          <ul className="mt-3.5 space-y-1.5">
+            {ship.risk.reasons.map((r, i) => (
+              <li key={i} className="flex gap-2 text-[12.5px] leading-snug text-slate-300">
+                <span className="mt-[7px] h-1 w-1 shrink-0 rounded-full bg-slate-500" />
+                {r}
+              </li>
+            ))}
+          </ul>
+        </Section>
+
+        {/* ograniczenia */}
+        <Section title="Sensor Blind Spots">
+          <ul className="space-y-1 text-[12px] leading-snug text-slate-400">
+            <li>Sentinel-1 przelatuje co kilka dni, a ciągłość obserwacji zapewnia tylko AIS.</li>
+            <li>AIS można wyłączyć albo sfałszować.</li>
+            <li>Satelita nie widzi kotwicy pod wodą, tylko zachowanie statku na powierzchni.</li>
+          </ul>
+        </Section>
+        <div className="h-3" />
+      </div>
+
+      {showDecision && (
+        <footer className="grid grid-cols-3 gap-2 border-t border-white/[0.07] bg-black/20 px-4 py-3">
+          <DecisionBtn color="#ef4444" onClick={() => p.onDecision("DISPATCH")} sub="eksport GeoJSON">DISPATCH</DecisionBtn>
+          <DecisionBtn color="#f59e0b" onClick={() => p.onDecision("DEFER")} sub="monitoruj">DEFER</DecisionBtn>
+          <DecisionBtn color="#64748b" onClick={() => p.onDecision("FALSE_ALARM")} sub="zapisz pułapkę">FALSE ALARM</DecisionBtn>
+        </footer>
+      )}
+    </aside>
+  );
+}
+
+function Section({ title, aside, children }: { title: string; aside?: string; children: React.ReactNode }) {
+  return (
+    <section className="px-5 pt-5">
+      <div className="mb-2.5 flex items-baseline justify-between gap-2">
+        <h3 className="text-[11px] font-semibold uppercase tracking-[0.12em] text-slate-500">{title}</h3>
+        {aside && <span className="font-mono text-[10px] text-slate-600">{aside}</span>}
+      </div>
+      {children}
+    </section>
+  );
+}
+
+function Field({ label, children, mono, wide }: { label: string; children: React.ReactNode; mono?: boolean; wide?: boolean }) {
+  return (
+    <div className={wide ? "col-span-2" : ""}>
+      <dt className="text-[10.5px] uppercase tracking-wider text-slate-500">{label}</dt>
+      <dd className={`mt-0.5 text-[13px] text-slate-100 ${mono ? "font-mono tabular-nums" : ""}`}>{children}</dd>
+    </div>
+  );
+}
+
+function Chip({ color, children, pulse }: { color: string; children: React.ReactNode; pulse?: boolean }) {
+  return (
+    <span
+      className="inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-[11px] font-medium"
+      style={{ borderColor: color + "55", background: color + "1a", color }}
+    >
+      <span className={`h-1.5 w-1.5 rounded-full ${pulse ? "animate-pulse" : ""}`} style={{ background: color }} />
+      {children}
+    </span>
+  );
+}
+
+function DecisionBtn({ color, onClick, children, sub }: { color: string; onClick: () => void; children: React.ReactNode; sub: string }) {
+  return (
+    <button
+      onClick={onClick}
+      className="rounded-xl border px-2 py-2 text-center transition hover:brightness-125"
+      style={{ borderColor: color + "55", background: color + "18" }}
+    >
+      <div className="text-[12px] font-semibold tracking-wide" style={{ color }}>{children}</div>
+      <div className="text-[10px] text-slate-500">{sub}</div>
+    </button>
+  );
+}
+

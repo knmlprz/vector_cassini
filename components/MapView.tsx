@@ -1,0 +1,622 @@
+"use client";
+
+import L from "leaflet";
+import { useEffect, useRef, type MutableRefObject } from "react";
+import { BASEMAP_BG, makeBasemap, type BasemapId } from "@/lib/basemap";
+import { ASSETS } from "@/lib/data/assets";
+import { SAR_PASSES, SHIPS, shipById } from "@/lib/data/fleet";
+import { nearestOnLine, type LL } from "@/lib/geo";
+import { ASSET_COLOR, ASSET_KIND_LABEL, SHIP_COLOR, riskLevel } from "@/lib/labels";
+import { H, MIN, f1 } from "@/lib/time";
+import type { Asset, Incident, Ship, ShipState, TrackPoint } from "@/lib/types";
+
+export interface Layers {
+  ships: boolean;
+  cables: boolean;
+  pipes: boolean;
+}
+
+export interface RenderState {
+  selectedId: string | null;
+  followId: string | null;
+  preview: Incident | null;
+  trailFrom: number | null;
+  panelOpen: boolean;
+}
+
+export interface MapApi {
+  render(t: number, s: RenderState): void;
+  flyToShip(id: string, t: number, zoom: number, duration?: number): Promise<void>;
+  flyToIncident(inc: Incident): Promise<void>;
+  zoom(): number;
+}
+
+interface Props {
+  layers: Layers;
+  basemap: BasemapId;
+  apiRef: MutableRefObject<MapApi | null>;
+  onShipClick: (id: string) => void;
+  onMapClick: () => void;
+  onUserPan: () => void;
+}
+
+const BOUNDS = L.latLngBounds([53.0, 9.0], [66.0, 30.8]);
+const INITIAL = L.latLngBounds([53.9, 10.0], [60.6, 29.0]);
+
+const SHIP_SVG =
+  '<svg class="ship-rot" viewBox="-10 -10 20 20"><path d="M0,-9 L5.2,6.5 L0,3.6 L-5.2,6.5 Z"/></svg>';
+
+export const shipIconHtml = (s: Ship, extra = "") =>
+  `<div class="ship-mk ${riskLevel(s.risk.score).cls} ${extra}" style="--c:${SHIP_COLOR[s.type]}"><span class="ship-ring"></span>${SHIP_SVG}</div>`;
+
+const displayPos = (st: ShipState): LL => (st.ais === "on" ? [st.aLat, st.aLon] : [st.kLat, st.kLon]);
+
+function assetTip(a: Asset) {
+  return `<div class="tip-title">${a.name}</div>
+  <div class="tip-row">${ASSET_KIND_LABEL[a.kind]} · ${f1(a.lengthKm)} km</div>
+  <div class="tip-row">${a.operator} · od ${a.year}</div>
+  <div class="tip-row ${a.inactive ? "tip-warn" : ""}">${a.status}</div>
+  <div class="tip-note">przebieg przybliżony (dane przykładowe)</div>`;
+}
+
+function sarIcon(match: string, label?: string) {
+  return L.divIcon({
+    className: "",
+    html: `<div class="sar-echo sar-${match}">${label ? `<span>${label}</span>` : ""}</div>`,
+    iconSize: [14, 14],
+    iconAnchor: [7, 7],
+  });
+}
+
+type Cat = "n" | "i" | "r" | "a";
+/** Dzieli listę punktów na ciągłe odcinki wg kategorii (punkty graniczne trafiają do obu). */
+function splitSegs(pts: { ll: LL; cat: Cat | null }[]): Record<Cat, LL[][]> {
+  const out: Record<Cat, LL[][]> = { n: [], i: [], r: [], a: [] };
+  let cur: LL[] = [];
+  let cat: Cat | null = null;
+  for (let k = 0; k < pts.length; k++) {
+    const p = pts[k];
+    if (p.cat !== cat) {
+      if (cat && cur.length > 1) out[cat].push(cur);
+      cur = cat && p.cat && cur.length ? [cur[cur.length - 1]] : [];
+      cat = p.cat;
+    }
+    if (cat) cur.push(p.ll);
+  }
+  if (cat && cur.length > 1) out[cat].push(cur);
+  return out;
+}
+
+function trackIndex(tr: TrackPoint[], t: number) {
+  let lo = 0;
+  let hi = tr.length - 1;
+  if (t <= tr[0].t) return 0;
+  if (t >= tr[hi].t) return hi;
+  while (hi - lo > 1) {
+    const m = (lo + hi) >> 1;
+    if (tr[m].t <= t) lo = m;
+    else hi = m;
+  }
+  return lo;
+}
+
+export default function MapView({ layers, basemap, apiRef, onShipClick, onMapClick, onUserPan }: Props) {
+  const elRef = useRef<HTMLDivElement>(null);
+  const groupsRef = useRef<Record<"ships" | "trails" | "cables" | "pipes", L.LayerGroup> | null>(null);
+  const mapRef = useRef<L.Map | null>(null);
+  const cb = useRef({ onShipClick, onMapClick, onUserPan });
+  cb.current = { onShipClick, onMapClick, onUserPan };
+
+  useEffect(() => {
+    const el = elRef.current!;
+    const map = L.map(el, {
+      zoomControl: false,
+      minZoom: 4,
+      maxZoom: 14,
+      zoomSnap: 0.25,
+      zoomDelta: 0.5,
+      wheelPxPerZoomLevel: 100,
+      maxBounds: BOUNDS,
+      maxBoundsViscosity: 1,
+      attributionControl: true,
+    });
+    mapRef.current = map;
+    map.setView([57.5, 19.5], 6);
+    const fitMin = () => {
+      const z = map.getBoundsZoom(BOUNDS, true);
+      map.setMinZoom(Math.max(4, Math.ceil(z * 4) / 4));
+    };
+    fitMin();
+    const wideInit = el.clientWidth > 900;
+    map.fitBounds(INITIAL, { paddingTopLeft: [wideInit ? 320 : 10, 10], paddingBottomRight: [10, 100] });
+    map.on("resize", fitMin);
+    L.control.zoom({ position: "bottomright" }).addTo(map);
+    map.attributionControl.setPrefix(false);
+
+    const labelsPane = map.createPane("labels");
+    labelsPane.style.zIndex = "390";
+    labelsPane.style.pointerEvents = "none";
+
+    const groups = {
+      cables: L.layerGroup(),
+      pipes: L.layerGroup(),
+      trails: L.layerGroup(),
+      ships: L.layerGroup(),
+    };
+    groupsRef.current = groups;
+
+    // ── infrastruktura ──────────────────────────────────────────
+    const assetLayers = new Map<string, { glow: L.Polyline; line: L.Polyline; a: Asset }>();
+    const baseStyle = (a: Asset) => ({
+      glow: { color: ASSET_COLOR[a.kind], weight: a.kind === "gas" ? 10 : 8, opacity: a.inactive ? 0.05 : 0.14 },
+      line: {
+        color: ASSET_COLOR[a.kind],
+        weight: a.kind === "gas" ? 3 : 2,
+        opacity: a.inactive ? 0.45 : 0.9,
+        dashArray: a.inactive ? "2 7" : a.kind === "telecom" ? "6 5" : undefined,
+      },
+    });
+    for (const a of ASSETS) {
+      const s = baseStyle(a);
+      const glow = L.polyline(a.line, { ...s.glow, interactive: false });
+      const line = L.polyline(a.line, { ...s.line, interactive: false });
+      const hit = L.polyline(a.line, { color: "#000", opacity: 0, weight: 14 });
+      hit.bindTooltip(assetTip(a), { sticky: true, className: "vt-tip", direction: "top", offset: [0, -8] });
+      const g = a.kind === "gas" ? groups.pipes : groups.cables;
+      g.addLayer(glow).addLayer(line).addLayer(hit);
+      assetLayers.set(a.id, { glow, line, a });
+    }
+    const highlightAssets = (ids: string[] | null) => {
+      for (const { glow, line, a } of assetLayers.values()) {
+        const s = baseStyle(a);
+        if (!ids) {
+          glow.setStyle(s.glow);
+          line.setStyle(s.line);
+        } else if (ids.includes(a.id)) {
+          glow.setStyle({ ...s.glow, opacity: 0.4, weight: 14 });
+          line.setStyle({ ...s.line, opacity: 1, weight: 3.5 });
+        } else {
+          glow.setStyle({ ...s.glow, opacity: 0.03 });
+          line.setStyle({ ...s.line, opacity: 0.18 });
+        }
+      }
+    };
+
+    // ── statki ──────────────────────────────────────────────────
+    interface MkEntry {
+      ship: Ship;
+      m: L.Marker;
+      trail: L.Polyline;
+      el: HTMLElement | null;
+      inner: HTMLElement | null;
+      rot: HTMLElement | null;
+    }
+    const markers: MkEntry[] = [];
+    for (const s of SHIPS) {
+      const icon = L.divIcon({ className: "ship-icon", html: shipIconHtml(s), iconSize: [26, 26], iconAnchor: [13, 13] });
+      const st = s.stateAt(Date.now());
+      const m = L.marker(displayPos(st), { icon, keyboard: false, riseOnHover: true });
+      m.on("click", () => cb.current.onShipClick(s.id));
+      m.bindTooltip(`<b>${s.name}</b>`, { className: "vt-tip", direction: "top", offset: [0, -12] });
+      const trail = L.polyline([], {
+        color: SHIP_COLOR[s.type],
+        weight: 1.5,
+        opacity: 0.32,
+        interactive: false,
+        className: "trail",
+      });
+      groups.ships.addLayer(m);
+      groups.trails.addLayer(trail);
+      markers.push({ ship: s, m, trail, el: null, inner: null, rot: null });
+    }
+
+    // ── fokus (wybrany statek) ──────────────────────────────────
+    const focusG = L.layerGroup().addTo(map);
+    const focusNorm = L.polyline([], { color: "#e2e8f0", weight: 2.5, opacity: 0.85, interactive: false, className: "focus" });
+    const focusInc = L.polyline([], { color: "#ef4444", weight: 3.5, opacity: 0.95, interactive: false, className: "focus" });
+    const focusLink = L.polyline([], { color: "#f8fafc", weight: 1.2, opacity: 0.7, dashArray: "3 5", interactive: false, className: "focus" });
+    const focusLabel = L.marker([0, 0], {
+      icon: L.divIcon({ className: "", html: "", iconSize: [0, 0] }),
+      interactive: false,
+      keyboard: false,
+      zIndexOffset: -1000,
+    });
+    focusG.addLayer(focusNorm).addLayer(focusInc).addLayer(focusLink);
+    let labelText = "";
+
+    // ── SAR ─────────────────────────────────────────────────────
+    const sarObjs = SAR_PASSES.map((p) => {
+      const g = L.layerGroup();
+      const poly = L.polygon(p.poly, {
+        color: "#22d3ee",
+        weight: 1,
+        dashArray: "4 4",
+        fillColor: "#22d3ee",
+        fillOpacity: 0.05,
+        interactive: false,
+        className: "sar-swath",
+      });
+      g.addLayer(poly);
+      const label = L.marker(p.poly[3], {
+        icon: L.divIcon({
+          className: "",
+          html: `<div class="sar-label">${p.sat} · IW · przelot</div>`,
+          iconSize: [0, 0],
+        }),
+        interactive: false,
+      });
+      g.addLayer(label);
+      const echoes: L.Marker[] = [];
+      for (const d of p.detections) {
+        const e = L.marker([d.lat, d.lon], { icon: sarIcon(d.match), interactive: true, keyboard: false });
+        const name = d.shipId ? shipById[d.shipId].name : "nieznany obiekt";
+        e.bindTooltip(
+          `<div class="tip-title">Echo SAR · ${p.sat}</div><div class="tip-row">${
+            d.match === "ok" ? `zgodne z AIS: ${name}` : d.match === "dark" ? `brak AIS — ${d.shipId ? `rekonstrukcja: ${name}` : "nieznany obiekt"}` : `rozbieżne z AIS: ${name}`
+          }</div>`,
+          { className: "vt-tip", direction: "top" },
+        );
+        echoes.push(e);
+        g.addLayer(e);
+        if (d.match === "spoof" && d.aisLat != null && d.aisLon != null) {
+          g.addLayer(
+            L.polyline([[d.lat, d.lon], [d.aisLat, d.aisLon]], { color: "#a855f7", weight: 1.5, dashArray: "4 4", interactive: false }),
+          );
+        }
+      }
+      return { p, g, poly, echoes, on: false };
+    });
+
+    // ── podgląd incydentu ───────────────────────────────────────
+    const pvG = L.layerGroup();
+    let pv: null | {
+      inc: Incident;
+      prog: Record<Cat, L.Polyline>;
+      marker: L.Marker;
+      aisMarker: L.Marker | null;
+      sar: { hit: Incident["sar"][number]; m: L.Marker; link?: L.Polyline }[];
+    } = null;
+    let curPreview: Incident | null = null;
+
+    const buildPreview = (inc: Incident | null) => {
+      pvG.clearLayers();
+      pv = null;
+      el.classList.toggle("preview-mode", !!inc);
+      highlightAssets(inc ? inc.assetIds : null);
+      if (!inc) {
+        map.removeLayer(pvG);
+        return;
+      }
+      const tr = inc.track;
+      const ship = shipById[inc.shipId];
+      const spoof = inc.type === "AIS_SPOOF";
+      L.polyline(tr.map((p) => [p.lat, p.lon] as LL), { color: "#94a3b8", weight: 2, opacity: 0.35, dashArray: "3 6", interactive: false }).addTo(pvG);
+      if (spoof) {
+        L.polyline(tr.map((p) => [p.aLat, p.aLon] as LL), { color: "#a855f7", weight: 2, opacity: 0.35, dashArray: "6 6", interactive: false }).addTo(pvG);
+      }
+      const win = tr.filter((p) => p.t >= inc.start && p.t <= inc.end).map((p) => [p.lat, p.lon] as LL);
+      L.polyline(win, { color: "#ef4444", weight: 10, opacity: 0.12, interactive: false }).addTo(pvG);
+      const prog: Record<Cat, L.Polyline> = {
+        n: L.polyline([], { color: "#f1f5f9", weight: 3, opacity: 0.95, interactive: false }).addTo(pvG),
+        i: L.polyline([], { color: "#ef4444", weight: 3.5, opacity: 1, interactive: false }).addTo(pvG),
+        r: L.polyline([], { color: "#fbbf24", weight: 3, opacity: 1, dashArray: "5 6", interactive: false }).addTo(pvG),
+        a: L.polyline([], { color: "#a855f7", weight: 2.5, opacity: 1, dashArray: "6 5", interactive: false }).addTo(pvG),
+      };
+      // punkty zdarzeń
+      for (const ev of inc.events) {
+        const p = tr[trackIndex(tr, ev.t)];
+        const color = ev.kind === "cable" ? "#ef4444" : ev.kind === "sar" ? "#22d3ee" : ev.kind === "ais" ? "#fbbf24" : "#e2e8f0";
+        L.circleMarker([p.lat, p.lon], { radius: 4.5, color: "#0b1119", weight: 1.5, fillColor: color, fillOpacity: 1 })
+          .bindTooltip(ev.text, { className: "vt-tip", direction: "top" })
+          .addTo(pvG);
+      }
+      const marker = L.marker([tr[0].lat, tr[0].lon], {
+        icon: L.divIcon({ className: "", html: shipIconHtml(ship, "pv is-sel"), iconSize: [26, 26], iconAnchor: [13, 13] }),
+        interactive: false,
+        zIndexOffset: 1000,
+      }).addTo(pvG);
+      const aisMarker = spoof
+        ? L.marker([tr[0].aLat, tr[0].aLon], {
+            icon: L.divIcon({ className: "", html: shipIconHtml(ship, "pv is-ghost"), iconSize: [26, 26], iconAnchor: [13, 13] }),
+            interactive: false,
+          })
+            .bindTooltip("pozycja wg AIS", { permanent: true, className: "vt-tip vt-mini", direction: "right", offset: [10, 0] })
+            .addTo(pvG)
+        : null;
+      const sar = inc.sar.map((hit) => {
+        const m = L.marker([hit.lat, hit.lon], {
+          icon: sarIcon(hit.match, hit.match === "ok" ? "S1 ✓" : hit.match === "dark" ? "S1 · brak AIS" : "S1 ≠ AIS"),
+          interactive: false,
+        });
+        const link =
+          hit.aisLat != null && hit.aisLon != null
+            ? L.polyline([[hit.lat, hit.lon], [hit.aisLat, hit.aisLon]], { color: "#a855f7", weight: 1.5, dashArray: "3 4", interactive: false })
+            : undefined;
+        return { hit, m, link };
+      });
+      pvG.addTo(map);
+      pv = { inc, prog, marker, aisMarker, sar };
+    };
+
+    const updatePreview = (t: number) => {
+      if (!pv) return;
+      const { inc, prog } = pv;
+      const tr = inc.track;
+      const idx = trackIndex(tr, t);
+      const pts: { ll: LL; cat: Cat }[] = [];
+      const aisPts: LL[] = [];
+      const catOf = (p: TrackPoint): Cat => (p.ais === "off" ? "r" : p.t >= inc.start && p.t <= inc.end ? "i" : "n");
+      for (let k = 0; k <= idx; k++) {
+        pts.push({ ll: [tr[k].lat, tr[k].lon], cat: catOf(tr[k]) });
+        aisPts.push([tr[k].aLat, tr[k].aLon]);
+      }
+      const cur = tr[idx];
+      const nx = tr[Math.min(idx + 1, tr.length - 1)];
+      const f = nx.t > cur.t ? Math.max(0, Math.min(1, (t - cur.t) / (nx.t - cur.t))) : 0;
+      const lat = cur.lat + (nx.lat - cur.lat) * f;
+      const lon = cur.lon + (nx.lon - cur.lon) * f;
+      pts.push({ ll: [lat, lon], cat: catOf(cur) });
+      const segs = splitSegs(pts);
+      prog.n.setLatLngs(segs.n);
+      prog.i.setLatLngs(segs.i);
+      prog.r.setLatLngs(segs.r);
+      pv.marker.setLatLng([lat, lon]);
+      const mel = pv.marker.getElement();
+      if (mel) {
+        (mel.querySelector(".ship-rot") as HTMLElement).style.transform = `rotate(${cur.cog}deg)`;
+        (mel.querySelector(".ship-mk") as HTMLElement).classList.toggle("is-recon", cur.ais === "off");
+      }
+      if (pv.aisMarker) {
+        const aLat = cur.aLat + (nx.aLat - cur.aLat) * f;
+        const aLon = cur.aLon + (nx.aLon - cur.aLon) * f;
+        aisPts.push([aLat, aLon]);
+        prog.a.setLatLngs(aisPts);
+        const sep = Math.hypot(aLat - lat, (aLon - lon) * 0.5) > 0.004;
+        pv.aisMarker.setLatLng([aLat, aLon]);
+        pv.aisMarker.setOpacity(sep ? 1 : 0);
+        if (sep) pv.aisMarker.openTooltip();
+        else pv.aisMarker.closeTooltip();
+        const ael = pv.aisMarker.getElement();
+        if (ael) (ael.querySelector(".ship-rot") as HTMLElement).style.transform = `rotate(${cur.cog}deg)`;
+      }
+      for (const s of pv.sar) {
+        const vis = t >= s.hit.t;
+        if (vis && !pvG.hasLayer(s.m)) {
+          pvG.addLayer(s.m);
+          if (s.link) pvG.addLayer(s.link);
+        } else if (!vis && pvG.hasLayer(s.m)) {
+          pvG.removeLayer(s.m);
+          if (s.link) pvG.removeLayer(s.link);
+        }
+      }
+    };
+
+    // ── kamera ──────────────────────────────────────────────────
+    let flying = false;
+    let lastTrail = 0;
+    let animZoom = false;
+    map.on("zoomanim", () => {
+      animZoom = true;
+    });
+    map.on("zoomend", () => {
+      animZoom = false;
+      lastTrail = 0;
+    });
+    let lastPanel = false;
+    const panelOffset = (): [number, number] => (lastPanel && el.clientWidth > 900 ? [215, 45] : [0, 45]);
+    const centerFor = (pos: LL, zoom: number) => {
+      const [ox, oy] = panelOffset();
+      return map.unproject(map.project(pos, zoom).add([ox, oy]), zoom);
+    };
+    const waitMoveEnd = (ms: number) =>
+      new Promise<void>((resolve) => {
+        let done = false;
+        const fin = () => {
+          if (done) return;
+          done = true;
+          flying = false;
+          resolve();
+        };
+        map.once("moveend", fin);
+        setTimeout(fin, ms + 600);
+      });
+
+    let lastFocusKey = "";
+
+    const api: MapApi = {
+      zoom: () => map.getZoom(),
+      async flyToShip(id, t, zoom, duration = 1.6) {
+        const s = shipById[id];
+        if (!s) return;
+        lastPanel = true;
+        const pos = displayPos(s.stateAt(t));
+        map.stop();
+        flying = true;
+        const p = waitMoveEnd(duration * 1000);
+        map.flyTo(centerFor(pos, zoom), zoom, { duration, easeLinearity: 0.2 });
+        await p;
+      },
+      async flyToIncident(inc) {
+        const pts: LL[] = inc.track.flatMap((p) => [[p.lat, p.lon], [p.aLat, p.aLon]] as LL[]);
+        const b = L.latLngBounds(pts);
+        const wide = el.clientWidth > 900;
+        map.stop();
+        flying = true;
+        const p = waitMoveEnd(2000);
+        map.flyToBounds(b, {
+          paddingTopLeft: [wide ? 440 : 30, 90],
+          paddingBottomRight: [wide ? 60 : 30, 150],
+          duration: 1.8,
+          maxZoom: 12.5,
+        });
+        await p;
+      },
+      render(t, s) {
+        lastPanel = s.panelOpen;
+        // W trakcie animowanego zoomu Leaflet sam skaluje warstwy — nie ruszamy DOM, żeby nie było szarpania i artefaktów.
+        if (animZoom) return;
+        if (s.preview !== curPreview) {
+          curPreview = s.preview;
+          buildPreview(s.preview);
+          lastFocusKey = "";
+        }
+        if (s.preview) {
+          updatePreview(t);
+          focusNorm.setLatLngs([]);
+          focusInc.setLatLngs([]);
+          focusLink.setLatLngs([]);
+          if (focusG.hasLayer(focusLabel)) focusG.removeLayer(focusLabel);
+          for (const o of sarObjs) if (o.on) { map.removeLayer(o.g); o.on = false; }
+          return;
+        }
+
+        let followPos: LL | null = null;
+        let selPos: LL | null = null;
+        let selShip: Ship | null = null;
+        for (const e of markers) {
+          const st = e.ship.stateAt(t);
+          const off = st.ais === "off";
+          const pos = displayPos(st);
+          e.m.setLatLng(pos);
+          const el2 = e.m.getElement();
+          if (el2) {
+            if (e.el !== el2) {
+              e.el = el2;
+              e.inner = el2.querySelector(".ship-mk");
+              e.rot = el2.querySelector(".ship-rot");
+            }
+            e.rot!.style.transform = `rotate(${st.cog}deg)`;
+            e.inner!.classList.toggle("is-off", off);
+            e.inner!.classList.toggle("is-sel", e.ship.id === s.selectedId);
+          }
+          if (e.ship.id === s.followId) followPos = pos;
+          if (e.ship.id === s.selectedId) {
+            selPos = pos;
+            selShip = e.ship;
+          }
+        }
+        if (followPos && !flying) {
+          const target = map.project(centerFor(followPos, map.getZoom()), map.getZoom());
+          const cur = map.project(map.getCenter(), map.getZoom());
+          if (target.distanceTo(cur) > 1.5) map.panTo(map.unproject(target, map.getZoom()), { animate: false });
+        }
+
+        const now = performance.now();
+        if (now - lastTrail > 110) {
+          lastTrail = now;
+          // krótkie ślady wszystkich statków (30 min)
+          for (const e of markers) {
+            const pts: LL[] = [];
+            for (let k = 0; k <= 15; k++) {
+              const st = e.ship.stateAt(t - k * 2 * MIN);
+              if (st.ais === "off") break;
+              pts.push([st.aLat, st.aLon]);
+            }
+            e.trail.setLatLngs(pts);
+          }
+          // ślad wybranego statku
+          if (selShip && selPos) {
+            const from = s.trailFrom ?? t - 2 * H;
+            const step = Math.max(30_000, (t - from) / 400);
+            const raw: { ll: LL; cat: Cat | null }[] = [];
+            for (let tt = from; tt <= t; tt += step) {
+              const st = selShip.stateAt(tt);
+              const inInc = selShip.incidents.some((i) => tt >= i.start && tt <= i.end);
+              raw.push({ ll: displayPos(st), cat: st.ais === "off" ? null : inInc ? "i" : "n" });
+            }
+            raw.push({ ll: selPos, cat: selShip.stateAt(t).ais === "off" ? null : selShip.incidents.some((i) => t >= i.start && t <= i.end) ? "i" : "n" });
+            const segs = splitSegs(raw);
+            focusNorm.setLatLngs(segs.n);
+            focusInc.setLatLngs(segs.i);
+            // najbliższa infrastruktura
+            let best = { km: Infinity, at: selPos as LL, a: ASSETS[0] };
+            for (const a of ASSETS) {
+              if (a.inactive) continue;
+              const n = nearestOnLine(selPos, a.line);
+              if (n.km < best.km) best = { km: n.km, at: n.at, a };
+            }
+            if (best.km < 25) {
+              focusLink.setLatLngs([selPos, best.at]);
+              focusLabel.setLatLng([selPos[0] + (best.at[0] - selPos[0]) * 0.68, selPos[1] + (best.at[1] - selPos[1]) * 0.68]);
+              const txt = `${best.km < 1 ? `${Math.round(best.km * 1000)} m` : `${f1(best.km)} km`} · ${best.a.name}`;
+              if (txt !== labelText) {
+                labelText = txt;
+                focusLabel.setIcon(
+                  L.divIcon({ className: "", html: `<div class="dist-label ${best.km < 1 ? "near" : ""}">${txt}</div>`, iconSize: [0, 0] }),
+                );
+              }
+              if (!focusG.hasLayer(focusLabel)) focusG.addLayer(focusLabel);
+            } else {
+              focusLink.setLatLngs([]);
+              if (focusG.hasLayer(focusLabel)) focusG.removeLayer(focusLabel);
+            }
+            lastFocusKey = selShip.id;
+          } else if (lastFocusKey) {
+            lastFocusKey = "";
+            focusNorm.setLatLngs([]);
+            focusInc.setLatLngs([]);
+            focusLink.setLatLngs([]);
+            if (focusG.hasLayer(focusLabel)) focusG.removeLayer(focusLabel);
+          }
+        }
+
+        // przeloty Sentinel-1: widoczne ±30 min wokół czasu przelotu
+        for (const o of sarObjs) {
+          const dt = Math.abs(t - o.p.t);
+          const vis = dt < 30 * MIN;
+          if (vis && !o.on) {
+            o.g.addTo(map);
+            o.on = true;
+          } else if (!vis && o.on) {
+            map.removeLayer(o.g);
+            o.on = false;
+          }
+          if (vis) {
+            const a = 1 - dt / (30 * MIN);
+            o.poly.setStyle({ opacity: 0.2 + 0.7 * a, fillOpacity: 0.02 + 0.08 * a });
+            for (const e of o.echoes) e.setOpacity(0.25 + 0.75 * a);
+          }
+        }
+      },
+    };
+    apiRef.current = api;
+
+    map.on("dragstart", () => cb.current.onUserPan());
+    map.on("click", () => cb.current.onMapClick());
+
+    return () => {
+      apiRef.current = null;
+      map.remove();
+      mapRef.current = null;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // podkład
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map) return;
+    const ls = makeBasemap(basemap);
+    ls.forEach((l) => l.addTo(map));
+    map.getContainer().style.background = BASEMAP_BG[basemap];
+    return () => {
+      ls.forEach((l) => map.removeLayer(l));
+    };
+  }, [basemap]);
+
+  useEffect(() => {
+    const map = mapRef.current;
+    const g = groupsRef.current;
+    if (!map || !g) return;
+    const set = (layer: L.LayerGroup, on: boolean) => {
+      if (on && !map.hasLayer(layer)) layer.addTo(map);
+      if (!on && map.hasLayer(layer)) map.removeLayer(layer);
+    };
+    set(g.cables, layers.cables);
+    set(g.pipes, layers.pipes);
+    set(g.trails, layers.ships);
+    set(g.ships, layers.ships);
+  }, [layers]);
+
+  return <div ref={elRef} className="absolute inset-0" />;
+}
