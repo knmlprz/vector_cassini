@@ -27,14 +27,14 @@ export default function IncidentPanel({ inc, t, onClose, onSeek }: Props) {
       <header className="relative border-b border-white/[0.07] px-5 pb-4 pt-4">
         <button
           onClick={onClose}
-          aria-label="Zamknij podgląd"
+          aria-label="Close preview"
           className="absolute right-3 top-3 grid h-8 w-8 place-items-center rounded-lg text-slate-400 hover:bg-white/5 hover:text-white"
         >
           <svg width="14" height="14" viewBox="0 0 14 14" stroke="currentColor" strokeWidth="1.8"><path d="M2 2l10 10M12 2L2 12" /></svg>
         </button>
         <div className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-red-300">
           <span className="h-2 w-2 animate-pulse rounded-full bg-red-500" />
-          Podgląd incydentu · {INCIDENT_LABEL[inc.type]}
+          Incident preview · {INCIDENT_LABEL[inc.type]}
         </div>
         <h2 className="mt-1.5 pr-8 text-[19px] font-semibold leading-snug tracking-tight text-white">{inc.title}</h2>
         <div className="mt-1 text-[12.5px] text-slate-400">
@@ -53,7 +53,7 @@ export default function IncidentPanel({ inc, t, onClose, onSeek }: Props) {
             {EVIDENCE_LABEL[inc.evidence]}
           </span>
           {inc.trackReconstructed && (
-            <span className="rounded-full border border-amber-300/30 bg-amber-300/10 px-2 py-0.5 text-[11px] text-amber-200">trasa odtworzona z raportów</span>
+            <span className="rounded-full border border-amber-300/30 bg-amber-300/10 px-2 py-0.5 text-[11px] text-amber-200">track reconstructed from reports</span>
           )}
         </div>
       </header>
@@ -61,17 +61,17 @@ export default function IncidentPanel({ inc, t, onClose, onSeek }: Props) {
       <div className="scroll-thin min-h-0 flex-1 overflow-y-auto px-5 pb-5">
         {/* wykres prędkości */}
         <div className="mt-4 flex items-baseline justify-between">
-          <h3 className="text-[11px] font-semibold uppercase tracking-[0.12em] text-slate-500">Prędkość nad dnem (SOG)</h3>
+          <h3 className="text-[11px] font-semibold uppercase tracking-[0.12em] text-slate-500">Speed over ground (SOG)</h3>
           <span className="font-mono text-[13px] tabular-nums text-white">
             {f1(cur.sog)} kn <span className="text-slate-500">· {fmtUTC(t)}</span>
           </span>
         </div>
         <SpeedChart inc={inc} t={t} t0={t0} t1={t1} onSeek={onSeek} />
         <div className="mt-1.5 flex flex-wrap gap-x-3 gap-y-1 text-[10.5px] text-slate-500">
-          <Legend color="#ef4444" label="okno incydentu" box />
-          <Legend color="#fbbf24" label="rekonstrukcja (brak AIS)" dash />
-          {inc.type === "AIS_SPOOF" && <Legend color="#a855f7" label="pozycja wg AIS" dash />}
-          <Legend color="#22d3ee" label="przelot Sentinel-1" />
+          <Legend color="#ef4444" label="incident window" box />
+          <Legend color="#fbbf24" label="reconstruction (no AIS)" dash />
+          {inc.type === "AIS_SPOOF" && <Legend color="#a855f7" label="AIS-reported position" dash />}
+          <Legend color="#22d3ee" label="Sentinel-1 pass" />
         </div>
 
         <p className="mt-4 text-[13px] leading-relaxed text-slate-300">{inc.summary}</p>
@@ -87,7 +87,7 @@ export default function IncidentPanel({ inc, t, onClose, onSeek }: Props) {
         </dl>
 
         {/* oś zdarzeń */}
-        <h3 className="mb-2 mt-5 text-[11px] font-semibold uppercase tracking-[0.12em] text-slate-500">Przebieg</h3>
+        <h3 className="mb-2 mt-5 text-[11px] font-semibold uppercase tracking-[0.12em] text-slate-500">Timeline</h3>
         <ol className="relative space-y-0.5 border-l border-white/10 pl-4">
           {inc.events.map((ev, i) => {
             const past = t >= ev.t;
@@ -110,7 +110,7 @@ export default function IncidentPanel({ inc, t, onClose, onSeek }: Props) {
         </ol>
 
         <div className="mt-4 rounded-lg border border-white/[0.06] bg-white/[0.02] px-3 py-2 text-[11.5px] leading-snug text-slate-500">
-          {EVIDENCE_HINT[inc.evidence]} System nie przesądza o winie, tylko wskazuje, kogo sprawdzić. Status: <span className="text-slate-300">{inc.status}</span>
+          {EVIDENCE_HINT[inc.evidence]} The system does not decide guilt; it points to who should be checked. Status: <span className="text-slate-300">{inc.status}</span>
         </div>
       </div>
     </aside>
@@ -204,7 +204,7 @@ function SpeedChart({ inc, t, t0, t1, onSeek }: { inc: Incident; t: number; t0: 
       ))}
       <line x1={x(t)} x2={x(t)} y1={pad.t - 4} y2={pad.t + ih} stroke="#ffffff" strokeWidth="1.5" />
       <circle cx={x(t)} cy={pad.t - 4} r="3" fill="#fff" />
-      <title>{`Okno incydentu ${fmtDur(inc.end - inc.start)}`}</title>
+      <title>{`Incident window ${fmtDur(inc.end - inc.start)}`}</title>
     </svg>
   );
 }

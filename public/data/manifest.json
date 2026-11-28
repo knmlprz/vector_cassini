@@ -1,40 +1,40 @@
 {
  "schema_version": 1,
- "generated_utc": "2026-11-28T12:46:49Z",
+ "generated_utc": "2026-11-28T13:16:27Z",
  "snapshot_utc": "2026-11-28T12:00:00Z",
  "synthetic": true,
  "git": {
-  "commit": "bf7d4efa34433557f1c1c7d7ae65d8ab41a9d7b3",
+  "commit": "b2cbe100ec7cacc09ebddb66d38143fc140709d5",
   "dirty": true,
-  "branch": "main"
+  "branch": "snapshot-kontrakt-offline"
  },
  "scoring_config": {
-  "version": "0.1.0-mock",
-  "sha256": "092038aaee2bd724df013489d1d253ac73becd4559e43f14f974da78bc4eddb1",
+  "version": "0.2.0-mock",
+  "sha256": "1a0a3658f64161b69856739ab6564c90ff53783a3dc41dba8ecd0c7d04409318",
   "frozen": false,
-  "committed_in": null,
-  "modified_since_commit": null
+  "committed_in": "754f4bcfab33a077ffe9319a35c9cc85321d49e1",
+  "modified_since_commit": true
  },
  "files": [
   {
    "path": "alerts_deck.json",
-   "bytes": 229437,
-   "sha256": "b5d833036d2c7e239fb2ed968287c1816abe34e07f90a55db5a27c340ca5c5a2"
+   "bytes": 241271,
+   "sha256": "6fb75aa53f7b65202f0109992053ae53a058c10f96ba821191e82c55617a77b6"
   },
   {
    "path": "assets.json",
-   "bytes": 5713,
-   "sha256": "4405812c5262981553751e746904753e606c48a165f36d5b3b82c5f8cfefdbc3"
+   "bytes": 5761,
+   "sha256": "cf37419781407cfbc8adad9478668d27921ccb39970a5e3c55a1aa4c0bba94d7"
   },
   {
    "path": "cables.geojson",
-   "bytes": 441552,
-   "sha256": "3bbb6dd2c6bb62034e74b0c9d94c5463199adc87ef141f3358ca92c6b705b011"
+   "bytes": 441630,
+   "sha256": "60e267b5897cdc4c007c8ac8e19881f1c758a73572020e2d3fda0908dd70846c"
   },
   {
    "path": "manifest_seabed.json",
-   "bytes": 4442,
-   "sha256": "d734c2d50b8d3b8fd71df3c36286f940edb0e9bf367b255caf4de487d81d82c7"
+   "bytes": 4458,
+   "sha256": "b051c478d4223fa68efe9294de2799099d2f73b4d77817567421b19b7f618914"
   },
   {
    "path": "manifest_traps.json",
@@ -48,8 +48,8 @@
   },
   {
    "path": "scoring_config.json",
-   "bytes": 1354,
-   "sha256": "092038aaee2bd724df013489d1d253ac73becd4559e43f14f974da78bc4eddb1"
+   "bytes": 1646,
+   "sha256": "1a0a3658f64161b69856739ab6564c90ff53783a3dc41dba8ecd0c7d04409318"
   },
   {
    "path": "sea_state.json",
@@ -58,13 +58,13 @@
   },
   {
    "path": "seabed_coverage.json",
-   "bytes": 3517,
-   "sha256": "04dc97308ad26e50992941d1bc79b37b28e60c38da31d950a9524d3e8522e427"
+   "bytes": 3554,
+   "sha256": "56724a0fae0a2ad388771674e7902da917a0012243778ace836ebb409b131f3c"
   },
   {
    "path": "tracks/snapshot.json",
-   "bytes": 1228269,
-   "sha256": "4ec7e5fb6086602c33e1508f7895f64bf3598112785ade3b7def8855fb510fa7"
+   "bytes": 1235698,
+   "sha256": "75e68d8a490a50d703e6899a1d604c56372bdc5d5de375c7d7271a4079086ff3"
   },
   {
    "path": "traps.geojson",
@@ -125,10 +125,10 @@
       "expected_dir": "data/raw/helcom/pipelines"
      },
      {
-      "source": "HELCOM BalticSea2Land: PL pozwolenia UM (kable i rurociągi)",
+      "source": "HELCOM BalticSea2Land: PL Maritime Office permits (cables and pipelines)",
       "method": "ArcGIS REST (API)",
       "url": "https://maps.helcom.fi/arcgis/rest/services/BalticSea2Land/BalticSea2Land/MapServer/71",
-      "license": "HELCOM Map and Data Service; dane: Urzędy Morskie (PL), cite source",
+      "license": "HELCOM Map and Data Service; data: Polish Maritime Offices, cite source",
       "min_length_km": 2.0,
       "n": 11,
       "status": "ok"

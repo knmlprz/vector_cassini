@@ -1,0 +1,88 @@
+{
+  "_comment": "Okna czasowe i obszary (AOI) dla benchmarków i dnia demo. Używane przez: sentinel1_search.py, fetch_sea_state.py, trasy benchmarków. Czasy UTC. Godziny awarii są przybliżone z raportów prasowych: TODO_VERIFY przed walidacją. Okna benchmarków: ok. ±3 doby od zdarzenia, bo w 2023–2024 latał tylko Sentinel-1A (rzadkie przeloty).",
+  "windows": [
+    {
+      "id": "eagle_s",
+      "kind": "benchmark",
+      "label": "Eagle S / Estlink 2",
+      "event_utc": "2024-12-25T10:26:00Z",
+      "event_note": "Awaria Estlink 2 ok. 12:26 czasu fińskiego (Fingrid). TODO_VERIFY",
+      "start_utc": "2024-12-22T00:00:00Z",
+      "end_utc": "2024-12-28T00:00:00Z",
+      "aoi": [
+        23.5,
+        59.3,
+        27.0,
+        60.4
+      ],
+      "cables": [
+        "estlink2"
+      ]
+    },
+    {
+      "id": "yi_peng_3",
+      "kind": "benchmark",
+      "label": "Yi Peng 3 / BCS East-West Interlink + C-Lion1",
+      "event_utc": "2024-11-17T08:00:00Z",
+      "event_note": "BCS ok. rano 17.11, C-Lion1 ok. 02:00 UTC 18.11 (prasa). TODO_VERIFY",
+      "start_utc": "2024-11-15T00:00:00Z",
+      "end_utc": "2024-11-21T00:00:00Z",
+      "aoi": [
+        16.0,
+        54.8,
+        22.0,
+        58.5
+      ],
+      "cables": [
+        "bcs",
+        "clion1"
+      ]
+    },
+    {
+      "id": "newnew_polar_bear",
+      "kind": "benchmark",
+      "label": "NewNew Polar Bear / Balticconnector",
+      "event_utc": "2023-10-07T22:20:00Z",
+      "event_note": "Spadek ciśnienia ok. 01:20 czasu fińskiego 08.10.2023. TODO_VERIFY",
+      "start_utc": "2023-10-05T00:00:00Z",
+      "end_utc": "2023-10-11T00:00:00Z",
+      "aoi": [
+        23.0,
+        59.2,
+        25.0,
+        60.3
+      ],
+      "cables": [
+        "balticconnector"
+      ]
+    },
+    {
+      "id": "demo_gulf_finland",
+      "kind": "demo",
+      "label": "Snapshot demo: Zatoka Fińska",
+      "start_utc": "2026-11-27T00:00:00Z",
+      "end_utc": "2026-11-29T23:59:59Z",
+      "aoi": [
+        22.0,
+        59.0,
+        27.5,
+        60.8
+      ],
+      "cables": []
+    },
+    {
+      "id": "demo_gulf_gdansk",
+      "kind": "demo",
+      "label": "Snapshot demo: Zatoka Gdańska (pułapki)",
+      "start_utc": "2026-11-27T00:00:00Z",
+      "end_utc": "2026-11-29T23:59:59Z",
+      "aoi": [
+        16.5,
+        54.0,
+        19.8,
+        55.5
+      ],
+      "cables": []
+    }
+  ]
+}

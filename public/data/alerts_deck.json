@@ -4,7 +4,7 @@
  "window_start_utc": "2026-11-28T05:30:00Z",
  "synthetic": true,
  "generator": "scripts/mock/build_mock.ts",
- "scoring_config_version": "0.1.0-mock",
+ "scoring_config_version": "0.2.0-mock",
  "vessels": [
   {
    "id": "nordic-vega",
@@ -20,7 +20,7 @@
    "destination": "EG PSD",
    "eta_utc": "2026-12-07T12:00:00Z",
    "built": 2006,
-   "nav_status": "W drodze (silnik)",
+   "nav_status": "Under way using engine",
    "position": {
     "lat": 59.81649,
     "lon": 25.5699,
@@ -30,19 +30,19 @@
     "last_ais_utc": "2026-11-28T12:00:00Z"
    },
    "risk": {
-    "score": 0.9043,
+    "score": 0.9418,
     "dims": {
      "proximity": 0.95,
      "anchor_reach": 0.9,
      "behavior": 0.92,
-     "trap_distance": 0.85
+     "trap_distance": 1
     },
     "category": "anomaly",
     "reasons": [
-     "Spadek prędkości o 44% względem typowej dla tego statku i toru, trwał 3 h 24 min.",
-     "Przy obniżonej prędkości przepłynął nad Estlink 2.",
-     "Głębokość 62–84 m: kotwica na łańcuchu ~250 m sięga dna.",
-     "Daleko od kotwicowisk, portów i farm wiatrowych, więc nie ma legalnego powodu postoju."
+     "Speed 44% below typical for this vessel and lane, for 3 h 24 min.",
+     "Crossed Estlink 2 at reduced speed.",
+     "Depth 62–84 m: an anchor on ~250 m of chain reaches the seabed.",
+     "No anchorage, port approach or wind farm within 15 km, so there is no legitimate reason to stop."
     ],
     "features": {
      "speed_drop": "synthetic",
@@ -53,15 +53,16 @@
    },
    "evidence": "RADAR_CONFIRMED",
    "blind_spots": [
-    "Satelita nie widzi kotwicy pod wodą: wynik opiera się na zachowaniu statku na powierzchni.",
-    "Sentinel-1 to zdjęcie chwili (Sentinel-1D 10:55 UTC), a nie śledzenie.",
-    "Brak kursu dziobu i gęstego AIS: cechy „rozjazd kursu” i „wahania prędkości” niepoliczone."
+    "Satellites cannot see an anchor underwater: the score is based on the vessel’s behaviour at the surface.",
+    "Sentinel-1 is a snapshot in time (Sentinel-1D 10:55 UTC, sample pass), not tracking.",
+    "Waves: Hs ≈ 0.3 m in the model grid cell (Copernicus Marine). Conditions do not limit radar, but this is a model, not a measurement at the vessel.",
+    "No heading and no dense AIS: the “heading divergence” and “speed jitter” features were not computed."
    ],
    "incidents": [
     {
      "id": "INC-A-0412",
      "type": "ANCHOR_DRAG",
-     "title": "Prawdopodobne ciągnięcie kotwicy",
+     "title": "Probable anchor drag",
      "start_utc": "2026-11-28T08:00:00Z",
      "end_utc": "2026-11-28T11:24:00Z",
      "ongoing": false,
@@ -70,53 +71,53 @@
      ],
      "severity": "high",
      "evidence": "RADAR_CONFIRMED",
-     "summary": "Tankowiec zwolnił o 44% bez zmiany kursu i bez powodu nawigacyjnego, przepłynął przy obniżonej prędkości nad Estlink 2 i płynął tak dalej przez ponad 3 h. Taki sam wzorzec miał incydent z grudnia 2024 r.",
+     "summary": "The tanker slowed by 44% with no course change and no navigational reason, crossed Estlink 2 at reduced speed and kept going like that for over 3 h. The December 2024 incident showed the same pattern.",
      "metrics": [
       [
-       "Czas przy obniżonej prędkości",
+       "Time at reduced speed",
        "3 h 24 min"
       ],
       [
-       "Dystans przy obniżonej prędkości",
-       "21,4 Mm"
+       "Distance at reduced speed",
+       "21.4 nm"
       ],
       [
-       "Spadek prędkości",
-       "−44% (11,2 → 6,3 kn)"
+       "Speed drop",
+       "−44% (11.2 → 6.3 kn)"
       ],
       [
-       "Min. odległość od Estlink 2",
+       "Min. distance to Estlink 2",
        "12 m"
       ],
       [
-       "Przecięte obiekty",
+       "Assets crossed",
        "Estlink 2"
       ],
       [
-       "Głębokość (EMODnet)",
-       "ok. 75 m przy kablu · w zasięgu kotwicy"
+       "Depth (EMODnet)",
+       "approx. 75 m at the cable · within anchor reach"
       ]
      ],
      "events": [
       {
        "t_utc": "2026-11-28T08:00:00Z",
        "kind": "speed",
-       "text": "Spadek prędkości 11,2 → 6,3 kn bez zmiany kursu i bez powodu nawigacyjnego"
+       "text": "Speed drop 11.2 → 6.3 kn with no course change and no navigational reason"
       },
       {
        "t_utc": "2026-11-28T08:21:00Z",
        "kind": "cable",
-       "text": "Przejście nad Estlink 2 przy 6,6 kn (odl. 12 m)"
+       "text": "Crossed Estlink 2 at 6.6 kn (distance 12 m)"
       },
       {
        "t_utc": "2026-11-28T10:55:00Z",
        "kind": "sar",
-       "text": "Sentinel-1D: echo radarowe zgodne z pozycją AIS"
+       "text": "Sentinel-1D: radar echo matches the AIS position (sample pass)"
       },
       {
        "t_utc": "2026-11-28T11:24:00Z",
        "kind": "speed",
-       "text": "Powrót do 10,6 kn — możliwe podniesienie kotwicy"
+       "text": "Back to 10.6 kn — anchor possibly raised"
       }
      ],
      "track": [
@@ -630,7 +631,7 @@
        "match": "ok"
       }
      ],
-     "status": "Otwarty — czeka na decyzję operatora"
+     "status": "Open — awaiting operator decision"
     }
    ]
   },
@@ -648,7 +649,7 @@
    "destination": "RU ULU",
    "eta_utc": "2026-11-29T10:00:00Z",
    "built": 2009,
-   "nav_status": "W drodze (silnik)",
+   "nav_status": "Under way using engine",
    "position": {
     "lat": 57.57086,
     "lon": 19.57086,
@@ -658,19 +659,20 @@
     "last_ais_utc": "2026-11-28T12:00:00Z"
    },
    "risk": {
-    "score": 0.8615,
+    "score": 0.8845,
     "dims": {
      "proximity": 0.9,
      "anchor_reach": 0.85,
      "behavior": 0.8,
-     "trap_distance": 0.9
+     "trap_distance": 1
     },
     "category": "anomaly",
     "reasons": [
-     "AIS był wyłączony przez 1 h 30 min dokładnie w rejonie kabla BCS.",
-     "Sentinel-1 zarejestrował echo bez AIS nad kablem (ciemny statek).",
-     "Średnia prędkość w luce wyniosła ~6 kn wobec typowych 12 kn.",
-     "Druga luka AIS w ciągu 3 dni."
+     "AIS was off for 1 h 30 min exactly in the BCS cable area.",
+     "Sentinel-1 recorded an echo without AIS over the cable (dark vessel).",
+     "Average speed during the gap was ~6 kn versus a typical 12 kn.",
+     "Second AIS gap in 3 days.",
+     "No anchorage, port approach or wind farm within 15 km, so there is no legitimate reason to stop."
     ],
     "features": {
      "speed_drop": "synthetic",
@@ -681,16 +683,17 @@
    },
    "evidence": "DARK",
    "blind_spots": [
-    "Satelita nie widzi kotwicy pod wodą: wynik opiera się na zachowaniu statku na powierzchni.",
-    "Sentinel-1 to zdjęcie chwili (Sentinel-1C 09:45 UTC), a nie śledzenie.",
-    "Brak kursu dziobu i gęstego AIS: cechy „rozjazd kursu” i „wahania prędkości” niepoliczone.",
-    "W czasie luki AIS trasa jest rekonstrukcją, a nie obserwacją."
+    "Satellites cannot see an anchor underwater: the score is based on the vessel’s behaviour at the surface.",
+    "Sentinel-1 is a snapshot in time (Sentinel-1C 09:45 UTC, sample pass), not tracking.",
+    "No sea-state data for this position: sea_state.json only covers the config/windows.json windows.",
+    "No heading and no dense AIS: the “heading divergence” and “speed jitter” features were not computed.",
+    "During the AIS gap the track is a reconstruction, not an observation."
    ],
    "incidents": [
     {
      "id": "INC-B-0438",
      "type": "AIS_GAP",
-     "title": "Wyłączony AIS nad kablem BCS",
+     "title": "AIS switched off over the BCS cable",
      "start_utc": "2026-11-28T09:10:00Z",
      "end_utc": "2026-11-28T10:40:00Z",
      "ongoing": false,
@@ -699,53 +702,53 @@
      ],
      "severity": "high",
      "evidence": "DARK",
-     "summary": "Masowiec przestał nadawać AIS 7,8 km przed kablem BCS East-West Interlink. W trakcie luki Sentinel-1 zarejestrował echo bez sygnału AIS tuż nad kablem. Po wznowieniu pozycja przesunęła się tylko o tyle, ile wynika z prędkości ~6 kn, a nie typowych 12 kn.",
+     "summary": "The bulk carrier stopped transmitting AIS 7.8 km before the BCS East-West Interlink cable. During the gap Sentinel-1 recorded an echo with no AIS signal right over the cable. When AIS resumed, the position had moved only as far as ~6 kn allows, not the typical 12 kn.",
      "metrics": [
       [
-       "Długość luki AIS",
+       "AIS gap length",
        "1 h 30 min"
       ],
       [
-       "Przesunięcie po wznowieniu",
-       "18,4 km"
+       "Displacement on resume",
+       "18.4 km"
       ],
       [
-       "Śr. prędkość w luce",
-       "6,6 kn (typowo 12,1)"
+       "Avg. speed in gap",
+       "6.6 kn (typical 12.1)"
       ],
       [
-       "Echo SAR od kabla",
+       "SAR echo to cable",
        "6 m"
       ],
       [
-       "Poziom dowodu",
-       "ciemny statek (echo bez AIS)"
+       "Evidence level",
+       "dark vessel (echo without AIS)"
       ],
       [
-       "Głębokość (EMODnet)",
-       "48–55 m · w zasięgu kotwicy"
+       "Depth (EMODnet)",
+       "48–55 m · within anchor reach"
       ]
      ],
      "events": [
       {
        "t_utc": "2026-11-28T09:10:00Z",
        "kind": "ais",
-       "text": "Ostatni komunikat AIS (12,1 kn, kurs 049°)"
+       "text": "Last AIS message (12.1 kn, course 049°)"
       },
       {
        "t_utc": "2026-11-28T09:20:00Z",
        "kind": "speed",
-       "text": "Rekonstrukcja: zwolnienie do ~5 kn"
+       "text": "Reconstruction: slowed to ~5 kn"
       },
       {
        "t_utc": "2026-11-28T09:45:00Z",
        "kind": "sar",
-       "text": "Sentinel-1C: echo bez AIS, 6 m od kabla BCS"
+       "text": "Sentinel-1C (sample pass): echo without AIS, 6 m from the BCS cable"
       },
       {
        "t_utc": "2026-11-28T10:40:00Z",
        "kind": "ais",
-       "text": "AIS wznowiony — pozycja 18,4 km dalej"
+       "text": "AIS resumed — position 18.4 km further on"
       }
      ],
      "track": [
@@ -1031,12 +1034,12 @@
        "match": "dark"
       }
      ],
-     "status": "Otwarty — czeka na decyzję operatora"
+     "status": "Open — awaiting operator decision"
     },
     {
      "id": "INC-B-0391",
      "type": "AIS_GAP",
-     "title": "Krótka luka AIS przy Balticconnector",
+     "title": "Short AIS gap near Balticconnector",
      "start_utc": "2026-11-25T07:30:00Z",
      "end_utc": "2026-11-25T08:22:00Z",
      "ongoing": false,
@@ -1045,31 +1048,31 @@
      ],
      "severity": "low",
      "evidence": "AIS_ONLY",
-     "summary": "Luka AIS trwała 52 min. Prędkość przed luką i po niej jest spójna (~11,8 kn), a przesunięcie pozycji zgadza się z normalnym rejsem. Nie było przelotu Sentinel-1, który mógłby to potwierdzić.",
+     "summary": "The AIS gap lasted 52 min. Speed before and after is consistent (~11.8 kn) and the displacement matches a normal passage. There was no Sentinel-1 pass to confirm it.",
      "metrics": [
       [
-       "Długość luki AIS",
+       "AIS gap length",
        "52 min"
       ],
       [
-       "Śr. prędkość w luce",
-       "11,6 kn (zgodna)"
+       "Avg. speed in gap",
+       "11.6 kn (consistent)"
       ],
       [
-       "Potwierdzenie SAR",
-       "brak przelotu"
+       "SAR confirmation",
+       "no pass"
       ]
      ],
      "events": [
       {
        "t_utc": "2026-11-25T07:30:00Z",
        "kind": "ais",
-       "text": "Ostatni komunikat AIS przed luką"
+       "text": "Last AIS message before the gap"
       },
       {
        "t_utc": "2026-11-25T08:22:00Z",
        "kind": "ais",
-       "text": "AIS wznowiony — pozycja spójna z prędkością"
+       "text": "AIS resumed — position consistent with speed"
       }
      ],
      "track": [
@@ -1365,7 +1368,7 @@
      ],
      "track_reconstructed": false,
      "sar": [],
-     "status": "Zamknięty — DEFER, bez dalszych działań"
+     "status": "Closed — DEFER, no further action"
     }
    ]
   },
@@ -1383,7 +1386,7 @@
    "destination": "TR IST",
    "eta_utc": "2026-12-09T12:00:00Z",
    "built": 1998,
-   "nav_status": "W drodze (silnik)",
+   "nav_status": "Under way using engine",
    "position": {
     "lat": 56.85968,
     "lon": 19.29669,
@@ -1393,19 +1396,20 @@
     "last_ais_utc": "2026-11-28T12:00:00Z"
    },
    "risk": {
-    "score": 0.8732,
+    "score": 0.8965,
     "dims": {
      "proximity": 0.95,
      "anchor_reach": 0.8,
      "behavior": 0.85,
-     "trap_distance": 0.9
+     "trap_distance": 1
     },
     "category": "anomaly",
     "reasons": [
-     "Pozycja z AIS różniła się o 8,6 km od echa radarowego Sentinel-1.",
-     "Według echa i rekonstrukcji statek płynął wzdłuż kabla C-Lion1, ~0,9 km od niego.",
-     "W tym czasie prędkość spadła z 11,5 do 7,8 kn.",
-     "Bandera wysokiego ryzyka, statek zbudowany w 1998 r."
+     "The AIS position was 8.6 km away from the Sentinel-1 radar echo.",
+     "According to the echo and reconstruction, the vessel sailed along the C-Lion1 cable, ~0.9 km from it.",
+     "Meanwhile its speed dropped from 11.5 to 7.8 kn.",
+     "High-risk flag, vessel built in 1998.",
+     "No anchorage, port approach or wind farm within 15 km, so there is no legitimate reason to stop."
     ],
     "features": {
      "speed_drop": "synthetic",
@@ -1416,15 +1420,16 @@
    },
    "evidence": "SPOOF",
    "blind_spots": [
-    "Satelita nie widzi kotwicy pod wodą: wynik opiera się na zachowaniu statku na powierzchni.",
-    "Sentinel-1 to zdjęcie chwili (Sentinel-1C 09:45 UTC), a nie śledzenie.",
-    "Brak kursu dziobu i gęstego AIS: cechy „rozjazd kursu” i „wahania prędkości” niepoliczone."
+    "Satellites cannot see an anchor underwater: the score is based on the vessel’s behaviour at the surface.",
+    "Sentinel-1 is a snapshot in time (Sentinel-1C 09:45 UTC, sample pass), not tracking.",
+    "No sea-state data for this position: sea_state.json only covers the config/windows.json windows.",
+    "No heading and no dense AIS: the “heading divergence” and “speed jitter” features were not computed."
    ],
    "incidents": [
     {
      "id": "INC-C-0440",
      "type": "AIS_SPOOF",
-     "title": "Podejrzenie fałszowania pozycji AIS",
+     "title": "Suspected AIS position spoofing",
      "start_utc": "2026-11-28T09:20:00Z",
      "end_utc": "2026-11-28T10:30:00Z",
      "ongoing": false,
@@ -1433,49 +1438,49 @@
      ],
      "severity": "high",
      "evidence": "SPOOF",
-     "summary": "AIS pokazywał statek w innym miejscu niż echo Sentinel-1: echo było 8,6 km dalej, tuż przy kablu C-Lion1. Rekonstrukcja wskazuje, że statek płynął wzdłuż kabla z obniżoną prędkością przez ~70 min.",
+     "summary": "AIS placed the vessel somewhere other than the Sentinel-1 echo: the echo was 8.6 km away, right next to the C-Lion1 cable. The reconstruction shows the vessel sailing along the cable at reduced speed for ~70 min.",
      "metrics": [
       [
-       "Rozbieżność AIS ↔ SAR",
-       "8,6 km"
+       "AIS ↔ SAR offset",
+       "8.6 km"
       ],
       [
-       "Odcinek wzdłuż kabla",
-       "9,2 Mm"
+       "Distance along cable",
+       "9.2 nm"
       ],
       [
-       "Prędkość (rekonstrukcja)",
-       "7,8 kn (typowo 11,5)"
+       "Speed (reconstruction)",
+       "7.8 kn (typical 11.5)"
       ],
       [
-       "Min. odległość od C-Lion1",
+       "Min. distance to C-Lion1",
        "900 m"
       ],
       [
-       "Poziom dowodu",
-       "podejrzenie fałszowania pozycji"
+       "Evidence level",
+       "suspected position spoofing"
       ]
      ],
      "events": [
       {
        "t_utc": "2026-11-28T09:20:00Z",
        "kind": "ais",
-       "text": "Pozycja AIS zaczyna odbiegać od rekonstrukcji"
+       "text": "AIS position starts to diverge from the reconstruction"
       },
       {
        "t_utc": "2026-11-28T09:32:00Z",
        "kind": "cable",
-       "text": "Rekonstrukcja: kurs równoległy do C-Lion1, ~0,9 km od kabla"
+       "text": "Reconstruction: course parallel to C-Lion1, ~0.9 km from the cable"
       },
       {
        "t_utc": "2026-11-28T09:45:00Z",
        "kind": "sar",
-       "text": "Sentinel-1C: echo 8,6 km od pozycji AIS"
+       "text": "Sentinel-1C (sample pass): echo 8.6 km from the AIS position"
       },
       {
        "t_utc": "2026-11-28T10:30:00Z",
        "kind": "ais",
-       "text": "Pozycja AIS ponownie zgodna z ruchem statku"
+       "text": "AIS position consistent with vessel movement again"
       }
      ],
      "track": [
@@ -1723,7 +1728,7 @@
        "ais_lon": 19.64394
       }
      ],
-     "status": "Otwarty — czeka na decyzję operatora"
+     "status": "Open — awaiting operator decision"
     }
    ]
   },
@@ -1741,7 +1746,7 @@
    "destination": "LV RIX",
    "eta_utc": "2026-11-29T18:00:00Z",
    "built": 2001,
-   "nav_status": "W drodze (silnik)",
+   "nav_status": "Under way using engine",
    "position": {
     "lat": 55.2311,
     "lon": 14.36227,
@@ -1751,18 +1756,19 @@
     "last_ais_utc": "2026-11-28T12:00:00Z"
    },
    "risk": {
-    "score": 0.6657,
+    "score": 0.773,
     "dims": {
      "proximity": 0.85,
      "anchor_reach": 0.7,
      "behavior": 0.6,
-     "trap_distance": 0.55
+     "trap_distance": 1
     },
     "category": "anomaly",
     "reasons": [
-     "Krążył przez 1,5 h nad kablem SE-D 5 z prędkością ~2 kn.",
-     "Nie zgłosił awarii ani nie wysłał statusu „ograniczona zdolność manewrowa”.",
-     "W pobliżu tor wodny, co obniża wymiar „odległość od pułapek”."
+     "Loitered for 1.5 h over the SE-D 5 cable at ~2 kn.",
+     "Reported no breakdown and did not send a “restricted in ability to manoeuvre” status.",
+     "No anchorage, port approach or wind farm within 15 km, so there is no legitimate reason to stop.",
+     "Position inside: traffic separation scheme (TSS) (OpenSeaMap). The lane does not explain slowing over a cable."
     ],
     "features": {
      "speed_drop": "synthetic",
@@ -1773,15 +1779,16 @@
    },
    "evidence": "AIS_ONLY",
    "blind_spots": [
-    "Satelita nie widzi kotwicy pod wodą: wynik opiera się na zachowaniu statku na powierzchni.",
-    "W oknie snapshotu nie było przelotu Sentinel-1 nad statkiem, więc nic nie potwierdza AIS niezależnie.",
-    "Brak kursu dziobu i gęstego AIS: cechy „rozjazd kursu” i „wahania prędkości” niepoliczone."
+    "Satellites cannot see an anchor underwater: the score is based on the vessel’s behaviour at the surface.",
+    "Last real Sentinel-1 pass over this position: Sentinel-1C 27.11 05:15 UTC, 30 h 45 min before the snapshot (CDSE catalogue).",
+    "No sea-state data for this position: sea_state.json only covers the config/windows.json windows.",
+    "No heading and no dense AIS: the “heading divergence” and “speed jitter” features were not computed."
    ],
    "incidents": [
     {
      "id": "INC-D-0402",
      "type": "LOITERING",
-     "title": "Krążenie nad kablem SE-D 5",
+     "title": "Loitering over the SE-D 5 cable",
      "start_utc": "2026-11-28T07:00:00Z",
      "end_utc": "2026-11-28T08:30:00Z",
      "ongoing": false,
@@ -1790,22 +1797,22 @@
      ],
      "severity": "medium",
      "evidence": "AIS_ONLY",
-     "summary": "Drobnicowiec przez 1,5 h krążył z prędkością ~2 kn po okręgu o promieniu ~1 km, który przecina kabel telekomunikacyjny SE-D 5 (Szwecja–Niemcy). Statek nie zgłosił awarii, a w tym miejscu nie ma kotwicowiska.",
+     "summary": "For 1.5 h the cargo ship circled at ~2 kn on a ~1 km radius loop crossing the SE-D 5 telecom cable (Sweden–Germany). The vessel reported no breakdown and there is no anchorage here.",
      "metrics": [
       [
-       "Czas krążenia",
+       "Loitering time",
        "1 h 30 min"
       ],
       [
-       "Śr. prędkość",
-       "2,3 kn"
+       "Avg. speed",
+       "2.3 kn"
       ],
       [
-       "Promień",
+       "Radius",
        "~1 km"
       ],
       [
-       "Min. odległość od SE-D 5",
+       "Min. distance to SE-D 5",
        "6 m"
       ]
      ],
@@ -1813,22 +1820,22 @@
       {
        "t_utc": "2026-11-28T07:00:00Z",
        "kind": "speed",
-       "text": "Zwolnienie 10,8 → 2,3 kn i zmiana kursu w lewo"
+       "text": "Slowed 10.8 → 2.3 kn and turned to port"
       },
       {
        "t_utc": "2026-11-28T07:26:30Z",
        "kind": "cable",
-       "text": "Przejście nad SE-D 5 (odl. 6 m)"
+       "text": "Crossed SE-D 5 (distance 6 m)"
       },
       {
        "t_utc": "2026-11-28T08:17:30Z",
        "kind": "cable",
-       "text": "Przejście nad SE-D 5 (odl. 10 m)"
+       "text": "Crossed SE-D 5 (distance 10 m)"
       },
       {
        "t_utc": "2026-11-28T08:30:00Z",
        "kind": "speed",
-       "text": "Wyjście z okręgu, powrót na tor (10,8 kn)"
+       "text": "Left the loop, back on the lane (10.8 kn)"
       }
      ],
      "track": [
@@ -2096,7 +2103,7 @@
      ],
      "track_reconstructed": false,
      "sar": [],
-     "status": "Otwarty — DEFER (monitoruj)"
+     "status": "Open — DEFER (monitor)"
     }
    ]
   },
@@ -2114,7 +2121,7 @@
    "destination": "PL WLA",
    "eta_utc": "2026-11-29T02:00:00Z",
    "built": 1987,
-   "nav_status": "Połów (włok)",
+   "nav_status": "Engaged in fishing (trawl)",
    "position": {
     "lat": 55.02318,
     "lon": 16.82218,
@@ -2124,18 +2131,18 @@
     "last_ais_utc": "2026-11-28T12:00:00Z"
    },
    "risk": {
-    "score": 0.4914,
+    "score": 0.5045,
     "dims": {
      "proximity": 0.9,
      "anchor_reach": 0.9,
      "behavior": 0.08,
-     "trap_distance": 0.9
+     "trap_distance": 1
     },
     "category": "accidental",
     "reasons": [
-     "Kuter trałujący w strefie buforowej kabla SwePol.",
-     "Zachowanie typowe dla połowu (zygzak 3–4 kn), więc brak anomalii.",
-     "Ryzyko przypadkowe: zaczepienie włokiem dennym."
+     "Trawler inside the SwePol cable buffer zone.",
+     "Behaviour typical of fishing (zigzag at 3–4 kn), so no anomaly.",
+     "Accidental risk: bottom trawl snagging."
     ],
     "features": {
      "speed_drop": "synthetic",
@@ -2146,16 +2153,17 @@
    },
    "evidence": "AIS_ONLY",
    "blind_spots": [
-    "Satelita nie widzi kotwicy pod wodą: wynik opiera się na zachowaniu statku na powierzchni.",
-    "W oknie snapshotu nie było przelotu Sentinel-1 nad statkiem, więc nic nie potwierdza AIS niezależnie.",
-    "Brak kursu dziobu i gęstego AIS: cechy „rozjazd kursu” i „wahania prędkości” niepoliczone.",
-    "Małe kutry bez AIS są niewidoczne, a przy fali gubi je też radar."
+    "Satellites cannot see an anchor underwater: the score is based on the vessel’s behaviour at the surface.",
+    "Last real Sentinel-1 pass over this position: Sentinel-1D 28.11 05:07 UTC, 6 h 53 min before the snapshot (CDSE catalogue).",
+    "Waves: Hs ≈ 0.8 m in the model grid cell (Copernicus Marine). Conditions do not limit radar, but this is a model, not a measurement at the vessel.",
+    "No heading and no dense AIS: the “heading divergence” and “speed jitter” features were not computed.",
+    "Small boats without AIS are invisible, and radar also loses them in waves."
    ],
    "incidents": [
     {
      "id": "INC-E-0445",
      "type": "FISHING",
-     "title": "Trałowanie nad kablem SwePol",
+     "title": "Trawling over the SwePol cable",
      "start_utc": "2026-11-28T09:00:00Z",
      "end_utc": "2026-11-28T12:00:00Z",
      "ongoing": true,
@@ -2164,31 +2172,31 @@
      ],
      "severity": "low",
      "evidence": "AIS_ONLY",
-     "summary": "Kuter z włokiem dennym łowi zygzakiem w poprzek kabla SwePol Link. To ryzyko przypadkowe (zaczepienie włokiem), a nie sabotaż. Warto powiadomić armatora.",
+     "summary": "A bottom trawler is fishing in a zigzag across the SwePol Link cable. This is accidental risk (trawl snagging), not sabotage. Notifying the owner is advisable.",
      "metrics": [
       [
-       "Prędkość",
-       "3–4 kn (wzór trałowania)"
+       "Speed",
+       "3–4 kn (trawling pattern)"
       ],
       [
-       "Przejścia nad kablem (3 h)",
+       "Cable crossings (3 h)",
        "4"
       ],
       [
-       "Kategoria",
-       "ryzyko przypadkowe"
+       "Category",
+       "accidental risk"
       ]
      ],
      "events": [
       {
        "t_utc": "2026-11-28T09:00:00Z",
        "kind": "info",
-       "text": "Wejście w strefę buforową SwePol Link (500 m)"
+       "text": "Entered the SwePol Link buffer zone (500 m)"
       },
       {
        "t_utc": "2026-11-28T10:40:00Z",
        "kind": "info",
-       "text": "Wzorzec połowu: 4 przejścia nad kablem w 3 h"
+       "text": "Fishing pattern: 4 cable crossings in 3 h"
       }
      ],
      "track": [
@@ -2586,7 +2594,7 @@
      ],
      "track_reconstructed": false,
      "sar": [],
-     "status": "W toku — sugerowany kontakt z armatorem"
+     "status": "Ongoing — contacting the owner suggested"
     }
    ]
   },
@@ -2604,7 +2612,7 @@
    "destination": "RU ULU",
    "eta_utc": "2026-11-29T07:00:00Z",
    "built": 2004,
-   "nav_status": "W drodze (silnik)",
+   "nav_status": "Under way using engine",
    "position": {
     "lat": 57.06114,
     "lon": 18.88054,
@@ -2614,17 +2622,17 @@
     "last_ais_utc": "2026-11-28T12:00:00Z"
    },
    "risk": {
-    "score": 0.228,
+    "score": 0.234,
     "dims": {
      "proximity": 0.15,
      "anchor_reach": 0.4,
      "behavior": 0.05,
-     "trap_distance": 0.9
+     "trap_distance": 1
     },
     "category": "normal",
     "reasons": [
-     "Teraz płynie normalnie torem wodnym, z typową prędkością.",
-     "Historia: incydent przy NordBalt 4 dni temu (zamknięty)."
+     "Now sailing normally along the lane at typical speed.",
+     "History: NordBalt incident 4 days ago (closed)."
     ],
     "features": {
      "speed_drop": "synthetic",
@@ -2635,15 +2643,16 @@
    },
    "evidence": "AIS_ONLY",
    "blind_spots": [
-    "Satelita nie widzi kotwicy pod wodą: wynik opiera się na zachowaniu statku na powierzchni.",
-    "Sentinel-1 to zdjęcie chwili (Sentinel-1C 09:45 UTC), a nie śledzenie.",
-    "Brak kursu dziobu i gęstego AIS: cechy „rozjazd kursu” i „wahania prędkości” niepoliczone."
+    "Satellites cannot see an anchor underwater: the score is based on the vessel’s behaviour at the surface.",
+    "Sentinel-1 is a snapshot in time (Sentinel-1C 09:45 UTC, sample pass), not tracking.",
+    "No sea-state data for this position: sea_state.json only covers the config/windows.json windows.",
+    "No heading and no dense AIS: the “heading divergence” and “speed jitter” features were not computed."
    ],
    "incidents": [
     {
      "id": "INC-F-0377",
      "type": "ANCHOR_DRAG",
-     "title": "Rejs wzdłuż NordBalt przy obniżonej prędkości",
+     "title": "Passage along NordBalt at reduced speed",
      "start_utc": "2026-11-24T10:30:00Z",
      "end_utc": "2026-11-24T13:06:00Z",
      "ongoing": false,
@@ -2652,40 +2661,40 @@
      ],
      "severity": "medium",
      "evidence": "AIS_ONLY",
-     "summary": "Tankowiec płynął przez 2,6 h wzdłuż kabla NordBalt z prędkością 5,6 kn. Zgłoszono to do MRCC. Operator kabla potwierdził, że kabel działa bez zakłóceń.",
+     "summary": "The tanker sailed along the NordBalt cable for 2.6 h at 5.6 kn. It was reported to MRCC. The cable operator confirmed the cable is operating normally.",
      "metrics": [
       [
-       "Czas",
+       "Duration",
        "2 h 36 min"
       ],
       [
-       "Dystans wzdłuż kabla",
-       "14,6 Mm"
+       "Distance along cable",
+       "14.6 nm"
       ],
       [
-       "Min. odległość od NordBalt",
+       "Min. distance to NordBalt",
        "600 m"
       ],
       [
-       "Skutek",
-       "kabel sprawny"
+       "Outcome",
+       "cable intact"
       ]
      ],
      "events": [
       {
        "t_utc": "2026-11-24T10:30:00Z",
        "kind": "speed",
-       "text": "Spadek prędkości 11 → 5,6 kn"
+       "text": "Speed drop 11 → 5.6 kn"
       },
       {
        "t_utc": "2026-11-24T11:40:00Z",
        "kind": "cable",
-       "text": "Kurs równoległy do NordBalt, < 1 km od kabla"
+       "text": "Course parallel to NordBalt, < 1 km from the cable"
       },
       {
        "t_utc": "2026-11-24T13:06:00Z",
        "kind": "speed",
-       "text": "Powrót do 11 kn"
+       "text": "Back to 11 kn"
       }
      ],
      "track": [
@@ -3135,7 +3144,7 @@
      ],
      "track_reconstructed": false,
      "sar": [],
-     "status": "Zamknięty — DISPATCH, zgłoszono do MRCC"
+     "status": "Closed — DISPATCH, reported to MRCC"
     }
    ]
   },
@@ -3153,7 +3162,7 @@
    "destination": "DE KEL",
    "eta_utc": "2026-11-28T23:49:00Z",
    "built": 2011,
-   "nav_status": "W drodze (silnik)",
+   "nav_status": "Under way using engine",
    "position": {
     "lat": 56.06391,
     "lon": 17.07516,
@@ -3163,17 +3172,17 @@
     "last_ais_utc": "2026-11-28T12:00:00Z"
    },
    "risk": {
-    "score": 0.1886,
+    "score": 0.211,
     "dims": {
      "proximity": 0.17,
      "anchor_reach": 0.26,
      "behavior": 0.05,
-     "trap_distance": 0.64
+     "trap_distance": 1
     },
     "category": "normal",
     "reasons": [
-     "Płynie torem wodnym z typową prędkością.",
-     "Brak luk AIS i rozbieżności z SAR."
+     "Sailing along the lane at typical speed.",
+     "No AIS gaps or SAR mismatches."
     ],
     "features": {
      "speed_drop": "synthetic",
@@ -3184,9 +3193,10 @@
    },
    "evidence": "AIS_ONLY",
    "blind_spots": [
-    "Satelita nie widzi kotwicy pod wodą: wynik opiera się na zachowaniu statku na powierzchni.",
-    "W oknie snapshotu nie było przelotu Sentinel-1 nad statkiem, więc nic nie potwierdza AIS niezależnie.",
-    "Brak kursu dziobu i gęstego AIS: cechy „rozjazd kursu” i „wahania prędkości” niepoliczone."
+    "Satellites cannot see an anchor underwater: the score is based on the vessel’s behaviour at the surface.",
+    "Last real Sentinel-1 pass over this position: Sentinel-1D 28.11 05:07 UTC, 6 h 53 min before the snapshot (CDSE catalogue).",
+    "No sea-state data for this position: sea_state.json only covers the config/windows.json windows.",
+    "No heading and no dense AIS: the “heading divergence” and “speed jitter” features were not computed."
    ],
    "incidents": []
   },
@@ -3204,7 +3214,7 @@
    "destination": "DE KEL",
    "eta_utc": "2026-11-29T21:33:00Z",
    "built": 2003,
-   "nav_status": "W drodze (silnik)",
+   "nav_status": "Under way using engine",
    "position": {
     "lat": 59.11332,
     "lon": 21.59088,
@@ -3214,17 +3224,17 @@
     "last_ais_utc": "2026-11-28T12:00:00Z"
    },
    "risk": {
-    "score": 0.1794,
+    "score": 0.1935,
     "dims": {
      "proximity": 0.05,
      "anchor_reach": 0.38,
      "behavior": 0.08,
-     "trap_distance": 0.74
+     "trap_distance": 1
     },
     "category": "normal",
     "reasons": [
-     "Płynie torem wodnym z typową prędkością.",
-     "Brak luk AIS i rozbieżności z SAR."
+     "Sailing along the lane at typical speed.",
+     "No AIS gaps or SAR mismatches."
     ],
     "features": {
      "speed_drop": "synthetic",
@@ -3235,9 +3245,10 @@
    },
    "evidence": "AIS_ONLY",
    "blind_spots": [
-    "Satelita nie widzi kotwicy pod wodą: wynik opiera się na zachowaniu statku na powierzchni.",
-    "W oknie snapshotu nie było przelotu Sentinel-1 nad statkiem, więc nic nie potwierdza AIS niezależnie.",
-    "Brak kursu dziobu i gęstego AIS: cechy „rozjazd kursu” i „wahania prędkości” niepoliczone."
+    "Satellites cannot see an anchor underwater: the score is based on the vessel’s behaviour at the surface.",
+    "No Sentinel-1 pass in the config/windows.json windows covered this position, so nothing confirms AIS independently.",
+    "No sea-state data for this position: sea_state.json only covers the config/windows.json windows.",
+    "No heading and no dense AIS: the “heading divergence” and “speed jitter” features were not computed."
    ],
    "incidents": []
   },
@@ -3255,7 +3266,7 @@
    "destination": "RU ULU",
    "eta_utc": "2026-11-29T04:22:00Z",
    "built": 2007,
-   "nav_status": "W drodze (silnik)",
+   "nav_status": "Under way using engine",
    "position": {
     "lat": 57.94867,
     "lon": 19.96786,
@@ -3265,17 +3276,17 @@
     "last_ais_utc": "2026-11-28T12:00:00Z"
    },
    "risk": {
-    "score": 0.1957,
+    "score": 0.1969,
     "dims": {
      "proximity": 0.14,
      "anchor_reach": 0.44,
      "behavior": 0.02,
-     "trap_distance": 0.98
+     "trap_distance": 1
     },
     "category": "normal",
     "reasons": [
-     "Płynie torem wodnym z typową prędkością.",
-     "Brak luk AIS i rozbieżności z SAR."
+     "Sailing along the lane at typical speed.",
+     "No AIS gaps or SAR mismatches."
     ],
     "features": {
      "speed_drop": "synthetic",
@@ -3286,9 +3297,10 @@
    },
    "evidence": "AIS_ONLY",
    "blind_spots": [
-    "Satelita nie widzi kotwicy pod wodą: wynik opiera się na zachowaniu statku na powierzchni.",
-    "Sentinel-1 to zdjęcie chwili (Sentinel-1C 09:45 UTC), a nie śledzenie.",
-    "Brak kursu dziobu i gęstego AIS: cechy „rozjazd kursu” i „wahania prędkości” niepoliczone."
+    "Satellites cannot see an anchor underwater: the score is based on the vessel’s behaviour at the surface.",
+    "Sentinel-1 is a snapshot in time (Sentinel-1C 09:45 UTC, sample pass), not tracking.",
+    "No sea-state data for this position: sea_state.json only covers the config/windows.json windows.",
+    "No heading and no dense AIS: the “heading divergence” and “speed jitter” features were not computed."
    ],
    "incidents": []
   },
@@ -3306,7 +3318,7 @@
    "destination": "RU ULU",
    "eta_utc": "2026-11-28T20:24:00Z",
    "built": 2010,
-   "nav_status": "W drodze (silnik)",
+   "nav_status": "Under way using engine",
    "position": {
     "lat": 59.63334,
     "lon": 24.12086,
@@ -3316,17 +3328,17 @@
     "last_ais_utc": "2026-11-28T12:00:00Z"
    },
    "risk": {
-    "score": 0.2292,
+    "score": 0.2395,
     "dims": {
      "proximity": 0.09,
      "anchor_reach": 0.52,
      "behavior": 0.07,
-     "trap_distance": 0.84
+     "trap_distance": 1
     },
     "category": "normal",
     "reasons": [
-     "Płynie torem wodnym z typową prędkością.",
-     "Brak luk AIS i rozbieżności z SAR."
+     "Sailing along the lane at typical speed.",
+     "No AIS gaps or SAR mismatches."
     ],
     "features": {
      "speed_drop": "synthetic",
@@ -3337,9 +3349,10 @@
    },
    "evidence": "AIS_ONLY",
    "blind_spots": [
-    "Satelita nie widzi kotwicy pod wodą: wynik opiera się na zachowaniu statku na powierzchni.",
-    "Sentinel-1 to zdjęcie chwili (Sentinel-1D 10:55 UTC), a nie śledzenie.",
-    "Brak kursu dziobu i gęstego AIS: cechy „rozjazd kursu” i „wahania prędkości” niepoliczone."
+    "Satellites cannot see an anchor underwater: the score is based on the vessel’s behaviour at the surface.",
+    "Sentinel-1 is a snapshot in time (Sentinel-1D 10:55 UTC, sample pass), not tracking.",
+    "Waves: Hs ≈ 0.5 m in the model grid cell (Copernicus Marine). Conditions do not limit radar, but this is a model, not a measurement at the vessel.",
+    "No heading and no dense AIS: the “heading divergence” and “speed jitter” features were not computed."
    ],
    "incidents": []
   },
@@ -3357,7 +3370,7 @@
    "destination": "DE KEL",
    "eta_utc": "2026-11-29T06:56:00Z",
    "built": 2011,
-   "nav_status": "W drodze (silnik)",
+   "nav_status": "Under way using engine",
    "position": {
     "lat": 57.04769,
     "lon": 18.81273,
@@ -3367,17 +3380,17 @@
     "last_ais_utc": "2026-11-28T12:00:00Z"
    },
    "risk": {
-    "score": 0.1458,
+    "score": 0.1606,
     "dims": {
      "proximity": 0.04,
      "anchor_reach": 0.35,
      "behavior": 0.04,
-     "trap_distance": 0.68
+     "trap_distance": 1
     },
     "category": "normal",
     "reasons": [
-     "Płynie torem wodnym z typową prędkością.",
-     "Brak luk AIS i rozbieżności z SAR."
+     "Sailing along the lane at typical speed.",
+     "No AIS gaps or SAR mismatches."
     ],
     "features": {
      "speed_drop": "synthetic",
@@ -3388,9 +3401,10 @@
    },
    "evidence": "AIS_ONLY",
    "blind_spots": [
-    "Satelita nie widzi kotwicy pod wodą: wynik opiera się na zachowaniu statku na powierzchni.",
-    "Sentinel-1 to zdjęcie chwili (Sentinel-1C 09:45 UTC), a nie śledzenie.",
-    "Brak kursu dziobu i gęstego AIS: cechy „rozjazd kursu” i „wahania prędkości” niepoliczone."
+    "Satellites cannot see an anchor underwater: the score is based on the vessel’s behaviour at the surface.",
+    "Sentinel-1 is a snapshot in time (Sentinel-1C 09:45 UTC, sample pass), not tracking.",
+    "No sea-state data for this position: sea_state.json only covers the config/windows.json windows.",
+    "No heading and no dense AIS: the “heading divergence” and “speed jitter” features were not computed."
    ],
    "incidents": []
   },
@@ -3408,7 +3422,7 @@
    "destination": "RU ULU",
    "eta_utc": "2026-11-28T17:55:00Z",
    "built": 2010,
-   "nav_status": "W drodze (silnik)",
+   "nav_status": "Under way using engine",
    "position": {
     "lat": 59.4007,
     "lon": 22.55947,
@@ -3418,17 +3432,17 @@
     "last_ais_utc": "2026-11-28T12:00:00Z"
    },
    "risk": {
-    "score": 0.2779,
+    "score": 0.2787,
     "dims": {
      "proximity": 0.33,
      "anchor_reach": 0.31,
      "behavior": 0.06,
-     "trap_distance": 0.99
+     "trap_distance": 1
     },
     "category": "normal",
     "reasons": [
-     "Płynie torem wodnym z typową prędkością.",
-     "Brak luk AIS i rozbieżności z SAR."
+     "Sailing along the lane at typical speed.",
+     "No AIS gaps or SAR mismatches."
     ],
     "features": {
      "speed_drop": "synthetic",
@@ -3439,9 +3453,10 @@
    },
    "evidence": "AIS_ONLY",
    "blind_spots": [
-    "Satelita nie widzi kotwicy pod wodą: wynik opiera się na zachowaniu statku na powierzchni.",
-    "W oknie snapshotu nie było przelotu Sentinel-1 nad statkiem, więc nic nie potwierdza AIS niezależnie.",
-    "Brak kursu dziobu i gęstego AIS: cechy „rozjazd kursu” i „wahania prędkości” niepoliczone."
+    "Satellites cannot see an anchor underwater: the score is based on the vessel’s behaviour at the surface.",
+    "No Sentinel-1 pass in the config/windows.json windows covered this position, so nothing confirms AIS independently.",
+    "Waves: Hs ≈ 0.5 m in the model grid cell (Copernicus Marine). Conditions do not limit radar, but this is a model, not a measurement at the vessel.",
+    "No heading and no dense AIS: the “heading divergence” and “speed jitter” features were not computed."
    ],
    "incidents": []
   },
@@ -3459,7 +3474,7 @@
    "destination": "RU ULU",
    "eta_utc": "2026-11-28T22:21:00Z",
    "built": 2004,
-   "nav_status": "W drodze (silnik)",
+   "nav_status": "Under way using engine",
    "position": {
     "lat": 57.25062,
     "lon": 19.24068,
@@ -3469,17 +3484,17 @@
     "last_ais_utc": "2026-11-28T12:00:00Z"
    },
    "risk": {
-    "score": 0.2624,
+    "score": 0.2859,
     "dims": {
      "proximity": 0.29,
      "anchor_reach": 0.41,
      "behavior": 0.06,
-     "trap_distance": 0.71
+     "trap_distance": 1
     },
     "category": "normal",
     "reasons": [
-     "Płynie torem wodnym z typową prędkością.",
-     "Brak luk AIS i rozbieżności z SAR."
+     "Sailing along the lane at typical speed.",
+     "No AIS gaps or SAR mismatches."
     ],
     "features": {
      "speed_drop": "synthetic",
@@ -3490,9 +3505,10 @@
    },
    "evidence": "AIS_ONLY",
    "blind_spots": [
-    "Satelita nie widzi kotwicy pod wodą: wynik opiera się na zachowaniu statku na powierzchni.",
-    "Sentinel-1 to zdjęcie chwili (Sentinel-1C 09:45 UTC), a nie śledzenie.",
-    "Brak kursu dziobu i gęstego AIS: cechy „rozjazd kursu” i „wahania prędkości” niepoliczone."
+    "Satellites cannot see an anchor underwater: the score is based on the vessel’s behaviour at the surface.",
+    "Sentinel-1 is a snapshot in time (Sentinel-1C 09:45 UTC, sample pass), not tracking.",
+    "No sea-state data for this position: sea_state.json only covers the config/windows.json windows.",
+    "No heading and no dense AIS: the “heading divergence” and “speed jitter” features were not computed."
    ],
    "incidents": []
   },
@@ -3510,7 +3526,7 @@
    "destination": "RU ULU",
    "eta_utc": "2026-11-29T09:02:00Z",
    "built": 2010,
-   "nav_status": "W drodze (silnik)",
+   "nav_status": "Under way using engine",
    "position": {
     "lat": 59.85267,
     "lon": 25.9813,
@@ -3520,17 +3536,17 @@
     "last_ais_utc": "2026-11-28T12:00:00Z"
    },
    "risk": {
-    "score": 0.1758,
+    "score": 0.1854,
     "dims": {
      "proximity": 0.05,
      "anchor_reach": 0.74,
      "behavior": 0.03,
-     "trap_distance": 0.81
+     "trap_distance": 1
     },
     "category": "normal",
     "reasons": [
-     "Płynie torem wodnym z typową prędkością.",
-     "Brak luk AIS i rozbieżności z SAR."
+     "Sailing along the lane at typical speed.",
+     "No AIS gaps or SAR mismatches."
     ],
     "features": {
      "speed_drop": "synthetic",
@@ -3541,9 +3557,10 @@
    },
    "evidence": "AIS_ONLY",
    "blind_spots": [
-    "Satelita nie widzi kotwicy pod wodą: wynik opiera się na zachowaniu statku na powierzchni.",
-    "Sentinel-1 to zdjęcie chwili (Sentinel-1D 10:55 UTC), a nie śledzenie.",
-    "Brak kursu dziobu i gęstego AIS: cechy „rozjazd kursu” i „wahania prędkości” niepoliczone."
+    "Satellites cannot see an anchor underwater: the score is based on the vessel’s behaviour at the surface.",
+    "Sentinel-1 is a snapshot in time (Sentinel-1D 10:55 UTC, sample pass), not tracking.",
+    "Waves: Hs ≈ 0.4 m in the model grid cell (Copernicus Marine). Conditions do not limit radar, but this is a model, not a measurement at the vessel.",
+    "No heading and no dense AIS: the “heading divergence” and “speed jitter” features were not computed."
    ],
    "incidents": []
   },
@@ -3561,7 +3578,7 @@
    "destination": "RU ULU",
    "eta_utc": "2026-11-29T21:15:00Z",
    "built": 2019,
-   "nav_status": "W drodze (silnik)",
+   "nav_status": "Under way using engine",
    "position": {
     "lat": 55.01579,
     "lon": 13.76807,
@@ -3571,17 +3588,17 @@
     "last_ais_utc": "2026-11-28T12:00:00Z"
    },
    "risk": {
-    "score": 0.1514,
+    "score": 0.1568,
     "dims": {
      "proximity": 0.09,
      "anchor_reach": 0.21,
      "behavior": 0.03,
-     "trap_distance": 0.87
+     "trap_distance": 1
     },
     "category": "normal",
     "reasons": [
-     "Płynie torem wodnym z typową prędkością.",
-     "Brak luk AIS i rozbieżności z SAR."
+     "Sailing along the lane at typical speed.",
+     "No AIS gaps or SAR mismatches."
     ],
     "features": {
      "speed_drop": "synthetic",
@@ -3592,9 +3609,10 @@
    },
    "evidence": "AIS_ONLY",
    "blind_spots": [
-    "Satelita nie widzi kotwicy pod wodą: wynik opiera się na zachowaniu statku na powierzchni.",
-    "W oknie snapshotu nie było przelotu Sentinel-1 nad statkiem, więc nic nie potwierdza AIS niezależnie.",
-    "Brak kursu dziobu i gęstego AIS: cechy „rozjazd kursu” i „wahania prędkości” niepoliczone."
+    "Satellites cannot see an anchor underwater: the score is based on the vessel’s behaviour at the surface.",
+    "Last real Sentinel-1 pass over this position: Sentinel-1C 27.11 05:15 UTC, 30 h 45 min before the snapshot (CDSE catalogue).",
+    "No sea-state data for this position: sea_state.json only covers the config/windows.json windows.",
+    "No heading and no dense AIS: the “heading divergence” and “speed jitter” features were not computed."
    ],
    "incidents": []
   },
@@ -3612,7 +3630,7 @@
    "destination": "RU ULU",
    "eta_utc": "2026-11-29T14:49:00Z",
    "built": 2004,
-   "nav_status": "W drodze (silnik)",
+   "nav_status": "Under way using engine",
    "position": {
     "lat": 59.44826,
     "lon": 22.91151,
@@ -3622,17 +3640,17 @@
     "last_ais_utc": "2026-11-28T12:00:00Z"
    },
    "risk": {
-    "score": 0.2097,
+    "score": 0.2264,
     "dims": {
      "proximity": 0.14,
      "anchor_reach": 0.28,
      "behavior": 0.07,
-     "trap_distance": 0.74
+     "trap_distance": 1
     },
     "category": "normal",
     "reasons": [
-     "Płynie torem wodnym z typową prędkością.",
-     "Brak luk AIS i rozbieżności z SAR."
+     "Sailing along the lane at typical speed.",
+     "No AIS gaps or SAR mismatches."
     ],
     "features": {
      "speed_drop": "synthetic",
@@ -3643,9 +3661,10 @@
    },
    "evidence": "AIS_ONLY",
    "blind_spots": [
-    "Satelita nie widzi kotwicy pod wodą: wynik opiera się na zachowaniu statku na powierzchni.",
-    "W oknie snapshotu nie było przelotu Sentinel-1 nad statkiem, więc nic nie potwierdza AIS niezależnie.",
-    "Brak kursu dziobu i gęstego AIS: cechy „rozjazd kursu” i „wahania prędkości” niepoliczone."
+    "Satellites cannot see an anchor underwater: the score is based on the vessel’s behaviour at the surface.",
+    "No Sentinel-1 pass in the config/windows.json windows covered this position, so nothing confirms AIS independently.",
+    "Waves: Hs ≈ 0.6 m in the model grid cell (Copernicus Marine). Conditions do not limit radar, but this is a model, not a measurement at the vessel.",
+    "No heading and no dense AIS: the “heading divergence” and “speed jitter” features were not computed."
    ],
    "incidents": []
   },
@@ -3663,7 +3682,7 @@
    "destination": "RU ULU",
    "eta_utc": "2026-11-28T20:05:00Z",
    "built": 2001,
-   "nav_status": "W drodze (silnik)",
+   "nav_status": "Under way using engine",
    "position": {
     "lat": 54.55736,
     "lon": 11.32207,
@@ -3673,17 +3692,18 @@
     "last_ais_utc": "2026-11-28T12:00:00Z"
    },
    "risk": {
-    "score": 0.2559,
+    "score": 0.2573,
     "dims": {
      "proximity": 0.2,
      "anchor_reach": 0.43,
      "behavior": 0.08,
-     "trap_distance": 0.67
+     "trap_distance": 0.68
     },
     "category": "normal",
     "reasons": [
-     "Płynie torem wodnym z typową prędkością.",
-     "Brak luk AIS i rozbieżności z SAR."
+     "Sailing along the lane at typical speed.",
+     "No AIS gaps or SAR mismatches.",
+     "Nearest normal-traffic zone: Puttgarden port approach, 3.4 km (EMODnet HA)."
     ],
     "features": {
      "speed_drop": "synthetic",
@@ -3694,9 +3714,10 @@
    },
    "evidence": "AIS_ONLY",
    "blind_spots": [
-    "Satelita nie widzi kotwicy pod wodą: wynik opiera się na zachowaniu statku na powierzchni.",
-    "W oknie snapshotu nie było przelotu Sentinel-1 nad statkiem, więc nic nie potwierdza AIS niezależnie.",
-    "Brak kursu dziobu i gęstego AIS: cechy „rozjazd kursu” i „wahania prędkości” niepoliczone."
+    "Satellites cannot see an anchor underwater: the score is based on the vessel’s behaviour at the surface.",
+    "No Sentinel-1 pass in the config/windows.json windows covered this position, so nothing confirms AIS independently.",
+    "No sea-state data for this position: sea_state.json only covers the config/windows.json windows.",
+    "No heading and no dense AIS: the “heading divergence” and “speed jitter” features were not computed."
    ],
    "incidents": []
   },
@@ -3714,7 +3735,7 @@
    "destination": "RU ULU",
    "eta_utc": "2026-11-28T23:34:00Z",
    "built": 2014,
-   "nav_status": "W drodze (silnik)",
+   "nav_status": "Under way using engine",
    "position": {
     "lat": 59.73944,
     "lon": 25.01184,
@@ -3724,17 +3745,17 @@
     "last_ais_utc": "2026-11-28T12:00:00Z"
    },
    "risk": {
-    "score": 0.2564,
+    "score": 0.2606,
     "dims": {
      "proximity": 0.26,
      "anchor_reach": 0.3,
      "behavior": 0.06,
-     "trap_distance": 0.94
+     "trap_distance": 1
     },
     "category": "normal",
     "reasons": [
-     "Płynie torem wodnym z typową prędkością.",
-     "Brak luk AIS i rozbieżności z SAR."
+     "Sailing along the lane at typical speed.",
+     "No AIS gaps or SAR mismatches."
     ],
     "features": {
      "speed_drop": "synthetic",
@@ -3745,9 +3766,10 @@
    },
    "evidence": "AIS_ONLY",
    "blind_spots": [
-    "Satelita nie widzi kotwicy pod wodą: wynik opiera się na zachowaniu statku na powierzchni.",
-    "Sentinel-1 to zdjęcie chwili (Sentinel-1D 10:55 UTC), a nie śledzenie.",
-    "Brak kursu dziobu i gęstego AIS: cechy „rozjazd kursu” i „wahania prędkości” niepoliczone."
+    "Satellites cannot see an anchor underwater: the score is based on the vessel’s behaviour at the surface.",
+    "Sentinel-1 is a snapshot in time (Sentinel-1D 10:55 UTC, sample pass), not tracking.",
+    "Waves: Hs ≈ 0.2 m in the model grid cell (Copernicus Marine). Conditions do not limit radar, but this is a model, not a measurement at the vessel.",
+    "No heading and no dense AIS: the “heading divergence” and “speed jitter” features were not computed."
    ],
    "incidents": []
   },
@@ -3765,7 +3787,7 @@
    "destination": "RU ULU",
    "eta_utc": "2026-11-29T04:59:00Z",
    "built": 2005,
-   "nav_status": "W drodze (silnik)",
+   "nav_status": "Under way using engine",
    "position": {
     "lat": 57.75353,
     "lon": 19.7847,
@@ -3775,17 +3797,17 @@
     "last_ais_utc": "2026-11-28T12:00:00Z"
    },
    "risk": {
-    "score": 0.2094,
+    "score": 0.2303,
     "dims": {
      "proximity": 0.06,
      "anchor_reach": 0.68,
      "behavior": 0.07,
-     "trap_distance": 0.68
+     "trap_distance": 1
     },
     "category": "normal",
     "reasons": [
-     "Płynie torem wodnym z typową prędkością.",
-     "Brak luk AIS i rozbieżności z SAR."
+     "Sailing along the lane at typical speed.",
+     "No AIS gaps or SAR mismatches."
     ],
     "features": {
      "speed_drop": "synthetic",
@@ -3796,9 +3818,10 @@
    },
    "evidence": "AIS_ONLY",
    "blind_spots": [
-    "Satelita nie widzi kotwicy pod wodą: wynik opiera się na zachowaniu statku na powierzchni.",
-    "Sentinel-1 to zdjęcie chwili (Sentinel-1C 09:45 UTC), a nie śledzenie.",
-    "Brak kursu dziobu i gęstego AIS: cechy „rozjazd kursu” i „wahania prędkości” niepoliczone."
+    "Satellites cannot see an anchor underwater: the score is based on the vessel’s behaviour at the surface.",
+    "Sentinel-1 is a snapshot in time (Sentinel-1C 09:45 UTC, sample pass), not tracking.",
+    "No sea-state data for this position: sea_state.json only covers the config/windows.json windows.",
+    "No heading and no dense AIS: the “heading divergence” and “speed jitter” features were not computed."
    ],
    "incidents": []
   },
@@ -3816,7 +3839,7 @@
    "destination": "RU ULU",
    "eta_utc": "2026-11-28T19:26:00Z",
    "built": 2017,
-   "nav_status": "W drodze (silnik)",
+   "nav_status": "Under way using engine",
    "position": {
     "lat": 59.5036,
     "lon": 23.21455,
@@ -3826,17 +3849,17 @@
     "last_ais_utc": "2026-11-28T12:00:00Z"
    },
    "risk": {
-    "score": 0.195,
+    "score": 0.198,
     "dims": {
      "proximity": 0.09,
      "anchor_reach": 0.24,
      "behavior": 0.08,
-     "trap_distance": 0.94
+     "trap_distance": 1
     },
     "category": "normal",
     "reasons": [
-     "Płynie torem wodnym z typową prędkością.",
-     "Brak luk AIS i rozbieżności z SAR."
+     "Sailing along the lane at typical speed.",
+     "No AIS gaps or SAR mismatches."
     ],
     "features": {
      "speed_drop": "synthetic",
@@ -3847,9 +3870,10 @@
    },
    "evidence": "AIS_ONLY",
    "blind_spots": [
-    "Satelita nie widzi kotwicy pod wodą: wynik opiera się na zachowaniu statku na powierzchni.",
-    "W oknie snapshotu nie było przelotu Sentinel-1 nad statkiem, więc nic nie potwierdza AIS niezależnie.",
-    "Brak kursu dziobu i gęstego AIS: cechy „rozjazd kursu” i „wahania prędkości” niepoliczone."
+    "Satellites cannot see an anchor underwater: the score is based on the vessel’s behaviour at the surface.",
+    "No Sentinel-1 pass in the config/windows.json windows covered this position, so nothing confirms AIS independently.",
+    "Waves: Hs ≈ 0.5 m in the model grid cell (Copernicus Marine). Conditions do not limit radar, but this is a model, not a measurement at the vessel.",
+    "No heading and no dense AIS: the “heading divergence” and “speed jitter” features were not computed."
    ],
    "incidents": []
   },
@@ -3867,7 +3891,7 @@
    "destination": "RU ULU",
    "eta_utc": "2026-11-28T15:36:00Z",
    "built": 2021,
-   "nav_status": "W drodze (silnik)",
+   "nav_status": "Under way using engine",
    "position": {
     "lat": 59.41981,
     "lon": 22.71215,
@@ -3877,17 +3901,17 @@
     "last_ais_utc": "2026-11-28T12:00:00Z"
    },
    "risk": {
-    "score": 0.1514,
+    "score": 0.1637,
     "dims": {
      "proximity": 0.15,
      "anchor_reach": 0.22,
      "behavior": 0.02,
-     "trap_distance": 0.73
+     "trap_distance": 1
     },
     "category": "normal",
     "reasons": [
-     "Płynie torem wodnym z typową prędkością.",
-     "Brak luk AIS i rozbieżności z SAR."
+     "Sailing along the lane at typical speed.",
+     "No AIS gaps or SAR mismatches."
     ],
     "features": {
      "speed_drop": "synthetic",
@@ -3898,9 +3922,10 @@
    },
    "evidence": "AIS_ONLY",
    "blind_spots": [
-    "Satelita nie widzi kotwicy pod wodą: wynik opiera się na zachowaniu statku na powierzchni.",
-    "W oknie snapshotu nie było przelotu Sentinel-1 nad statkiem, więc nic nie potwierdza AIS niezależnie.",
-    "Brak kursu dziobu i gęstego AIS: cechy „rozjazd kursu” i „wahania prędkości” niepoliczone."
+    "Satellites cannot see an anchor underwater: the score is based on the vessel’s behaviour at the surface.",
+    "No Sentinel-1 pass in the config/windows.json windows covered this position, so nothing confirms AIS independently.",
+    "Waves: Hs ≈ 0.5 m in the model grid cell (Copernicus Marine). Conditions do not limit radar, but this is a model, not a measurement at the vessel.",
+    "No heading and no dense AIS: the “heading divergence” and “speed jitter” features were not computed."
    ],
    "incidents": []
   },
@@ -3918,7 +3943,7 @@
    "destination": "DE KEL",
    "eta_utc": "2026-11-29T05:28:00Z",
    "built": 2000,
-   "nav_status": "W drodze (silnik)",
+   "nav_status": "Under way using engine",
    "position": {
     "lat": 59.89725,
     "lon": 26.65472,
@@ -3928,17 +3953,17 @@
     "last_ais_utc": "2026-11-28T12:00:00Z"
    },
    "risk": {
-    "score": 0.2497,
+    "score": 0.2571,
     "dims": {
      "proximity": 0.27,
      "anchor_reach": 0.58,
      "behavior": 0.03,
-     "trap_distance": 0.89
+     "trap_distance": 1
     },
     "category": "normal",
     "reasons": [
-     "Płynie torem wodnym z typową prędkością.",
-     "Brak luk AIS i rozbieżności z SAR."
+     "Sailing along the lane at typical speed.",
+     "No AIS gaps or SAR mismatches."
     ],
     "features": {
      "speed_drop": "synthetic",
@@ -3949,9 +3974,10 @@
    },
    "evidence": "AIS_ONLY",
    "blind_spots": [
-    "Satelita nie widzi kotwicy pod wodą: wynik opiera się na zachowaniu statku na powierzchni.",
-    "Sentinel-1 to zdjęcie chwili (Sentinel-1D 10:55 UTC), a nie śledzenie.",
-    "Brak kursu dziobu i gęstego AIS: cechy „rozjazd kursu” i „wahania prędkości” niepoliczone."
+    "Satellites cannot see an anchor underwater: the score is based on the vessel’s behaviour at the surface.",
+    "Sentinel-1 is a snapshot in time (Sentinel-1D 10:55 UTC, sample pass), not tracking.",
+    "Waves: Hs ≈ 0.5 m in the model grid cell (Copernicus Marine). Conditions do not limit radar, but this is a model, not a measurement at the vessel.",
+    "No heading and no dense AIS: the “heading divergence” and “speed jitter” features were not computed."
    ],
    "incidents": []
   },
@@ -3969,7 +3995,7 @@
    "destination": "PL GDN",
    "eta_utc": "2026-11-29T01:51:00Z",
    "built": 2009,
-   "nav_status": "W drodze (silnik)",
+   "nav_status": "Under way using engine",
    "position": {
     "lat": 55.20848,
     "lon": 17.71471,
@@ -3979,17 +4005,17 @@
     "last_ais_utc": "2026-11-28T12:00:00Z"
    },
    "risk": {
-    "score": 0.3187,
+    "score": 0.3246,
     "dims": {
      "proximity": 0.32,
      "anchor_reach": 0.6,
      "behavior": 0.06,
-     "trap_distance": 0.93
+     "trap_distance": 1
     },
     "category": "normal",
     "reasons": [
-     "Płynie torem wodnym z typową prędkością.",
-     "Brak luk AIS i rozbieżności z SAR."
+     "Sailing along the lane at typical speed.",
+     "No AIS gaps or SAR mismatches."
     ],
     "features": {
      "speed_drop": "synthetic",
@@ -4000,9 +4026,10 @@
    },
    "evidence": "AIS_ONLY",
    "blind_spots": [
-    "Satelita nie widzi kotwicy pod wodą: wynik opiera się na zachowaniu statku na powierzchni.",
-    "W oknie snapshotu nie było przelotu Sentinel-1 nad statkiem, więc nic nie potwierdza AIS niezależnie.",
-    "Brak kursu dziobu i gęstego AIS: cechy „rozjazd kursu” i „wahania prędkości” niepoliczone."
+    "Satellites cannot see an anchor underwater: the score is based on the vessel’s behaviour at the surface.",
+    "Last real Sentinel-1 pass over this position: Sentinel-1D 28.11 05:07 UTC, 6 h 53 min before the snapshot (CDSE catalogue).",
+    "Waves: Hs ≈ 0.8 m in the model grid cell (Copernicus Marine). Conditions do not limit radar, but this is a model, not a measurement at the vessel.",
+    "No heading and no dense AIS: the “heading divergence” and “speed jitter” features were not computed."
    ],
    "incidents": []
   },
@@ -4020,7 +4047,7 @@
    "destination": "PL GDN",
    "eta_utc": "2026-11-30T03:15:00Z",
    "built": 2012,
-   "nav_status": "W drodze (silnik)",
+   "nav_status": "Under way using engine",
    "position": {
     "lat": 54.61946,
     "lon": 18.918,
@@ -4030,17 +4057,18 @@
     "last_ais_utc": "2026-11-28T12:00:00Z"
    },
    "risk": {
-    "score": 0.2635,
+    "score": 0.233,
     "dims": {
      "proximity": 0.34,
      "anchor_reach": 0.63,
      "behavior": 0.02,
-     "trap_distance": 0.96
+     "trap_distance": 0.58
     },
     "category": "normal",
     "reasons": [
-     "Płynie torem wodnym z typową prędkością.",
-     "Brak luk AIS i rozbieżności z SAR."
+     "Sailing along the lane at typical speed.",
+     "No AIS gaps or SAR mismatches.",
+     "Nearest normal-traffic zone: Hel port approach, 2.9 km (EMODnet HA)."
     ],
     "features": {
      "speed_drop": "synthetic",
@@ -4051,9 +4079,10 @@
    },
    "evidence": "AIS_ONLY",
    "blind_spots": [
-    "Satelita nie widzi kotwicy pod wodą: wynik opiera się na zachowaniu statku na powierzchni.",
-    "W oknie snapshotu nie było przelotu Sentinel-1 nad statkiem, więc nic nie potwierdza AIS niezależnie.",
-    "Brak kursu dziobu i gęstego AIS: cechy „rozjazd kursu” i „wahania prędkości” niepoliczone."
+    "Satellites cannot see an anchor underwater: the score is based on the vessel’s behaviour at the surface.",
+    "Last real Sentinel-1 pass over this position: Sentinel-1D 28.11 05:07 UTC, 6 h 52 min before the snapshot (CDSE catalogue).",
+    "Waves: Hs ≈ 0.5 m in the model grid cell (Copernicus Marine). Conditions do not limit radar, but this is a model, not a measurement at the vessel.",
+    "No heading and no dense AIS: the “heading divergence” and “speed jitter” features were not computed."
    ],
    "incidents": []
   },
@@ -4071,7 +4100,7 @@
    "destination": "PL GDN",
    "eta_utc": "2026-11-28T22:33:00Z",
    "built": 2010,
-   "nav_status": "W drodze (silnik)",
+   "nav_status": "Under way using engine",
    "position": {
     "lat": 54.97727,
     "lon": 18.61162,
@@ -4081,17 +4110,17 @@
     "last_ais_utc": "2026-11-28T12:00:00Z"
    },
    "risk": {
-    "score": 0.1594,
+    "score": 0.1619,
     "dims": {
      "proximity": 0.14,
      "anchor_reach": 0.21,
      "behavior": 0.02,
-     "trap_distance": 0.94
+     "trap_distance": 1
     },
     "category": "normal",
     "reasons": [
-     "Płynie torem wodnym z typową prędkością.",
-     "Brak luk AIS i rozbieżności z SAR."
+     "Sailing along the lane at typical speed.",
+     "No AIS gaps or SAR mismatches."
     ],
     "features": {
      "speed_drop": "synthetic",
@@ -4102,9 +4131,10 @@
    },
    "evidence": "AIS_ONLY",
    "blind_spots": [
-    "Satelita nie widzi kotwicy pod wodą: wynik opiera się na zachowaniu statku na powierzchni.",
-    "W oknie snapshotu nie było przelotu Sentinel-1 nad statkiem, więc nic nie potwierdza AIS niezależnie.",
-    "Brak kursu dziobu i gęstego AIS: cechy „rozjazd kursu” i „wahania prędkości” niepoliczone."
+    "Satellites cannot see an anchor underwater: the score is based on the vessel’s behaviour at the surface.",
+    "Last real Sentinel-1 pass over this position: Sentinel-1D 28.11 05:07 UTC, 6 h 53 min before the snapshot (CDSE catalogue).",
+    "Waves: Hs ≈ 0.7 m in the model grid cell (Copernicus Marine). Conditions do not limit radar, but this is a model, not a measurement at the vessel.",
+    "No heading and no dense AIS: the “heading divergence” and “speed jitter” features were not computed."
    ],
    "incidents": []
   },
@@ -4122,7 +4152,7 @@
    "destination": "DE HAM",
    "eta_utc": "2026-11-29T18:53:00Z",
    "built": 2003,
-   "nav_status": "W drodze (silnik)",
+   "nav_status": "Under way using engine",
    "position": {
     "lat": 55.30536,
     "lon": 17.40899,
@@ -4132,17 +4162,17 @@
     "last_ais_utc": "2026-11-28T12:00:00Z"
    },
    "risk": {
-    "score": 0.1965,
+    "score": 0.2138,
     "dims": {
      "proximity": 0.07,
      "anchor_reach": 0.4,
      "behavior": 0.08,
-     "trap_distance": 0.71
+     "trap_distance": 1
     },
     "category": "normal",
     "reasons": [
-     "Płynie torem wodnym z typową prędkością.",
-     "Brak luk AIS i rozbieżności z SAR."
+     "Sailing along the lane at typical speed.",
+     "No AIS gaps or SAR mismatches."
     ],
     "features": {
      "speed_drop": "synthetic",
@@ -4153,9 +4183,10 @@
    },
    "evidence": "AIS_ONLY",
    "blind_spots": [
-    "Satelita nie widzi kotwicy pod wodą: wynik opiera się na zachowaniu statku na powierzchni.",
-    "W oknie snapshotu nie było przelotu Sentinel-1 nad statkiem, więc nic nie potwierdza AIS niezależnie.",
-    "Brak kursu dziobu i gęstego AIS: cechy „rozjazd kursu” i „wahania prędkości” niepoliczone."
+    "Satellites cannot see an anchor underwater: the score is based on the vessel’s behaviour at the surface.",
+    "Last real Sentinel-1 pass over this position: Sentinel-1D 28.11 05:07 UTC, 6 h 53 min before the snapshot (CDSE catalogue).",
+    "Waves: Hs ≈ 0.8 m in the model grid cell (Copernicus Marine). Conditions do not limit radar, but this is a model, not a measurement at the vessel.",
+    "No heading and no dense AIS: the “heading divergence” and “speed jitter” features were not computed."
    ],
    "incidents": []
   },
@@ -4173,7 +4204,7 @@
    "destination": "DE HAM",
    "eta_utc": "2026-11-29T10:18:00Z",
    "built": 2004,
-   "nav_status": "W drodze (silnik)",
+   "nav_status": "Under way using engine",
    "position": {
     "lat": 54.76182,
     "lon": 18.84584,
@@ -4183,17 +4214,18 @@
     "last_ais_utc": "2026-11-28T12:00:00Z"
    },
    "risk": {
-    "score": 0.256,
+    "score": 0.2602,
     "dims": {
      "proximity": 0.29,
      "anchor_reach": 0.77,
      "behavior": 0.02,
-     "trap_distance": 0.94
+     "trap_distance": 1
     },
     "category": "normal",
     "reasons": [
-     "Płynie torem wodnym z typową prędkością.",
-     "Brak luk AIS i rozbieżności z SAR."
+     "Sailing along the lane at typical speed.",
+     "No AIS gaps or SAR mismatches.",
+     "Nearest normal-traffic zone: Hel port approach, 13.1 km (EMODnet HA)."
     ],
     "features": {
      "speed_drop": "synthetic",
@@ -4204,9 +4236,10 @@
    },
    "evidence": "AIS_ONLY",
    "blind_spots": [
-    "Satelita nie widzi kotwicy pod wodą: wynik opiera się na zachowaniu statku na powierzchni.",
-    "W oknie snapshotu nie było przelotu Sentinel-1 nad statkiem, więc nic nie potwierdza AIS niezależnie.",
-    "Brak kursu dziobu i gęstego AIS: cechy „rozjazd kursu” i „wahania prędkości” niepoliczone."
+    "Satellites cannot see an anchor underwater: the score is based on the vessel’s behaviour at the surface.",
+    "Last real Sentinel-1 pass over this position: Sentinel-1D 28.11 05:07 UTC, 6 h 53 min before the snapshot (CDSE catalogue).",
+    "Waves: Hs ≈ 0.5 m in the model grid cell (Copernicus Marine). Conditions do not limit radar, but this is a model, not a measurement at the vessel.",
+    "No heading and no dense AIS: the “heading divergence” and “speed jitter” features were not computed."
    ],
    "incidents": []
   },
@@ -4224,7 +4257,7 @@
    "destination": "FI HEL",
    "eta_utc": "2026-11-28T14:51:00Z",
    "built": 2016,
-   "nav_status": "W drodze (silnik)",
+   "nav_status": "Under way using engine",
    "position": {
     "lat": 56.74893,
     "lon": 19.48295,
@@ -4234,17 +4267,17 @@
     "last_ais_utc": "2026-11-28T12:00:00Z"
    },
    "risk": {
-    "score": 0.241,
+    "score": 0.2484,
     "dims": {
      "proximity": 0.1,
      "anchor_reach": 0.58,
      "behavior": 0.07,
-     "trap_distance": 0.89
+     "trap_distance": 1
     },
     "category": "normal",
     "reasons": [
-     "Płynie torem wodnym z typową prędkością.",
-     "Brak luk AIS i rozbieżności z SAR."
+     "Sailing along the lane at typical speed.",
+     "No AIS gaps or SAR mismatches."
     ],
     "features": {
      "speed_drop": "synthetic",
@@ -4255,9 +4288,10 @@
    },
    "evidence": "AIS_ONLY",
    "blind_spots": [
-    "Satelita nie widzi kotwicy pod wodą: wynik opiera się na zachowaniu statku na powierzchni.",
-    "Sentinel-1 to zdjęcie chwili (Sentinel-1C 09:45 UTC), a nie śledzenie.",
-    "Brak kursu dziobu i gęstego AIS: cechy „rozjazd kursu” i „wahania prędkości” niepoliczone."
+    "Satellites cannot see an anchor underwater: the score is based on the vessel’s behaviour at the surface.",
+    "Sentinel-1 is a snapshot in time (Sentinel-1C 09:45 UTC, sample pass), not tracking.",
+    "No sea-state data for this position: sea_state.json only covers the config/windows.json windows.",
+    "No heading and no dense AIS: the “heading divergence” and “speed jitter” features were not computed."
    ],
    "incidents": []
   },
@@ -4275,7 +4309,7 @@
    "destination": "PL GDN",
    "eta_utc": "2026-11-29T00:27:00Z",
    "built": 2013,
-   "nav_status": "W drodze (silnik)",
+   "nav_status": "Under way using engine",
    "position": {
     "lat": 55.06402,
     "lon": 19.13137,
@@ -4285,17 +4319,17 @@
     "last_ais_utc": "2026-11-28T12:00:00Z"
    },
    "risk": {
-    "score": 0.2224,
+    "score": 0.2443,
     "dims": {
      "proximity": 0.17,
      "anchor_reach": 0.56,
      "behavior": 0.04,
-     "trap_distance": 0.69
+     "trap_distance": 1
     },
     "category": "normal",
     "reasons": [
-     "Płynie torem wodnym z typową prędkością.",
-     "Brak luk AIS i rozbieżności z SAR."
+     "Sailing along the lane at typical speed.",
+     "No AIS gaps or SAR mismatches."
     ],
     "features": {
      "speed_drop": "synthetic",
@@ -4306,9 +4340,11 @@
    },
    "evidence": "AIS_ONLY",
    "blind_spots": [
-    "Satelita nie widzi kotwicy pod wodą: wynik opiera się na zachowaniu statku na powierzchni.",
-    "Sentinel-1 to zdjęcie chwili (Sentinel-1C 09:45 UTC), a nie śledzenie.",
-    "Brak kursu dziobu i gęstego AIS: cechy „rozjazd kursu” i „wahania prędkości” niepoliczone."
+    "Satellites cannot see an anchor underwater: the score is based on the vessel’s behaviour at the surface.",
+    "Sentinel-1 is a snapshot in time (Sentinel-1C 09:45 UTC, sample pass), not tracking.",
+    "Last real Sentinel-1 pass over this position: Sentinel-1D 28.11 05:07 UTC, 6 h 53 min before the snapshot (CDSE catalogue).",
+    "Waves: Hs ≈ 0.6 m in the model grid cell (Copernicus Marine). Conditions do not limit radar, but this is a model, not a measurement at the vessel.",
+    "No heading and no dense AIS: the “heading divergence” and “speed jitter” features were not computed."
    ],
    "incidents": []
   },
@@ -4326,7 +4362,7 @@
    "destination": "PL GDN",
    "eta_utc": "2026-11-29T01:55:00Z",
    "built": 2008,
-   "nav_status": "W drodze (silnik)",
+   "nav_status": "Under way using engine",
    "position": {
     "lat": 55.56595,
     "lon": 19.304,
@@ -4336,17 +4372,17 @@
     "last_ais_utc": "2026-11-28T12:00:00Z"
    },
    "risk": {
-    "score": 0.2273,
+    "score": 0.2406,
     "dims": {
      "proximity": 0.11,
      "anchor_reach": 0.61,
      "behavior": 0.05,
-     "trap_distance": 0.8
+     "trap_distance": 1
     },
     "category": "normal",
     "reasons": [
-     "Płynie torem wodnym z typową prędkością.",
-     "Brak luk AIS i rozbieżności z SAR."
+     "Sailing along the lane at typical speed.",
+     "No AIS gaps or SAR mismatches."
     ],
     "features": {
      "speed_drop": "synthetic",
@@ -4357,9 +4393,11 @@
    },
    "evidence": "AIS_ONLY",
    "blind_spots": [
-    "Satelita nie widzi kotwicy pod wodą: wynik opiera się na zachowaniu statku na powierzchni.",
-    "Sentinel-1 to zdjęcie chwili (Sentinel-1C 09:45 UTC), a nie śledzenie.",
-    "Brak kursu dziobu i gęstego AIS: cechy „rozjazd kursu” i „wahania prędkości” niepoliczone."
+    "Satellites cannot see an anchor underwater: the score is based on the vessel’s behaviour at the surface.",
+    "Sentinel-1 is a snapshot in time (Sentinel-1C 09:45 UTC, sample pass), not tracking.",
+    "Last real Sentinel-1 pass over this position: Sentinel-1D 28.11 05:07 UTC, 6 h 53 min before the snapshot (CDSE catalogue).",
+    "No sea-state data for this position: sea_state.json only covers the config/windows.json windows.",
+    "No heading and no dense AIS: the “heading divergence” and “speed jitter” features were not computed."
    ],
    "incidents": []
   },
@@ -4377,7 +4415,7 @@
    "destination": "LT KLJ",
    "eta_utc": "2026-11-28T16:28:00Z",
    "built": 2012,
-   "nav_status": "W drodze (silnik)",
+   "nav_status": "Under way using engine",
    "position": {
     "lat": 57.18728,
     "lon": 19.3148,
@@ -4387,17 +4425,17 @@
     "last_ais_utc": "2026-11-28T12:00:00Z"
    },
    "risk": {
-    "score": 0.2442,
+    "score": 0.2562,
     "dims": {
      "proximity": 0.12,
      "anchor_reach": 0.66,
      "behavior": 0.05,
-     "trap_distance": 0.82
+     "trap_distance": 1
     },
     "category": "normal",
     "reasons": [
-     "Płynie torem wodnym z typową prędkością.",
-     "Brak luk AIS i rozbieżności z SAR."
+     "Sailing along the lane at typical speed.",
+     "No AIS gaps or SAR mismatches."
     ],
     "features": {
      "speed_drop": "synthetic",
@@ -4408,9 +4446,10 @@
    },
    "evidence": "AIS_ONLY",
    "blind_spots": [
-    "Satelita nie widzi kotwicy pod wodą: wynik opiera się na zachowaniu statku na powierzchni.",
-    "Sentinel-1 to zdjęcie chwili (Sentinel-1C 09:45 UTC), a nie śledzenie.",
-    "Brak kursu dziobu i gęstego AIS: cechy „rozjazd kursu” i „wahania prędkości” niepoliczone."
+    "Satellites cannot see an anchor underwater: the score is based on the vessel’s behaviour at the surface.",
+    "Sentinel-1 is a snapshot in time (Sentinel-1C 09:45 UTC, sample pass), not tracking.",
+    "No sea-state data for this position: sea_state.json only covers the config/windows.json windows.",
+    "No heading and no dense AIS: the “heading divergence” and “speed jitter” features were not computed."
    ],
    "incidents": []
   },
@@ -4428,7 +4467,7 @@
    "destination": "LT KLJ",
    "eta_utc": "2026-11-28T23:20:00Z",
    "built": 2002,
-   "nav_status": "W drodze (silnik)",
+   "nav_status": "Under way using engine",
    "position": {
     "lat": 55.75682,
     "lon": 20.84199,
@@ -4438,17 +4477,18 @@
     "last_ais_utc": "2026-11-28T12:00:00Z"
    },
    "risk": {
-    "score": 0.2638,
+    "score": 0.2565,
     "dims": {
      "proximity": 0.33,
      "anchor_reach": 0.4,
      "behavior": 0.05,
-     "trap_distance": 0.71
+     "trap_distance": 0.63
     },
     "category": "normal",
     "reasons": [
-     "Płynie torem wodnym z typową prędkością.",
-     "Brak luk AIS i rozbieżności z SAR."
+     "Sailing along the lane at typical speed.",
+     "No AIS gaps or SAR mismatches.",
+     "Nearest normal-traffic zone: 2 anchorage, 3.2 km (OpenSeaMap / OpenStreetMap)."
     ],
     "features": {
      "speed_drop": "synthetic",
@@ -4459,9 +4499,10 @@
    },
    "evidence": "AIS_ONLY",
    "blind_spots": [
-    "Satelita nie widzi kotwicy pod wodą: wynik opiera się na zachowaniu statku na powierzchni.",
-    "W oknie snapshotu nie było przelotu Sentinel-1 nad statkiem, więc nic nie potwierdza AIS niezależnie.",
-    "Brak kursu dziobu i gęstego AIS: cechy „rozjazd kursu” i „wahania prędkości” niepoliczone."
+    "Satellites cannot see an anchor underwater: the score is based on the vessel’s behaviour at the surface.",
+    "Last real Sentinel-1 pass over this position: Sentinel-1C 27.11 16:27 UTC, 19 h 32 min before the snapshot (CDSE catalogue).",
+    "No sea-state data for this position: sea_state.json only covers the config/windows.json windows.",
+    "No heading and no dense AIS: the “heading divergence” and “speed jitter” features were not computed."
    ],
    "incidents": []
   },
@@ -4479,7 +4520,7 @@
    "destination": "LT KLJ",
    "eta_utc": "2026-11-29T23:15:00Z",
    "built": 2016,
-   "nav_status": "W drodze (silnik)",
+   "nav_status": "Under way using engine",
    "position": {
     "lat": 57.01827,
     "lon": 19.3657,
@@ -4489,17 +4530,17 @@
     "last_ais_utc": "2026-11-28T12:00:00Z"
    },
    "risk": {
-    "score": 0.277,
+    "score": 0.2779,
     "dims": {
      "proximity": 0.3,
      "anchor_reach": 0.27,
      "behavior": 0.07,
-     "trap_distance": 0.99
+     "trap_distance": 1
     },
     "category": "normal",
     "reasons": [
-     "Płynie torem wodnym z typową prędkością.",
-     "Brak luk AIS i rozbieżności z SAR."
+     "Sailing along the lane at typical speed.",
+     "No AIS gaps or SAR mismatches."
     ],
     "features": {
      "speed_drop": "synthetic",
@@ -4510,9 +4551,10 @@
    },
    "evidence": "AIS_ONLY",
    "blind_spots": [
-    "Satelita nie widzi kotwicy pod wodą: wynik opiera się na zachowaniu statku na powierzchni.",
-    "Sentinel-1 to zdjęcie chwili (Sentinel-1C 09:45 UTC), a nie śledzenie.",
-    "Brak kursu dziobu i gęstego AIS: cechy „rozjazd kursu” i „wahania prędkości” niepoliczone."
+    "Satellites cannot see an anchor underwater: the score is based on the vessel’s behaviour at the surface.",
+    "Sentinel-1 is a snapshot in time (Sentinel-1C 09:45 UTC, sample pass), not tracking.",
+    "No sea-state data for this position: sea_state.json only covers the config/windows.json windows.",
+    "No heading and no dense AIS: the “heading divergence” and “speed jitter” features were not computed."
    ],
    "incidents": []
   },
@@ -4530,7 +4572,7 @@
    "destination": "NL RTM",
    "eta_utc": "2026-11-29T07:55:00Z",
    "built": 2022,
-   "nav_status": "W drodze (silnik)",
+   "nav_status": "Under way using engine",
    "position": {
     "lat": 57.4865,
     "lon": 23.49266,
@@ -4540,17 +4582,17 @@
     "last_ais_utc": "2026-11-28T12:00:00Z"
    },
    "risk": {
-    "score": 0.2415,
+    "score": 0.249,
     "dims": {
      "proximity": 0.21,
      "anchor_reach": 0.45,
      "behavior": 0.04,
-     "trap_distance": 0.88
+     "trap_distance": 1
     },
     "category": "normal",
     "reasons": [
-     "Płynie torem wodnym z typową prędkością.",
-     "Brak luk AIS i rozbieżności z SAR."
+     "Sailing along the lane at typical speed.",
+     "No AIS gaps or SAR mismatches."
     ],
     "features": {
      "speed_drop": "synthetic",
@@ -4561,9 +4603,10 @@
    },
    "evidence": "AIS_ONLY",
    "blind_spots": [
-    "Satelita nie widzi kotwicy pod wodą: wynik opiera się na zachowaniu statku na powierzchni.",
-    "W oknie snapshotu nie było przelotu Sentinel-1 nad statkiem, więc nic nie potwierdza AIS niezależnie.",
-    "Brak kursu dziobu i gęstego AIS: cechy „rozjazd kursu” i „wahania prędkości” niepoliczone."
+    "Satellites cannot see an anchor underwater: the score is based on the vessel’s behaviour at the surface.",
+    "No Sentinel-1 pass in the config/windows.json windows covered this position, so nothing confirms AIS independently.",
+    "No sea-state data for this position: sea_state.json only covers the config/windows.json windows.",
+    "No heading and no dense AIS: the “heading divergence” and “speed jitter” features were not computed."
    ],
    "incidents": []
   },
@@ -4581,7 +4624,7 @@
    "destination": "NL RTM",
    "eta_utc": "2026-11-29T10:40:00Z",
    "built": 2000,
-   "nav_status": "W drodze (silnik)",
+   "nav_status": "Under way using engine",
    "position": {
     "lat": 57.85294,
     "lon": 22.44078,
@@ -4591,17 +4634,17 @@
     "last_ais_utc": "2026-11-28T12:00:00Z"
    },
    "risk": {
-    "score": 0.1701,
+    "score": 0.1852,
     "dims": {
      "proximity": 0.07,
      "anchor_reach": 0.66,
      "behavior": 0.02,
-     "trap_distance": 0.71
+     "trap_distance": 1
     },
     "category": "normal",
     "reasons": [
-     "Płynie torem wodnym z typową prędkością.",
-     "Brak luk AIS i rozbieżności z SAR."
+     "Sailing along the lane at typical speed.",
+     "No AIS gaps or SAR mismatches."
     ],
     "features": {
      "speed_drop": "synthetic",
@@ -4612,9 +4655,10 @@
    },
    "evidence": "AIS_ONLY",
    "blind_spots": [
-    "Satelita nie widzi kotwicy pod wodą: wynik opiera się na zachowaniu statku na powierzchni.",
-    "W oknie snapshotu nie było przelotu Sentinel-1 nad statkiem, więc nic nie potwierdza AIS niezależnie.",
-    "Brak kursu dziobu i gęstego AIS: cechy „rozjazd kursu” i „wahania prędkości” niepoliczone."
+    "Satellites cannot see an anchor underwater: the score is based on the vessel’s behaviour at the surface.",
+    "No Sentinel-1 pass in the config/windows.json windows covered this position, so nothing confirms AIS independently.",
+    "No sea-state data for this position: sea_state.json only covers the config/windows.json windows.",
+    "No heading and no dense AIS: the “heading divergence” and “speed jitter” features were not computed."
    ],
    "incidents": []
   },
@@ -4632,7 +4676,7 @@
    "destination": "LV RIX",
    "eta_utc": "2026-11-29T06:32:00Z",
    "built": 2017,
-   "nav_status": "W drodze (silnik)",
+   "nav_status": "Under way using engine",
    "position": {
     "lat": 58.05778,
     "lon": 20.59037,
@@ -4642,17 +4686,17 @@
     "last_ais_utc": "2026-11-28T12:00:00Z"
    },
    "risk": {
-    "score": 0.2103,
+    "score": 0.2186,
     "dims": {
      "proximity": 0.35,
      "anchor_reach": 0.25,
      "behavior": 0.03,
-     "trap_distance": 0.86
+     "trap_distance": 1
     },
     "category": "normal",
     "reasons": [
-     "Płynie torem wodnym z typową prędkością.",
-     "Brak luk AIS i rozbieżności z SAR."
+     "Sailing along the lane at typical speed.",
+     "No AIS gaps or SAR mismatches."
     ],
     "features": {
      "speed_drop": "synthetic",
@@ -4663,9 +4707,10 @@
    },
    "evidence": "AIS_ONLY",
    "blind_spots": [
-    "Satelita nie widzi kotwicy pod wodą: wynik opiera się na zachowaniu statku na powierzchni.",
-    "Sentinel-1 to zdjęcie chwili (Sentinel-1C 09:45 UTC), a nie śledzenie.",
-    "Brak kursu dziobu i gęstego AIS: cechy „rozjazd kursu” i „wahania prędkości” niepoliczone."
+    "Satellites cannot see an anchor underwater: the score is based on the vessel’s behaviour at the surface.",
+    "Sentinel-1 is a snapshot in time (Sentinel-1C 09:45 UTC, sample pass), not tracking.",
+    "No sea-state data for this position: sea_state.json only covers the config/windows.json windows.",
+    "No heading and no dense AIS: the “heading divergence” and “speed jitter” features were not computed."
    ],
    "incidents": []
   },
@@ -4683,7 +4728,7 @@
    "destination": "NL RTM",
    "eta_utc": "2026-11-29T00:05:00Z",
    "built": 2011,
-   "nav_status": "W drodze (silnik)",
+   "nav_status": "Under way using engine",
    "position": {
     "lat": 58.11524,
     "lon": 20.49791,
@@ -4693,17 +4738,17 @@
     "last_ais_utc": "2026-11-28T12:00:00Z"
    },
    "risk": {
-    "score": 0.169,
+    "score": 0.1764,
     "dims": {
      "proximity": 0.04,
      "anchor_reach": 0.73,
      "behavior": 0.03,
-     "trap_distance": 0.84
+     "trap_distance": 1
     },
     "category": "normal",
     "reasons": [
-     "Płynie torem wodnym z typową prędkością.",
-     "Brak luk AIS i rozbieżności z SAR."
+     "Sailing along the lane at typical speed.",
+     "No AIS gaps or SAR mismatches."
     ],
     "features": {
      "speed_drop": "synthetic",
@@ -4714,9 +4759,10 @@
    },
    "evidence": "AIS_ONLY",
    "blind_spots": [
-    "Satelita nie widzi kotwicy pod wodą: wynik opiera się na zachowaniu statku na powierzchni.",
-    "W oknie snapshotu nie było przelotu Sentinel-1 nad statkiem, więc nic nie potwierdza AIS niezależnie.",
-    "Brak kursu dziobu i gęstego AIS: cechy „rozjazd kursu” i „wahania prędkości” niepoliczone."
+    "Satellites cannot see an anchor underwater: the score is based on the vessel’s behaviour at the surface.",
+    "No Sentinel-1 pass in the config/windows.json windows covered this position, so nothing confirms AIS independently.",
+    "No sea-state data for this position: sea_state.json only covers the config/windows.json windows.",
+    "No heading and no dense AIS: the “heading divergence” and “speed jitter” features were not computed."
    ],
    "incidents": []
   },
@@ -4734,7 +4780,7 @@
    "destination": "EE TLL",
    "eta_utc": "2026-11-28T19:31:00Z",
    "built": 2019,
-   "nav_status": "W drodze (silnik)",
+   "nav_status": "Under way using engine",
    "position": {
     "lat": 59.47411,
     "lon": 19.9572,
@@ -4744,17 +4790,17 @@
     "last_ais_utc": "2026-11-28T12:00:00Z"
    },
    "risk": {
-    "score": 0.1659,
+    "score": 0.173,
     "dims": {
      "proximity": 0.05,
      "anchor_reach": 0.36,
      "behavior": 0.05,
-     "trap_distance": 0.85
+     "trap_distance": 1
     },
     "category": "normal",
     "reasons": [
-     "Płynie torem wodnym z typową prędkością.",
-     "Brak luk AIS i rozbieżności z SAR."
+     "Sailing along the lane at typical speed.",
+     "No AIS gaps or SAR mismatches."
     ],
     "features": {
      "speed_drop": "synthetic",
@@ -4765,9 +4811,10 @@
    },
    "evidence": "AIS_ONLY",
    "blind_spots": [
-    "Satelita nie widzi kotwicy pod wodą: wynik opiera się na zachowaniu statku na powierzchni.",
-    "W oknie snapshotu nie było przelotu Sentinel-1 nad statkiem, więc nic nie potwierdza AIS niezależnie.",
-    "Brak kursu dziobu i gęstego AIS: cechy „rozjazd kursu” i „wahania prędkości” niepoliczone."
+    "Satellites cannot see an anchor underwater: the score is based on the vessel’s behaviour at the surface.",
+    "No Sentinel-1 pass in the config/windows.json windows covered this position, so nothing confirms AIS independently.",
+    "No sea-state data for this position: sea_state.json only covers the config/windows.json windows.",
+    "No heading and no dense AIS: the “heading divergence” and “speed jitter” features were not computed."
    ],
    "incidents": []
   },
@@ -4785,7 +4832,7 @@
    "destination": "EE TLL",
    "eta_utc": "2026-11-29T05:32:00Z",
    "built": 2013,
-   "nav_status": "W drodze (silnik)",
+   "nav_status": "Under way using engine",
    "position": {
     "lat": 59.39828,
     "lon": 22.47265,
@@ -4795,17 +4842,17 @@
     "last_ais_utc": "2026-11-28T12:00:00Z"
    },
    "risk": {
-    "score": 0.3349,
+    "score": 0.3364,
     "dims": {
      "proximity": 0.31,
      "anchor_reach": 0.58,
      "behavior": 0.07,
-     "trap_distance": 0.98
+     "trap_distance": 1
     },
     "category": "normal",
     "reasons": [
-     "Płynie torem wodnym z typową prędkością.",
-     "Brak luk AIS i rozbieżności z SAR."
+     "Sailing along the lane at typical speed.",
+     "No AIS gaps or SAR mismatches."
     ],
     "features": {
      "speed_drop": "synthetic",
@@ -4816,9 +4863,10 @@
    },
    "evidence": "AIS_ONLY",
    "blind_spots": [
-    "Satelita nie widzi kotwicy pod wodą: wynik opiera się na zachowaniu statku na powierzchni.",
-    "W oknie snapshotu nie było przelotu Sentinel-1 nad statkiem, więc nic nie potwierdza AIS niezależnie.",
-    "Brak kursu dziobu i gęstego AIS: cechy „rozjazd kursu” i „wahania prędkości” niepoliczone."
+    "Satellites cannot see an anchor underwater: the score is based on the vessel’s behaviour at the surface.",
+    "No Sentinel-1 pass in the config/windows.json windows covered this position, so nothing confirms AIS independently.",
+    "Waves: Hs ≈ 0.4 m in the model grid cell (Copernicus Marine). Conditions do not limit radar, but this is a model, not a measurement at the vessel.",
+    "No heading and no dense AIS: the “heading divergence” and “speed jitter” features were not computed."
    ],
    "incidents": []
   },
@@ -4836,7 +4884,7 @@
    "destination": "EE TLL",
    "eta_utc": "2026-11-28T16:45:00Z",
    "built": 2017,
-   "nav_status": "W drodze (silnik)",
+   "nav_status": "Under way using engine",
    "position": {
     "lat": 59.43819,
     "lon": 21.42989,
@@ -4846,17 +4894,17 @@
     "last_ais_utc": "2026-11-28T12:00:00Z"
    },
    "risk": {
-    "score": 0.1419,
+    "score": 0.1459,
     "dims": {
      "proximity": 0.08,
      "anchor_reach": 0.27,
      "behavior": 0.02,
-     "trap_distance": 0.89
+     "trap_distance": 1
     },
     "category": "normal",
     "reasons": [
-     "Płynie torem wodnym z typową prędkością.",
-     "Brak luk AIS i rozbieżności z SAR."
+     "Sailing along the lane at typical speed.",
+     "No AIS gaps or SAR mismatches."
     ],
     "features": {
      "speed_drop": "synthetic",
@@ -4867,9 +4915,10 @@
    },
    "evidence": "AIS_ONLY",
    "blind_spots": [
-    "Satelita nie widzi kotwicy pod wodą: wynik opiera się na zachowaniu statku na powierzchni.",
-    "W oknie snapshotu nie było przelotu Sentinel-1 nad statkiem, więc nic nie potwierdza AIS niezależnie.",
-    "Brak kursu dziobu i gęstego AIS: cechy „rozjazd kursu” i „wahania prędkości” niepoliczone."
+    "Satellites cannot see an anchor underwater: the score is based on the vessel’s behaviour at the surface.",
+    "No Sentinel-1 pass in the config/windows.json windows covered this position, so nothing confirms AIS independently.",
+    "No sea-state data for this position: sea_state.json only covers the config/windows.json windows.",
+    "No heading and no dense AIS: the “heading divergence” and “speed jitter” features were not computed."
    ],
    "incidents": []
   },
@@ -4887,7 +4936,7 @@
    "destination": "SE STO",
    "eta_utc": "2026-11-29T06:06:00Z",
    "built": 2017,
-   "nav_status": "W drodze (silnik)",
+   "nav_status": "Under way using engine",
    "position": {
     "lat": 59.42316,
     "lon": 19.37632,
@@ -4897,17 +4946,17 @@
     "last_ais_utc": "2026-11-28T12:00:00Z"
    },
    "risk": {
-    "score": 0.2267,
+    "score": 0.2416,
     "dims": {
      "proximity": 0.33,
      "anchor_reach": 0.32,
      "behavior": 0.03,
-     "trap_distance": 0.77
+     "trap_distance": 1
     },
     "category": "normal",
     "reasons": [
-     "Płynie torem wodnym z typową prędkością.",
-     "Brak luk AIS i rozbieżności z SAR."
+     "Sailing along the lane at typical speed.",
+     "No AIS gaps or SAR mismatches."
     ],
     "features": {
      "speed_drop": "synthetic",
@@ -4918,9 +4967,10 @@
    },
    "evidence": "AIS_ONLY",
    "blind_spots": [
-    "Satelita nie widzi kotwicy pod wodą: wynik opiera się na zachowaniu statku na powierzchni.",
-    "Sentinel-1 to zdjęcie chwili (Sentinel-1C 09:45 UTC), a nie śledzenie.",
-    "Brak kursu dziobu i gęstego AIS: cechy „rozjazd kursu” i „wahania prędkości” niepoliczone."
+    "Satellites cannot see an anchor underwater: the score is based on the vessel’s behaviour at the surface.",
+    "Sentinel-1 is a snapshot in time (Sentinel-1C 09:45 UTC, sample pass), not tracking.",
+    "No sea-state data for this position: sea_state.json only covers the config/windows.json windows.",
+    "No heading and no dense AIS: the “heading divergence” and “speed jitter” features were not computed."
    ],
    "incidents": []
   },
@@ -4938,7 +4988,7 @@
    "destination": "PL GDY",
    "eta_utc": "2026-11-29T08:25:00Z",
    "built": 2023,
-   "nav_status": "W drodze (silnik)",
+   "nav_status": "Under way using engine",
    "position": {
     "lat": 59.15592,
     "lon": 19.45726,
@@ -4948,17 +4998,17 @@
     "last_ais_utc": "2026-11-28T12:00:00Z"
    },
    "risk": {
-    "score": 0.1594,
+    "score": 0.1614,
     "dims": {
      "proximity": 0.04,
      "anchor_reach": 0.51,
      "behavior": 0.03,
-     "trap_distance": 0.95
+     "trap_distance": 1
     },
     "category": "normal",
     "reasons": [
-     "Płynie torem wodnym z typową prędkością.",
-     "Brak luk AIS i rozbieżności z SAR."
+     "Sailing along the lane at typical speed.",
+     "No AIS gaps or SAR mismatches."
     ],
     "features": {
      "speed_drop": "synthetic",
@@ -4969,9 +5019,10 @@
    },
    "evidence": "AIS_ONLY",
    "blind_spots": [
-    "Satelita nie widzi kotwicy pod wodą: wynik opiera się na zachowaniu statku na powierzchni.",
-    "W oknie snapshotu nie było przelotu Sentinel-1 nad statkiem, więc nic nie potwierdza AIS niezależnie.",
-    "Brak kursu dziobu i gęstego AIS: cechy „rozjazd kursu” i „wahania prędkości” niepoliczone."
+    "Satellites cannot see an anchor underwater: the score is based on the vessel’s behaviour at the surface.",
+    "No Sentinel-1 pass in the config/windows.json windows covered this position, so nothing confirms AIS independently.",
+    "No sea-state data for this position: sea_state.json only covers the config/windows.json windows.",
+    "No heading and no dense AIS: the “heading divergence” and “speed jitter” features were not computed."
    ],
    "incidents": []
   },
@@ -4989,7 +5040,7 @@
    "destination": "EE TLL",
    "eta_utc": "2026-11-29T15:58:00Z",
    "built": 2017,
-   "nav_status": "W drodze (silnik)",
+   "nav_status": "Under way using engine",
    "position": {
     "lat": 60.08719,
     "lon": 24.93965,
@@ -4999,17 +5050,18 @@
     "last_ais_utc": "2026-11-28T12:00:00Z"
    },
    "risk": {
-    "score": 0.2487,
+    "score": 0.2187,
     "dims": {
      "proximity": 0.1,
      "anchor_reach": 0.65,
      "behavior": 0.07,
-     "trap_distance": 0.89
+     "trap_distance": 0.54
     },
     "category": "normal",
     "reasons": [
-     "Płynie torem wodnym z typową prędkością.",
-     "Brak luk AIS i rozbieżności z SAR."
+     "Sailing along the lane at typical speed.",
+     "No AIS gaps or SAR mismatches.",
+     "Nearest normal-traffic zone: Helsinki port approach, 2.7 km (EMODnet HA)."
     ],
     "features": {
      "speed_drop": "synthetic",
@@ -5020,9 +5072,10 @@
    },
    "evidence": "AIS_ONLY",
    "blind_spots": [
-    "Satelita nie widzi kotwicy pod wodą: wynik opiera się na zachowaniu statku na powierzchni.",
-    "Sentinel-1 to zdjęcie chwili (Sentinel-1D 10:55 UTC), a nie śledzenie.",
-    "Brak kursu dziobu i gęstego AIS: cechy „rozjazd kursu” i „wahania prędkości” niepoliczone."
+    "Satellites cannot see an anchor underwater: the score is based on the vessel’s behaviour at the surface.",
+    "Sentinel-1 is a snapshot in time (Sentinel-1D 10:55 UTC, sample pass), not tracking.",
+    "Waves: Hs ≈ 0.1 m in the model grid cell (Copernicus Marine). Conditions do not limit radar, but this is a model, not a measurement at the vessel.",
+    "No heading and no dense AIS: the “heading divergence” and “speed jitter” features were not computed."
    ],
    "incidents": []
   },
@@ -5040,7 +5093,7 @@
    "destination": "FI HEL",
    "eta_utc": "2026-11-30T02:38:00Z",
    "built": 2017,
-   "nav_status": "W drodze (silnik)",
+   "nav_status": "Under way using engine",
    "position": {
     "lat": 59.63202,
     "lon": 24.83446,
@@ -5050,17 +5103,18 @@
     "last_ais_utc": "2026-11-28T12:00:00Z"
    },
    "risk": {
-    "score": 0.2962,
+    "score": 0.2827,
     "dims": {
      "proximity": 0.32,
      "anchor_reach": 0.8,
      "behavior": 0.03,
-     "trap_distance": 0.89
+     "trap_distance": 0.74
     },
     "category": "normal",
     "reasons": [
-     "Płynie torem wodnym z typową prędkością.",
-     "Brak luk AIS i rozbieżności z SAR."
+     "Sailing along the lane at typical speed.",
+     "No AIS gaps or SAR mismatches.",
+     "Nearest normal-traffic zone: Muuga 1 anchorage, 3.7 km (OpenSeaMap / OpenStreetMap)."
     ],
     "features": {
      "speed_drop": "synthetic",
@@ -5071,9 +5125,10 @@
    },
    "evidence": "AIS_ONLY",
    "blind_spots": [
-    "Satelita nie widzi kotwicy pod wodą: wynik opiera się na zachowaniu statku na powierzchni.",
-    "Sentinel-1 to zdjęcie chwili (Sentinel-1D 10:55 UTC), a nie śledzenie.",
-    "Brak kursu dziobu i gęstego AIS: cechy „rozjazd kursu” i „wahania prędkości” niepoliczone."
+    "Satellites cannot see an anchor underwater: the score is based on the vessel’s behaviour at the surface.",
+    "Sentinel-1 is a snapshot in time (Sentinel-1D 10:55 UTC, sample pass), not tracking.",
+    "Waves: Hs ≈ 0.3 m in the model grid cell (Copernicus Marine). Conditions do not limit radar, but this is a model, not a measurement at the vessel.",
+    "No heading and no dense AIS: the “heading divergence” and “speed jitter” features were not computed."
    ],
    "incidents": []
   },
@@ -5091,7 +5146,7 @@
    "destination": "EE TLL",
    "eta_utc": "2026-11-29T15:48:00Z",
    "built": 2007,
-   "nav_status": "W drodze (silnik)",
+   "nav_status": "Under way using engine",
    "position": {
     "lat": 59.64539,
     "lon": 24.78359,
@@ -5101,17 +5156,18 @@
     "last_ais_utc": "2026-11-28T12:00:00Z"
    },
    "risk": {
-    "score": 0.2186,
+    "score": 0.2286,
     "dims": {
      "proximity": 0.06,
      "anchor_reach": 0.57,
      "behavior": 0.08,
-     "trap_distance": 0.84
+     "trap_distance": 1
     },
     "category": "normal",
     "reasons": [
-     "Płynie torem wodnym z typową prędkością.",
-     "Brak luk AIS i rozbieżności z SAR."
+     "Sailing along the lane at typical speed.",
+     "No AIS gaps or SAR mismatches.",
+     "Nearest normal-traffic zone: Muuga 1 anchorage, 5.0 km (OpenSeaMap / OpenStreetMap)."
     ],
     "features": {
      "speed_drop": "synthetic",
@@ -5122,9 +5178,10 @@
    },
    "evidence": "AIS_ONLY",
    "blind_spots": [
-    "Satelita nie widzi kotwicy pod wodą: wynik opiera się na zachowaniu statku na powierzchni.",
-    "Sentinel-1 to zdjęcie chwili (Sentinel-1D 10:55 UTC), a nie śledzenie.",
-    "Brak kursu dziobu i gęstego AIS: cechy „rozjazd kursu” i „wahania prędkości” niepoliczone."
+    "Satellites cannot see an anchor underwater: the score is based on the vessel’s behaviour at the surface.",
+    "Sentinel-1 is a snapshot in time (Sentinel-1D 10:55 UTC, sample pass), not tracking.",
+    "Waves: Hs ≈ 0.3 m in the model grid cell (Copernicus Marine). Conditions do not limit radar, but this is a model, not a measurement at the vessel.",
+    "No heading and no dense AIS: the “heading divergence” and “speed jitter” features were not computed."
    ],
    "incidents": []
   },
@@ -5142,7 +5199,7 @@
    "destination": "SE STO",
    "eta_utc": "2026-11-29T20:02:00Z",
    "built": 2006,
-   "nav_status": "W drodze (silnik)",
+   "nav_status": "Under way using engine",
    "position": {
     "lat": 61.56941,
     "lon": 19.93332,
@@ -5152,17 +5209,17 @@
     "last_ais_utc": "2026-11-28T12:00:00Z"
    },
    "risk": {
-    "score": 0.2298,
+    "score": 0.26,
     "dims": {
      "proximity": 0.27,
      "anchor_reach": 0.72,
      "behavior": 0.02,
-     "trap_distance": 0.61
+     "trap_distance": 1
     },
     "category": "normal",
     "reasons": [
-     "Płynie torem wodnym z typową prędkością.",
-     "Brak luk AIS i rozbieżności z SAR."
+     "Sailing along the lane at typical speed.",
+     "No AIS gaps or SAR mismatches."
     ],
     "features": {
      "speed_drop": "synthetic",
@@ -5173,9 +5230,10 @@
    },
    "evidence": "AIS_ONLY",
    "blind_spots": [
-    "Satelita nie widzi kotwicy pod wodą: wynik opiera się na zachowaniu statku na powierzchni.",
-    "W oknie snapshotu nie było przelotu Sentinel-1 nad statkiem, więc nic nie potwierdza AIS niezależnie.",
-    "Brak kursu dziobu i gęstego AIS: cechy „rozjazd kursu” i „wahania prędkości” niepoliczone."
+    "Satellites cannot see an anchor underwater: the score is based on the vessel’s behaviour at the surface.",
+    "No Sentinel-1 pass in the config/windows.json windows covered this position, so nothing confirms AIS independently.",
+    "No sea-state data for this position: sea_state.json only covers the config/windows.json windows.",
+    "No heading and no dense AIS: the “heading divergence” and “speed jitter” features were not computed."
    ],
    "incidents": []
   },
@@ -5193,7 +5251,7 @@
    "destination": "SE STO",
    "eta_utc": "2026-11-29T11:48:00Z",
    "built": 2003,
-   "nav_status": "W drodze (silnik)",
+   "nav_status": "Under way using engine",
    "position": {
     "lat": 61.08511,
     "lon": 19.63709,
@@ -5203,17 +5261,17 @@
     "last_ais_utc": "2026-11-28T12:00:00Z"
    },
    "risk": {
-    "score": 0.2026,
+    "score": 0.2066,
     "dims": {
      "proximity": 0.15,
      "anchor_reach": 0.28,
      "behavior": 0.04,
-     "trap_distance": 0.93
+     "trap_distance": 1
     },
     "category": "normal",
     "reasons": [
-     "Płynie torem wodnym z typową prędkością.",
-     "Brak luk AIS i rozbieżności z SAR."
+     "Sailing along the lane at typical speed.",
+     "No AIS gaps or SAR mismatches."
     ],
     "features": {
      "speed_drop": "synthetic",
@@ -5224,9 +5282,10 @@
    },
    "evidence": "AIS_ONLY",
    "blind_spots": [
-    "Satelita nie widzi kotwicy pod wodą: wynik opiera się na zachowaniu statku na powierzchni.",
-    "W oknie snapshotu nie było przelotu Sentinel-1 nad statkiem, więc nic nie potwierdza AIS niezależnie.",
-    "Brak kursu dziobu i gęstego AIS: cechy „rozjazd kursu” i „wahania prędkości” niepoliczone."
+    "Satellites cannot see an anchor underwater: the score is based on the vessel’s behaviour at the surface.",
+    "No Sentinel-1 pass in the config/windows.json windows covered this position, so nothing confirms AIS independently.",
+    "No sea-state data for this position: sea_state.json only covers the config/windows.json windows.",
+    "No heading and no dense AIS: the “heading divergence” and “speed jitter” features were not computed."
    ],
    "incidents": []
   },
@@ -5244,7 +5303,7 @@
    "destination": "SE STO",
    "eta_utc": "2026-11-28T22:55:00Z",
    "built": 2002,
-   "nav_status": "W drodze (silnik)",
+   "nav_status": "Under way using engine",
    "position": {
     "lat": 61.69015,
     "lon": 19.99775,
@@ -5254,17 +5313,17 @@
     "last_ais_utc": "2026-11-28T12:00:00Z"
    },
    "risk": {
-    "score": 0.2723,
+    "score": 0.2887,
     "dims": {
      "proximity": 0.25,
      "anchor_reach": 0.58,
      "behavior": 0.05,
-     "trap_distance": 0.79
+     "trap_distance": 1
     },
     "category": "normal",
     "reasons": [
-     "Płynie torem wodnym z typową prędkością.",
-     "Brak luk AIS i rozbieżności z SAR."
+     "Sailing along the lane at typical speed.",
+     "No AIS gaps or SAR mismatches."
     ],
     "features": {
      "speed_drop": "synthetic",
@@ -5275,9 +5334,10 @@
    },
    "evidence": "AIS_ONLY",
    "blind_spots": [
-    "Satelita nie widzi kotwicy pod wodą: wynik opiera się na zachowaniu statku na powierzchni.",
-    "W oknie snapshotu nie było przelotu Sentinel-1 nad statkiem, więc nic nie potwierdza AIS niezależnie.",
-    "Brak kursu dziobu i gęstego AIS: cechy „rozjazd kursu” i „wahania prędkości” niepoliczone."
+    "Satellites cannot see an anchor underwater: the score is based on the vessel’s behaviour at the surface.",
+    "No Sentinel-1 pass in the config/windows.json windows covered this position, so nothing confirms AIS independently.",
+    "No sea-state data for this position: sea_state.json only covers the config/windows.json windows.",
+    "No heading and no dense AIS: the “heading divergence” and “speed jitter” features were not computed."
    ],
    "incidents": []
   },
@@ -5295,7 +5355,7 @@
    "destination": "PL SWI",
    "eta_utc": "2026-11-29T21:41:00Z",
    "built": 2017,
-   "nav_status": "W drodze (silnik)",
+   "nav_status": "Under way using engine",
    "position": {
     "lat": 54.9014,
     "lon": 14.51232,
@@ -5305,17 +5365,17 @@
     "last_ais_utc": "2026-11-28T12:00:00Z"
    },
    "risk": {
-    "score": 0.2122,
+    "score": 0.2345,
     "dims": {
      "proximity": 0.22,
      "anchor_reach": 0.47,
      "behavior": 0.03,
-     "trap_distance": 0.67
+     "trap_distance": 1
     },
     "category": "normal",
     "reasons": [
-     "Płynie torem wodnym z typową prędkością.",
-     "Brak luk AIS i rozbieżności z SAR."
+     "Sailing along the lane at typical speed.",
+     "No AIS gaps or SAR mismatches."
     ],
     "features": {
      "speed_drop": "synthetic",
@@ -5326,9 +5386,10 @@
    },
    "evidence": "AIS_ONLY",
    "blind_spots": [
-    "Satelita nie widzi kotwicy pod wodą: wynik opiera się na zachowaniu statku na powierzchni.",
-    "W oknie snapshotu nie było przelotu Sentinel-1 nad statkiem, więc nic nie potwierdza AIS niezależnie.",
-    "Brak kursu dziobu i gęstego AIS: cechy „rozjazd kursu” i „wahania prędkości” niepoliczone."
+    "Satellites cannot see an anchor underwater: the score is based on the vessel’s behaviour at the surface.",
+    "Last real Sentinel-1 pass over this position: Sentinel-1C 27.11 05:15 UTC, 30 h 45 min before the snapshot (CDSE catalogue).",
+    "No sea-state data for this position: sea_state.json only covers the config/windows.json windows.",
+    "No heading and no dense AIS: the “heading divergence” and “speed jitter” features were not computed."
    ],
    "incidents": []
   },
@@ -5346,7 +5407,7 @@
    "destination": "PL SWI",
    "eta_utc": "2026-11-29T08:00:00Z",
    "built": 2013,
-   "nav_status": "W drodze (silnik)",
+   "nav_status": "Under way using engine",
    "position": {
     "lat": 54.44822,
     "lon": 14.37057,
@@ -5356,17 +5417,17 @@
     "last_ais_utc": "2026-11-28T12:00:00Z"
    },
    "risk": {
-    "score": 0.2047,
+    "score": 0.2052,
     "dims": {
      "proximity": 0.1,
      "anchor_reach": 0.69,
      "behavior": 0.03,
-     "trap_distance": 0.99
+     "trap_distance": 1
     },
     "category": "normal",
     "reasons": [
-     "Płynie torem wodnym z typową prędkością.",
-     "Brak luk AIS i rozbieżności z SAR."
+     "Sailing along the lane at typical speed.",
+     "No AIS gaps or SAR mismatches."
     ],
     "features": {
      "speed_drop": "synthetic",
@@ -5377,9 +5438,10 @@
    },
    "evidence": "AIS_ONLY",
    "blind_spots": [
-    "Satelita nie widzi kotwicy pod wodą: wynik opiera się na zachowaniu statku na powierzchni.",
-    "W oknie snapshotu nie było przelotu Sentinel-1 nad statkiem, więc nic nie potwierdza AIS niezależnie.",
-    "Brak kursu dziobu i gęstego AIS: cechy „rozjazd kursu” i „wahania prędkości” niepoliczone."
+    "Satellites cannot see an anchor underwater: the score is based on the vessel’s behaviour at the surface.",
+    "Last real Sentinel-1 pass over this position: Sentinel-1C 27.11 05:15 UTC, 30 h 44 min before the snapshot (CDSE catalogue).",
+    "No sea-state data for this position: sea_state.json only covers the config/windows.json windows.",
+    "No heading and no dense AIS: the “heading divergence” and “speed jitter” features were not computed."
    ],
    "incidents": []
   },
@@ -5397,7 +5459,7 @@
    "destination": "PL SWI",
    "eta_utc": "2026-11-29T11:50:00Z",
    "built": 2008,
-   "nav_status": "W drodze (silnik)",
+   "nav_status": "Under way using engine",
    "position": {
     "lat": 55.1943,
     "lon": 14.44999,
@@ -5407,17 +5469,18 @@
     "last_ais_utc": "2026-11-28T12:00:00Z"
    },
    "risk": {
-    "score": 0.224,
+    "score": 0.2296,
     "dims": {
      "proximity": 0.15,
      "anchor_reach": 0.7,
      "behavior": 0.03,
-     "trap_distance": 0.91
+     "trap_distance": 1
     },
     "category": "normal",
     "reasons": [
-     "Płynie torem wodnym z typową prędkością.",
-     "Brak luk AIS i rozbieżności z SAR."
+     "Sailing along the lane at typical speed.",
+     "No AIS gaps or SAR mismatches.",
+     "Nearest normal-traffic zone: Rønne port approach, 14.0 km (EMODnet HA)."
     ],
     "features": {
      "speed_drop": "synthetic",
@@ -5428,9 +5491,10 @@
    },
    "evidence": "AIS_ONLY",
    "blind_spots": [
-    "Satelita nie widzi kotwicy pod wodą: wynik opiera się na zachowaniu statku na powierzchni.",
-    "W oknie snapshotu nie było przelotu Sentinel-1 nad statkiem, więc nic nie potwierdza AIS niezależnie.",
-    "Brak kursu dziobu i gęstego AIS: cechy „rozjazd kursu” i „wahania prędkości” niepoliczone."
+    "Satellites cannot see an anchor underwater: the score is based on the vessel’s behaviour at the surface.",
+    "Last real Sentinel-1 pass over this position: Sentinel-1C 27.11 05:15 UTC, 30 h 45 min before the snapshot (CDSE catalogue).",
+    "No sea-state data for this position: sea_state.json only covers the config/windows.json windows.",
+    "No heading and no dense AIS: the “heading divergence” and “speed jitter” features were not computed."
    ],
    "incidents": []
   },
@@ -5448,7 +5512,7 @@
    "destination": "DE RSK",
    "eta_utc": "2026-11-29T14:50:00Z",
    "built": 2007,
-   "nav_status": "W drodze (silnik)",
+   "nav_status": "Under way using engine",
    "position": {
     "lat": 54.48619,
     "lon": 12.23752,
@@ -5458,17 +5522,17 @@
     "last_ais_utc": "2026-11-28T12:00:00Z"
    },
    "risk": {
-    "score": 0.2487,
+    "score": 0.2522,
     "dims": {
      "proximity": 0.2,
      "anchor_reach": 0.27,
      "behavior": 0.07,
-     "trap_distance": 0.95
+     "trap_distance": 1
     },
     "category": "normal",
     "reasons": [
-     "Płynie torem wodnym z typową prędkością.",
-     "Brak luk AIS i rozbieżności z SAR."
+     "Sailing along the lane at typical speed.",
+     "No AIS gaps or SAR mismatches."
     ],
     "features": {
      "speed_drop": "synthetic",
@@ -5479,9 +5543,10 @@
    },
    "evidence": "AIS_ONLY",
    "blind_spots": [
-    "Satelita nie widzi kotwicy pod wodą: wynik opiera się na zachowaniu statku na powierzchni.",
-    "W oknie snapshotu nie było przelotu Sentinel-1 nad statkiem, więc nic nie potwierdza AIS niezależnie.",
-    "Brak kursu dziobu i gęstego AIS: cechy „rozjazd kursu” i „wahania prędkości” niepoliczone."
+    "Satellites cannot see an anchor underwater: the score is based on the vessel’s behaviour at the surface.",
+    "No Sentinel-1 pass in the config/windows.json windows covered this position, so nothing confirms AIS independently.",
+    "No sea-state data for this position: sea_state.json only covers the config/windows.json windows.",
+    "No heading and no dense AIS: the “heading divergence” and “speed jitter” features were not computed."
    ],
    "incidents": []
   },
@@ -5499,7 +5564,7 @@
    "destination": "SE TRG",
    "eta_utc": "2026-11-29T03:27:00Z",
    "built": 2016,
-   "nav_status": "W drodze (silnik)",
+   "nav_status": "Under way using engine",
    "position": {
     "lat": 55.13785,
     "lon": 13.00129,
@@ -5509,17 +5574,18 @@
     "last_ais_utc": "2026-11-28T12:00:00Z"
    },
    "risk": {
-    "score": 0.2014,
+    "score": 0.2211,
     "dims": {
      "proximity": 0.12,
      "anchor_reach": 0.46,
      "behavior": 0.04,
-     "trap_distance": 0.69
+     "trap_distance": 1
     },
     "category": "normal",
     "reasons": [
-     "Płynie torem wodnym z typową prędkością.",
-     "Brak luk AIS i rozbieżności z SAR."
+     "Sailing along the lane at typical speed.",
+     "No AIS gaps or SAR mismatches.",
+     "Nearest normal-traffic zone: Kriegers Flak K2-K3 wind farm, 5.3 km (EMODnet HA)."
     ],
     "features": {
      "speed_drop": "synthetic",
@@ -5530,9 +5596,10 @@
    },
    "evidence": "AIS_ONLY",
    "blind_spots": [
-    "Satelita nie widzi kotwicy pod wodą: wynik opiera się na zachowaniu statku na powierzchni.",
-    "W oknie snapshotu nie było przelotu Sentinel-1 nad statkiem, więc nic nie potwierdza AIS niezależnie.",
-    "Brak kursu dziobu i gęstego AIS: cechy „rozjazd kursu” i „wahania prędkości” niepoliczone."
+    "Satellites cannot see an anchor underwater: the score is based on the vessel’s behaviour at the surface.",
+    "Last real Sentinel-1 pass over this position: Sentinel-1C 27.11 05:15 UTC, 30 h 45 min before the snapshot (CDSE catalogue).",
+    "No sea-state data for this position: sea_state.json only covers the config/windows.json windows.",
+    "No heading and no dense AIS: the “heading divergence” and “speed jitter” features were not computed."
    ],
    "incidents": []
   },
@@ -5550,7 +5617,7 @@
    "destination": "SE TRG",
    "eta_utc": "2026-11-29T13:08:00Z",
    "built": 2001,
-   "nav_status": "W drodze (silnik)",
+   "nav_status": "Under way using engine",
    "position": {
     "lat": 54.30024,
     "lon": 12.14966,
@@ -5560,17 +5627,18 @@
     "last_ais_utc": "2026-11-28T12:00:00Z"
    },
    "risk": {
-    "score": 0.2478,
+    "score": 0.256,
     "dims": {
      "proximity": 0.27,
      "anchor_reach": 0.73,
      "behavior": 0.02,
-     "trap_distance": 0.88
+     "trap_distance": 1
     },
     "category": "normal",
     "reasons": [
-     "Płynie torem wodnym z typową prędkością.",
-     "Brak luk AIS i rozbieżności z SAR."
+     "Sailing along the lane at typical speed.",
+     "No AIS gaps or SAR mismatches.",
+     "Nearest normal-traffic zone: anchorage, 10.2 km (OpenSeaMap / OpenStreetMap)."
     ],
     "features": {
      "speed_drop": "synthetic",
@@ -5581,9 +5649,10 @@
    },
    "evidence": "AIS_ONLY",
    "blind_spots": [
-    "Satelita nie widzi kotwicy pod wodą: wynik opiera się na zachowaniu statku na powierzchni.",
-    "W oknie snapshotu nie było przelotu Sentinel-1 nad statkiem, więc nic nie potwierdza AIS niezależnie.",
-    "Brak kursu dziobu i gęstego AIS: cechy „rozjazd kursu” i „wahania prędkości” niepoliczone."
+    "Satellites cannot see an anchor underwater: the score is based on the vessel’s behaviour at the surface.",
+    "No Sentinel-1 pass in the config/windows.json windows covered this position, so nothing confirms AIS independently.",
+    "No sea-state data for this position: sea_state.json only covers the config/windows.json windows.",
+    "No heading and no dense AIS: the “heading divergence” and “speed jitter” features were not computed."
    ],
    "incidents": []
   },
@@ -5601,7 +5670,7 @@
    "destination": "NO OSL",
    "eta_utc": "2026-11-29T13:17:00Z",
    "built": 2003,
-   "nav_status": "W drodze (silnik)",
+   "nav_status": "Under way using engine",
    "position": {
     "lat": 55.39375,
     "lon": 12.85965,
@@ -5611,17 +5680,18 @@
     "last_ais_utc": "2026-11-28T12:00:00Z"
    },
    "risk": {
-    "score": 0.227,
+    "score": 0.2573,
     "dims": {
      "proximity": 0.31,
      "anchor_reach": 0.55,
      "behavior": 0.03,
-     "trap_distance": 0.61
+     "trap_distance": 1
     },
     "category": "normal",
     "reasons": [
-     "Płynie torem wodnym z typową prędkością.",
-     "Brak luk AIS i rozbieżności z SAR."
+     "Sailing along the lane at typical speed.",
+     "No AIS gaps or SAR mismatches.",
+     "Nearest normal-traffic zone: Lillgrund wind farm, 12.5 km (EMODnet HA)."
     ],
     "features": {
      "speed_drop": "synthetic",
@@ -5632,9 +5702,10 @@
    },
    "evidence": "AIS_ONLY",
    "blind_spots": [
-    "Satelita nie widzi kotwicy pod wodą: wynik opiera się na zachowaniu statku na powierzchni.",
-    "W oknie snapshotu nie było przelotu Sentinel-1 nad statkiem, więc nic nie potwierdza AIS niezależnie.",
-    "Brak kursu dziobu i gęstego AIS: cechy „rozjazd kursu” i „wahania prędkości” niepoliczone."
+    "Satellites cannot see an anchor underwater: the score is based on the vessel’s behaviour at the surface.",
+    "No Sentinel-1 pass in the config/windows.json windows covered this position, so nothing confirms AIS independently.",
+    "No sea-state data for this position: sea_state.json only covers the config/windows.json windows.",
+    "No heading and no dense AIS: the “heading divergence” and “speed jitter” features were not computed."
    ],
    "incidents": []
   },
@@ -5652,7 +5723,7 @@
    "destination": "NO OSL",
    "eta_utc": "2026-11-29T14:26:00Z",
    "built": 2006,
-   "nav_status": "W drodze (silnik)",
+   "nav_status": "Under way using engine",
    "position": {
     "lat": 55.78567,
     "lon": 12.79466,
@@ -5662,17 +5733,18 @@
     "last_ais_utc": "2026-11-28T12:00:00Z"
    },
    "risk": {
-    "score": 0.1724,
+    "score": 0.1382,
     "dims": {
      "proximity": 0.03,
      "anchor_reach": 0.75,
      "behavior": 0.04,
-     "trap_distance": 1
+     "trap_distance": 0.41
     },
     "category": "normal",
     "reasons": [
-     "Płynie torem wodnym z typową prędkością.",
-     "Brak luk AIS i rozbieżności z SAR."
+     "Sailing along the lane at typical speed.",
+     "No AIS gaps or SAR mismatches.",
+     "Nearest normal-traffic zone: anchorage, 2.1 km (OpenSeaMap / OpenStreetMap)."
     ],
     "features": {
      "speed_drop": "synthetic",
@@ -5683,9 +5755,10 @@
    },
    "evidence": "AIS_ONLY",
    "blind_spots": [
-    "Satelita nie widzi kotwicy pod wodą: wynik opiera się na zachowaniu statku na powierzchni.",
-    "W oknie snapshotu nie było przelotu Sentinel-1 nad statkiem, więc nic nie potwierdza AIS niezależnie.",
-    "Brak kursu dziobu i gęstego AIS: cechy „rozjazd kursu” i „wahania prędkości” niepoliczone."
+    "Satellites cannot see an anchor underwater: the score is based on the vessel’s behaviour at the surface.",
+    "No Sentinel-1 pass in the config/windows.json windows covered this position, so nothing confirms AIS independently.",
+    "No sea-state data for this position: sea_state.json only covers the config/windows.json windows.",
+    "No heading and no dense AIS: the “heading divergence” and “speed jitter” features were not computed."
    ],
    "incidents": []
   },
@@ -5703,7 +5776,7 @@
    "destination": "NO OSL",
    "eta_utc": "2026-11-29T12:19:00Z",
    "built": 2008,
-   "nav_status": "W drodze (silnik)",
+   "nav_status": "Under way using engine",
    "position": {
     "lat": 55.09981,
     "lon": 13.15185,
@@ -5713,17 +5786,18 @@
     "last_ais_utc": "2026-11-28T12:00:00Z"
    },
    "risk": {
-    "score": 0.2744,
+    "score": 0.2766,
     "dims": {
      "proximity": 0.18,
      "anchor_reach": 0.59,
      "behavior": 0.06,
-     "trap_distance": 0.97
+     "trap_distance": 1
     },
     "category": "normal",
     "reasons": [
-     "Płynie torem wodnym z typową prędkością.",
-     "Brak luk AIS i rozbieżności z SAR."
+     "Sailing along the lane at typical speed.",
+     "No AIS gaps or SAR mismatches.",
+     "Nearest normal-traffic zone: Kriegers Flak K2-K3 wind farm, 7.7 km (EMODnet HA)."
     ],
     "features": {
      "speed_drop": "synthetic",
@@ -5734,9 +5808,10 @@
    },
    "evidence": "AIS_ONLY",
    "blind_spots": [
-    "Satelita nie widzi kotwicy pod wodą: wynik opiera się na zachowaniu statku na powierzchni.",
-    "W oknie snapshotu nie było przelotu Sentinel-1 nad statkiem, więc nic nie potwierdza AIS niezależnie.",
-    "Brak kursu dziobu i gęstego AIS: cechy „rozjazd kursu” i „wahania prędkości” niepoliczone."
+    "Satellites cannot see an anchor underwater: the score is based on the vessel’s behaviour at the surface.",
+    "Last real Sentinel-1 pass over this position: Sentinel-1C 27.11 05:15 UTC, 30 h 45 min before the snapshot (CDSE catalogue).",
+    "No sea-state data for this position: sea_state.json only covers the config/windows.json windows.",
+    "No heading and no dense AIS: the “heading divergence” and “speed jitter” features were not computed."
    ],
    "incidents": []
   },
@@ -5754,7 +5829,7 @@
    "destination": "PL GDN",
    "eta_utc": "2026-11-29T08:10:00Z",
    "built": 2019,
-   "nav_status": "W drodze (silnik)",
+   "nav_status": "Under way using engine",
    "position": {
     "lat": 55.11055,
     "lon": 13.86259,
@@ -5764,17 +5839,17 @@
     "last_ais_utc": "2026-11-28T12:00:00Z"
    },
    "risk": {
-    "score": 0.1581,
+    "score": 0.1758,
     "dims": {
      "proximity": 0.09,
      "anchor_reach": 0.23,
      "behavior": 0.04,
-     "trap_distance": 0.65
+     "trap_distance": 1
     },
     "category": "normal",
     "reasons": [
-     "Płynie torem wodnym z typową prędkością.",
-     "Brak luk AIS i rozbieżności z SAR."
+     "Sailing along the lane at typical speed.",
+     "No AIS gaps or SAR mismatches."
     ],
     "features": {
      "speed_drop": "synthetic",
@@ -5785,9 +5860,10 @@
    },
    "evidence": "AIS_ONLY",
    "blind_spots": [
-    "Satelita nie widzi kotwicy pod wodą: wynik opiera się na zachowaniu statku na powierzchni.",
-    "W oknie snapshotu nie było przelotu Sentinel-1 nad statkiem, więc nic nie potwierdza AIS niezależnie.",
-    "Brak kursu dziobu i gęstego AIS: cechy „rozjazd kursu” i „wahania prędkości” niepoliczone."
+    "Satellites cannot see an anchor underwater: the score is based on the vessel’s behaviour at the surface.",
+    "Last real Sentinel-1 pass over this position: Sentinel-1C 27.11 05:15 UTC, 30 h 45 min before the snapshot (CDSE catalogue).",
+    "No sea-state data for this position: sea_state.json only covers the config/windows.json windows.",
+    "No heading and no dense AIS: the “heading divergence” and “speed jitter” features were not computed."
    ],
    "incidents": []
   },
@@ -5805,7 +5881,7 @@
    "destination": null,
    "eta_utc": null,
    "built": 2009,
-   "nav_status": "Połów (włok)",
+   "nav_status": "Engaged in fishing (trawl)",
    "position": {
     "lat": 55.32252,
     "lon": 17.36151,
@@ -5815,7 +5891,7 @@
     "last_ais_utc": "2026-11-28T12:00:00Z"
    },
    "risk": {
-    "score": 0.2468,
+    "score": 0.247,
     "dims": {
      "proximity": 0.1,
      "anchor_reach": 0.74,
@@ -5824,7 +5900,7 @@
     },
     "category": "normal",
     "reasons": [
-     "Kuter na łowisku, z dala od infrastruktury."
+     "Fishing vessel on the fishing ground, away from infrastructure."
     ],
     "features": {
      "speed_drop": "synthetic",
@@ -5835,10 +5911,11 @@
    },
    "evidence": "AIS_ONLY",
    "blind_spots": [
-    "Satelita nie widzi kotwicy pod wodą: wynik opiera się na zachowaniu statku na powierzchni.",
-    "W oknie snapshotu nie było przelotu Sentinel-1 nad statkiem, więc nic nie potwierdza AIS niezależnie.",
-    "Brak kursu dziobu i gęstego AIS: cechy „rozjazd kursu” i „wahania prędkości” niepoliczone.",
-    "Małe kutry bez AIS są niewidoczne, a przy fali gubi je też radar."
+    "Satellites cannot see an anchor underwater: the score is based on the vessel’s behaviour at the surface.",
+    "Last real Sentinel-1 pass over this position: Sentinel-1D 28.11 05:07 UTC, 6 h 53 min before the snapshot (CDSE catalogue).",
+    "Waves: Hs ≈ 0.8 m in the model grid cell (Copernicus Marine). Conditions do not limit radar, but this is a model, not a measurement at the vessel.",
+    "No heading and no dense AIS: the “heading divergence” and “speed jitter” features were not computed.",
+    "Small boats without AIS are invisible, and radar also loses them in waves."
    ],
    "incidents": []
   },
@@ -5856,7 +5933,7 @@
    "destination": null,
    "eta_utc": null,
    "built": 1994,
-   "nav_status": "Połów (włok)",
+   "nav_status": "Engaged in fishing (trawl)",
    "position": {
     "lat": 55.21454,
     "lon": 19.6762,
@@ -5866,16 +5943,16 @@
     "last_ais_utc": "2026-11-28T12:00:00Z"
    },
    "risk": {
-    "score": 0.2738,
+    "score": 0.3013,
     "dims": {
      "proximity": 0.3,
      "anchor_reach": 0.56,
      "behavior": 0.05,
-     "trap_distance": 0.68
+     "trap_distance": 1
     },
     "category": "normal",
     "reasons": [
-     "Kuter na łowisku, z dala od infrastruktury."
+     "Fishing vessel on the fishing ground, away from infrastructure."
     ],
     "features": {
      "speed_drop": "synthetic",
@@ -5886,10 +5963,11 @@
    },
    "evidence": "AIS_ONLY",
    "blind_spots": [
-    "Satelita nie widzi kotwicy pod wodą: wynik opiera się na zachowaniu statku na powierzchni.",
-    "W oknie snapshotu nie było przelotu Sentinel-1 nad statkiem, więc nic nie potwierdza AIS niezależnie.",
-    "Brak kursu dziobu i gęstego AIS: cechy „rozjazd kursu” i „wahania prędkości” niepoliczone.",
-    "Małe kutry bez AIS są niewidoczne, a przy fali gubi je też radar."
+    "Satellites cannot see an anchor underwater: the score is based on the vessel’s behaviour at the surface.",
+    "Last real Sentinel-1 pass over this position: Sentinel-1C 27.11 16:27 UTC, 19 h 33 min before the snapshot (CDSE catalogue).",
+    "Waves: Hs ≈ 0.5 m in the model grid cell (Copernicus Marine). Conditions do not limit radar, but this is a model, not a measurement at the vessel.",
+    "No heading and no dense AIS: the “heading divergence” and “speed jitter” features were not computed.",
+    "Small boats without AIS are invisible, and radar also loses them in waves."
    ],
    "incidents": []
   },
@@ -5907,7 +5985,7 @@
    "destination": null,
    "eta_utc": null,
    "built": 1998,
-   "nav_status": "Połów (włok)",
+   "nav_status": "Engaged in fishing (trawl)",
    "position": {
     "lat": 55.64947,
     "lon": 15.34637,
@@ -5917,16 +5995,16 @@
     "last_ais_utc": "2026-11-28T12:00:00Z"
    },
    "risk": {
-    "score": 0.2649,
+    "score": 0.2669,
     "dims": {
      "proximity": 0.17,
      "anchor_reach": 0.6,
      "behavior": 0.05,
-     "trap_distance": 0.97
+     "trap_distance": 1
     },
     "category": "normal",
     "reasons": [
-     "Kuter na łowisku, z dala od infrastruktury."
+     "Fishing vessel on the fishing ground, away from infrastructure."
     ],
     "features": {
      "speed_drop": "synthetic",
@@ -5937,10 +6015,11 @@
    },
    "evidence": "AIS_ONLY",
    "blind_spots": [
-    "Satelita nie widzi kotwicy pod wodą: wynik opiera się na zachowaniu statku na powierzchni.",
-    "W oknie snapshotu nie było przelotu Sentinel-1 nad statkiem, więc nic nie potwierdza AIS niezależnie.",
-    "Brak kursu dziobu i gęstego AIS: cechy „rozjazd kursu” i „wahania prędkości” niepoliczone.",
-    "Małe kutry bez AIS są niewidoczne, a przy fali gubi je też radar."
+    "Satellites cannot see an anchor underwater: the score is based on the vessel’s behaviour at the surface.",
+    "Last real Sentinel-1 pass over this position: Sentinel-1D 28.11 05:07 UTC, 6 h 53 min before the snapshot (CDSE catalogue).",
+    "No sea-state data for this position: sea_state.json only covers the config/windows.json windows.",
+    "No heading and no dense AIS: the “heading divergence” and “speed jitter” features were not computed.",
+    "Small boats without AIS are invisible, and radar also loses them in waves."
    ],
    "incidents": []
   },
@@ -5958,7 +6037,7 @@
    "destination": null,
    "eta_utc": null,
    "built": 1985,
-   "nav_status": "Połów (włok)",
+   "nav_status": "Engaged in fishing (trawl)",
    "position": {
     "lat": 56.98332,
     "lon": 20.60114,
@@ -5968,16 +6047,16 @@
     "last_ais_utc": "2026-11-28T12:00:00Z"
    },
    "risk": {
-    "score": 0.2542,
+    "score": 0.2648,
     "dims": {
      "proximity": 0.17,
      "anchor_reach": 0.57,
      "behavior": 0.05,
-     "trap_distance": 0.85
+     "trap_distance": 1
     },
     "category": "normal",
     "reasons": [
-     "Kuter na łowisku, z dala od infrastruktury."
+     "Fishing vessel on the fishing ground, away from infrastructure."
     ],
     "features": {
      "speed_drop": "synthetic",
@@ -5988,10 +6067,11 @@
    },
    "evidence": "AIS_ONLY",
    "blind_spots": [
-    "Satelita nie widzi kotwicy pod wodą: wynik opiera się na zachowaniu statku na powierzchni.",
-    "W oknie snapshotu nie było przelotu Sentinel-1 nad statkiem, więc nic nie potwierdza AIS niezależnie.",
-    "Brak kursu dziobu i gęstego AIS: cechy „rozjazd kursu” i „wahania prędkości” niepoliczone.",
-    "Małe kutry bez AIS są niewidoczne, a przy fali gubi je też radar."
+    "Satellites cannot see an anchor underwater: the score is based on the vessel’s behaviour at the surface.",
+    "No Sentinel-1 pass in the config/windows.json windows covered this position, so nothing confirms AIS independently.",
+    "No sea-state data for this position: sea_state.json only covers the config/windows.json windows.",
+    "No heading and no dense AIS: the “heading divergence” and “speed jitter” features were not computed.",
+    "Small boats without AIS are invisible, and radar also loses them in waves."
    ],
    "incidents": []
   },
@@ -6009,7 +6089,7 @@
    "destination": null,
    "eta_utc": null,
    "built": 1998,
-   "nav_status": "Połów (włok)",
+   "nav_status": "Engaged in fishing (trawl)",
    "position": {
     "lat": 58.3333,
     "lon": 21.06568,
@@ -6019,16 +6099,16 @@
     "last_ais_utc": "2026-11-28T12:00:00Z"
    },
    "risk": {
-    "score": 0.2803,
+    "score": 0.2841,
     "dims": {
      "proximity": 0.19,
      "anchor_reach": 0.69,
      "behavior": 0.05,
-     "trap_distance": 0.95
+     "trap_distance": 1
     },
     "category": "normal",
     "reasons": [
-     "Kuter na łowisku, z dala od infrastruktury."
+     "Fishing vessel on the fishing ground, away from infrastructure."
     ],
     "features": {
      "speed_drop": "synthetic",
@@ -6039,10 +6119,11 @@
    },
    "evidence": "AIS_ONLY",
    "blind_spots": [
-    "Satelita nie widzi kotwicy pod wodą: wynik opiera się na zachowaniu statku na powierzchni.",
-    "W oknie snapshotu nie było przelotu Sentinel-1 nad statkiem, więc nic nie potwierdza AIS niezależnie.",
-    "Brak kursu dziobu i gęstego AIS: cechy „rozjazd kursu” i „wahania prędkości” niepoliczone.",
-    "Małe kutry bez AIS są niewidoczne, a przy fali gubi je też radar."
+    "Satellites cannot see an anchor underwater: the score is based on the vessel’s behaviour at the surface.",
+    "No Sentinel-1 pass in the config/windows.json windows covered this position, so nothing confirms AIS independently.",
+    "No sea-state data for this position: sea_state.json only covers the config/windows.json windows.",
+    "No heading and no dense AIS: the “heading divergence” and “speed jitter” features were not computed.",
+    "Small boats without AIS are invisible, and radar also loses them in waves."
    ],
    "incidents": []
   },
@@ -6057,13 +6138,13 @@
    "length_m": 159,
    "beam_m": 35,
    "draught_m": 8.7,
-   "destination": "PL GDN",
+   "destination": "PL GDY",
    "eta_utc": "2026-11-28T18:15:00Z",
    "built": 2014,
-   "nav_status": "Na kotwicy",
+   "nav_status": "At anchor",
    "position": {
-    "lat": 54.52,
-    "lon": 18.9,
+    "lat": 54.45819,
+    "lon": 18.67071,
     "sog_kn": 0.1,
     "cog_deg": 245.9,
     "ais": "on",
@@ -6079,7 +6160,8 @@
     },
     "category": "trap",
     "reasons": [
-     "Stoi na wyznaczonym kotwicowisku Gdańsk. To pułapka: legalny postój, więc wynik wyzerowany."
+     "Inside a normal-traffic zone: anchorage (OpenSeaMap / OpenStreetMap). Slow movement is normal here, so the score is zeroed.",
+     "At anchor (AIS status)."
     ],
     "features": {
      "speed_drop": "synthetic",
@@ -6090,9 +6172,10 @@
    },
    "evidence": "AIS_ONLY",
    "blind_spots": [
-    "Satelita nie widzi kotwicy pod wodą: wynik opiera się na zachowaniu statku na powierzchni.",
-    "W oknie snapshotu nie było przelotu Sentinel-1 nad statkiem, więc nic nie potwierdza AIS niezależnie.",
-    "Brak kursu dziobu i gęstego AIS: cechy „rozjazd kursu” i „wahania prędkości” niepoliczone."
+    "Satellites cannot see an anchor underwater: the score is based on the vessel’s behaviour at the surface.",
+    "Last real Sentinel-1 pass over this position: Sentinel-1D 28.11 05:07 UTC, 6 h 52 min before the snapshot (CDSE catalogue).",
+    "Waves: Hs ≈ 0.3 m in the model grid cell (Copernicus Marine). Conditions do not limit radar, but this is a model, not a measurement at the vessel.",
+    "No heading and no dense AIS: the “heading divergence” and “speed jitter” features were not computed."
    ],
    "incidents": []
   },
@@ -6107,13 +6190,13 @@
    "length_m": 229,
    "beam_m": 31,
    "draught_m": 12.1,
-   "destination": "PL GDN",
+   "destination": "PL GDY",
    "eta_utc": "2026-11-29T07:46:00Z",
    "built": 2016,
-   "nav_status": "Na kotwicy",
+   "nav_status": "At anchor",
    "position": {
-    "lat": 54.565,
-    "lon": 18.84,
+    "lat": 54.45958,
+    "lon": 18.68012,
     "sog_kn": 0.1,
     "cog_deg": 202.1,
     "ais": "on",
@@ -6129,7 +6212,8 @@
     },
     "category": "trap",
     "reasons": [
-     "Stoi na wyznaczonym kotwicowisku Gdańsk. To pułapka: legalny postój, więc wynik wyzerowany."
+     "Inside a normal-traffic zone: anchorage (OpenSeaMap / OpenStreetMap). Slow movement is normal here, so the score is zeroed.",
+     "At anchor (AIS status)."
     ],
     "features": {
      "speed_drop": "synthetic",
@@ -6140,9 +6224,10 @@
    },
    "evidence": "AIS_ONLY",
    "blind_spots": [
-    "Satelita nie widzi kotwicy pod wodą: wynik opiera się na zachowaniu statku na powierzchni.",
-    "W oknie snapshotu nie było przelotu Sentinel-1 nad statkiem, więc nic nie potwierdza AIS niezależnie.",
-    "Brak kursu dziobu i gęstego AIS: cechy „rozjazd kursu” i „wahania prędkości” niepoliczone."
+    "Satellites cannot see an anchor underwater: the score is based on the vessel’s behaviour at the surface.",
+    "Last real Sentinel-1 pass over this position: Sentinel-1D 28.11 05:07 UTC, 6 h 52 min before the snapshot (CDSE catalogue).",
+    "Waves: Hs ≈ 0.3 m in the model grid cell (Copernicus Marine). Conditions do not limit radar, but this is a model, not a measurement at the vessel.",
+    "No heading and no dense AIS: the “heading divergence” and “speed jitter” features were not computed."
    ],
    "incidents": []
   },
@@ -6157,13 +6242,13 @@
    "length_m": 200,
    "beam_m": 28,
    "draught_m": 9.9,
-   "destination": "PL GDN",
+   "destination": "PL GDY",
    "eta_utc": "2026-11-29T08:11:00Z",
    "built": 2017,
-   "nav_status": "Na kotwicy",
+   "nav_status": "At anchor",
    "position": {
-    "lat": 54.5,
-    "lon": 18.97,
+    "lat": 54.45969,
+    "lon": 18.70264,
     "sog_kn": 0.1,
     "cog_deg": 191.5,
     "ais": "on",
@@ -6179,7 +6264,8 @@
     },
     "category": "trap",
     "reasons": [
-     "Stoi na wyznaczonym kotwicowisku Gdańsk. To pułapka: legalny postój, więc wynik wyzerowany."
+     "Inside a normal-traffic zone: anchorage (OpenSeaMap / OpenStreetMap). Slow movement is normal here, so the score is zeroed.",
+     "At anchor (AIS status)."
     ],
     "features": {
      "speed_drop": "synthetic",
@@ -6190,9 +6276,10 @@
    },
    "evidence": "AIS_ONLY",
    "blind_spots": [
-    "Satelita nie widzi kotwicy pod wodą: wynik opiera się na zachowaniu statku na powierzchni.",
-    "W oknie snapshotu nie było przelotu Sentinel-1 nad statkiem, więc nic nie potwierdza AIS niezależnie.",
-    "Brak kursu dziobu i gęstego AIS: cechy „rozjazd kursu” i „wahania prędkości” niepoliczone."
+    "Satellites cannot see an anchor underwater: the score is based on the vessel’s behaviour at the surface.",
+    "Last real Sentinel-1 pass over this position: Sentinel-1D 28.11 05:07 UTC, 6 h 52 min before the snapshot (CDSE catalogue).",
+    "Waves: Hs ≈ 0.3 m in the model grid cell (Copernicus Marine). Conditions do not limit radar, but this is a model, not a measurement at the vessel.",
+    "No heading and no dense AIS: the “heading divergence” and “speed jitter” features were not computed."
    ],
    "incidents": []
   }
@@ -6202,6 +6289,7 @@
    "id": "S1C-IW-0215",
    "t_utc": "2026-11-28T09:45:00Z",
    "satellite": "Sentinel-1C",
+   "synthetic": true,
    "footprint": [
     [17.3,55.4],
     [19.9,55.2],
@@ -6333,6 +6421,7 @@
    "id": "S1D-IW-0105",
    "t_utc": "2026-11-28T10:55:00Z",
    "satellite": "Sentinel-1D",
+   "synthetic": true,
    "footprint": [
     [23.2,59.2],
     [27.8,59.4],

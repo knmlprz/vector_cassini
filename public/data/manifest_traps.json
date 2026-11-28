@@ -1,0 +1,101 @@
+{
+  "generated_utc": "2026-11-28T11:59:29+00:00",
+  "script": "scripts/fetch_traps.py",
+  "file": "public/data/traps.geojson",
+  "n": 1365,
+  "assumptions": {
+    "platform_safety_m": 500,
+    "port_approach_km": 5.0,
+    "line_buffer_m": 500,
+    "anchor_berth_m": 300
+  },
+  "by_type": [
+    {
+      "trap_type": "anchorage",
+      "source": "OpenSeaMap / OpenStreetMap (seamark:type)",
+      "n": 514,
+      "km2": 676.33
+    },
+    {
+      "trap_type": "fairway",
+      "source": "OpenSeaMap / OpenStreetMap (seamark:type)",
+      "n": 216,
+      "km2": 18285.74
+    },
+    {
+      "trap_type": "platform",
+      "source": "EMODnet HA: Offshore Installations",
+      "n": 3,
+      "km2": 2.3520000000000003
+    },
+    {
+      "trap_type": "port_approach",
+      "source": "EMODnet HA: Main Ports",
+      "n": 235,
+      "km2": 18427.29
+    },
+    {
+      "trap_type": "tss",
+      "source": "OpenSeaMap / OpenStreetMap (seamark:type)",
+      "n": 377,
+      "km2": 10143.741
+    },
+    {
+      "trap_type": "wind_farm",
+      "source": "EMODnet HA: Wind Farms (Polygons)",
+      "n": 20,
+      "km2": 508.394
+    }
+  ],
+  "sources": [
+    {
+      "source": "EMODnet HA: Wind Farms (Polygons)",
+      "method": "WFS (API)",
+      "url": "https://ows.emodnet-humanactivities.eu/wfs",
+      "layer": "emodnet:windfarmspoly",
+      "license": "EMODnet: free reuse, cite source",
+      "status": "ok",
+      "n_raw": 159
+    },
+    {
+      "source": "EMODnet HA: Offshore Installations",
+      "method": "WFS (API)",
+      "url": "https://ows.emodnet-humanactivities.eu/wfs",
+      "layer": "emodnet:platforms",
+      "license": "EMODnet: free reuse, cite source",
+      "status": "ok",
+      "n_raw": 3
+    },
+    {
+      "source": "EMODnet HA: Main Ports",
+      "method": "WFS (API)",
+      "url": "https://ows.emodnet-humanactivities.eu/wfs",
+      "layer": "emodnet:portlocations",
+      "license": "EMODnet: free reuse, cite source",
+      "status": "ok",
+      "n_raw": 235
+    },
+    {
+      "source": "OpenSeaMap / OpenStreetMap (seamark:type)",
+      "method": "Overpass API",
+      "license": "© OpenStreetMap contributors, ODbL",
+      "seamark_types": [
+        "anchorage",
+        "anchor_berth",
+        "fairway",
+        "recommended_track",
+        "separation_zone",
+        "separation_lane",
+        "separation_boundary",
+        "separation_line",
+        "separation_roundabout"
+      ],
+      "status": "ok",
+      "n_raw": 21286
+    }
+  ],
+  "notes": [
+    "Kotwicowiska i tory z OpenSeaMap: kompletność zależy od społeczności; brakujące dorysuj w data/raw/traps/.",
+    "Kutry rybackie nie są tu poligonami: rozpoznajemy je po typie statku w AIS (kategoria 'ryzyko przypadkowe')."
+  ]
+}

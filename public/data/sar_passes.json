@@ -1,0 +1,1640 @@
+{
+ "generated_utc": "2026-11-28T11:59:31+00:00",
+ "source": "Copernicus Data Space Ecosystem, Sentinel-1 IW GRDH (OData catalogue)",
+ "license": "Copernicus Sentinel data, free and open (cite: contains modified Copernicus Sentinel data [year])",
+ "windows": [
+  {
+   "id": "eagle_s",
+   "kind": "benchmark",
+   "label": "Eagle S / Estlink 2",
+   "event_utc": "2024-12-25T10:26:00Z",
+   "start_utc": "2024-12-22T00:00:00Z",
+   "end_utc": "2024-12-28T00:00:00Z",
+   "aoi": [
+    23.5,
+    59.3,
+    27.0,
+    60.4
+   ],
+   "n_scenes": 8,
+   "passes": [
+    {
+     "id": "bc7345f6-c251-473a-b400-613d8e209cb3",
+     "name": "S1A_IW_GRDH_1SDV_20241222T044207_20241222T044232_057100_0704EC_8B40.SAFE",
+     "start_utc": "2024-12-22T04:42:07.665284Z",
+     "end_utc": "2024-12-22T04:42:32.664028Z",
+     "platform": "SENTINEL-1A",
+     "orbit_direction": "DESCENDING",
+     "relative_orbit": 153,
+     "polarisation": "VV&VH",
+     "aoi_cover_fraction": 0.107,
+     "online": true,
+     "size_mb": 1701,
+     "footprint": {
+      "type": "Polygon",
+      "coordinates": [
+       [
+        [
+         27.467251,
+         60.07946
+        ],
+        [
+         28.167597,
+         61.56052
+        ],
+        [
+         23.212109,
+         62.011631
+        ],
+        [
+         22.734959,
+         60.521736
+        ],
+        [
+         27.467251,
+         60.07946
+        ]
+       ]
+      ]
+     },
+     "hours_from_event": -77.7
+    },
+    {
+     "id": "05adb0e6-d02e-479e-b76d-8cde29806d24",
+     "name": "S1A_IW_GRDH_1SDV_20241222T044232_20241222T044257_057100_0704EC_AA15.SAFE",
+     "start_utc": "2024-12-22T04:42:32.665527Z",
+     "end_utc": "2024-12-22T04:42:57.664271Z",
+     "platform": "SENTINEL-1A",
+     "orbit_direction": "DESCENDING",
+     "relative_orbit": 153,
+     "polarisation": "VV&VH",
+     "aoi_cover_fraction": 0.893,
+     "online": true,
+     "size_mb": 1700,
+     "footprint": {
+      "type": "Polygon",
+      "coordinates": [
+       [
+        [
+         26.809082,
+         58.59634
+        ],
+        [
+         27.467211,
+         60.079372
+        ],
+        [
+         22.736551,
+         60.521526
+        ],
+        [
+         22.279882,
+         59.03096
+        ],
+        [
+         26.809082,
+         58.59634
+        ]
+       ]
+      ]
+     },
+     "hours_from_event": -77.7
+    },
+    {
+     "id": "923ebdbf-c70e-4df1-91c3-95ce316c878f",
+     "name": "S1A_IW_GRDH_1SDV_20241222T155638_20241222T155703_057107_07053C_4A2C.SAFE",
+     "start_utc": "2024-12-22T15:56:38.827982Z",
+     "end_utc": "2024-12-22T15:57:03.826345Z",
+     "platform": "SENTINEL-1A",
+     "orbit_direction": "ASCENDING",
+     "relative_orbit": 160,
+     "polarisation": "VV&VH",
+     "aoi_cover_fraction": 0.004,
+     "online": true,
+     "size_mb": 1638,
+     "footprint": {
+      "type": "Polygon",
+      "coordinates": [
+       [
+        [
+         24.452433,
+         57.564846
+        ],
+        [
+         28.699903,
+         57.978867
+        ],
+        [
+         28.258696,
+         59.470196
+        ],
+        [
+         23.829691,
+         59.049919
+        ],
+        [
+         24.452433,
+         57.564846
+        ]
+       ]
+      ]
+     },
+     "hours_from_event": -66.5
+    },
+    {
+     "id": "99c2f750-7e64-4fa9-93ee-55ab3384145d",
+     "name": "S1A_IW_GRDH_1SDV_20241222T155703_20241222T155728_057107_07053C_AB0B.SAFE",
+     "start_utc": "2024-12-22T15:57:03.827847Z",
+     "end_utc": "2024-12-22T15:57:28.826211Z",
+     "platform": "SENTINEL-1A",
+     "orbit_direction": "ASCENDING",
+     "relative_orbit": 160,
+     "polarisation": "VV&VH",
+     "aoi_cover_fraction": 0.983,
+     "online": true,
+     "size_mb": 1639,
+     "footprint": {
+      "type": "Polygon",
+      "coordinates": [
+       [
+        [
+         23.829651,
+         59.050007
+        ],
+        [
+         28.260588,
+         59.470432
+        ],
+        [
+         27.798645,
+         60.960934
+        ],
+        [
+         23.167089,
+         60.533043
+        ],
+        [
+         23.829651,
+         59.050007
+        ]
+       ]
+      ]
+     },
+     "hours_from_event": -66.5
+    },
+    {
+     "id": "1f696c5a-8dfb-4e1e-9ddb-a00dd5f71eb0",
+     "name": "S1A_IW_GRDH_1SDV_20241224T042600_20241224T042625_057129_07061F_DD15.SAFE",
+     "start_utc": "2024-12-24T04:26:00.810900Z",
+     "end_utc": "2024-12-24T04:26:25.809588Z",
+     "platform": "SENTINEL-1A",
+     "orbit_direction": "DESCENDING",
+     "relative_orbit": 7,
+     "polarisation": "VV&VH",
+     "aoi_cover_fraction": 0.102,
+     "online": true,
+     "size_mb": 1701,
+     "footprint": {
+      "type": "Polygon",
+      "coordinates": [
+       [
+        [
+         31.031193,
+         58.847412
+        ],
+        [
+         31.695404,
+         60.330193
+        ],
+        [
+         26.927496,
+         60.77375
+        ],
+        [
+         26.468245,
+         59.283249
+        ],
+        [
+         31.031193,
+         58.847412
+        ]
+       ]
+      ]
+     },
+     "hours_from_event": -30.0
+    },
+    {
+     "id": "1d8b7ba0-cf52-4274-9b19-e2d5a8a81407",
+     "name": "S1A_IW_GRDH_1SDV_20241227T045039_20241227T045104_057173_0707CF_675C.SAFE",
+     "start_utc": "2024-12-27T04:50:39.502909Z",
+     "end_utc": "2024-12-27T04:51:04.502125Z",
+     "platform": "SENTINEL-1A",
+     "orbit_direction": "DESCENDING",
+     "relative_orbit": 51,
+     "polarisation": "VV&VH",
+     "aoi_cover_fraction": 0.517,
+     "online": true,
+     "size_mb": 1701,
+     "footprint": {
+      "type": "Polygon",
+      "coordinates": [
+       [
+        [
+         24.918728,
+         58.98246
+        ],
+        [
+         25.584423,
+         60.465343
+        ],
+        [
+         20.796074,
+         60.909641
+        ],
+        [
+         20.337248,
+         59.41901
+        ],
+        [
+         24.918728,
+         58.98246
+        ]
+       ]
+      ]
+     },
+     "hours_from_event": 42.4
+    },
+    {
+     "id": "778bee93-aad8-46d4-ba6f-07816d43debe",
+     "name": "S1A_IW_GRDH_1SDV_20241227T160458_20241227T160523_057180_07081E_89E0.SAFE",
+     "start_utc": "2024-12-27T16:04:58.271822Z",
+     "end_utc": "2024-12-27T16:05:23.270878Z",
+     "platform": "SENTINEL-1A",
+     "orbit_direction": "ASCENDING",
+     "relative_orbit": 58,
+     "polarisation": "VV&VH",
+     "aoi_cover_fraction": 0.295,
+     "online": true,
+     "size_mb": 1711,
+     "footprint": {
+      "type": "Polygon",
+      "coordinates": [
+       [
+        [
+         22.112226,
+         57.913891
+        ],
+        [
+         26.582104,
+         58.348389
+        ],
+        [
+         26.137716,
+         59.83955
+        ],
+        [
+         21.474207,
+         59.398136
+        ],
+        [
+         22.112226,
+         57.913891
+        ]
+       ]
+      ]
+     },
+     "hours_from_event": 53.6
+    },
+    {
+     "id": "cd9a136a-45a3-4d69-9a12-f8afa3b2409c",
+     "name": "S1A_IW_GRDH_1SDV_20241227T160523_20241227T160548_057180_07081E_60D8.SAFE",
+     "start_utc": "2024-12-27T16:05:23.272313Z",
+     "end_utc": "2024-12-27T16:05:48.269867Z",
+     "platform": "SENTINEL-1A",
+     "orbit_direction": "ASCENDING",
+     "relative_orbit": 58,
+     "polarisation": "VV&VH",
+     "aoi_cover_fraction": 0.457,
+     "online": true,
+     "size_mb": 1712,
+     "footprint": {
+      "type": "Polygon",
+      "coordinates": [
+       [
+        [
+         21.474169,
+         59.39822
+        ],
+        [
+         26.139278,
+         59.839756
+        ],
+        [
+         25.672348,
+         61.32991
+        ],
+        [
+         20.79314,
+         60.8801
+        ],
+        [
+         21.474169,
+         59.39822
+        ]
+       ]
+      ]
+     },
+     "hours_from_event": 53.7
+    }
+   ]
+  },
+  {
+   "id": "yi_peng_3",
+   "kind": "benchmark",
+   "label": "Yi Peng 3 / BCS East-West Interlink + C-Lion1",
+   "event_utc": "2024-11-17T08:00:00Z",
+   "start_utc": "2024-11-15T00:00:00Z",
+   "end_utc": "2024-11-21T00:00:00Z",
+   "aoi": [
+    16.0,
+    54.8,
+    22.0,
+    58.5
+   ],
+   "n_scenes": 15,
+   "passes": [
+    {
+     "id": "da599bfc-916f-43c5-8736-7f71b54bcb7f",
+     "name": "S1A_IW_GRDH_1SDV_20241116T044300_20241116T044325_056575_06F00F_4D68.SAFE",
+     "start_utc": "2024-11-16T04:43:00.723739Z",
+     "end_utc": "2024-11-16T04:43:25.722315Z",
+     "platform": "SENTINEL-1A",
+     "orbit_direction": "DESCENDING",
+     "relative_orbit": 153,
+     "polarisation": "VV&VH",
+     "aoi_cover_fraction": 0.002,
+     "online": true,
+     "size_mb": 1699,
+     "footprint": {
+      "type": "Polygon",
+      "coordinates": [
+       [
+        [
+         26.189024,
+         57.110973
+        ],
+        [
+         26.80649,
+         58.596241
+        ],
+        [
+         22.279518,
+         59.030598
+        ],
+        [
+         21.84454,
+         57.539085
+        ],
+        [
+         26.189024,
+         57.110973
+        ]
+       ]
+      ]
+     },
+     "hours_from_event": -27.3
+    },
+    {
+     "id": "b5f1bd07-41b2-4323-933a-6470bc2b095f",
+     "name": "S1A_IW_GRDH_1SDV_20241116T044325_20241116T044350_056575_06F00F_1A08.SAFE",
+     "start_utc": "2024-11-16T04:43:25.723844Z",
+     "end_utc": "2024-11-16T04:43:50.722423Z",
+     "platform": "SENTINEL-1A",
+     "orbit_direction": "DESCENDING",
+     "relative_orbit": 153,
+     "polarisation": "VV&VH",
+     "aoi_cover_fraction": 0.025,
+     "online": true,
+     "size_mb": 1699,
+     "footprint": {
+      "type": "Polygon",
+      "coordinates": [
+       [
+        [
+         25.609941,
+         55.623238
+        ],
+        [
+         26.188986,
+         57.110882
+        ],
+        [
+         21.845999,
+         57.538876
+        ],
+        [
+         21.432907,
+         56.046215
+        ],
+        [
+         25.609941,
+         55.623238
+        ]
+       ]
+      ]
+     },
+     "hours_from_event": -27.3
+    },
+    {
+     "id": "ef65f183-6a26-4d04-978a-d88cdb501728",
+     "name": "S1A_IW_GRDH_1SDV_20241116T044350_20241116T044415_056575_06F00F_89A6.SAFE",
+     "start_utc": "2024-11-16T04:43:50.723889Z",
+     "end_utc": "2024-11-16T04:44:15.722465Z",
+     "platform": "SENTINEL-1A",
+     "orbit_direction": "DESCENDING",
+     "relative_orbit": 153,
+     "polarisation": "VV&VH",
+     "aoi_cover_fraction": 0.04,
+     "online": true,
+     "size_mb": 1698,
+     "footprint": {
+      "type": "Polygon",
+      "coordinates": [
+       [
+        [
+         25.058939,
+         54.13401
+        ],
+        [
+         25.609907,
+         55.62315
+        ],
+        [
+         21.434629,
+         56.045982
+        ],
+        [
+         21.034994,
+         54.552696
+        ],
+        [
+         25.058939,
+         54.13401
+        ]
+       ]
+      ]
+     },
+     "hours_from_event": -27.3
+    },
+    {
+     "id": "d16ef1d4-0e10-40c6-895a-7dd13f33bd0b",
+     "name": "S1A_IW_GRDH_1SDV_20241117T052347_20241117T052412_056590_06F0B1_443D.SAFE",
+     "start_utc": "2024-11-17T05:23:47.352030Z",
+     "end_utc": "2024-11-17T05:24:12.350327Z",
+     "platform": "SENTINEL-1A",
+     "orbit_direction": "DESCENDING",
+     "relative_orbit": 168,
+     "polarisation": "VV&VH",
+     "aoi_cover_fraction": 0.001,
+     "online": true,
+     "size_mb": 1699,
+     "footprint": {
+      "type": "Polygon",
+      "coordinates": [
+       [
+        [
+         16.437475,
+         58.409351
+        ],
+        [
+         17.086567,
+         59.893036
+        ],
+        [
+         12.384855,
+         60.333656
+        ],
+        [
+         11.934598,
+         58.842751
+        ],
+        [
+         16.437475,
+         58.409351
+        ]
+       ]
+      ]
+     },
+     "hours_from_event": -2.6
+    },
+    {
+     "id": "649ed954-5512-4af5-868b-1e3f7c554d21",
+     "name": "S1A_IW_GRDH_1SDV_20241117T052412_20241117T052437_056590_06F0B1_8305.SAFE",
+     "start_utc": "2024-11-17T05:24:12.351796Z",
+     "end_utc": "2024-11-17T05:24:37.350091Z",
+     "platform": "SENTINEL-1A",
+     "orbit_direction": "DESCENDING",
+     "relative_orbit": 168,
+     "polarisation": "VV&VH",
+     "aoi_cover_fraction": 0.011,
+     "online": true,
+     "size_mb": 1698,
+     "footprint": {
+      "type": "Polygon",
+      "coordinates": [
+       [
+        [
+         15.822795,
+         56.924004
+        ],
+        [
+         16.437439,
+         58.409264
+        ],
+        [
+         11.936285,
+         58.842529
+        ],
+        [
+         11.501889,
+         57.351101
+        ],
+        [
+         15.822795,
+         56.924004
+        ]
+       ]
+      ]
+     },
+     "hours_from_event": -2.6
+    },
+    {
+     "id": "cab2488f-e1b4-4c7d-b5f7-7cad376cb808",
+     "name": "S1A_IW_GRDH_1SDV_20241117T163655_20241117T163720_056597_06F0F0_CFC7.SAFE",
+     "start_utc": "2024-11-17T16:36:55.133639Z",
+     "end_utc": "2024-11-17T16:37:20.132314Z",
+     "platform": "SENTINEL-1A",
+     "orbit_direction": "ASCENDING",
+     "relative_orbit": 175,
+     "polarisation": "VV&VH",
+     "aoi_cover_fraction": 0.174,
+     "online": true,
+     "size_mb": 1697,
+     "footprint": {
+      "type": "Polygon",
+      "coordinates": [
+       [
+        [
+         15.316717,
+         54.26387
+        ],
+        [
+         19.350109,
+         54.682728
+        ],
+        [
+         18.950146,
+         56.176075
+        ],
+        [
+         14.764338,
+         55.753029
+        ],
+        [
+         15.316717,
+         54.26387
+        ]
+       ]
+      ]
+     },
+     "hours_from_event": 8.6
+    },
+    {
+     "id": "5c83dd1b-918e-475b-8f21-9065a6f86364",
+     "name": "S1A_IW_GRDH_1SDV_20241117T163720_20241117T163745_056597_06F0F0_2666.SAFE",
+     "start_utc": "2024-11-17T16:37:20.133811Z",
+     "end_utc": "2024-11-17T16:37:45.130986Z",
+     "platform": "SENTINEL-1A",
+     "orbit_direction": "ASCENDING",
+     "relative_orbit": 175,
+     "polarisation": "VV&VH",
+     "aoi_cover_fraction": 0.19,
+     "online": true,
+     "size_mb": 1697,
+     "footprint": {
+      "type": "Polygon",
+      "coordinates": [
+       [
+        [
+         14.764303,
+         55.75312
+        ],
+        [
+         18.951714,
+         56.176296
+        ],
+        [
+         18.540945,
+         57.66914
+        ],
+        [
+         14.186393,
+         57.241005
+        ],
+        [
+         14.764303,
+         55.75312
+        ]
+       ]
+      ]
+     },
+     "hours_from_event": 8.6
+    },
+    {
+     "id": "f294659e-b942-49af-bf6c-c80d1fa7880a",
+     "name": "S1A_IW_GRDH_1SDV_20241117T163745_20241117T163810_056597_06F0F0_A530.SAFE",
+     "start_utc": "2024-11-17T16:37:45.132487Z",
+     "end_utc": "2024-11-17T16:38:10.131161Z",
+     "platform": "SENTINEL-1A",
+     "orbit_direction": "ASCENDING",
+     "relative_orbit": 175,
+     "polarisation": "VV&VH",
+     "aoi_cover_fraction": 0.105,
+     "online": true,
+     "size_mb": 1698,
+     "footprint": {
+      "type": "Polygon",
+      "coordinates": [
+       [
+        [
+         14.186357,
+         57.241093
+        ],
+        [
+         18.542576,
+         57.669361
+        ],
+        [
+         18.105022,
+         59.160763
+        ],
+        [
+         13.564882,
+         58.72612
+        ],
+        [
+         14.186357,
+         57.241093
+        ]
+       ]
+      ]
+     },
+     "hours_from_event": 8.6
+    },
+    {
+     "id": "8a295c8b-a19e-4162-bd5a-b2b5356069ad",
+     "name": "S1A_IW_GRDH_1SDV_20241119T050726_20241119T050751_056619_06F1DF_D230.SAFE",
+     "start_utc": "2024-11-19T05:07:26.481595Z",
+     "end_utc": "2024-11-19T05:07:51.479973Z",
+     "platform": "SENTINEL-1A",
+     "orbit_direction": "DESCENDING",
+     "relative_orbit": 22,
+     "polarisation": "VV&VH",
+     "aoi_cover_fraction": 0.058,
+     "online": true,
+     "size_mb": 1700,
+     "footprint": {
+      "type": "Polygon",
+      "coordinates": [
+       [
+        [
+         20.388479,
+         58.004082
+        ],
+        [
+         21.027979,
+         59.488216
+        ],
+        [
+         16.379538,
+         59.927258
+        ],
+        [
+         15.933687,
+         58.436188
+        ],
+        [
+         20.388479,
+         58.004082
+        ]
+       ]
+      ]
+     },
+     "hours_from_event": 45.1
+    },
+    {
+     "id": "93a6cc9c-61cd-41a7-b846-f54936608930",
+     "name": "S1A_IW_GRDH_1SDV_20241119T050751_20241119T050816_056619_06F1DF_DBB8.SAFE",
+     "start_utc": "2024-11-19T05:07:51.481471Z",
+     "end_utc": "2024-11-19T05:08:16.479849Z",
+     "platform": "SENTINEL-1A",
+     "orbit_direction": "DESCENDING",
+     "relative_orbit": 22,
+     "polarisation": "VV&VH",
+     "aoi_cover_fraction": 0.284,
+     "online": true,
+     "size_mb": 1700,
+     "footprint": {
+      "type": "Polygon",
+      "coordinates": [
+       [
+        [
+         19.787294,
+         56.517719
+        ],
+        [
+         20.388443,
+         58.003994
+        ],
+        [
+         15.935354,
+         58.435966
+        ],
+        [
+         15.50991,
+         56.94397
+        ],
+        [
+         19.787294,
+         56.517719
+        ]
+       ]
+      ]
+     },
+     "hours_from_event": 45.1
+    },
+    {
+     "id": "c6155fed-d409-438f-89ae-188c5194614f",
+     "name": "S1A_IW_GRDH_1SDV_20241119T050816_20241119T050841_056619_06F1DF_B457.SAFE",
+     "start_utc": "2024-11-19T05:08:16.481350Z",
+     "end_utc": "2024-11-19T05:08:41.481227Z",
+     "platform": "SENTINEL-1A",
+     "orbit_direction": "DESCENDING",
+     "relative_orbit": 22,
+     "polarisation": "VV&VH",
+     "aoi_cover_fraction": 0.243,
+     "online": true,
+     "size_mb": 1699,
+     "footprint": {
+      "type": "Polygon",
+      "coordinates": [
+       [
+        [
+         19.21949,
+         55.029331
+        ],
+        [
+         19.78726,
+         56.517628
+        ],
+        [
+         15.51151,
+         56.943745
+        ],
+        [
+         15.1037,
+         55.450779
+        ],
+        [
+         19.21949,
+         55.029331
+        ]
+       ]
+      ]
+     },
+     "hours_from_event": 45.1
+    },
+    {
+     "id": "64dd52f5-93d0-4107-b969-932fe5786975",
+     "name": "S1A_IW_GRDH_1SDV_20241119T050841_20241119T050906_056619_06F1DF_81D1.SAFE",
+     "start_utc": "2024-11-19T05:08:41.482724Z",
+     "end_utc": "2024-11-19T05:09:06.481101Z",
+     "platform": "SENTINEL-1A",
+     "orbit_direction": "DESCENDING",
+     "relative_orbit": 22,
+     "polarisation": "VV&VH",
+     "aoi_cover_fraction": 0.057,
+     "online": true,
+     "size_mb": 1698,
+     "footprint": {
+      "type": "Polygon",
+      "coordinates": [
+       [
+        [
+         18.677757,
+         53.539669
+        ],
+        [
+         19.219458,
+         55.029243
+        ],
+        [
+         15.10524,
+         55.450558
+        ],
+        [
+         14.709597,
+         53.957123
+        ],
+        [
+         18.677757,
+         53.539669
+        ]
+       ]
+      ]
+     },
+     "hours_from_event": 45.1
+    },
+    {
+     "id": "168b69b8-c1c0-4cb9-884d-275e07f261fc",
+     "name": "S1A_IW_GRDH_1SDV_20241119T162031_20241119T162056_056626_06F228_A6A3.SAFE",
+     "start_utc": "2024-11-19T16:20:31.448355Z",
+     "end_utc": "2024-11-19T16:20:56.446167Z",
+     "platform": "SENTINEL-1A",
+     "orbit_direction": "ASCENDING",
+     "relative_orbit": 29,
+     "polarisation": "VV&VH",
+     "aoi_cover_fraction": 0.184,
+     "online": true,
+     "size_mb": 1697,
+     "footprint": {
+      "type": "Polygon",
+      "coordinates": [
+       [
+        [
+         19.343029,
+         54.505054
+        ],
+        [
+         23.401707,
+         54.924702
+        ],
+        [
+         22.999199,
+         56.417847
+        ],
+        [
+         18.785805,
+         55.993858
+        ],
+        [
+         19.343029,
+         54.505054
+        ]
+       ]
+      ]
+     },
+     "hours_from_event": 56.3
+    },
+    {
+     "id": "86fb9710-d767-46cb-aa1f-75b882c80ca1",
+     "name": "S1A_IW_GRDH_1SDV_20241119T162056_20241119T162121_056626_06F228_92CD.SAFE",
+     "start_utc": "2024-11-19T16:20:56.447667Z",
+     "end_utc": "2024-11-19T16:21:21.446978Z",
+     "platform": "SENTINEL-1A",
+     "orbit_direction": "ASCENDING",
+     "relative_orbit": 29,
+     "polarisation": "VV&VH",
+     "aoi_cover_fraction": 0.244,
+     "online": true,
+     "size_mb": 1698,
+     "footprint": {
+      "type": "Polygon",
+      "coordinates": [
+       [
+        [
+         18.78577,
+         55.99395
+        ],
+        [
+         23.000778,
+         56.418068
+        ],
+        [
+         22.581949,
+         57.910477
+        ],
+        [
+         18.197163,
+         57.481033
+        ],
+        [
+         18.78577,
+         55.99395
+        ]
+       ]
+      ]
+     },
+     "hours_from_event": 56.3
+    },
+    {
+     "id": "c536fbd1-c0bd-4ed0-9e8a-8b66695f1991",
+     "name": "S1A_IW_GRDH_1SDV_20241119T162121_20241119T162146_056626_06F228_7FE9.SAFE",
+     "start_utc": "2024-11-19T16:21:21.448478Z",
+     "end_utc": "2024-11-19T16:21:46.446289Z",
+     "platform": "SENTINEL-1A",
+     "orbit_direction": "ASCENDING",
+     "relative_orbit": 29,
+     "polarisation": "VV&VH",
+     "aoi_cover_fraction": 0.152,
+     "online": true,
+     "size_mb": 1698,
+     "footprint": {
+      "type": "Polygon",
+      "coordinates": [
+       [
+        [
+         18.197126,
+         57.481125
+        ],
+        [
+         22.583591,
+         57.910698
+        ],
+        [
+         22.144913,
+         59.402069
+        ],
+        [
+         17.571554,
+         58.966
+        ],
+        [
+         18.197126,
+         57.481125
+        ]
+       ]
+      ]
+     },
+     "hours_from_event": 56.4
+    }
+   ]
+  },
+  {
+   "id": "newnew_polar_bear",
+   "kind": "benchmark",
+   "label": "NewNew Polar Bear / Balticconnector",
+   "event_utc": "2023-10-07T22:20:00Z",
+   "start_utc": "2023-10-05T00:00:00Z",
+   "end_utc": "2023-10-11T00:00:00Z",
+   "aoi": [
+    23.0,
+    59.2,
+    25.0,
+    60.3
+   ],
+   "n_scenes": 5,
+   "passes": [
+    {
+     "id": "5f578ec1-4927-4228-9bab-019eec5b3a5d",
+     "name": "S1A_IW_GRDH_1SDV_20231005T044239_20231005T044304_050625_061942_7432.SAFE",
+     "start_utc": "2023-10-05T04:42:39.725626Z",
+     "end_utc": "2023-10-05T04:43:04.724191Z",
+     "platform": "SENTINEL-1A",
+     "orbit_direction": "DESCENDING",
+     "relative_orbit": 153,
+     "polarisation": "VV&VH",
+     "aoi_cover_fraction": 1.0,
+     "online": true,
+     "size_mb": 1700,
+     "footprint": {
+      "type": "Polygon",
+      "coordinates": [
+       [
+        [
+         26.811296,
+         58.596024
+        ],
+        [
+         27.469519,
+         60.079048
+        ],
+        [
+         22.739477,
+         60.521255
+        ],
+        [
+         22.282682,
+         59.030693
+        ],
+        [
+         26.811296,
+         58.596024
+        ]
+       ]
+      ]
+     },
+     "hours_from_event": -65.6
+    },
+    {
+     "id": "9c77cdaa-5a80-47b1-ba8d-eedb10d72062",
+     "name": "S1A_IW_GRDH_1SDV_20231005T155710_20231005T155735_050632_061989_6A65.SAFE",
+     "start_utc": "2023-10-05T15:57:10.999795Z",
+     "end_utc": "2023-10-05T15:57:35.999344Z",
+     "platform": "SENTINEL-1A",
+     "orbit_direction": "ASCENDING",
+     "relative_orbit": 160,
+     "polarisation": "VV&VH",
+     "aoi_cover_fraction": 0.742,
+     "online": true,
+     "size_mb": 1639,
+     "footprint": {
+      "type": "Polygon",
+      "coordinates": [
+       [
+        [
+         23.828371,
+         59.049961
+        ],
+        [
+         28.258577,
+         59.470417
+        ],
+        [
+         27.796473,
+         60.961002
+        ],
+        [
+         23.165668,
+         60.533077
+        ],
+        [
+         23.828371,
+         59.049961
+        ]
+       ]
+      ]
+     },
+     "hours_from_event": -54.4
+    },
+    {
+     "id": "aca2d201-56ce-4fec-862e-01feadd3cb91",
+     "name": "S1A_IW_GRDH_1SDV_20231010T045046_20231010T045111_050698_061BC4_893C.SAFE",
+     "start_utc": "2023-10-10T04:50:46.974231Z",
+     "end_utc": "2023-10-10T04:51:11.971710Z",
+     "platform": "SENTINEL-1A",
+     "orbit_direction": "DESCENDING",
+     "relative_orbit": 51,
+     "polarisation": "VV&VH",
+     "aoi_cover_fraction": 1.0,
+     "online": true,
+     "size_mb": 1700,
+     "footprint": {
+      "type": "Polygon",
+      "coordinates": [
+       [
+        [
+         24.921556,
+         58.982067
+        ],
+        [
+         25.587301,
+         60.464859
+        ],
+        [
+         20.799789,
+         60.909218
+        ],
+        [
+         20.34086,
+         59.418678
+        ],
+        [
+         24.921556,
+         58.982067
+        ]
+       ]
+      ]
+     },
+     "hours_from_event": 54.5
+    },
+    {
+     "id": "393c2190-1b64-4abe-84c4-0df1dd0ddfd5",
+     "name": "S1A_IW_GRDH_1SDV_20231010T160505_20231010T160530_050705_061C0C_9B8A.SAFE",
+     "start_utc": "2023-10-10T16:05:05.038130Z",
+     "end_utc": "2023-10-10T16:05:30.036839Z",
+     "platform": "SENTINEL-1A",
+     "orbit_direction": "ASCENDING",
+     "relative_orbit": 58,
+     "polarisation": "VV&VH",
+     "aoi_cover_fraction": 0.36,
+     "online": true,
+     "size_mb": 1711,
+     "footprint": {
+      "type": "Polygon",
+      "coordinates": [
+       [
+        [
+         22.128504,
+         57.873699
+        ],
+        [
+         26.592575,
+         58.308067
+        ],
+        [
+         26.148628,
+         59.799252
+        ],
+        [
+         21.491478,
+         59.357998
+        ],
+        [
+         22.128504,
+         57.873699
+        ]
+       ]
+      ]
+     },
+     "hours_from_event": 65.8
+    },
+    {
+     "id": "2b773e01-4a9b-4979-94d0-37e3ee6e16d2",
+     "name": "S1A_IW_GRDH_1SDV_20231010T160530_20231010T160555_050705_061C0C_F958.SAFE",
+     "start_utc": "2023-10-10T16:05:30.038402Z",
+     "end_utc": "2023-10-10T16:05:55.037114Z",
+     "platform": "SENTINEL-1A",
+     "orbit_direction": "ASCENDING",
+     "relative_orbit": 58,
+     "polarisation": "VV&VH",
+     "aoi_cover_fraction": 0.64,
+     "online": true,
+     "size_mb": 1712,
+     "footprint": {
+      "type": "Polygon",
+      "coordinates": [
+       [
+        [
+         21.491436,
+         59.358089
+        ],
+        [
+         26.150362,
+         59.799477
+        ],
+        [
+         25.683973,
+         61.289745
+        ],
+        [
+         20.811541,
+         60.840118
+        ],
+        [
+         21.491436,
+         59.358089
+        ]
+       ]
+      ]
+     },
+     "hours_from_event": 65.8
+    }
+   ]
+  },
+  {
+   "id": "demo_gulf_finland",
+   "kind": "demo",
+   "label": "Snapshot demo: Zatoka Fińska",
+   "event_utc": null,
+   "start_utc": "2026-11-27T00:00:00Z",
+   "end_utc": "2026-11-29T23:59:59Z",
+   "aoi": [
+    22.0,
+    59.0,
+    27.5,
+    60.8
+   ],
+   "n_scenes": 4,
+   "passes": [
+    {
+     "id": "b72ab896-0542-4004-acdc-356ac57631ac",
+     "name": "S1D_IW_GRDH_1SDV_20261127T042457_20261127T042522_005648_00AD6F_3F38.SAFE",
+     "start_utc": "2026-11-27T04:24:57.735771Z",
+     "end_utc": "2026-11-27T04:25:22.734355Z",
+     "platform": "SENTINEL-1D",
+     "orbit_direction": "DESCENDING",
+     "relative_orbit": 7,
+     "polarisation": "VV&VH",
+     "aoi_cover_fraction": 0.079,
+     "online": true,
+     "size_mb": 1702,
+     "footprint": {
+      "type": "Polygon",
+      "coordinates": [
+       [
+        [
+         31.248138,
+         59.332897
+        ],
+        [
+         31.929695,
+         60.814613
+        ],
+        [
+         27.087273,
+         61.261497
+        ],
+        [
+         26.617668,
+         59.7715
+        ],
+        [
+         31.248138,
+         59.332897
+        ]
+       ]
+      ]
+     }
+    },
+    {
+     "id": "00a35e7e-250b-4444-88b6-643e3337c3b6",
+     "name": "S1D_IW_GRDH_1SDV_20261127T042522_20261127T042547_005648_00AD6F_5FBB.SAFE",
+     "start_utc": "2026-11-27T04:25:22.735855Z",
+     "end_utc": "2026-11-27T04:25:47.734439Z",
+     "platform": "SENTINEL-1D",
+     "orbit_direction": "DESCENDING",
+     "relative_orbit": 7,
+     "polarisation": "VV&VH",
+     "aoi_cover_fraction": 0.074,
+     "online": true,
+     "size_mb": 1702,
+     "footprint": {
+      "type": "Polygon",
+      "coordinates": [
+       [
+        [
+         30.613201,
+         57.848389
+        ],
+        [
+         31.248098,
+         59.332809
+        ],
+        [
+         26.619223,
+         59.77129
+        ],
+        [
+         26.17606,
+         58.280079
+        ],
+        [
+         30.613201,
+         57.848389
+        ]
+       ]
+      ]
+     }
+    },
+    {
+     "id": "72414a2b-5171-42e4-9251-86a37f2508dd",
+     "name": "S1D_IW_GRDH_1SDV_20261127T153929_20261127T153954_005655_00ADAB_1A8E.SAFE",
+     "start_utc": "2026-11-27T15:39:29.101809Z",
+     "end_utc": "2026-11-27T15:39:54.100471Z",
+     "platform": "SENTINEL-1D",
+     "orbit_direction": "ASCENDING",
+     "relative_orbit": 14,
+     "polarisation": "VV&VH",
+     "aoi_cover_fraction": 0.0,
+     "online": true,
+     "size_mb": 1699,
+     "footprint": {
+      "type": "Polygon",
+      "coordinates": [
+       [
+        [
+         27.488644,
+         59.79641
+        ],
+        [
+         28.139631,
+         58.313042
+        ],
+        [
+         32.629234,
+         58.746078
+        ],
+        [
+         32.175716,
+         60.236755
+        ],
+        [
+         27.488644,
+         59.79641
+        ]
+       ]
+      ]
+     }
+    },
+    {
+     "id": "d95104e2-6c0c-43a4-8a87-6e9cd60a0712",
+     "name": "S1D_IW_GRDH_1SDV_20261127T153954_20261127T154019_005655_00ADAB_A9D4.SAFE",
+     "start_utc": "2026-11-27T15:39:54.101971Z",
+     "end_utc": "2026-11-27T15:40:19.100632Z",
+     "platform": "SENTINEL-1D",
+     "orbit_direction": "ASCENDING",
+     "relative_orbit": 14,
+     "polarisation": "VV&VH",
+     "aoi_cover_fraction": 0.025,
+     "online": true,
+     "size_mb": 1701,
+     "footprint": {
+      "type": "Polygon",
+      "coordinates": [
+       [
+        [
+         26.79756,
+         61.278046
+        ],
+        [
+         27.488604,
+         59.796497
+        ],
+        [
+         32.17926,
+         60.237114
+        ],
+        [
+         31.706951,
+         61.727207
+        ],
+        [
+         26.79756,
+         61.278046
+        ]
+       ]
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "demo_gulf_gdansk",
+   "kind": "demo",
+   "label": "Snapshot demo: Zatoka Gdańska (pułapki)",
+   "event_utc": null,
+   "start_utc": "2026-11-27T00:00:00Z",
+   "end_utc": "2026-11-29T23:59:59Z",
+   "aoi": [
+    16.5,
+    54.0,
+    19.8,
+    55.5
+   ],
+   "n_scenes": 6,
+   "passes": [
+    {
+     "id": "0d463418-6eca-4669-953a-efb722883540",
+     "name": "S1C_IW_GRDH_1SDV_20261127T051525_20261127T051550_010518_01506D_0DCC.SAFE",
+     "start_utc": "2026-11-27T05:15:25.898276Z",
+     "end_utc": "2026-11-27T05:15:50.897337Z",
+     "platform": "SENTINEL-1C",
+     "orbit_direction": "DESCENDING",
+     "relative_orbit": 95,
+     "polarisation": "VV&VH",
+     "aoi_cover_fraction": 0.118,
+     "online": true,
+     "size_mb": 1709,
+     "footprint": {
+      "type": "Polygon",
+      "coordinates": [
+       [
+        [
+         17.036535,
+         54.639839
+        ],
+        [
+         17.596846,
+         56.128517
+        ],
+        [
+         13.343992,
+         56.555622
+        ],
+        [
+         12.940597,
+         55.062496
+        ],
+        [
+         17.036535,
+         54.639839
+        ]
+       ]
+      ]
+     }
+    },
+    {
+     "id": "56c10991-bc84-48c2-88c7-801cf75024fa",
+     "name": "S1C_IW_GRDH_1SDV_20261127T051550_20261127T051615_010518_01506D_9A11.SAFE",
+     "start_utc": "2026-11-27T05:15:50.898820Z",
+     "end_utc": "2026-11-27T05:16:15.896380Z",
+     "platform": "SENTINEL-1C",
+     "orbit_direction": "DESCENDING",
+     "relative_orbit": 95,
+     "polarisation": "VV&VH",
+     "aoi_cover_fraction": 0.058,
+     "online": true,
+     "size_mb": 1708,
+     "footprint": {
+      "type": "Polygon",
+      "coordinates": [
+       [
+        [
+         16.502468,
+         53.149696
+        ],
+        [
+         17.036503,
+         54.639751
+        ],
+        [
+         12.942276,
+         55.062263
+        ],
+        [
+         12.551614,
+         53.568581
+        ],
+        [
+         16.502468,
+         53.149696
+        ]
+       ]
+      ]
+     }
+    },
+    {
+     "id": "9b1b855d-cc4b-44b4-904f-4bca09a14576",
+     "name": "S1C_IW_GRDH_1SDV_20261127T162717_20261127T162742_010525_0150A9_CDC5.SAFE",
+     "start_utc": "2026-11-27T16:27:17.124419Z",
+     "end_utc": "2026-11-27T16:27:42.123752Z",
+     "platform": "SENTINEL-1C",
+     "orbit_direction": "ASCENDING",
+     "relative_orbit": 102,
+     "polarisation": "VV&VH",
+     "aoi_cover_fraction": 0.569,
+     "online": true,
+     "size_mb": 1710,
+     "footprint": {
+      "type": "Polygon",
+      "coordinates": [
+       [
+        [
+         17.091337,
+         54.962711
+        ],
+        [
+         17.631939,
+         53.472939
+        ],
+        [
+         21.615782,
+         53.893051
+        ],
+        [
+         21.22147,
+         55.386662
+        ],
+        [
+         17.091337,
+         54.962711
+        ]
+       ]
+      ]
+     }
+    },
+    {
+     "id": "139ff893-bdbb-4647-affc-5fccd982f141",
+     "name": "S1C_IW_GRDH_1SDV_20261127T162742_20261127T162807_010525_0150A9_7E6C.SAFE",
+     "start_utc": "2026-11-27T16:27:42.125251Z",
+     "end_utc": "2026-11-27T16:28:07.123085Z",
+     "platform": "SENTINEL-1C",
+     "orbit_direction": "ASCENDING",
+     "relative_orbit": 102,
+     "polarisation": "VV&VH",
+     "aoi_cover_fraction": 0.229,
+     "online": true,
+     "size_mb": 1710,
+     "footprint": {
+      "type": "Polygon",
+      "coordinates": [
+       [
+        [
+         16.523851,
+         56.451
+        ],
+        [
+         17.091305,
+         54.962799
+        ],
+        [
+         21.223164,
+         55.386898
+        ],
+        [
+         20.815878,
+         56.87978
+        ],
+        [
+         16.523851,
+         56.451
+        ]
+       ]
+      ]
+     }
+    },
+    {
+     "id": "344fe5f3-9c93-4635-8deb-31eda3581834",
+     "name": "S1D_IW_GRDH_1SDV_20261128T050724_20261128T050749_005663_00ADEC_C71B.SAFE",
+     "start_utc": "2026-11-28T05:07:24.339708Z",
+     "end_utc": "2026-11-28T05:07:49.339227Z",
+     "platform": "SENTINEL-1D",
+     "orbit_direction": "DESCENDING",
+     "relative_orbit": 22,
+     "polarisation": "VV&VH",
+     "aoi_cover_fraction": 0.382,
+     "online": true,
+     "size_mb": 1699,
+     "footprint": {
+      "type": "Polygon",
+      "coordinates": [
+       [
+        [
+         19.095001,
+         54.685329
+        ],
+        [
+         19.655962,
+         56.173981
+        ],
+        [
+         15.41855,
+         56.599022
+        ],
+        [
+         15.014206,
+         55.105911
+        ],
+        [
+         19.095001,
+         54.685329
+        ]
+       ]
+      ]
+     }
+    },
+    {
+     "id": "3532facb-8c15-4e6c-9a08-83b15bde8cb0",
+     "name": "S1D_IW_GRDH_1SDV_20261128T050749_20261128T050814_005663_00ADEC_319B.SAFE",
+     "start_utc": "2026-11-28T05:07:49.340727Z",
+     "end_utc": "2026-11-28T05:08:14.338747Z",
+     "platform": "SENTINEL-1D",
+     "orbit_direction": "DESCENDING",
+     "relative_orbit": 22,
+     "polarisation": "VV&VH",
+     "aoi_cover_fraction": 0.412,
+     "online": true,
+     "size_mb": 1699,
+     "footprint": {
+      "type": "Polygon",
+      "coordinates": [
+       [
+        [
+         18.560272,
+         53.195221
+        ],
+        [
+         19.094967,
+         54.685238
+        ],
+        [
+         15.015732,
+         55.10569
+        ],
+        [
+         14.624087,
+         53.612034
+        ],
+        [
+         18.560272,
+         53.195221
+        ]
+       ]
+      ]
+     }
+    }
+   ]
+  }
+ ]
+}

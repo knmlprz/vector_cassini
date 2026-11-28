@@ -62,7 +62,7 @@ export default function Timeline(p: Props) {
       <div className="flex shrink-0 items-center gap-2">
         <button
           onClick={p.onPlay}
-          aria-label={p.playing ? "Pauza" : "Odtwórz"}
+          aria-label={p.playing ? "Pause" : "Play"}
           className={`grid h-10 w-10 place-items-center rounded-full border transition ${
             p.accent === "red"
               ? "border-red-400/40 bg-red-500/15 text-red-200 hover:bg-red-500/25"
@@ -76,7 +76,7 @@ export default function Timeline(p: Props) {
           )}
         </button>
         <div className="hidden flex-col md:flex">
-          <span className="text-[10px] uppercase tracking-wider text-slate-500">Prędkość</span>
+          <span className="text-[10px] uppercase tracking-wider text-slate-500">Speed</span>
           <div className="flex gap-0.5">
             {p.speeds.map((s) => (
               <button

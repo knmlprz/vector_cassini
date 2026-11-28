@@ -4,7 +4,7 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: "V.E.C.T.O.R. Maritime",
-  description: "Monitoring infrastruktury podmorskiej Bałtyku — AIS + Sentinel-1",
+  description: "Baltic subsea infrastructure monitoring — AIS + Sentinel-1",
 };
 
 export const viewport: Viewport = {
@@ -13,7 +13,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="pl">
+    <html lang="en">
       <body>{children}</body>
     </html>
   );

@@ -3,8 +3,9 @@
 import { useMemo, useState } from "react";
 import { isAlert } from "@/lib/data/snapshot";
 import { ASSET_COLOR, INCIDENT_LABEL, SHIP_COLOR, riskLevel } from "@/lib/labels";
-import { f2, fmtAgo } from "@/lib/time";
+import { H, f2, fmtAgo } from "@/lib/time";
 import { BASEMAPS, BATHY_LEGEND, type BasemapId } from "@/lib/basemap";
+import { SAR_HISTORY_H, TRAP_COLOR, TRAP_LABEL } from "@/lib/data/context";
 import type { Layers } from "./MapView";
 import { useSnapshot } from "./SnapshotContext";
 
@@ -24,8 +25,11 @@ export default function Sidebar({ layers, onLayers, basemap, onBasemap, selected
   const cables = snap.assets.filter((a) => a.kind !== "gas").length;
   const pipes = snap.assets.filter((a) => a.kind === "gas").length;
   const missingNote = snap.seabed.missing.length
-    ? ` Brak w źródłach: ${snap.seabed.missing.map((m) => m.name).join(", ")}.`
+    ? ` Missing from sources: ${snap.seabed.missing.map((m) => m.name).join(", ")}.`
     : "";
+  const sarCount = snap.sarCatalog
+    ? snap.sarCatalog.passes.filter((p) => p.t <= snap.t && p.t >= snap.t - SAR_HISTORY_H * H).length
+    : 0;
   const toggle = (k: keyof Layers) => onLayers({ ...layers, [k]: !layers[k] });
 
   return (
@@ -40,14 +44,14 @@ export default function Sidebar({ layers, onLayers, basemap, onBasemap, selected
           </svg>
           <div className="min-w-0 flex-1">
             <div className="whitespace-nowrap font-mono text-[13px] font-semibold tracking-[0.14em] text-white">V.E.C.T.O.R.</div>
-            <div className="whitespace-nowrap text-[10.5px] uppercase tracking-[0.14em] text-slate-500">Maritime · Bałtyk</div>
+            <div className="whitespace-nowrap text-[10.5px] uppercase tracking-[0.14em] text-slate-500">Maritime · Baltic</div>
           </div>
           {snap.synthetic && (
             <span
-              title="Statki i incydenty są fikcyjne (scripts/mock/build_mock.ts). Kable, pułapki i przeloty SAR pochodzą ze źródeł."
+              title="Vessels and incidents are fictional (scripts/mock/build_mock.ts). Cables, normal-traffic zones and SAR passes come from real sources."
               className="shrink-0 rounded-md border border-amber-300/30 bg-amber-300/10 px-1.5 py-1 text-center text-[9px] font-semibold uppercase leading-tight tracking-wider text-amber-200"
             >
-              dane<br />przykładowe
+              sample<br />data
             </span>
           )}
         </div>
@@ -56,17 +60,17 @@ export default function Sidebar({ layers, onLayers, basemap, onBasemap, selected
       {/* warstwy */}
       <div className="rounded-2xl border border-white/10 bg-[#0a1018]/90 p-2 shadow-2xl shadow-black/50 backdrop-blur-md">
         <div className="flex items-center justify-between px-2 pb-1.5 pt-1">
-          <span className="text-[10.5px] font-semibold uppercase tracking-[0.14em] text-slate-500">Warstwy</span>
+          <span className="text-[10.5px] font-semibold uppercase tracking-[0.14em] text-slate-500">Layers</span>
           <button onClick={() => setLegend((v) => !v)} className="text-[10.5px] text-slate-500 hover:text-slate-300">
-            {legend ? "ukryj legendę" : "legenda"}
+            {legend ? "hide legend" : "legend"}
           </button>
         </div>
-        <LayerRow on={layers.ships} onClick={() => toggle("ships")} label="Statki (AIS)" count={snap.ships.length} swatch={<ShipSwatch />} />
+        <LayerRow on={layers.ships} onClick={() => toggle("ships")} label="Vessels (AIS)" count={snap.ships.length} swatch={<ShipSwatch />} />
         <LayerRow
           on={layers.cables}
           onClick={() => toggle("cables")}
-          label="Chronione kable"
-          title={`Obiekty z rejestru config/assets.json; trasy ze źródeł.${missingNote}`}
+          label="Protected cables"
+          title={`Assets from the config/assets.json registry; routes from sources.${missingNote}`}
           count={cables}
           swatch={
             <span className="flex flex-col gap-[3px]">
@@ -78,16 +82,16 @@ export default function Sidebar({ layers, onLayers, basemap, onBasemap, selected
         <LayerRow
           on={layers.pipes}
           onClick={() => toggle("pipes")}
-          label="Chronione rurociągi"
-          title={`Obiekty z rejestru config/assets.json; trasy ze źródeł.${missingNote}`}
+          label="Protected pipelines"
+          title={`Assets from the config/assets.json registry; routes from sources.${missingNote}`}
           count={pipes}
           swatch={<span className="h-[3px] w-4 rounded" style={{ background: ASSET_COLOR.gas }} />}
         />
         <LayerRow
           on={layers.seabed}
           onClick={() => toggle("seabed")}
-          label="Pozostała infrastruktura"
-          title="EMODnet Human Activities (kable DE, rurociągi) · HELCOM (pozwolenia UM, PL) · TeleGeography (kable telekom., schematycznie, CC BY-NC-SA)"
+          label="Other infrastructure"
+          title="EMODnet Human Activities (DE cables, pipelines) · HELCOM (Maritime Office permits, PL) · TeleGeography (telecom cables, schematic, CC BY-NC-SA)"
           count={snap.seabed.lines.length}
           swatch={
             <span className="flex flex-col gap-[3px] opacity-80">
@@ -96,8 +100,29 @@ export default function Sidebar({ layers, onLayers, basemap, onBasemap, selected
             </span>
           }
         />
+        <LayerRow
+          on={layers.traps}
+          onClick={() => toggle("traps")}
+          label="Normal-traffic zones"
+          title={`Places where slow movement over a cable is normal (traps.geojson). Zero the score: ${snap.config.traps.zeroing_types.map((t) => TRAP_LABEL[t]).join(", ")}. Context only: ${snap.config.traps.context_types.map((t) => TRAP_LABEL[t]).join(", ")}. Sources: EMODnet HA, OpenSeaMap (ODbL).`}
+          count={snap.traps.length}
+          swatch={
+            <span className="flex gap-[3px]">
+              <span className="h-2.5 w-2 rounded-sm border" style={{ borderColor: TRAP_COLOR.anchorage, background: `${TRAP_COLOR.anchorage}33` }} />
+              <span className="h-2.5 w-2 rounded-sm border" style={{ borderColor: TRAP_COLOR.wind_farm, background: `${TRAP_COLOR.wind_farm}33` }} />
+            </span>
+          }
+        />
+        <LayerRow
+          on={layers.sar}
+          onClick={() => toggle("sar")}
+          label="Sentinel-1 passes"
+          title={`Real IW GRD scenes from the CDSE catalogue (sar_passes.json), last ${SAR_HISTORY_H} h before the snapshot. ${snap.sarCatalog ? snap.sarCatalog.license : "sar_passes.json missing."}`}
+          count={sarCount}
+          swatch={<span className="h-2.5 w-4 rounded-sm border border-dashed border-cyan-300/80 bg-cyan-300/10" />}
+        />
         <div className="mx-2 mb-1 mt-1.5 border-t border-white/[0.06] pt-2.5">
-          <div className="mb-1.5 text-[10.5px] font-semibold uppercase tracking-[0.14em] text-slate-500">Podkład</div>
+          <div className="mb-1.5 text-[10.5px] font-semibold uppercase tracking-[0.14em] text-slate-500">Basemap</div>
           <div className={`grid ${BASEMAPS.length % 2 ? "grid-cols-3" : "grid-cols-2"} gap-1 rounded-xl border border-white/10 p-1`}>
             {BASEMAPS.map((b) => (
               <button
@@ -114,9 +139,9 @@ export default function Sidebar({ layers, onLayers, basemap, onBasemap, selected
           </div>
           {BATHY_LEGEND[basemap] && (
             <div className="mt-2 flex items-center gap-2 text-[10.5px] text-slate-500">
-              <span>głęboko</span>
+              <span>deep</span>
               <span className="h-1.5 flex-1 rounded-full" style={{ background: BATHY_LEGEND[basemap] }} />
-              <span>płytko</span>
+              <span>shallow</span>
             </div>
           )}
         </div>
@@ -124,10 +149,10 @@ export default function Sidebar({ layers, onLayers, basemap, onBasemap, selected
           <div className="mt-1 grid grid-cols-2 gap-x-3 gap-y-1.5 border-t border-white/[0.06] px-2 pb-1 pt-2.5 text-[11px] text-slate-400">
             {(
               [
-                ["cargo", "Drobnicowiec"],
-                ["tanker", "Tankowiec"],
-                ["passenger", "Prom"],
-                ["fishing", "Kuter"],
+                ["cargo", "Cargo"],
+                ["tanker", "Tanker"],
+                ["passenger", "Ferry"],
+                ["fishing", "Fishing"],
               ] as const
             ).map(([k, l]) => (
               <span key={k} className="flex items-center gap-1.5">
@@ -135,12 +160,12 @@ export default function Sidebar({ layers, onLayers, basemap, onBasemap, selected
                 {l}
               </span>
             ))}
-            <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-full border-[1.5px] border-red-500" />Ryzyko wysokie</span>
-            <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-full border-[1.5px] border-amber-500/70" />Ryzyko średnie</span>
-            <span className="flex items-center gap-1.5"><span className="h-2 w-2" style={{ background: ASSET_COLOR.power }} />Kabel energet.</span>
-            <span className="flex items-center gap-1.5"><span className="h-2 w-2" style={{ background: ASSET_COLOR.telecom }} />Kabel telekom.</span>
+            <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-full border-[1.5px] border-red-500" />High risk</span>
+            <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-full border-[1.5px] border-amber-500/70" />Medium risk</span>
+            <span className="flex items-center gap-1.5"><span className="h-2 w-2" style={{ background: ASSET_COLOR.power }} />Power cable</span>
+            <span className="flex items-center gap-1.5"><span className="h-2 w-2" style={{ background: ASSET_COLOR.telecom }} />Telecom cable</span>
             <span className="flex items-center gap-1.5"><span className="h-2 w-2 border border-cyan-300 bg-cyan-300/20" />Echo Sentinel-1</span>
-            <span className="flex items-center gap-1.5"><span className="font-mono text-[8px] font-bold text-red-400">AIS OFF</span>Brak AIS</span>
+            <span className="flex items-center gap-1.5"><span className="font-mono text-[8px] font-bold text-red-400">AIS OFF</span>No AIS</span>
           </div>
         )}
       </div>
@@ -148,7 +173,7 @@ export default function Sidebar({ layers, onLayers, basemap, onBasemap, selected
       {/* alerty */}
       <div className="flex min-h-0 flex-col rounded-2xl border border-white/10 bg-[#0a1018]/90 shadow-2xl shadow-black/50 backdrop-blur-md">
         <div className="flex items-center justify-between px-4 pb-2 pt-3">
-          <span className="text-[10.5px] font-semibold uppercase tracking-[0.14em] text-slate-500">Triage · alerty</span>
+          <span className="text-[10.5px] font-semibold uppercase tracking-[0.14em] text-slate-500">Triage · alerts</span>
           <span className="rounded-full bg-red-500/20 px-2 py-0.5 font-mono text-[10.5px] font-semibold text-red-200">{alerts.length}</span>
         </div>
         <ul className="scroll-thin min-h-0 overflow-y-auto px-2 pb-2">
@@ -172,7 +197,7 @@ export default function Sidebar({ layers, onLayers, basemap, onBasemap, selected
                   <span className="min-w-0">
                     <span className="block truncate text-[13px] font-medium text-slate-100">{s.name}</span>
                     <span className="block truncate text-[11px] text-slate-500">
-                      {inc ? `${INCIDENT_LABEL[inc.type]} · ${inc.ongoing ? "w toku" : fmtAgo(snap.t - inc.end)}` : "—"}
+                      {inc ? `${INCIDENT_LABEL[inc.type]} · ${inc.ongoing ? "ongoing" : fmtAgo(snap.t - inc.end)}` : "—"}
                     </span>
                   </span>
                 </button>

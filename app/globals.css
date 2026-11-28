@@ -275,6 +275,12 @@ body {
   text-transform: uppercase;
   transform: translate(4px, -16px);
 }
+.sar-label-real {
+  font-size: 9px;
+  letter-spacing: 0.04em;
+  color: rgba(103, 232, 249, 0.75);
+  text-transform: none;
+}
 .dist-label {
   display: inline-block;
   transform: translate(-50%, -50%);

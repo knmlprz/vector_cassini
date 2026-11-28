@@ -26,7 +26,7 @@ export default function Root() {
     return (
       <div className="fixed inset-0 grid place-items-center bg-[#070b11] px-6 text-center">
         <div>
-          <div className="font-mono text-xs tracking-[0.2em] text-red-300">V.E.C.T.O.R. · NIE UDAŁO SIĘ WCZYTAĆ DANYCH</div>
+          <div className="font-mono text-xs tracking-[0.2em] text-red-300">V.E.C.T.O.R. · FAILED TO LOAD DATA</div>
           <div className="mt-3 font-mono text-[12px] text-slate-400">{error}</div>
           <div className="mt-2 text-[12px] text-slate-500">
             Wygeneruj dane: <code className="text-slate-300">npm run data:mock</code>

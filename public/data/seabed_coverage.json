@@ -37,21 +37,21 @@
       "km": 72.9
     },
     {
-      "source": "HELCOM BalticSea2Land: PL pozwolenia UM (kable i rurociągi)",
+      "source": "HELCOM BalticSea2Land: PL Maritime Office permits (cables and pipelines)",
       "kind": "pipeline",
       "route_quality": "permit",
       "n": 8,
       "km": 218.4
     },
     {
-      "source": "HELCOM BalticSea2Land: PL pozwolenia UM (kable i rurociągi)",
+      "source": "HELCOM BalticSea2Land: PL Maritime Office permits (cables and pipelines)",
       "kind": "power",
       "route_quality": "permit",
       "n": 1,
       "km": 99.6
     },
     {
-      "source": "HELCOM BalticSea2Land: PL pozwolenia UM (kable i rurociągi)",
+      "source": "HELCOM BalticSea2Land: PL Maritime Office permits (cables and pipelines)",
       "kind": "telecom",
       "route_quality": "permit",
       "n": 2,

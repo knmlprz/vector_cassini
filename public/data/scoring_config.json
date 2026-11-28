@@ -1,5 +1,5 @@
 {
-  "version": "0.1.0-mock",
+  "version": "0.2.0-mock",
   "frozen": false,
   "frozen_note": "Progi i wagi robocze. Przed uruchomieniem walidacji: ustaw frozen=true, zacommituj ten plik i nie zmieniaj go do końca walidacji. Hash commita trafia do manifest.json i jest widoczny w aplikacji.",
   "aggregation": "weighted_geometric_mean",
@@ -11,6 +11,19 @@
     "trap_distance": 1
   },
   "trap_zeroes_score": true,
+  "traps": {
+    "zeroing_types": [
+      "anchorage",
+      "wind_farm",
+      "platform",
+      "port_approach"
+    ],
+    "context_types": [
+      "tss",
+      "fairway"
+    ],
+    "distance_scale_km": 5
+  },
   "thresholds": {
     "alert": 0.4,
     "high": 0.7
@@ -19,7 +32,7 @@
     "proximity": "Bliskość kabla lub rurociągu (bufor trasy).",
     "anchor_reach": "Czy kotwica może sięgnąć dna: głębokość (EMODnet) wobec założonej długości łańcucha dla wielkości statku.",
     "behavior": "Anomalia zachowania z AIS, z cech kotwicy.",
-    "trap_distance": "Odległość od pułapek (kotwicowiska, farmy wiatrowe, tory podejściowe). 1 = daleko."
+    "trap_distance": "Odległość od najbliższej pułapki zerującej (traps.zeroing_types z traps.geojson), min(1, km / traps.distance_scale_km). 1 = daleko; w środku pułapki wynik = 0."
   },
   "features": {
     "speed_drop": "1. Spadek prędkości względem normalnej dla statku lub toru, przy trwającym ruchu.",

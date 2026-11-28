@@ -1,5 +1,7 @@
 "use client";
 
+import { useMemo } from "react";
+import { TRAP_LABEL, lastPassOver, nearestTrap, seaStateAt, trapName } from "@/lib/data/context";
 import type { FeatureId } from "@/lib/data/contract";
 import { isAlert, type Snapshot } from "@/lib/data/snapshot";
 import { FLAGS } from "@/lib/flags";
@@ -27,10 +29,10 @@ interface Props {
 }
 
 const DIMS: [keyof Ship["risk"]["dims"], string][] = [
-  ["proximity", "Bliskość kabla / rurociągu"],
-  ["anchor", "Zasięg kotwicy (głęb. vs łańcuch)"],
-  ["behavior", "Anomalia zachowania (AIS)"],
-  ["trap", "Odległość od pułapek"],
+  ["proximity", "Cable / pipeline proximity"],
+  ["anchor", "Anchor reach (depth vs chain)"],
+  ["behavior", "Behaviour anomaly (AIS)"],
+  ["trap", "Distance from normal-traffic zones"],
 ];
 
 const FEATURES: FeatureId[] = ["speed_drop", "heading_divergence", "slow_distance", "speed_jitter"];
@@ -38,8 +40,8 @@ const FEATURES: FeatureId[] = ["speed_drop", "heading_divergence", "slow_distanc
 /** Pochodzenie progów: wersja configu i commit, w którym go zapisano (z manifest.json). */
 function configProvenance(snap: Snapshot): string {
   const c = snap.manifest?.scoring_config;
-  const state = snap.config.frozen ? "zamrożony" : "roboczy";
-  const commit = !c ? "brak manifestu" : c.committed_in ? `commit ${c.committed_in.slice(0, 7)}${c.modified_since_commit ? " + zmiany" : ""}` : "niezacommitowany";
+  const state = snap.config.frozen ? "frozen" : "draft";
+  const commit = !c ? "no manifest" : c.committed_in ? `commit ${c.committed_in.slice(0, 7)}${c.modified_since_commit ? " + changes" : ""}` : "uncommitted";
   return `config ${snap.config.version} · ${state} · ${commit}`;
 }
 
@@ -58,6 +60,19 @@ export default function ShipPanel(p: Props) {
   const lvl = riskLevel(ship.risk.score, snap.config.thresholds);
   const showDecision = isAlert(ship, snap);
   const activeInc = ship.incidents.find((i) => t >= i.start && t <= i.end);
+  const ctx = useMemo(() => {
+    // kontekst w chwili snapshotu (tak liczy go pipeline), nie w chwili z osi czasu
+    const s0 = stateAt(ship, snap.t);
+    const p0: LL = s0.ais === "on" ? [s0.aLat, s0.aLon] : [s0.kLat, s0.kLon];
+    const cfg = snap.config.traps;
+    return {
+      trap: nearestTrap(p0, snap.traps, cfg.zeroing_types, 3 * cfg.distance_scale_km),
+      trapRange: 3 * cfg.distance_scale_km,
+      sea: snap.seaState ? seaStateAt(snap.seaState, p0, snap.t) : null,
+      pass: snap.sarCatalog ? lastPassOver(snap.sarCatalog, p0, snap.t) : null,
+    };
+  }, [ship, snap]);
+  const hs = ctx.sea?.hsCell ?? ctx.sea?.hsP90 ?? null;
 
   return (
     <aside className="pointer-events-auto flex max-h-full flex-col overflow-hidden rounded-2xl border border-white/10 bg-[#0a1018]/92 shadow-2xl shadow-black/60 backdrop-blur-md">
@@ -65,7 +80,7 @@ export default function ShipPanel(p: Props) {
       <header className="relative border-b border-white/[0.07] px-5 pb-4 pt-4">
         <button
           onClick={p.onClose}
-          aria-label="Zamknij"
+          aria-label="Close"
           className="absolute right-3 top-3 grid h-8 w-8 place-items-center rounded-lg text-slate-400 hover:bg-white/5 hover:text-white"
         >
           <svg width="14" height="14" viewBox="0 0 14 14" stroke="currentColor" strokeWidth="1.8"><path d="M2 2l10 10M12 2L2 12" /></svg>
@@ -82,11 +97,11 @@ export default function ShipPanel(p: Props) {
         </div>
         <div className="mt-3 flex flex-wrap gap-1.5">
           <Chip color={off ? "#ef4444" : "#22c55e"} pulse={off}>
-            {off ? `AIS OFF · ${fmtDur(t - st.kT)}` : "AIS aktywny"}
+            {off ? `AIS OFF · ${fmtDur(t - st.kT)}` : "AIS active"}
           </Chip>
-          <Chip color={lvl.color}>Ryzyko {lvl.label}</Chip>
+          <Chip color={lvl.color}>{lvl.label} risk</Chip>
           <Chip color="#94a3b8">{CATEGORY_LABEL[ship.risk.category]}</Chip>
-          {activeInc && <Chip color="#ef4444" pulse>{INCIDENT_LABEL[activeInc.type]} — teraz</Chip>}
+          {activeInc && <Chip color="#ef4444" pulse>{INCIDENT_LABEL[activeInc.type]} — now</Chip>}
         </div>
       </header>
 
@@ -102,7 +117,7 @@ export default function ShipPanel(p: Props) {
             }`}
           >
             <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6"><circle cx="7" cy="7" r="5" /><path d="M11 11l3.5 3.5M5.5 4.8v4.4L9.2 7z" fill="currentColor" /></svg>
-            Replay z bliska · {p.rangeH} h
+            Close-up replay · {p.rangeH} h
           </button>
           <button
             onClick={p.onFollow}
@@ -111,16 +126,16 @@ export default function ShipPanel(p: Props) {
             }`}
           >
             <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6"><circle cx="8" cy="8" r="2.2" fill="currentColor" /><path d="M8 1v3M8 12v3M1 8h3M12 8h3" /></svg>
-            {p.following ? "Kamera śledzi" : "Śledź kamerą"}
+            {p.following ? "Camera following" : "Follow with camera"}
           </button>
         </div>
 
         {/* podejrzana aktywność */}
-        <Section title="Podejrzana aktywność">
+        <Section title="Suspicious activity">
           {ship.incidents.length === 0 ? (
             <div className="flex items-center gap-2 rounded-xl border border-emerald-400/15 bg-emerald-400/[0.06] px-3 py-2.5 text-[13px] text-emerald-200/90">
               <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2"><path d="M3 8.5l3 3 7-7" /></svg>
-              Brak w ostatnich 30 dniach
+              None in the last 30 days
             </div>
           ) : (
             <div className="space-y-2">
@@ -130,7 +145,7 @@ export default function ShipPanel(p: Props) {
                     <div className="min-w-0">
                       <div className="text-[13.5px] font-medium leading-snug text-white">{inc.title}</div>
                       <div className="mt-0.5 text-[11.5px] text-slate-400">
-                        {inc.ongoing ? <span className="text-red-300">w toku</span> : fmtAgo(snap.t - inc.end)} · {fmtDur(inc.end - inc.start)} · {EVIDENCE_LABEL[inc.evidence]}
+                        {inc.ongoing ? <span className="text-red-300">ongoing</span> : fmtAgo(snap.t - inc.end)} · {fmtDur(inc.end - inc.start)} · {EVIDENCE_LABEL[inc.evidence]}
                       </div>
                     </div>
                     <button
@@ -138,12 +153,12 @@ export default function ShipPanel(p: Props) {
                       className="flex shrink-0 items-center gap-1.5 rounded-lg border border-red-300/30 bg-red-500/15 px-2.5 py-1.5 text-[12px] font-medium text-red-100 transition hover:bg-red-500/25"
                     >
                       <svg width="10" height="10" viewBox="0 0 14 14" fill="currentColor"><path d="M3 1.5v11l9.5-5.5z" /></svg>
-                      Podgląd
+                      Preview
                     </button>
                   </div>
                   <div className="mt-1.5 text-[11.5px] text-slate-500">
                     {inc.status}
-                    {inc.trackReconstructed && <span className="ml-1.5 text-amber-300/80">· trasa odtworzona</span>}
+                    {inc.trackReconstructed && <span className="ml-1.5 text-amber-300/80">· reconstructed track</span>}
                   </div>
                 </div>
               ))}
@@ -152,27 +167,64 @@ export default function ShipPanel(p: Props) {
         </Section>
 
         {/* dane na żywo */}
-        <Section title={off ? "Ostatnia znana pozycja (AIS)" : "Dane AIS"} aside={`${fmtUTC(t)} UTC`}>
+        <Section title={off ? "Last known position (AIS)" : "AIS data"} aside={`${fmtUTC(t)} UTC`}>
           <dl className="grid grid-cols-2 gap-x-4 gap-y-2.5">
-            <Field label="Pozycja" mono wide>
+            <Field label="Position" mono wide>
               {fmtLat(pos[0])} · {fmtLon(pos[1])}
             </Field>
             <Field label="SOG" mono>{off ? "—" : `${f1(st.sog)} kn`}</Field>
             <Field label="COG" mono>{off ? "—" : `${Math.round(st.cog).toString().padStart(3, "0")}°`}</Field>
-            <Field label="Status nawig.">{ship.navStatus}</Field>
-            <Field label="Ostatni komunikat" mono>
-              <span className={off ? "text-red-300" : ""}>{off ? `${fmtDur(t - st.kT)} temu` : "< 1 min"}</span>
+            <Field label="Nav status">{ship.navStatus}</Field>
+            <Field label="Last message" mono>
+              <span className={off ? "text-red-300" : ""}>{off ? `${fmtDur(t - st.kT)} ago` : "< 1 min"}</span>
             </Field>
-            <Field label="Najbliższa infrastruktura" wide>
+            <Field label="Nearest infrastructure" wide>
               <span className={near.km < 1 ? "text-red-300" : near.km < 3 ? "text-amber-200" : ""}>
                 {near.name} — {near.km < 1 ? `${Math.round(near.km * 1000)} m` : `${f1(near.km)} km`}
               </span>
             </Field>
-            <Field label="Cel / ETA" mono>
+            <Field label="Destination / ETA" mono>
               {ship.destination} · {ship.eta == null ? "—" : `${fmtDayMonth(ship.eta)} ${fmtUTC(ship.eta, false)}`}
             </Field>
-            <Field label="Wymiary / zanurzenie" mono>{ship.length}×{ship.beam} m · {f1(ship.draught)} m</Field>
-            <Field label="Rok budowy" mono>{ship.built ?? "—"}</Field>
+            <Field label="Dimensions / draught" mono>{ship.length}×{ship.beam} m · {f1(ship.draught)} m</Field>
+            <Field label="Built" mono>{ship.built ?? "—"}</Field>
+          </dl>
+        </Section>
+
+        {/* otoczenie z danych źródłowych */}
+        <Section title="Surroundings (source data)" aside={`snapshot ${fmtUTC(snap.t, false)} UTC`}>
+          <dl className="grid grid-cols-2 gap-x-4 gap-y-2.5">
+            <Field label="Nearest normal-traffic zone" wide>
+              {!snap.traps.length ? (
+                <span className="text-slate-500">traps.geojson missing</span>
+              ) : ctx.trap ? (
+                <span className={ctx.trap.km === 0 ? "text-emerald-300" : ""} title={`${ctx.trap.trap.source} · ${ctx.trap.trap.quality}`}>
+                  {ctx.trap.km === 0 ? "inside: " : ""}
+                  {trapName(ctx.trap.trap)}
+                  {ctx.trap.km > 0 && ` — ${ctx.trap.km < 1 ? `${Math.round(ctx.trap.km * 1000)} m` : `${f1(ctx.trap.km)} km`}`}
+                </span>
+              ) : (
+                <span className="text-slate-400">none within {ctx.trapRange} km ({snap.config.traps.zeroing_types.map((t) => TRAP_LABEL[t]).join(", ")})</span>
+              )}
+            </Field>
+            <Field label="Wave height Hs (Copernicus Marine)" mono>
+              {hs == null ? (
+                <span className="font-sans text-slate-500">no data for this area</span>
+              ) : (
+                <span className={ctx.sea && hs > ctx.sea.sarThreshold ? "text-amber-200" : ""} title={`${ctx.sea!.dataset} · ${ctx.sea!.hsCell != null ? "model grid cell" : "90th percentile for the window area"} · model data, not a measurement`}>
+                  {f1(hs)} m{ctx.sea!.hsCell == null ? " (p90)" : ""}
+                </span>
+              )}
+            </Field>
+            <Field label="Last Sentinel-1 pass" mono>
+              {ctx.pass ? (
+                <span title={`${ctx.pass.name} · ${ctx.pass.orbit} · CDSE catalogue`}>
+                  {ctx.pass.sat.replace("Sentinel-", "S")} · {fmtAgo(snap.t - ctx.pass.t)}
+                </span>
+              ) : (
+                <span className="font-sans text-slate-500">none in the last 72 h</span>
+              )}
+            </Field>
           </dl>
         </Section>
 
@@ -183,7 +235,7 @@ export default function ShipPanel(p: Props) {
               {f2(ship.risk.score)}
             </div>
             <div className="pb-1 text-[12px] leading-tight text-slate-400">
-              Poziom dowodu
+              Evidence level
               <div className="mt-0.5 text-[13px] font-medium text-slate-100">{EVIDENCE_LABEL[ship.evidence]}</div>
             </div>
           </div>
@@ -237,9 +289,9 @@ export default function ShipPanel(p: Props) {
 
       {showDecision && (
         <footer className="grid grid-cols-3 gap-2 border-t border-white/[0.07] bg-black/20 px-4 py-3">
-          <DecisionBtn color="#ef4444" onClick={() => p.onDecision("DISPATCH")} sub="eksport GeoJSON">DISPATCH</DecisionBtn>
-          <DecisionBtn color="#f59e0b" onClick={() => p.onDecision("DEFER")} sub="monitoruj">DEFER</DecisionBtn>
-          <DecisionBtn color="#64748b" onClick={() => p.onDecision("FALSE_ALARM")} sub="zapisz pułapkę">FALSE ALARM</DecisionBtn>
+          <DecisionBtn color="#ef4444" onClick={() => p.onDecision("DISPATCH")} sub="export GeoJSON">DISPATCH</DecisionBtn>
+          <DecisionBtn color="#f59e0b" onClick={() => p.onDecision("DEFER")} sub="monitor">DEFER</DecisionBtn>
+          <DecisionBtn color="#64748b" onClick={() => p.onDecision("FALSE_ALARM")} sub="save as normal zone">FALSE ALARM</DecisionBtn>
         </footer>
       )}
     </aside>

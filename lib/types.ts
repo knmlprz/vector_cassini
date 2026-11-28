@@ -146,6 +146,8 @@ export interface SarPass {
   id: string;
   t: number;
   sat: string;
+  /** Przelot wymyślony na potrzeby scenariusza (mock), a nie scena z katalogu CDSE. */
+  synthetic: boolean;
   poly: LL[];
   detections: SarDetection[];
 }
