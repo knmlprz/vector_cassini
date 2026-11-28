@@ -5,8 +5,9 @@ V.E.C.T.O.R. Maritime: public/data/manifest.json (ostatni krok pipeline'u).
 Scala w jeden plik to, co aplikacja pokazuje jako pochodzenie danych:
   - czas snapshotu i flaga „dane syntetyczne” (z alerts_deck.json),
   - commit repozytorium i czy drzewo robocze było czyste,
-  - scoring_config.json: wersja, SHA-256, flaga frozen, commit, w którym plik ostatnio zmieniono,
-    i czy od tego commitu był zmieniany (pre-rejestracja progów, zarys sekcja 3 i 6),
+  - scoring_config.json: wersja, SHA-256, flaga frozen, commit, w którym plik źródłowy
+    (config/scoring_config.json) ostatnio zmieniono, i czy od tego commitu był zmieniany
+    (pre-rejestracja progów, zarys sekcja 3 i 6); ostrzeżenie, gdy kopia w public/data/ się różni,
   - lista plików danych z rozmiarem i SHA-256 (odtwarzalność),
   - źródła i licencje z manifestów cząstkowych (manifest_*.json, sar_passes.json, sea_state.json).
 
@@ -26,6 +27,8 @@ ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "public" / "data"
 OUT = DATA / "manifest.json"
 CONFIG = DATA / "scoring_config.json"
+# źródło progów (pre-rejestracja): config/scoring_config.json; public/data/ ma jego kopię bajt w bajt
+CONFIG_SRC = ROOT / "config" / "scoring_config.json"
 SCHEMA_VERSION = 1
 
 # pliki, z których bierzemy tylko metadane źródła (nie całą treść)
@@ -67,8 +70,15 @@ def git_info() -> dict:
 
 
 def config_info() -> dict:
+    src = CONFIG_SRC if CONFIG_SRC.exists() else CONFIG
+    if src != CONFIG and sha256(src) != sha256(CONFIG):
+        print(
+            f"[manifest] UWAGA: {CONFIG.relative_to(ROOT)} różni się od {CONFIG_SRC.relative_to(ROOT)}. "
+            "Uruchom python3 scripts/scoring/run_scoring.py.",
+            file=sys.stderr,
+        )
     cfg = load_json(CONFIG) or {}
-    rel = CONFIG.relative_to(ROOT).as_posix()
+    rel = src.relative_to(ROOT).as_posix()
     committed_in = git("log", "-1", "--format=%H", "--", rel) or None
     modified = None
     if committed_in:
