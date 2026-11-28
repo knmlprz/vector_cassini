@@ -162,10 +162,35 @@ body {
   border: 1.5px solid transparent;
   pointer-events: none;
 }
+/* Stała czerwona obwódka z poświatą (::before) i osobny, pulsujący pierścień bez cienia: animujemy tylko
+   transform i opacity, więc puls liczy kompozytor, a box-shadow rasteryzuje się raz. */
+.risk-high::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 1.5px solid #ef4444;
+  box-shadow: 0 0 10px rgba(239, 68, 68, 0.7);
+  pointer-events: none;
+}
 .risk-high .ship-ring {
   border-color: #ef4444;
-  box-shadow: 0 0 10px rgba(239, 68, 68, 0.7);
   animation: ring-pulse 1.8s ease-out infinite;
+  will-change: transform, opacity;
+}
+/* w trakcie przesuwania i zoomu puls stoi: mniej pracy przy każdej klatce ruchu mapy */
+.leaflet-dragging .risk-high .ship-ring,
+.leaflet-zoom-anim .risk-high .ship-ring {
+  animation-play-state: paused;
+}
+.ship-mk.is-sel::before,
+.ship-mk.is-ghost::before {
+  display: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .risk-high .ship-ring {
+    animation: none;
+  }
 }
 .risk-high .ship-rot {
   width: 17px;
@@ -230,7 +255,7 @@ body {
 
 /* tryb podglądu incydentu: ukryj ruch tła */
 .preview-mode .ship-mk:not(.pv),
-.preview-mode path.trail,
+.preview-mode .leaflet-trails-pane,
 .preview-mode path.focus,
 .preview-mode .sar-swath {
   display: none;
