@@ -1,0 +1,24 @@
+{
+  "_comment": "Przestrzenie robocze klientów (tylko UI, bez logowania i backendu). Wybór w nagłówku, w URL jako ?ws=<id>. asset_ids = id z config/assets.json albo \"all\" (widok służb). vessel_radius_km = statki, których ślad w oknie snapshotu zbliża się do obiektów klienta na tę odległość. Brak przestrzeni dla operatora farmy wiatrowej: rejestr nie zawiera kabla eksportowego farmy. Nie zmienia wyniku ani danych w public/data/.",
+  "default": "authority",
+  "workspaces": [
+    {
+      "id": "interconnector",
+      "label": "Example · Interconnector operator",
+      "asset_ids": ["estlink2", "estlink1", "fennoskan", "nordbalt", "swepol"],
+      "vessel_radius_km": 10
+    },
+    {
+      "id": "gas",
+      "label": "Example · Gas pipeline operator",
+      "asset_ids": ["balticconnector"],
+      "vessel_radius_km": 10
+    },
+    {
+      "id": "authority",
+      "label": "Authority view (Border Guard / Navy)",
+      "asset_ids": "all",
+      "vessel_radius_km": 10
+    }
+  ]
+}

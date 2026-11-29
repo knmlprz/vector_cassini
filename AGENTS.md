@@ -59,7 +59,7 @@ Before handing off a TS/TSX change: `npm run typecheck` and `npm test`; for UI c
 | `components/` | `MapView` (Leaflet), `Header` (snapshot + Triage/Forensics toggle), `Sidebar` (triage + protected-asset picker; the demo starts on `DEFAULT_ASSET` in `lib/mission.ts`), `ShipPanel`, `ForensicsPanel`, `IncidentPanel`, `Timeline`, `Limitations` (`/limitations`), `SnapshotContext` |
 | `lib/data/` | contract, snapshot loading, seabed infrastructure (`seabed.ts`), context (normal-traffic zones, SAR passes) |
 | `lib/` | app types, labels, geometry, time, track decoding, flags, basemaps |
-| `config/` | cable registry and time windows (input for scripts); `response_units.json` = assumed Response Fit unit parameters (imported by the UI at build time) |
+| `config/` | cable registry and time windows (input for scripts); `response_units.json` = assumed Response Fit unit parameters (imported by the UI at build time); `workspaces.json` = example client workspaces (`?ws=`, UI-only scoping in `lib/workspace.ts`, no login) |
 | `lib/response/` | Response Fit (pure, tested, not wired into the demo UI): never reads or changes the Cable Risk Score |
 | `lib/forensics/` | Cable Cut Forensics: buffer crossings, ranking by precomputed pipeline episodes, evidence report |
 | `lib/mission.ts` | mission state in URL query params |
