@@ -4,8 +4,8 @@
  "snapshot_utc": "2026-11-29T06:59:59Z",
  "synthetic": false,
  "git": {
-  "commit": "e10a86c00380136775ad8fe8713461287ed349ca",
-  "dirty": true,
+  "commit": "fa24a19e5c88262c7baa44f398a7fccffae83784",
+  "dirty": false,
   "branch": "validation-v1.1"
  },
  "scoring_config": {
