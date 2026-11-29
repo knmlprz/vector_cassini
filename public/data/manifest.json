@@ -1,10 +1,10 @@
 {
  "schema_version": 1,
- "generated_utc": "2026-11-29T08:46:56Z",
+ "generated_utc": "2026-11-29T09:22:33Z",
  "snapshot_utc": "2026-11-29T06:59:59Z",
  "synthetic": false,
  "git": {
-  "commit": "d5e0ce2b746b6c12dabd75157712fffc75e9f63d",
+  "commit": "5e4d125a5b105992d529b1ebe2c040b9e572e10a",
   "dirty": true,
   "branch": "validation-v1.1"
  },
@@ -43,13 +43,18 @@
   },
   {
    "path": "manifest_seabed.json",
-   "bytes": 5347,
-   "sha256": "c23820dde25225d6640e51de5ad73c238b75b6dea939a136c7a2ef851fd5426b"
+   "bytes": 5682,
+   "sha256": "f68cac1fede2cff9859985a1e87f65babf89b22ba9186e33d76709d4fab96709"
   },
   {
    "path": "manifest_traps.json",
    "bytes": 2726,
    "sha256": "74c141b73efa091053d932d7066dfe38249473f8fc1738d747f403cc45ecfc11"
+  },
+  {
+   "path": "normal_traffic_summary.json",
+   "bytes": 2190,
+   "sha256": "94846fc9e4ac917ae1bf4477edb77b601f458cc803dcc63762f0fdf81c52a31f"
   },
   {
    "path": "optical_chips/yi_peng_3/20241127T1043_context.png",
@@ -273,13 +278,13 @@
   },
   {
    "path": "scan_grid.bin",
-   "bytes": 343200,
-   "sha256": "3e507e508c5771a91bfb2ae5ab004992ddb5448b2d4242936614e9228cc4e2b5"
+   "bytes": 1372800,
+   "sha256": "a0c0374d0755bc486e5005c66b7b940813706a5df7024e0a0f5bef1e10bc7cd1"
   },
   {
    "path": "scan_grid.meta.json",
-   "bytes": 1530,
-   "sha256": "fe0a27e174a74d348e79c36824a0e1c31f325d1530a7f6f3fec3d4a02defffcb"
+   "bytes": 1669,
+   "sha256": "c7fd3e48a02520511c87d8f8f8066f722cd25033e33d59bc220b88440bcc8a9e"
   },
   {
    "path": "scoring_config.json",
@@ -313,8 +318,13 @@
   },
   {
    "path": "validation_report.json",
-   "bytes": 12841,
-   "sha256": "3b44c85121354890769689fa9af28a3d79deddbe9b9e27591b7c45f2731e5397"
+   "bytes": 21644,
+   "sha256": "4a865eb732dce86cdfb0d48b9695e67dc465e1bb9d35488b0d8aa9911e7d4e9c"
+  },
+  {
+   "path": "validation_report_v1.1.json",
+   "bytes": 21722,
+   "sha256": "f07f757a45c294874e6e2fcbd6b8779d99be486c340c1d90a4193b1a41ea12b4"
   }
  ],
  "sources": {
@@ -374,7 +384,7 @@
    "license": "Positions derived from cited public reporting (facts, paraphrased). Cable/pipeline geometry: see manifest_seabed.json (EMODnet, OSM ODbL, TeleGeography non-commercial)."
   },
   "seabed": {
-   "generated_utc": "2026-11-28T12:38:15+00:00",
+   "generated_utc": "2026-11-29T08:48:55+00:00",
    "script": "scripts/fetch_seabed_data.py",
    "baltic_bbox": [
     9.0,
@@ -517,6 +527,16 @@
       ],
       "resolution_deg": 0.0010416666666666667,
       "tiles_ok": 8,
+      "tiles_missing": [],
+      "vertical_datum": "LAT (EMODnet DTM); negative values = depth below the surface"
+     },
+     "registry": {
+      "region": "registry_routes",
+      "status": "ok",
+      "files": "data/derived/dtm_registry_*.tif",
+      "tile_deg": 1,
+      "buffer_deg": 0.05,
+      "tiles_ok": 41,
       "tiles_missing": [],
       "vertical_datum": "LAT (EMODnet DTM); negative values = depth below the surface"
      }

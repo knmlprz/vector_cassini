@@ -78,7 +78,7 @@
     ]
   },
   "grid": {
-    "cell_deg": 0.05,
+    "cell_deg": 0.025,
     "bbox_lon_lat": [
       9.0,
       53.0,

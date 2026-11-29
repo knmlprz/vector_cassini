@@ -1,0 +1,885 @@
+{
+ "schema_version": 1,
+ "generated_utc": "2026-11-29T09:22:04Z",
+ "generator": "scripts/validation/run_validation.py",
+ "frozen_config": {
+  "version": "1.1.0",
+  "commit": "5e4d125a5b105992d529b1ebe2c040b9e572e10a",
+  "alert": 0.4,
+  "high": 0.7
+ },
+ "summary": {
+  "benchmarks": "Scores consistent with 2 of 3 documented incidents (score over a damaged asset ≥ alert threshold 0.4; reconstructed tracks).",
+  "false_alerts": "977 alerts per 18423 vessel-episodes in 20.115 hours of normal traffic."
+ },
+ "snapshot": {
+  "source": "recorded AIS (aisstream.io), normal-traffic recording",
+  "file": "public/data/normal_traffic_summary.json",
+  "ais_classes_scored": [
+   "A",
+   "B"
+  ],
+  "vessels_by_ais_class": {
+   "A": 3283,
+   "B": 763
+  },
+  "synthetic": false,
+  "snapshot_utc": "2026-11-29T07:59:59Z",
+  "hours": 20.115,
+  "recorded_start_utc": "2026-11-28T11:53:06Z",
+  "recorded_end_utc": "2026-11-29T07:59:59Z",
+  "gaps": [
+   {
+    "start_utc": "2026-11-28T12:49:29Z",
+    "end_utc": "2026-11-28T12:49:44Z",
+    "duration_s": 15.8,
+    "kind": "reconnect"
+   }
+  ],
+  "vessels": 4046,
+  "episodes": 18423,
+  "density": {
+   "sparse": 4044,
+   "dense": 2
+  },
+  "note": null
+ },
+ "benchmarks": [
+  {
+   "id": "eagle_s",
+   "name": "Eagle S",
+   "ship_type": "tanker",
+   "length_m": 229,
+   "reconstructed": true,
+   "n_points": 1686,
+   "n_episodes": 15,
+   "max_episode": {
+    "asset": "nordstream",
+    "score": 1.0,
+    "dimensions": {
+     "proximity": 1.0,
+     "anchor_reach": 1.0,
+     "behavior": 1.0,
+     "trap_distance": 1.0
+    },
+    "start_utc": "2024-12-25T16:12:00Z",
+    "end_utc": "2024-12-25T18:55:00Z",
+    "closest_approach_utc": "2024-12-25T17:30:00Z",
+    "min_dist_m": 14.4,
+    "distance_km": 10.22,
+    "asset_is_damaged": false,
+    "offset_closest_vs_failure_min": null,
+    "features": {
+     "speed_drop": {
+      "value": 0.4168,
+      "null_reason": null
+     },
+     "heading_divergence": {
+      "value": null,
+      "null_reason": "reconstructed_track"
+     },
+     "slow_distance": {
+      "value": 5.8452,
+      "null_reason": null
+     },
+     "speed_jitter": {
+      "value": null,
+      "null_reason": "reconstructed_track"
+     }
+    },
+    "baseline": {
+     "kn": 7.87,
+     "source": "own",
+     "n": 47
+    },
+    "depth_median_m": 62.0,
+    "anchor_reach_m": 150.0
+   },
+   "features_computed": [
+    "speed_drop",
+    "slow_distance"
+   ],
+   "features_null": {
+    "heading_divergence": "reconstructed_track",
+    "speed_jitter": "reconstructed_track"
+   },
+   "damaged_assets": [
+    {
+     "asset": "estlink2",
+     "failure_utc": "2024-12-25T10:26:00Z",
+     "episode_score": 0.3162,
+     "closest_approach_utc": "2024-12-25T10:26:00Z",
+     "offset_closest_vs_failure_min": 0.0,
+     "episode_start_utc": "2024-12-25T10:26:00Z",
+     "episode_end_utc": "2024-12-25T10:35:00Z",
+     "failure_within_episode": true
+    },
+    {
+     "asset": "clion1",
+     "failure_utc": "2024-12-25T16:44:00Z",
+     "episode_score": 0.9263,
+     "closest_approach_utc": "2024-12-25T16:30:00Z",
+     "offset_closest_vs_failure_min": -14.0,
+     "episode_start_utc": "2024-12-25T16:01:00Z",
+     "episode_end_utc": "2024-12-25T17:33:00Z",
+     "failure_within_episode": true
+    }
+   ],
+   "damaged_best": {
+    "asset": "clion1",
+    "score": 0.9263
+   },
+   "pass_max_episode": true,
+   "pass_damaged_asset": true,
+   "criterion": "damaged_asset",
+   "pass": true
+  },
+  {
+   "id": "yi_peng_3",
+   "name": "Yi Peng 3",
+   "ship_type": "cargo",
+   "length_m": 225,
+   "reconstructed": true,
+   "n_points": 432,
+   "n_episodes": 2,
+   "max_episode": {
+    "asset": "bcs",
+    "score": 0.3162,
+    "dimensions": {
+     "proximity": 1.0,
+     "anchor_reach": 1.0,
+     "behavior": 0.0,
+     "trap_distance": 1.0
+    },
+    "start_utc": "2024-11-17T08:00:00Z",
+    "end_utc": "2024-11-17T08:07:00Z",
+    "closest_approach_utc": "2024-11-17T08:00:00Z",
+    "min_dist_m": 236.8,
+    "distance_km": 1.73,
+    "asset_is_damaged": true,
+    "offset_closest_vs_failure_min": 0.0,
+    "features": {
+     "speed_drop": {
+      "value": 0.0,
+      "null_reason": null
+     },
+     "heading_divergence": {
+      "value": null,
+      "null_reason": "reconstructed_track"
+     },
+     "slow_distance": {
+      "value": 0.0,
+      "null_reason": null
+     },
+     "speed_jitter": {
+      "value": null,
+      "null_reason": "reconstructed_track"
+     }
+    },
+    "baseline": {
+     "kn": 8.01,
+     "source": "own_after",
+     "n": 171
+    },
+    "depth_median_m": 125.3,
+    "anchor_reach_m": 150.0
+   },
+   "features_computed": [
+    "speed_drop",
+    "slow_distance"
+   ],
+   "features_null": {
+    "heading_divergence": "reconstructed_track",
+    "speed_jitter": "reconstructed_track"
+   },
+   "damaged_assets": [
+    {
+     "asset": "bcs",
+     "failure_utc": "2024-11-17T08:00:00Z",
+     "episode_score": 0.3162,
+     "closest_approach_utc": "2024-11-17T08:00:00Z",
+     "offset_closest_vs_failure_min": 0.0,
+     "episode_start_utc": "2024-11-17T08:00:00Z",
+     "episode_end_utc": "2024-11-17T08:07:00Z",
+     "failure_within_episode": true
+    },
+    {
+     "asset": "clion1",
+     "failure_utc": "2024-11-18T02:04:00Z",
+     "episode": null,
+     "note": "no episode inside the buffer of this asset (track never within the buffer)"
+    }
+   ],
+   "damaged_best": {
+    "asset": "bcs",
+    "score": 0.3162
+   },
+   "pass_max_episode": false,
+   "pass_damaged_asset": false,
+   "criterion": "damaged_asset",
+   "pass": false
+  },
+  {
+   "id": "newnew_polar_bear",
+   "name": "NewNew Polar Bear",
+   "ship_type": "cargo",
+   "length_m": 169,
+   "reconstructed": true,
+   "n_points": 517,
+   "n_episodes": 11,
+   "max_episode": {
+    "asset": "tg-kingisepp-kaliningrad-system-baltika-0",
+    "score": 1.0,
+    "dimensions": {
+     "proximity": 1.0,
+     "anchor_reach": 1.0,
+     "behavior": 1.0,
+     "trap_distance": 1.0
+    },
+    "start_utc": "2023-10-07T19:49:00Z",
+    "end_utc": "2023-10-07T20:49:00Z",
+    "closest_approach_utc": "2023-10-07T20:20:00Z",
+    "min_dist_m": 1.5,
+    "distance_km": 19.1,
+    "asset_is_damaged": true,
+    "offset_closest_vs_failure_min": -10.0,
+    "features": {
+     "speed_drop": {
+      "value": 0.4143,
+      "null_reason": null
+     },
+     "heading_divergence": {
+      "value": null,
+      "null_reason": "reconstructed_track"
+     },
+     "slow_distance": {
+      "value": 6.7606,
+      "null_reason": null
+     },
+     "speed_jitter": {
+      "value": null,
+      "null_reason": "reconstructed_track"
+     }
+    },
+    "baseline": {
+     "kn": 12.89,
+     "source": "own",
+     "n": 103
+    },
+    "depth_median_m": 84.6,
+    "anchor_reach_m": 100.0
+   },
+   "features_computed": [
+    "speed_drop",
+    "slow_distance"
+   ],
+   "features_null": {
+    "heading_divergence": "reconstructed_track",
+    "speed_jitter": "reconstructed_track"
+   },
+   "damaged_assets": [
+    {
+     "asset": "balticconnector",
+     "failure_utc": "2023-10-07T22:20:00Z",
+     "episode_score": 0.9111,
+     "closest_approach_utc": "2023-10-07T22:20:00Z",
+     "offset_closest_vs_failure_min": 0.0,
+     "episode_start_utc": "2023-10-07T22:10:00Z",
+     "episode_end_utc": "2023-10-07T22:27:00Z",
+     "failure_within_episode": true
+    },
+    {
+     "asset": "tg-sweden-estonia-ee-s-1-0",
+     "failure_utc": "2023-10-07T15:13:00Z",
+     "episode_score": 0.1,
+     "closest_approach_utc": "2023-10-07T15:14:00Z",
+     "offset_closest_vs_failure_min": 1.0,
+     "episode_start_utc": "2023-10-07T15:13:00Z",
+     "episode_end_utc": "2023-10-07T15:23:00Z",
+     "failure_within_episode": true
+    },
+    {
+     "asset": "tg-kingisepp-kaliningrad-system-baltika-0",
+     "failure_utc": "2023-10-07T20:30:00Z",
+     "episode_score": 1.0,
+     "closest_approach_utc": "2023-10-07T20:20:00Z",
+     "offset_closest_vs_failure_min": -10.0,
+     "episode_start_utc": "2023-10-07T19:49:00Z",
+     "episode_end_utc": "2023-10-07T20:49:00Z",
+     "failure_within_episode": true
+    }
+   ],
+   "damaged_best": {
+    "asset": "tg-kingisepp-kaliningrad-system-baltika-0",
+    "score": 1.0
+   },
+   "pass_max_episode": true,
+   "pass_damaged_asset": true,
+   "criterion": "damaged_asset",
+   "pass": true
+  }
+ ],
+ "lead_time": [
+  {
+   "benchmark": "eagle_s",
+   "name": "Eagle S",
+   "asset": "estlink2",
+   "failure_utc": "2024-12-25T10:26:00Z",
+   "status": "no_alert_before_failure",
+   "max_score_before_failure": 0.0
+  },
+  {
+   "benchmark": "eagle_s",
+   "name": "Eagle S",
+   "asset": "clion1",
+   "failure_utc": "2024-12-25T16:44:00Z",
+   "status": "alert_before_failure",
+   "alert_t": "2024-12-25T16:37:00Z",
+   "score_at_alert": 0.8694,
+   "lead_min": 7.0,
+   "episode_start_t": "2024-12-25T16:01:00Z",
+   "behaviour_features_at_alert": [
+    "speed_drop",
+    "slow_distance"
+   ]
+  },
+  {
+   "benchmark": "yi_peng_3",
+   "name": "Yi Peng 3",
+   "asset": "bcs",
+   "failure_utc": "2024-11-17T08:00:00Z",
+   "status": "no_alert_before_failure",
+   "max_score_before_failure": 0.0
+  },
+  {
+   "benchmark": "yi_peng_3",
+   "name": "Yi Peng 3",
+   "asset": "clion1",
+   "failure_utc": "2024-11-18T02:04:00Z",
+   "status": "never_in_buffer"
+  },
+  {
+   "benchmark": "newnew_polar_bear",
+   "name": "NewNew Polar Bear",
+   "asset": "balticconnector",
+   "failure_utc": "2023-10-07T22:20:00Z",
+   "status": "alert_before_failure",
+   "alert_t": "2023-10-07T22:11:00Z",
+   "score_at_alert": 0.5348,
+   "lead_min": 9.0,
+   "episode_start_t": "2023-10-07T22:10:00Z",
+   "behaviour_features_at_alert": [
+    "speed_drop",
+    "slow_distance"
+   ]
+  },
+  {
+   "benchmark": "newnew_polar_bear",
+   "name": "NewNew Polar Bear",
+   "asset": "tg-sweden-estonia-ee-s-1-0",
+   "failure_utc": "2023-10-07T15:13:00Z",
+   "status": "no_alert_before_failure",
+   "max_score_before_failure": 0.0
+  },
+  {
+   "benchmark": "newnew_polar_bear",
+   "name": "NewNew Polar Bear",
+   "asset": "tg-kingisepp-kaliningrad-system-baltika-0",
+   "failure_utc": "2023-10-07T20:30:00Z",
+   "status": "alert_before_failure",
+   "alert_t": "2023-10-07T20:26:00Z",
+   "score_at_alert": 0.4547,
+   "lead_min": 4.0,
+   "episode_start_t": "2023-10-07T19:49:00Z",
+   "behaviour_features_at_alert": [
+    "speed_drop",
+    "slow_distance"
+   ]
+  }
+ ],
+ "traps": {
+  "anchorage": {
+   "n": 226,
+   "min": 0.0,
+   "median": 0.1734,
+   "p90": 0.3162,
+   "max": 0.8779,
+   "n_above_alert": 15,
+   "share_above_alert": 0.0664,
+   "n_zero": 101
+  },
+  "tss_fairway": {
+   "n": 1213,
+   "min": 0.0,
+   "median": 0.2518,
+   "p90": 0.6261,
+   "max": 1.0,
+   "n_above_alert": 177,
+   "share_above_alert": 0.1459,
+   "n_zero": 310
+  },
+  "wind_farm": {
+   "n": 2,
+   "min": 0.0,
+   "median": 0.0,
+   "p90": 0.0,
+   "max": 0.0,
+   "n_above_alert": 0,
+   "share_above_alert": 0.0,
+   "n_zero": 2
+  },
+  "port_approach": {
+   "n": 2278,
+   "min": 0.0,
+   "median": 0.0,
+   "p90": 0.3015,
+   "max": 1.0,
+   "n_above_alert": 117,
+   "share_above_alert": 0.0514,
+   "n_zero": 1734
+  },
+  "platform": {
+   "n": 0
+  }
+ },
+ "fishing": {
+  "n": 230,
+  "with_episode": 79,
+  "accidental_risk": 79,
+  "share_accidental_risk_of_with_episode": 1.0
+ },
+ "false_alert_rate": {
+  "n_alert_episodes": 977,
+  "n_episodes": 18423,
+  "share": 0.053,
+  "vessels_with_alert": 236,
+  "hours": 20.115,
+  "episode_scores": {
+   "n": 18423,
+   "min": 0.0,
+   "median": 0.0,
+   "p90": 0.3162,
+   "max": 1.0,
+   "n_above_alert": 977,
+   "share_above_alert": 0.053,
+   "n_zero": 12217
+  }
+ },
+ "sensitivity": {
+  "runs": 200,
+  "seed": 20261128,
+  "weight_frac": 0.25,
+  "threshold_frac": 0.15,
+  "weight_paths": [
+   "weights.proximity",
+   "weights.anchor_reach",
+   "weights.behavior",
+   "weights.trap_distance",
+   "behavior.feature_weights.speed_drop",
+   "behavior.feature_weights.heading_divergence",
+   "behavior.feature_weights.slow_distance",
+   "behavior.feature_weights.speed_jitter"
+  ],
+  "threshold_paths": [
+   "thresholds.alert",
+   "thresholds.high",
+   "proximity.full_m",
+   "proximity.zero_m",
+   "speed_drop.band.lo_zero",
+   "speed_drop.band.lo_full",
+   "speed_drop.band.hi_full",
+   "speed_drop.band.hi_zero",
+   "heading_divergence.lo_deg",
+   "heading_divergence.hi_deg",
+   "slow_distance.lo_km",
+   "slow_distance.hi_km",
+   "speed_jitter.lo_kn",
+   "speed_jitter.hi_kn",
+   "category.behavior_anomaly_min",
+   "anchor_reach.margin_fraction",
+   "traps.distance_scale_km"
+  ],
+  "benchmark_above_threshold_share": {
+   "eagle_s": 1.0,
+   "newnew_polar_bear": 1.0,
+   "yi_peng_3": 0.07
+  },
+  "false_alert_rate": {
+   "min": 0.0423,
+   "p5": 0.0455,
+   "median": 0.0519,
+   "p95": 0.116,
+   "max": 0.2071
+  },
+  "alert_threshold_range": [
+   0.34,
+   0.4595
+  ]
+ },
+ "benchmark_criterion": "damaged_asset",
+ "behaviour_feature_count": [
+  {
+   "n_features": 0,
+   "n": 7760,
+   "median": 0.0,
+   "p90": 0.0,
+   "max": 0.6999,
+   "n_above_alert": 626,
+   "n_above_high": 0
+  },
+  {
+   "n_features": 1,
+   "n": 4869,
+   "median": 0.0,
+   "p90": 0.2649,
+   "max": 0.8409,
+   "n_above_alert": 147,
+   "n_above_high": 65
+  },
+  {
+   "n_features": 2,
+   "n": 5794,
+   "median": 0.2479,
+   "p90": 0.3162,
+   "max": 1.0,
+   "n_above_alert": 204,
+   "n_above_high": 102
+  },
+  {
+   "n_features": 3,
+   "n": 0
+  },
+  {
+   "n_features": 4,
+   "n": 0
+  }
+ ],
+ "alerts_per_asset": {
+  "days": 0.838,
+  "registry": [
+   {
+    "asset": "balticconnector",
+    "name": "Balticconnector",
+    "length_km": 98.3,
+    "episodes": 42,
+    "alerts": 9,
+    "high": 1,
+    "vessels_alerted": 5,
+    "alerts_per_100km_day": 10.92
+   },
+   {
+    "asset": "balticpipe",
+    "name": null,
+    "length_km": 0.0,
+    "episodes": 0,
+    "alerts": 0,
+    "high": 0,
+    "vessels_alerted": 0,
+    "alerts_per_100km_day": null
+   },
+   {
+    "asset": "bcs",
+    "name": "BCS East-West Interlink",
+    "length_km": 212.1,
+    "episodes": 7,
+    "alerts": 0,
+    "high": 0,
+    "vessels_alerted": 0,
+    "alerts_per_100km_day": 0.0
+   },
+   {
+    "asset": "clion1",
+    "name": "C-Lion1",
+    "length_km": 1233.0,
+    "episodes": 808,
+    "alerts": 15,
+    "high": 8,
+    "vessels_alerted": 14,
+    "alerts_per_100km_day": 1.45
+   },
+   {
+    "asset": "estlink1",
+    "name": null,
+    "length_km": 0.0,
+    "episodes": 0,
+    "alerts": 0,
+    "high": 0,
+    "vessels_alerted": 0,
+    "alerts_per_100km_day": null
+   },
+   {
+    "asset": "estlink2",
+    "name": "Estlink 2",
+    "length_km": 147.9,
+    "episodes": 58,
+    "alerts": 2,
+    "high": 2,
+    "vessels_alerted": 2,
+    "alerts_per_100km_day": 1.61
+   },
+   {
+    "asset": "fennoskan",
+    "name": null,
+    "length_km": 0.0,
+    "episodes": 0,
+    "alerts": 0,
+    "high": 0,
+    "vessels_alerted": 0,
+    "alerts_per_100km_day": null
+   },
+   {
+    "asset": "nordbalt",
+    "name": "NordBalt",
+    "length_km": 396.9,
+    "episodes": 141,
+    "alerts": 1,
+    "high": 0,
+    "vessels_alerted": 1,
+    "alerts_per_100km_day": 0.3
+   },
+   {
+    "asset": "nordstream",
+    "name": "Nord Stream 1 and 2",
+    "length_km": 5011.9,
+    "episodes": 432,
+    "alerts": 10,
+    "high": 5,
+    "vessels_alerted": 7,
+    "alerts_per_100km_day": 0.24
+   },
+   {
+    "asset": "se-d-5",
+    "name": "SE-D 5",
+    "length_km": 105.8,
+    "episodes": 12,
+    "alerts": 4,
+    "high": 1,
+    "vessels_alerted": 3,
+    "alerts_per_100km_day": 4.51
+   },
+   {
+    "asset": "swepol",
+    "name": "SwePol Link",
+    "length_km": 99.6,
+    "episodes": 7,
+    "alerts": 7,
+    "high": 0,
+    "vessels_alerted": 4,
+    "alerts_per_100km_day": 8.38
+   }
+  ],
+  "other_lines": {
+   "n_lines_with_episodes": 224,
+   "length_km": 11890.6,
+   "alerts": 929,
+   "alerts_per_100km_day": 9.322
+  }
+ },
+ "zone_alerts": {
+  "tss_fairway": {
+   "vessels_above_alert": 177,
+   "counts": {
+    "episode_in_zone": 92,
+    "behaviour_measured": 110,
+    "baseline_own_after": 24,
+    "depth_known": 74,
+    "speed_drop_desirability_ge_0.5": 94,
+    "baseline_own": 65,
+    "slow_distance_desirability_ge_0.5": 4,
+    "episode_outside_zone": 57,
+    "depth_unknown": 75,
+    "baseline_fleet_cell": 21,
+    "no_episode": 28,
+    "behaviour_all_null": 39,
+    "baseline_none": 39
+   },
+   "ship_classes": {
+    "cargo": 49,
+    "tanker": 23,
+    "passenger": 48,
+    "other": 43,
+    "fishing": 8,
+    "tug": 6
+   },
+   "top": [
+    {
+     "vessel": "276519000",
+     "name": "VICTORIA 1",
+     "ship_class": "passenger",
+     "score": 1.0,
+     "asset": "tg-baltic-sea-submarine-cable-0",
+     "episode_in_zone": true,
+     "behaviour_measured": true,
+     "speed_drop": 0.4396,
+     "baseline": "fleet_cell",
+     "sog_median_kn": 10.3
+    },
+    {
+     "vessel": "259220000",
+     "name": "RAID",
+     "ship_class": "cargo",
+     "score": 0.9458,
+     "asset": "clion1",
+     "episode_in_zone": true,
+     "behaviour_measured": true,
+     "speed_drop": 0.4124,
+     "baseline": "fleet_cell",
+     "sog_median_kn": 5.7
+    },
+    {
+     "vessel": "273125420",
+     "name": "REGLAMENT",
+     "ship_class": "tanker",
+     "score": 0.8962,
+     "asset": "nordstream",
+     "episode_in_zone": true,
+     "behaviour_measured": true,
+     "speed_drop": 0.418,
+     "baseline": "own",
+     "sog_median_kn": 11.0
+    },
+    {
+     "vessel": "261010830",
+     "name": "WLA 60",
+     "ship_class": "other",
+     "score": 0.8877,
+     "asset": "helcom-pl-gazoci-g-lotos-petrobaltic",
+     "episode_in_zone": false,
+     "behaviour_measured": true,
+     "speed_drop": 0.5817,
+     "baseline": "own",
+     "sog_median_kn": 4.3
+    },
+    {
+     "vessel": "563033400",
+     "name": "SORSI",
+     "ship_class": "cargo",
+     "score": 0.8779,
+     "asset": "tg-sweden-estonia-ee-s-1-0",
+     "episode_in_zone": true,
+     "behaviour_measured": true,
+     "speed_drop": 0.5887,
+     "baseline": "own",
+     "sog_median_kn": 5.1
+    }
+   ]
+  },
+  "port_approach": {
+   "vessels_above_alert": 117,
+   "counts": {
+    "episode_outside_zone": 89,
+    "behaviour_measured": 82,
+    "baseline_own_after": 14,
+    "depth_known": 55,
+    "speed_drop_desirability_ge_0.5": 65,
+    "baseline_own": 55,
+    "episode_in_zone": 17,
+    "slow_distance_desirability_ge_0.5": 4,
+    "depth_unknown": 51,
+    "baseline_fleet_cell": 13,
+    "no_episode": 11,
+    "behaviour_all_null": 24,
+    "baseline_none": 24
+   },
+   "ship_classes": {
+    "cargo": 28,
+    "tanker": 15,
+    "passenger": 39,
+    "other": 25,
+    "fishing": 8,
+    "tug": 2
+   },
+   "top": [
+    {
+     "vessel": "276519000",
+     "name": "VICTORIA 1",
+     "ship_class": "passenger",
+     "score": 1.0,
+     "asset": "tg-baltic-sea-submarine-cable-0",
+     "episode_in_zone": true,
+     "behaviour_measured": true,
+     "speed_drop": 0.4396,
+     "baseline": "fleet_cell",
+     "sog_median_kn": 10.3
+    },
+    {
+     "vessel": "259220000",
+     "name": "RAID",
+     "ship_class": "cargo",
+     "score": 0.9458,
+     "asset": "clion1",
+     "episode_in_zone": false,
+     "behaviour_measured": true,
+     "speed_drop": 0.4124,
+     "baseline": "fleet_cell",
+     "sog_median_kn": 5.7
+    },
+    {
+     "vessel": "229630000",
+     "name": "X-PRESS MULHACEN",
+     "ship_class": "cargo",
+     "score": 0.9094,
+     "asset": "helcom-pl-gazoci-g-psg",
+     "episode_in_zone": false,
+     "behaviour_measured": true,
+     "speed_drop": 0.6966,
+     "baseline": "fleet_cell",
+     "sog_median_kn": 4.0
+    },
+    {
+     "vessel": "211291150",
+     "name": "ADLER IV",
+     "ship_class": "passenger",
+     "score": 0.8922,
+     "asset": "emodnet-pow-pcablesbshcontis-6",
+     "episode_in_zone": false,
+     "behaviour_measured": true,
+     "speed_drop": 0.4054,
+     "baseline": "fleet_cell",
+     "sog_median_kn": 1.1
+    },
+    {
+     "vessel": "261010830",
+     "name": "WLA 60",
+     "ship_class": "other",
+     "score": 0.8877,
+     "asset": "helcom-pl-gazoci-g-lotos-petrobaltic",
+     "episode_in_zone": false,
+     "behaviour_measured": true,
+     "speed_drop": 0.5817,
+     "baseline": "own",
+     "sog_median_kn": 4.3
+    }
+   ]
+  }
+ },
+ "depth_known_episodes": {
+  "n": 12659,
+  "of": 18423
+ },
+ "diagnostics": {
+  "behavior_all_null_value": 0.5,
+  "episodes_behavior_all_null": 7760,
+  "episodes_behavior_all_null_above_alert": 626,
+  "episodes_behavior_all_null_above_high": 0,
+  "feature_status_counts": {
+   "heading_divergence:sparse_ais": 18423,
+   "slow_distance:computed": 5794,
+   "slow_distance:depth_missing": 4869,
+   "slow_distance:no_baseline": 7760,
+   "speed_drop:computed": 10663,
+   "speed_drop:no_baseline": 7759,
+   "speed_drop:no_sog": 1,
+   "speed_jitter:sparse_ais": 18395,
+   "speed_jitter:too_few_valid_points": 28
+  }
+ },
+ "concerns": [
+  "behavior.all_null_score_cap = below_high: 626 of 977 alert episodes have no computable behaviour feature; they are capped below high (0 reach high), so they appear as medium alerts on proximity and anchor reach alone.",
+  "EMODnet depth is known for 12659 of 18423 episodes (68.7%; DTM along all registry routes plus 3 corridors); elsewhere anchor_reach takes unknown_depth_value = 0.5.",
+  "Most recorded tracks are sparse (density {'sparse': 4044, 'dense': 2}): aisstream.io relays a subset of reports, so speed_jitter and heading_divergence are mostly null with reason sparse_ais.",
+  "Time offsets of ~0 min (eagle_s/estlink2, yi_peng_3/bcs, newnew_polar_bear/balticconnector) are by construction: the reconstructed tracks place a waypoint at the reported failure time and position, so the offset is not independent evidence.",
+  "Lead time: only 3 of 6 damaged-asset episodes reach the alert threshold before the failure time when the track is cut at each moment (causal replay). speed_drop is measured in trailing windows (speed_drop.window), so the remaining misses come from the reconstructed tracks (no slow-down before the failure time in the reconstruction).",
+  "Benchmark tracks are reconstructed from public reporting with an uncertainty of up to tens of km, so proximity and timing are approximate."
+ ]
+}

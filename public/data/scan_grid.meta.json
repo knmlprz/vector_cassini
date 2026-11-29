@@ -1,10 +1,12 @@
 {
  "schema_version": 1,
- "generated_utc": "2026-11-29T07:23:56Z",
+ "generated_utc": "2026-11-29T08:56:53Z",
  "generator": "scripts/grid/build_grid.py",
  "file": "scan_grid.bin",
- "bytes": 343200,
- "snapshot_utc": "2026-11-29T06:59:59Z",
+ "bytes": 1372800,
+ "snapshot_utc": "2026-11-29T07:59:59Z",
+ "traffic": "normal_traffic_recording",
+ "traffic_start_utc": "2026-11-28T11:53:06Z",
  "synthetic": false,
  "scoring_config_version": "1.0.0",
  "config_commit": "27a15732dcfc6a6c5db38245886d60d57ddb33ce",
@@ -14,9 +16,9 @@
   31.0,
   66.0
  ],
- "cell_deg": 0.05,
- "nx": 440,
- "ny": 260,
+ "cell_deg": 0.025,
+ "nx": 880,
+ "ny": 520,
  "layout": {
   "dtype": "uint8",
   "order": "layer-major, then row-major: offset = layer * nx * ny + row * nx + col",
@@ -27,7 +29,7 @@
   {
    "index": 0,
    "name": "max_score",
-   "encoding": "value / 254 = max Cable Risk Score of episodes in the snapshot touching the cell; 255 = no episode"
+   "encoding": "value / 254 = max Cable Risk Score of episodes touching the cell (normal-traffic recording, see traffic_start_utc..snapshot_utc); 255 = no episode"
   },
   {
    "index": 1,
@@ -41,12 +43,12 @@
   }
  ],
  "stats": {
-  "cells": 114400,
-  "cells_with_episode": 875,
-  "cells_score_above_alert": 179,
-  "cells_with_asset": 4637,
-  "cells_with_asset_depth_known": 2273,
-  "cells_with_asset_in_trap": 214,
-  "episodes": 4191
+  "cells": 457600,
+  "cells_with_episode": 3169,
+  "cells_score_above_alert": 484,
+  "cells_with_asset": 10116,
+  "cells_with_asset_depth_known": 7660,
+  "cells_with_asset_in_trap": 471,
+  "episodes": 15011
  }
 }

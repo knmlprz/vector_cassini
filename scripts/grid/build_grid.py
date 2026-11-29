@@ -2,8 +2,9 @@
 """
 V.E.C.T.O.R. Maritime: siatka ryzyka nad Bałtykiem (PROMPT_04, faza 3).
 
-Regularna siatka (config/validation.json → grid; domyślnie 0.05°) z trzema warstwami uint8:
-  0 max_score   najwyższy Cable Risk Score epizodu, który przeszedł przez komórkę (snapshot),
+Regularna siatka (config/validation.json → grid; 0.025°) z trzema warstwami uint8:
+  0 max_score   najwyższy Cable Risk Score epizodu, który przeszedł przez komórkę (długie nagranie ruchu
+                normalnego z build_snapshot.py --normal-traffic, gdy jest; inaczej snapshot),
   1 exposure    ekspozycja statyczna = obecność obiektu × anchor_reach (dla klasy długości z configu) × nie-pułapka,
   2 flags       bity: 1 = w komórce jest kabel/rurociąg, 2 = głębokość znana (EMODnet), 4 = środek w pułapce zerującej.
 Układ binarny opisuje scan_grid.meta.json. Wynik liczy silnik z scripts/scoring/ (zamrożony config), siatka go nie zmienia.
@@ -33,6 +34,8 @@ from scoring.score import anchor_reach_dim  # noqa: E402
 OUT_BIN = DATA / "scan_grid.bin"
 OUT_META = DATA / "scan_grid.meta.json"
 FULL_TRACKS = ROOT / "data" / "derived" / "ais_tracks_full.json"
+NT_TRACKS = ROOT / "data" / "derived" / "normal_traffic_tracks.json"
+NT_DECK = ROOT / "data" / "derived" / "normal_traffic_deck.json"
 NODATA = 255
 SCALE = 254  # wartość 0..1 -> 0..254
 
@@ -55,7 +58,11 @@ def main(argv=None) -> int:
     # warstwa 0: maks. wynik epizodu na komórkę (wszystkie punkty epizodu)
     summary = json.loads((DATA / "ais_snapshot_summary.json").read_text(encoding="utf-8")) if (DATA / "ais_snapshot_summary.json").exists() else {}
     real = summary.get("status") == "ok" and FULL_TRACKS.exists()
-    prepared, fleet, _, deck = prepare_snapshot(cfg, ctx, FULL_TRACKS if real else DATA / "tracks" / "snapshot.json", DATA / "alerts_deck.json")
+    long_rec = NT_TRACKS.exists() and NT_DECK.exists()
+    if long_rec:
+        prepared, fleet, _, deck = prepare_snapshot(cfg, ctx, NT_TRACKS, NT_DECK)
+    else:
+        prepared, fleet, _, deck = prepare_snapshot(cfg, ctx, FULL_TRACKS if real else DATA / "tracks" / "snapshot.json", DATA / "alerts_deck.json")
     best = np.full(nx * ny, -1.0)
     n_eps = 0
     for p in prepared:
@@ -105,6 +112,8 @@ def main(argv=None) -> int:
         "file": "scan_grid.bin",
         "bytes": OUT_BIN.stat().st_size,
         "snapshot_utc": deck["snapshot_utc"],
+        "traffic": "normal_traffic_recording" if long_rec else "snapshot",
+        "traffic_start_utc": deck.get("window_start_utc"),
         "synthetic": bool(deck.get("synthetic")),
         "scoring_config_version": cfg["version"],
         "config_commit": commit,
@@ -119,7 +128,7 @@ def main(argv=None) -> int:
             "cell_bounds": "lon in [bbox[0] + col*cell_deg, +cell_deg), lat in [bbox[1] + row*cell_deg, +cell_deg)",
         },
         "layers": [
-            {"index": 0, "name": "max_score", "encoding": f"value / {SCALE} = max Cable Risk Score of episodes in the snapshot touching the cell; {NODATA} = no episode"},
+            {"index": 0, "name": "max_score", "encoding": f"value / {SCALE} = max Cable Risk Score of episodes touching the cell (normal-traffic recording, see traffic_start_utc..snapshot_utc); {NODATA} = no episode"},
             {"index": 1, "name": "exposure", "encoding": f"value / {SCALE} = asset present × anchor_reach (class '{g['exposure_length_class']}', reach {reach:.0f} m, depth at cell centre; unknown depth = {cfg['anchor_reach']['unknown_depth_value']}) × not in a zeroing trap; {NODATA} = no asset in cell"},
             {"index": 2, "name": "flags", "encoding": "bit 1 = asset in cell, bit 2 = depth known (EMODnet), bit 4 = cell centre inside a zeroing normal-traffic zone"},
         ],
