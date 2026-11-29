@@ -413,6 +413,20 @@ export default function App() {
     };
   }, [forensics, fLines, mission.asset, segKey, mission.vessel]);
 
+  // Triage: start i zmiana chronionego obiektu → kadr na jego trasę (perspektywa operatora jednego kabla)
+  const lastTriageFly = useRef("");
+  useEffect(() => {
+    if (forensics || !mAsset || preview || selectedId) return;
+    if (lastTriageFly.current === mAsset.id) return;
+    lastTriageFly.current = mAsset.id;
+    mapApi.current?.flyToLines(mAsset.parts);
+  }, [forensics, mAsset, preview, selectedId]);
+  useEffect(() => {
+    if (forensics || !mAsset) lastTriageFly.current = "";
+  }, [forensics, mAsset]);
+
+  const onAsset = (id: string) => setMission({ ...mission, asset: id, seg: null, vessel: null, entry: null, preset: null });
+
   // wyjście z trybu śledczego zamyka jego replay
   useEffect(() => {
     if (!forensics && preview && previewKind === "forensics") closePreview(false);
@@ -668,7 +682,7 @@ export default function App() {
           </div>
         ) : (
           <div className={`absolute bottom-[104px] left-4 ${colTop} w-[300px] ${selected ? "max-lg:hidden" : ""} ${preview ? "hidden" : ""}`}>
-            <Sidebar layers={layers} onLayers={setLayers} basemap={basemap} onBasemap={setBasemap} selectedId={selectedId} onSelect={selectShip} onHover={(id) => mapApi.current?.hoverShip(id)} mission={mission} />
+            <Sidebar layers={layers} onLayers={setLayers} basemap={basemap} onBasemap={setBasemap} selectedId={selectedId} onSelect={selectShip} onHover={(id) => mapApi.current?.hoverShip(id)} mission={mission} onAsset={onAsset} />
           </div>
         )}
 

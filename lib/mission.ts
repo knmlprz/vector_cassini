@@ -30,8 +30,15 @@ export interface Mission {
 
 export const DEFAULT_ROLE: RoleId = "cable_operator";
 
+/**
+ * Obiekt, od którego startuje demo: perspektywa operatora jednego kabla zamiast całego Bałtyku.
+ * C-Lion1: kabel z historią (Yi Peng 3, 11.2024) i kilkanaście alertów w snapshocie.
+ * Gdy go nie ma w danych, start wraca do "all".
+ */
+export const DEFAULT_ASSET = "clion1";
+
 export const defaultMission = (): Mission => ({
-  role: DEFAULT_ROLE, units: [...RESPONSE.roles[DEFAULT_ROLE].default_units], asset: "all", mode: "triage",
+  role: DEFAULT_ROLE, units: [...RESPONSE.roles[DEFAULT_ROLE].default_units], asset: DEFAULT_ASSET, mode: "triage",
   seg: null, from: null, to: null, vessel: null, entry: null, preset: null,
 });
 
@@ -56,7 +63,8 @@ export function parseMission(search: string, assetIds: readonly string[]): Missi
     if (u.length) m.units = [...new Set(u)];
   }
   const asset = q.get("asset");
-  if (asset && assetIds.includes(asset)) m.asset = asset;
+  if (asset === "all" || (asset && assetIds.includes(asset))) m.asset = asset;
+  if (m.asset !== "all" && !assetIds.includes(m.asset)) m.asset = "all";
   if (q.get("mode") === "forensics") m.mode = "forensics";
   const seg = q.get("seg")?.match(/^(\d+):(\d+(?:\.\d+)?)-(\d+(?:\.\d+)?)$/);
   if (seg) m.seg = { part: +seg[1], fromKm: +seg[2], toKm: +seg[3] };
@@ -75,7 +83,7 @@ export function serializeMission(m: Mission): string {
   if (m.role !== d.role) q.set("role", m.role);
   const roleDefault = RESPONSE.roles[m.role].default_units;
   if (m.units.join() !== roleDefault.join()) q.set("units", m.units.join(","));
-  if (m.asset !== "all") q.set("asset", m.asset);
+  if (m.asset !== d.asset) q.set("asset", m.asset);
   if (m.mode === "forensics") {
     q.set("mode", "forensics");
     if (m.seg) q.set("seg", `${m.seg.part ?? 0}:${m.seg.fromKm.toFixed(1)}-${m.seg.toKm.toFixed(1)}`);

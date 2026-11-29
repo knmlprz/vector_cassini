@@ -1,7 +1,7 @@
 import type { Seabed } from "./data/seabed";
 import { INCIDENT_LABEL } from "./labels";
 import { fmtAgo, fmtDur } from "./time";
-import type { ScoredEpisode, Vessel } from "./types";
+import type { Asset, ScoredEpisode, Vessel } from "./types";
 
 /**
  * Podpis i atrybuty alertu na liście Triage. Czysta funkcja nad danymi z pipeline'u:
@@ -39,9 +39,14 @@ export function resolveAsset(id: string, sb: SeabedLookup): { name: string; kind
 
 const fmtDist = (m: number) => (m < 1000 ? `${Math.round(m)} m` : `${(m / 1000).toFixed(1)} km`);
 
-export function alertInfo(s: Vessel, sb: SeabedLookup, snapT: number): AlertInfo {
-  const ep: ScoredEpisode | undefined = s.episodes[0];
-  const inc = s.incidents[0];
+/**
+ * `focus`: wybrany chroniony obiekt. Podpis opisuje wtedy epizod lub incydent na nim,
+ * a nie najmocniejszy epizod statku gdziekolwiek indziej.
+ */
+export function alertInfo(s: Vessel, sb: SeabedLookup, snapT: number, focus?: Pick<Asset, "id" | "lineIds"> | null): AlertInfo {
+  const onFocus = (id: string) => !focus || id === focus.id || focus.lineIds.includes(id);
+  const ep: ScoredEpisode | undefined = s.episodes.find((e) => onFocus(e.assetId)) ?? s.episodes[0];
+  const inc = s.incidents.find((i) => i.assetIds.some(onFocus)) ?? s.incidents[0];
   const behaviourCount = Object.values(s.risk.features).filter((b) => b !== "missing").length;
   const behaviourMissing = behaviourCount === 0;
   const incAsset = inc?.assetIds.map((id) => resolveAsset(id, sb)).find(Boolean) ?? null;

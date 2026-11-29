@@ -23,6 +23,8 @@ interface Props {
   onSelect: (id: string) => void;
   onHover: (id: string | null) => void;
   mission: Mission;
+  /** Zmiana chronionego obiektu z nagłówka listy ("all" = cały Bałtyk). */
+  onAsset: (id: string) => void;
 }
 
 /** Czy statek dotyczy obiektu: epizod z pipeline'u na obiekcie (albo jego linii) lub incydent na nim. */
@@ -45,7 +47,7 @@ const KIND_FILTERS: [KindFilter, string][] = [
 
 const LS_LAYERS_OPEN = "vector.layersOpen";
 
-export default function Sidebar({ layers, onLayers, basemap, onBasemap, selectedId, onSelect, onHover, mission }: Props) {
+export default function Sidebar({ layers, onLayers, basemap, onBasemap, selectedId, onSelect, onHover, mission, onAsset }: Props) {
   const snap = useSnapshot();
   const th = snap.config.thresholds;
   const asset = mission.asset === "all" ? null : snap.assetById[mission.asset] ?? null;
@@ -61,7 +63,7 @@ export default function Sidebar({ layers, onLayers, basemap, onBasemap, selected
   const [legend, setLegend] = useState(false);
 
   const all = useMemo(
-    () => snap.ships.filter((s) => isAlert(s, snap) && (!asset || relatesToAsset(s, asset))).map((s) => ({ s, info: alertInfo(s, snap.seabed, snap.t) })),
+    () => snap.ships.filter((s) => isAlert(s, snap) && (!asset || relatesToAsset(s, asset))).map((s) => ({ s, info: alertInfo(s, snap.seabed, snap.t, asset) })),
     [snap, asset],
   );
   // Domyślnie wyłącznie po Cable Risk Score (remisy: bliżej obiektu wyżej); inne sortowanie wybiera operator.
@@ -70,7 +72,7 @@ export default function Sidebar({ layers, onLayers, basemap, onBasemap, selected
     const list = all.filter(
       ({ s, info }) =>
         (riskF === "all" || s.risk.score >= th.high) &&
-        (kindF === "all" || info.kind === kindF) &&
+        (!!asset || kindF === "all" || info.kind === kindF) &&
         (basisF === "all" || (basisF === "backed") !== info.behaviourMissing),
     );
     return list.sort((a, b) => {
@@ -80,7 +82,7 @@ export default function Sidebar({ layers, onLayers, basemap, onBasemap, selected
       if (sort === "recent") return (b.info.lastT ?? -Infinity) - (a.info.lastT ?? -Infinity) || b.s.risk.score - a.s.risk.score;
       return b.s.risk.score - a.s.risk.score || dist(a.info.minDistM) - dist(b.info.minDistM);
     });
-  }, [all, sort, riskF, kindF, basisF, th.high]);
+  }, [all, sort, riskF, kindF, basisF, th.high, asset]);
   const backedCount = useMemo(() => all.filter(({ info }) => !info.behaviourMissing).length, [all]);
   const highCount = useMemo(() => all.filter(({ s }) => s.risk.score >= th.high).length, [all, th.high]);
 
@@ -268,9 +270,22 @@ export default function Sidebar({ layers, onLayers, basemap, onBasemap, selected
       {/* alerty */}
       <div className="flex min-h-0 flex-1 flex-col rounded-2xl border border-white/10 bg-[#0a1018]/90 shadow-2xl shadow-black/50 backdrop-blur-md">
         <div className="flex items-center justify-between gap-2 px-4 pb-2 pt-3">
-          <span className="section-title min-w-0 truncate" title={asset ? `Alerts with a pipeline episode or incident on ${asset.name}` : "All alerts in the snapshot"}>
-            Triage · {asset ? asset.name : "all Baltic"}
-          </span>
+          <label className="flex min-w-0 flex-1 items-center gap-1.5" title={asset ? `Alerts with a pipeline episode or incident on ${asset.name}` : "All alerts in the snapshot"}>
+            <span className="section-title shrink-0">Triage ·</span>
+            <select
+              aria-label="Protected asset"
+              value={mission.asset}
+              onChange={(e) => onAsset(e.target.value)}
+              className="min-w-0 max-w-[170px] flex-1 truncate rounded-md border border-cyan-300/25 bg-[#0d1520] px-1.5 py-0.5 text-[12px] font-semibold text-cyan-100 outline-none focus:border-cyan-300/60"
+            >
+              {snap.assets
+                .filter((a) => a.parts.length > 0)
+                .map((a) => (
+                  <option key={a.id} value={a.id}>{a.name}</option>
+                ))}
+              <option value="all">All Baltic</option>
+            </select>
+          </label>
           <span className="shrink-0 font-mono text-[11px] text-slate-400" title={`${highCount} at or above the high threshold (${f2(th.high)})`}>
             <span className="text-red-300">{highCount}</span> high · <span className="text-slate-200">{all.length}</span>
           </span>
@@ -298,7 +313,8 @@ export default function Sidebar({ layers, onLayers, basemap, onBasemap, selected
               title="Risk filter"
             />
           </div>
-          <Seg value={kindF} onChange={setKindF} options={KIND_FILTERS} title="Infrastructure type" wide />
+          {/* typ infrastruktury ma sens tylko dla całego Bałtyku; przy jednym obiekcie to szum */}
+          {!asset && <Seg value={kindF} onChange={setKindF} options={KIND_FILTERS} title="Infrastructure type" wide />}
           <Seg
             value={basisF}
             onChange={setBasisF}

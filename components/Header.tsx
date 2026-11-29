@@ -1,6 +1,5 @@
 "use client";
 
-import { useState } from "react";
 import { fmtDayMonth, fmtUTC } from "@/lib/time";
 import type { Mission } from "@/lib/mission";
 import { useSnapshot } from "./SnapshotContext";
@@ -13,10 +12,9 @@ interface Props {
   onSources: () => void;
 }
 
-/** Nagłówek: snapshot (nigdy „live”), wersja configu i commit, odznaki pochodzenia danych, konfigurator misji. */
+/** Nagłówek: snapshot (nigdy „live”), wersja configu i commit, odznaki pochodzenia danych, tryb Triage / Forensics. */
 export default function Header({ mission, onMission, reconstructed, onSources }: Props) {
   const snap = useSnapshot();
-  const [sheet, setSheet] = useState(false);
   const commit = snap.manifest?.git.commit;
   const dirty = snap.manifest?.git.dirty;
   const synthetic = snap.synthetic || snap.manifestSynthetic;
@@ -81,19 +79,7 @@ export default function Header({ mission, onMission, reconstructed, onSources }:
 
         <div className="flex-1 max-sm:hidden" />
 
-        <div className="hidden min-[1400px]:block">
-          <MissionControls mission={mission} onMission={onMission} layout="row" />
-        </div>
-
-        <button
-          onClick={() => setSheet((v) => !v)}
-          aria-expanded={sheet}
-          className={`shrink-0 rounded-lg border px-2.5 py-1.5 text-[12px] font-medium transition min-[1400px]:hidden ${
-            sheet ? "border-cyan-300/40 bg-cyan-400/15 text-cyan-100" : "border-white/10 text-slate-200 hover:bg-white/10"
-          }`}
-        >
-          Mission <span className="text-slate-500 max-sm:hidden">{mission.mode === "forensics" ? "· Forensics" : ""}</span> {sheet ? "▴" : "▾"}
-        </button>
+        <ModeToggle mission={mission} onMission={onMission} />
 
         <a
           href="/limitations/"
@@ -103,62 +89,26 @@ export default function Header({ mission, onMission, reconstructed, onSources }:
           <span className="sm:hidden" aria-label="Limitations">ⓘ</span>
         </a>
       </div>
-
-      {sheet && (
-        <div className="absolute right-0 top-[58px] z-10 w-[min(420px,calc(100vw-2rem))] rounded-2xl border border-white/10 bg-[#0a1018]/97 p-4 shadow-2xl shadow-black/60 backdrop-blur-md min-[1400px]:hidden">
-          <MissionControls mission={mission} onMission={onMission} layout="sheet" />
-          <button onClick={() => setSheet(false)} className="mt-3 w-full rounded-lg border border-white/10 py-1.5 text-[12px] text-slate-300 hover:bg-white/10">
-            Close
-          </button>
-        </div>
-      )}
     </div>
   );
 }
 
-function MissionControls({ mission, onMission, layout }: { mission: Mission; onMission: (m: Mission) => void; layout: "row" | "sheet" }) {
-  const snap = useSnapshot();
-  const row = layout === "row";
-  const assets = snap.assets.filter((a) => a.parts.length > 0);
-  const label = (s: string) => <span className={`text-[10px] font-semibold uppercase tracking-[0.12em] text-slate-500 ${row ? "sr-only" : "mb-1 block"}`}>{s}</span>;
-  const select = "rounded-lg border border-white/10 bg-[#0d1520] px-2 py-1.5 text-[12px] text-slate-100 outline-none focus:border-cyan-300/50";
-
+/** Tryb pracy. Chroniony obiekt wybiera się w nagłówku listy Triage albo w panelu Forensics. */
+function ModeToggle({ mission, onMission }: { mission: Mission; onMission: (m: Mission) => void }) {
   return (
-    <div className={row ? "flex items-center gap-2" : "grid gap-3"}>
-      <label className={row ? "" : "block"}>
-        {label("Protected asset")}
-        <select
-          aria-label="Protected asset"
-          value={mission.asset}
-          onChange={(e) => onMission({ ...mission, asset: e.target.value, seg: null, vessel: null, entry: null })}
-          className={`${select} ${row ? "w-[150px]" : "w-full"}`}
+    <div className="flex shrink-0 rounded-lg border border-white/10 p-0.5" role="group" aria-label="Mode">
+      {(["triage", "forensics"] as const).map((m) => (
+        <button
+          key={m}
+          aria-pressed={mission.mode === m}
+          onClick={() => onMission({ ...mission, mode: m })}
+          className={`rounded-md px-2.5 py-1 text-[12px] font-medium capitalize transition ${
+            mission.mode === m ? (m === "forensics" ? "bg-orange-400/20 text-orange-100" : "bg-cyan-400/20 text-cyan-100") : "text-slate-400 hover:text-white"
+          }`}
         >
-          <option value="all">All Baltic</option>
-          {assets.map((a) => (
-            <option key={a.id} value={a.id}>
-              {a.name}
-            </option>
-          ))}
-        </select>
-      </label>
-
-      <div>
-        {label("Mode")}
-        <div className="flex rounded-lg border border-white/10 p-0.5" role="group" aria-label="Mode">
-          {(["triage", "forensics"] as const).map((m) => (
-            <button
-              key={m}
-              aria-pressed={mission.mode === m}
-              onClick={() => onMission({ ...mission, mode: m })}
-              className={`rounded-md px-2.5 py-1 text-[12px] font-medium capitalize transition ${
-                mission.mode === m ? (m === "forensics" ? "bg-orange-400/20 text-orange-100" : "bg-cyan-400/20 text-cyan-100") : "text-slate-400 hover:text-white"
-              } ${row ? "" : "flex-1"}`}
-            >
-              {m}
-            </button>
-          ))}
-        </div>
-      </div>
+          {m}
+        </button>
+      ))}
     </div>
   );
 }

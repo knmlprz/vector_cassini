@@ -26,4 +26,12 @@ describe("mission state in the URL", () => {
   it("default mission serialises to an empty query", () => {
     expect(serializeMission(defaultMission())).toBe("");
   });
+  it("starts on the default cable; all Baltic is explicit in the link", () => {
+    expect(parseMission("", ASSETS).asset).toBe("clion1");
+    expect(serializeMission({ ...defaultMission(), asset: "all" })).toBe("?asset=all");
+    expect(parseMission("?asset=all", ASSETS).asset).toBe("all");
+  });
+  it("falls back to all Baltic when the default cable is missing from the data", () => {
+    expect(parseMission("", ["estlink2"]).asset).toBe("all");
+  });
 });

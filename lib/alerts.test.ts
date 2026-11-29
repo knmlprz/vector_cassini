@@ -34,6 +34,17 @@ describe("alertInfo", () => {
     expect(a.behaviourMissing).toBe(false);
   });
 
+  it("z wybranym obiektem opisuje epizod na nim, nie najmocniejszy gdzie indziej", () => {
+    const v = vessel({
+      episodes: [
+        { assetId: "emod-1", start: 0, end: 5 * MIN, distanceKm: 1, minDistM: 30, score: 0.9, source: "alerts_deck" },
+        { assetId: "tg-c-lion1-0", start: 0, end: 15 * MIN, distanceKm: 1, minDistM: 37, score: 0.7, source: "alerts_deck" },
+      ],
+    } as Partial<Vessel>);
+    expect(alertInfo(v, sb, 0).reason).toBe("30 m from unnamed line · 5 min in buffer");
+    expect(alertInfo(v, sb, 0, { id: "c-lion1", lineIds: ["tg-c-lion1-0"] }).reason).toBe("37 m from C-Lion1 · 15 min in buffer");
+  });
+
   it("bez epizodu i incydentu bierze pierwsze zdanie uzasadnienia", () => {
     expect(alertInfo(vessel({}), sb, 0).reason).toBe("Reason one.");
   });

@@ -33,7 +33,7 @@ Wnioski dla produktu:
 
 ## 2. Produkt: co widzi użytkownik
 
-1. **Wybór misji.** Chroniony obiekt (kabel lub rurociąg) i tryb: Triage albo Forensics. Response Fit (rola i jednostki reagowania) jest poza interfejsem demo; zob. 4.10.
+1. **Wybór misji.** Tryb (Triage albo Forensics) w nagłówku i chroniony obiekt w nagłówku listy. Demo startuje od jednego kabla (C-Lion1, `DEFAULT_ASSET`), a „All Baltic” jest opcją na liście. Response Fit (rola i jednostki reagowania) jest poza interfejsem demo; zob. 4.10.
 2. **Triage Deck.** Karta alertu pokazuje:
    - podgląd mapy;
    - Cable Risk Score i poziom dowodu;
