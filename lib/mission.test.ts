@@ -34,4 +34,13 @@ describe("mission state in the URL", () => {
   it("falls back to all Baltic when the default cable is missing from the data", () => {
     expect(parseMission("", ["estlink2"]).asset).toBe("all");
   });
+  it("keeps the client workspace in the link; unknown workspace falls back to the default", () => {
+    const m = parseMission("?ws=interconnector", ASSETS, "estlink2");
+    expect(m.ws).toBe("interconnector");
+    expect(serializeMission(m)).toContain("ws=interconnector");
+    expect(parseMission("?ws=nope", ASSETS).ws).toBe(defaultMission().ws);
+  });
+  it("starts on the fallback asset when the default cable is outside the workspace", () => {
+    expect(parseMission("?ws=interconnector", ["estlink2"], "estlink2").asset).toBe("estlink2");
+  });
 });

@@ -142,7 +142,7 @@ function shipFrom(v: WireVessel, tracks: TracksFile["vessels"], base: string): V
     benchmark: null,
     id: v.id, name: v.name, mmsi: v.mmsi, imo: v.imo ?? "—", callsign: v.callsign, flag: v.flag, type: v.ship_type,
     length: v.length_m, beam: v.beam_m, draught: v.draught_m, destination: v.destination ?? "—",
-    eta: v.eta_utc ? ms(v.eta_utc) : null, built: v.built, navStatus: v.nav_status,
+    eta: v.eta_utc ? ms(v.eta_utc) : null, built: v.built, navStatus: v.nav_status, aisClass: v.ais_class,
     risk: {
       score: v.risk.score,
       dims: { proximity: v.risk.dims.proximity, anchor: v.risk.dims.anchor_reach, behavior: v.risk.dims.behavior, trap: v.risk.dims.trap_distance },

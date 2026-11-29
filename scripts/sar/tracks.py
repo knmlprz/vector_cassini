@@ -159,7 +159,7 @@ def recording_rows(t: float, half_s: float, gap_s: float, raw: Path | None = Non
 
     from ais.build_snapshot import hour_files, msg_time, parse_iso, valid_mmsi
 
-    scfg = load_json(ROOT / "config" / "scoring_config.json")["trajectory"]
+    scfg = load_json(ROOT / "config" / "scoring_config_v1.1.json")["trajectory"]  # aktywny config (jak scripts/scoring.CONFIG_PATH)
     sog_na, cog_na = scfg["sog_not_available_kn"], scfg["cog_not_available_deg"]
     t0, t1 = t - half_s, t + half_s
     rows: dict[str, list[list]] = {}

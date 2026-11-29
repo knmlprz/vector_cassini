@@ -109,18 +109,27 @@
           "asset_id": null,
           "line_id": "tg-sweden-estonia-ee-s-1-0",
           "label": "EE-S1 (Arelion)",
-          "utc": "2023-10-07T15:20:00Z",
-          "basis": "derived",
-          "source": "https://news.err.ee/1609470556/new-balticconnector-pipeline-damage-facts-come-to-light",
-          "note": "Derived: ship entered the Estonian zone shortly before 17:20 and crossed the cable an hour later (EEST assumed). Operator timestamp: TODO_VERIFY."
+          "utc": "2023-10-07T15:13:00Z",
+          "basis": "crossing",
+          "source": "https://www.marinelink.com/news/russian-firm-says-baltic-telecoms-cable-509285",
+          "note": "Reuters (MarineTraffic): ship passed over the Swedish-Estonian telecoms cable at 1513 GMT. Operator timestamp: TODO_VERIFY."
         },
         {
           "asset_id": null,
-          "label": "Elisa Finland-Estonia cable",
+          "line_id": "tg-kingisepp-kaliningrad-system-baltika-0",
+          "label": "Baltika (Rostelecom)",
+          "utc": "2023-10-07T20:30:00Z",
+          "basis": "operator",
+          "source": "https://www.marinelink.com/news/russian-firm-says-baltic-telecoms-cable-509285",
+          "note": "Rostelecom: damage recorded at 2030 GMT, 28 km from the Balticconnector rupture; MarineTraffic crossing ~2020 GMT (Reuters)."
+        },
+        {
+          "asset_id": null,
+          "label": "Finland-Estonia telecom cable",
           "utc": "TODO_VERIFY",
           "basis": "missing",
-          "source": "https://news.err.ee/1609470556/new-balticconnector-pipeline-damage-facts-come-to-light",
-          "note": "ERR: 'around three o'clock' (date and timezone implied, cable not identified)."
+          "source": "https://www.marinelink.com/news/russian-firm-says-baltic-telecoms-cable-509285",
+          "note": "ERR: 'around three o'clock' (date and timezone implied, cable not identified). Reuters (MarineTraffic): ship crossed a Finland-Estonia telecoms line at 2349 GMT; damage time not published."
         }
       ],
       "reconstructed_track": "config/benchmarks/newnew_polar_bear.waypoints.json"

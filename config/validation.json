@@ -6,10 +6,44 @@
     "end_utc": "2026-11-29T07:00:00Z",
     "min_hours": 3,
     "gap_s": 10,
-    "bbox_lon_lat": [9.0, 53.0, 31.0, 66.0],
+    "bbox_lon_lat": [
+      9.0,
+      53.0,
+      31.0,
+      66.0
+    ],
     "min_reports": 2,
     "coord_decimals": 5,
-    "message_types": ["PositionReport", "ShipStaticData"]
+    "message_types": [
+      "PositionReport",
+      "StandardClassBPositionReport",
+      "ExtendedClassBPositionReport",
+      "ShipStaticData",
+      "StaticDataReport"
+    ]
+  },
+  "normal_traffic": {
+    "raw_dir": "data/ais/raw",
+    "start_utc": null,
+    "end_utc": null,
+    "min_hours": 3,
+    "gap_s": 10,
+    "bbox_lon_lat": [
+      9.0,
+      53.0,
+      31.0,
+      66.0
+    ],
+    "min_reports": 2,
+    "coord_decimals": 5,
+    "message_types": [
+      "PositionReport",
+      "StandardClassBPositionReport",
+      "ExtendedClassBPositionReport",
+      "ShipStaticData",
+      "StaticDataReport"
+    ],
+    "_note": "Ruch normalny do walidacji: całe nagranie rejestratora (wszystkie zamknięte godziny w raw_dir), klasa A i B. Snapshot UI to ais_snapshot."
   },
   "monte_carlo": {
     "runs": 200,
@@ -17,23 +51,48 @@
     "weight_frac": 0.25,
     "threshold_frac": 0.15,
     "weight_paths": [
-      "weights.proximity", "weights.anchor_reach", "weights.behavior", "weights.trap_distance",
-      "behavior.feature_weights.speed_drop", "behavior.feature_weights.heading_divergence",
-      "behavior.feature_weights.slow_distance", "behavior.feature_weights.speed_jitter"
+      "weights.proximity",
+      "weights.anchor_reach",
+      "weights.behavior",
+      "weights.trap_distance",
+      "behavior.feature_weights.speed_drop",
+      "behavior.feature_weights.heading_divergence",
+      "behavior.feature_weights.slow_distance",
+      "behavior.feature_weights.speed_jitter"
     ],
     "threshold_paths": [
-      "thresholds.alert", "thresholds.high",
-      "proximity.full_m", "proximity.zero_m",
-      "speed_drop.band.lo_zero", "speed_drop.band.lo_full", "speed_drop.band.hi_full", "speed_drop.band.hi_zero",
-      "heading_divergence.lo_deg", "heading_divergence.hi_deg",
-      "slow_distance.lo_km", "slow_distance.hi_km",
-      "speed_jitter.lo_kn", "speed_jitter.hi_kn",
-      "category.behavior_anomaly_min", "anchor_reach.margin_fraction", "traps.distance_scale_km"
+      "thresholds.alert",
+      "thresholds.high",
+      "proximity.full_m",
+      "proximity.zero_m",
+      "speed_drop.band.lo_zero",
+      "speed_drop.band.lo_full",
+      "speed_drop.band.hi_full",
+      "speed_drop.band.hi_zero",
+      "heading_divergence.lo_deg",
+      "heading_divergence.hi_deg",
+      "slow_distance.lo_km",
+      "slow_distance.hi_km",
+      "speed_jitter.lo_kn",
+      "speed_jitter.hi_kn",
+      "category.behavior_anomaly_min",
+      "anchor_reach.margin_fraction",
+      "traps.distance_scale_km"
     ]
   },
   "grid": {
-    "cell_deg": 0.05,
-    "bbox_lon_lat": [9.0, 53.0, 31.0, 66.0],
+    "cell_deg": 0.025,
+    "bbox_lon_lat": [
+      9.0,
+      53.0,
+      31.0,
+      66.0
+    ],
     "exposure_length_class": "large"
+  },
+  "benchmark_criterion": {
+    "_note": "Kryterium zgodności benchmarku wg wersji configu. 1.0.0: zgodnie z pre-rejestracją (najwyższy wynik epizodu nad dowolnym obiektem). 1.1.0: wynik nad obiektem uszkodzonym w danym incydencie (zamrożone razem z configiem 1.1.0, przed walidacją).",
+    "1.0.0": "max_episode",
+    "1.1.0": "damaged_asset"
   }
 }

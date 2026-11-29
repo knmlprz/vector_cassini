@@ -254,3 +254,7 @@ export const DARK_CAVEAT =
 
 export const satLabel = (platform: string | null | undefined) =>
   platform ? platform.replace(/^sentinel-/i, "Sentinel-").replace(/(\d)([a-z])$/i, (_, d, l) => d + l.toUpperCase()) : "Sentinel-1";
+
+/** Karta alertu: skąd trasa kabla i co da pilot (sformułowanie, bez nowych liczb). */
+export const CABLE_ROUTE_CONTEXT =
+  "Cable route: public data (positional uncertainty: hundreds of metres) · as-laid route from operator: available in pilot";

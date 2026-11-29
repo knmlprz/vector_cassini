@@ -1,0 +1,79 @@
+{
+ "schema_version": 1,
+ "generated_utc": "2026-11-29T08:48:20Z",
+ "source": "aisstream.io via scripts/ais/record_ais.py",
+ "files": [
+  "2026-11-28/ais_20261128T11.jsonl.gz",
+  "2026-11-28/ais_20261128T12.jsonl.gz",
+  "2026-11-28/ais_20261128T13.jsonl.gz",
+  "2026-11-28/ais_20261128T14.jsonl.gz",
+  "2026-11-28/ais_20261128T15.jsonl.gz",
+  "2026-11-28/ais_20261128T16.jsonl.gz",
+  "2026-11-28/ais_20261128T17.jsonl.gz",
+  "2026-11-28/ais_20261128T18.jsonl.gz",
+  "2026-11-28/ais_20261128T19.jsonl.gz",
+  "2026-11-28/ais_20261128T20.jsonl.gz",
+  "2026-11-28/ais_20261128T21.jsonl.gz",
+  "2026-11-28/ais_20261128T22.jsonl.gz",
+  "2026-11-28/ais_20261128T23.jsonl.gz",
+  "2026-11-29/ais_20261129T00.jsonl.gz",
+  "2026-11-29/ais_20261129T01.jsonl.gz",
+  "2026-11-29/ais_20261129T02.jsonl.gz",
+  "2026-11-29/ais_20261129T03.jsonl.gz",
+  "2026-11-29/ais_20261129T04.jsonl.gz",
+  "2026-11-29/ais_20261129T05.jsonl.gz",
+  "2026-11-29/ais_20261129T06.jsonl.gz",
+  "2026-11-29/ais_20261129T07.jsonl.gz"
+ ],
+ "recorded_start_utc": "2026-11-28T11:53:06Z",
+ "recorded_end_utc": "2026-11-29T07:59:59Z",
+ "hours_covered": 20.115,
+ "gap_threshold_s": 10,
+ "gaps": [
+  {
+   "start_utc": "2026-11-28T12:49:29Z",
+   "end_utc": "2026-11-28T12:49:44Z",
+   "duration_s": 15.8,
+   "kind": "reconnect"
+  }
+ ],
+ "gap_total_s": 15.8,
+ "messages_total": 999236,
+ "messages_by_type": {
+  "PositionReport": 459361,
+  "ShipStaticData": 344553,
+  "StaticDataReport": 123772,
+  "StandardClassBPositionReport": 71418,
+  "ExtendedClassBPositionReport": 130,
+  "SubscriptionConfirmation": 2
+ },
+ "lines_unparsable": 0,
+ "message_types_kept": [
+  "ExtendedClassBPositionReport",
+  "PositionReport",
+  "ShipStaticData",
+  "StandardClassBPositionReport",
+  "StaticDataReport"
+ ],
+ "unique_mmsi_position": 4991,
+ "unique_mmsi_static": 4453,
+ "dropped": {
+  "invalid_mmsi": 1298,
+  "too_few_reports": 945
+ },
+ "coverage_bbox_lon_lat": [
+  9.0005,
+  53.0439,
+  30.8582,
+  65.8
+ ],
+ "vessels_kept": 4046,
+ "track_points_ui": 424482,
+ "status": "ok",
+ "snapshot_utc": "2026-11-29T07:59:59Z",
+ "vessels_by_ais_class": {
+  "A": 3283,
+  "B": 763
+ },
+ "purpose": "Normal-traffic recording for validation only (not the UI snapshot)."
+}

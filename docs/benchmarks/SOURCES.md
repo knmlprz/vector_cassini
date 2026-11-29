@@ -56,6 +56,9 @@ Między waypointami ślad biegnie po ortodromie. To uproszczenie: Eagle S zawrac
 | 1 | 10:26 | 60.024 N, 25.681 E | 25 km | Na linii Estlink 2 (`osm-hvdc-estlink-2`), po stronie fińskiej części podmorskiej i nie dalej niż ok. 93 km (50 Mm) od końca śladu kotwicy przy Porkkali. Dopuszczalny odcinek: ok. 20–68 km od fińskiego brzegu; punkt w środku. |
 | 2 | 16:30 (±30 min) | 59.7248 N, 24.3544 E | 15 km | Miejsce awarii C-Lion1 wg Cinii. „60 km od Helsinek” odczytano jako 60 km wzdłuż kabla (`tg-c-lion1-0`), bo operatorzy lokalizują awarie po długości włókna; wynik leży ok. 29 km na S od cypla Porkkala, a nie na SE. Odczyt w linii prostej dałby punkt ok. 54 km na SE od Porkkali, daleko od miejsca znalezienia kotwicy. Czas: środek okna Yle. |
 | 3 | 22:28 | 59.8484 N, 24.433 E | 8 km | „ok. 15 km od brzegu przy Porkkalanniemi” (Yle); kierunek nieznany, przyjęto 15 km na S od cypla (59.983 N, 24.433 E, [Wikipedia](https://en.wikipedia.org/wiki/Porkkala)). Czas: wejście na pokład. |
+| 4 | 26.12 14:31 | 59.8484 N, 24.433 E | 8 km | Podpis zdjęcia w [Yle](https://yle.fi/a/74-20133606) (Vesselfinder): Eagle S i Turva 515 m od siebie o 16:31 w czwartek (26.12, przyjęto EET). Pozycja jak w punkcie 3 (statek trzymany ok. 15 km od Porkkalanniemi). |
+
+Punkty dodane w v1.1 (29.11.2026, przed przeliczeniem wyniku): zawrót wg [Yle](https://yle.fi/a/74-20133606) (MarineTraffic): „turned back towards Russia at around 1:50 pm Finnish time and proceeded about half a kilometre backwards”, powrót na kurs ok. 14:20, czyli 11:50 i 12:20 UTC. Miejsca zawrotu żadne źródło nie podaje, więc oba punkty leżą na ortodromie punkt 1 → punkt C-Lion1 w ułamku czasu ruchu (84 z 334 min, bez 30 min zawrotu): 59.9500 N, 25.3451 E, promień 25 km. Cofnięcie o 0.5 km jest poniżej rozdzielczości śladu. Numeracja w pliku waypointów: 1 Estlink 2, 2–3 zawrót, 4 C-Lion1, 5 wejście na pokład, 6 trzymanie 26.12 14:31 (w tabeli wyżej: 1, 2, 3, 4).
 
 ---
 
@@ -142,7 +145,26 @@ Zdjęcie optyczne nie identyfikuje statku i nie mówi nic o ciągnięciu kotwicy
 | 1 | 07.10 15:20 | 59.142 N, 21.684 E | 12 km | Na linii EE-S1 (`tg-sweden-estonia-ee-s-1-0`) 52 km od latarni Tahkuna (północny cypel Hiiumaa). Są dwa takie punkty (21.68 E i 23.40 E); wybrano zachodni, bo pasuje do „godzinę po wejściu w estońską strefę” i do ok. 11 węzłów do Balticconnectora (wschodni wymagałby ok. 4 węzłów). |
 | 2 | 07.10 22:20 | 59.6749 N, 24.0786 E | 3 km | Skrzyżowanie Balticconnectora z Nord Stream 1 w danych EMODnet (ok. 36 km na N od Paldiski), SOG 11 kn ze źródła. |
 
+Zmiana w v1.1 (29.11.2026, przed przeliczeniem wyniku): Reuters na podstawie danych MarineTraffic ([MarineLink, 7.11.2023](https://www.marinelink.com/news/russian-firm-says-baltic-telecoms-cable-509285)) podaje cztery przejścia: kabel szwedzko-estoński o 15:13 GMT, kabel rosyjski ok. 20:20 GMT, Balticconnector o 22:20 GMT, linia telekomunikacyjna Finlandia–Estonia o 23:49 GMT. Rostelecom: uszkodzenie kabla zarejestrowano o 20:30 GMT, 28 km od miejsca rozerwania Balticconnectora, a statek był „w punkcie o współrzędnych pokrywających się z trasą linii”. Ślad ma teraz 4 punkty:
+
+| # | Czas UTC | Pozycja | Promień | Jak wyprowadzono |
+|---|---|---|---|---|
+| 1 | 07.10 15:13 | 59.142 N, 21.684 E | 12 km | Czas z Reutersa (zastępuje wyliczone 15:20; różnica 7 min). Pozycja bez zmian (52 km od Tahkuny na EE-S1). |
+| 2 | 07.10 20:20 | 59.5008 N, 23.7198 E | 10 km | Na linii Baltika (`tg-kingisepp-kaliningrad-system-baltika-0`) 28 km od punktu 3. Są dwa takie punkty (23.72 E i 24.58 E); wschodni wymagałby minięcia Balticconnectora i powrotu, zachodni daje ok. 13 kn od punktu 1 i ok. 8 kn do punktu 3. |
+| 3 | 07.10 22:20 | 59.6749 N, 24.0786 E | 3 km | Bez zmian; Reuters podaje ten sam czas. |
+| 4 | 07.10 23:49 | 59.677 N, 24.525 E | 15 km | Linii Reuters nie nazywa. Przy kursie na wschód (cel: Petersburg) wzdłuż równoleżnika punktu 3 linie FI–EE z `cables.geojson` wymagają: EESF-3 6.8 kn, E-FINEST 11.5 kn, Baltic Sea Submarine Cable 13.8 kn, dalsze 16–21 kn. ERR podaje 11 kn spadające do 6, więc pasują EESF-3 i E-FINEST; punkt w połowie, promień obejmuje obie linie i nieznany kurs. |
+
+Nowy uszkodzony obiekt w `damaged`: Baltika (Rostelecom, „przecięty całkowicie”), awaria 20:30 GMT. Czas awarii EE-S1 = czas przejścia z MarineTraffic (15:13), bo znacznika operatora nadal brak.
+
 ---
+
+## Yi Peng 3: brak nowych punktów (v1.1)
+
+Przejrzane 29.11.2026: Wikipedia (kable 2024), [LRT 28.11.2024](https://www.lrt.lt/en/news-in-english/19/2426033/chinese-ship-suspected-of-deliberately-cutting-cables-in-baltic-sea-media), [MarEx za WSJ](https://maritime-executive.com/article/wsj-chinese-ship-dragged-anchor-for-100-miles-and-cut-two-cables). Żadne nie łączy czasu z miejscem: „między 01:30 a 11:19 UTC minął Gotlandię” (bez pozycji), „rzucił kotwicę ok. 21:00 czasu lokalnego 17.11 na wodach szwedzkich” (LRT; sprzeczne z awarią BCS o 08:00 UTC tego dnia, bez pozycji), „drugi kabel następnego dnia ok. 3:00 po ok. 178 km” (bez strefy czasowej i punktu startu). Ślad zostaje z 2 punktami.
+
+## Prawdziwy historyczny AIS (v1.1)
+
+Szukaliśmy surowego AIS z chwil incydentów. Archiwum Duńskiego Urzędu Morskiego (DMA, dzienne CSV, bezpłatne) obejmuje wody duńskie, a nie Zatokę Fińską ani okolice Gotlandii i Olandii; z naszej sieci serwer archiwum nie odpowiadał. Serwer AIS HELCOM nie jest publiczny, Digitraffic (Finlandia) nie udostępnia historii z 2023–2024, aisstream.io nie ma historii. Wynik: brak, benchmarki pozostają `reconstructed: true`.
 
 ## Wyniki kontroli (scripts/benchmarks/check_tracks.py)
 

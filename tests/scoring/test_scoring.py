@@ -19,7 +19,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "scripts"))
 
 from benchmarks.geo import M_PER_NMI, gc_interpolate, haversine_m, initial_bearing_deg  # noqa: E402
-from scoring import load_config, missing_rationale  # noqa: E402
+from scoring import PRE_REGISTERED_PATH, ais_classes, load_config, missing_rationale  # noqa: E402
 from scoring.context import Context  # noqa: E402
 from scoring.features import FEATURE_IDS, FleetBaseline, position_integrity  # noqa: E402
 from scoring.score import (  # noqa: E402
@@ -27,7 +27,8 @@ from scoring.score import (  # noqa: E402
 )
 from scoring.trajectories import build_trajectory  # noqa: E402
 
-CFG = load_config()
+CFG = load_config(PRE_REGISTERED_PATH)  # v1.0: testy scenariuszy pisane pod pre-rejestrację
+CFG11 = load_config(ROOT / "config" / "scoring_config_v1.1.json")
 T0 = 1_795_000_000.0  # dowolna chwila odniesienia (unix s)
 
 # Kabel testowy: południk 20°E od 55.0° do 55.3°N. Kotwicowisko nad jego północnym końcem.
@@ -82,13 +83,14 @@ def stationary(p, hours: float, step_s: float, t0: float, sog: float = 0.1):
             for k in range(int(hours * 3600 / step_s))]
 
 
-def run(records, *, ship_class="cargo", length_m=200.0, ctx=None, ais_type_code=None, sea=None, fleet=None):
+def run(records, *, ship_class="cargo", length_m=200.0, ctx=None, ais_type_code=None, sea=None, fleet=None, cfg=None):
+    cfg = cfg or CFG
     ctx = ctx or make_context()
     snap = max(r["t"] for r in records)
-    tr = build_trajectory("test", records, CFG, snapshot_t=snap, ship_class=ship_class,
+    tr = build_trajectory("test", records, cfg, snapshot_t=snap, ship_class=ship_class,
                           ais_type_code=ais_type_code, length_m=length_m)
-    p = ctx.points(tr.lat, tr.lon, CFG["episode"]["buffer_m"])
-    return evaluate_vessel(tr, p, CFG, fleet=fleet, sea=sea, asset_names=ctx.asset_names,
+    p = ctx.points(tr.lat, tr.lon, cfg["episode"]["buffer_m"])
+    return evaluate_vessel(tr, p, cfg, fleet=fleet, sea=sea, asset_names=ctx.asset_names,
                            registry_ids=ctx.registry_ids, synthetic=False)
 
 
@@ -291,6 +293,50 @@ class TestScenarios(unittest.TestCase):
         r = run(own, ctx=ctx, fleet=fleet)
         self.assertEqual(r["baseline"]["source"], "fleet_cell")
         self.assertAlmostEqual(r["features"]["speed_drop"]["value"], 0.6, delta=0.02)
+
+
+class TestConfigV11(unittest.TestCase):
+    """v1.1: okienkowy speed_drop, limit wyniku bez cech zachowania, klasa B. v1.0 bez zmian."""
+
+    def test_v11_rationale_and_frozen(self):
+        self.assertEqual(missing_rationale(CFG11), [])
+        self.assertTrue(CFG11["frozen"])
+        self.assertEqual(CFG11["supersedes"], CFG["version"])
+
+    def test_ais_classes(self):
+        self.assertEqual(ais_classes(CFG), ["A"])
+        self.assertEqual(ais_classes(CFG11), ["A", "B"])
+
+    def test_v10_unchanged_on_drag(self):
+        r = run(legs_track(DRAG_LEGS, 60))
+        self.assertAlmostEqual(r["features"]["speed_drop"]["value"], 0.6, delta=0.02)
+
+    def test_late_slowdown_window_vs_episode_median(self):
+        # 8.9 km w buforze przy 11 kn, potem 2.2 km (14 min) przy 5 kn: mediana epizodu jest jeszcze szybka
+        legs = [((54.80, 19.80), (55.00, 20.003), 11.0), ((55.00, 20.003), (55.08, 20.003), 11.0),
+                ((55.08, 20.003), (55.10, 20.003), 5.0), ((55.10, 20.003), (55.10, 20.40), 11.0)]
+        r10 = run(legs_track(legs, 60))
+        r11 = run(legs_track(legs, 60), cfg=CFG11)
+        self.assertLess(r10["features"]["speed_drop"]["desirability"], 0.5)
+        self.assertGreaterEqual(r11["features"]["speed_drop"]["value"], 0.5)
+        self.assertEqual(r11["features"]["speed_drop"]["desirability"], 1.0)
+        self.assertGreater(r11["score"], r10["score"])
+
+    def test_window_stationary_is_not_drag(self):
+        approach = legs_track([((55.25, 20.30), (55.25, 20.001), 10.0)], 60)
+        stop = stationary((55.25, 20.001), 3, 60, approach[-1]["t"] + 60)
+        r = run(approach + stop, cfg=CFG11, ctx=make_context(with_trap=False))
+        self.assertLessEqual(r["features"]["speed_drop"]["desirability"], 1.0)
+        self.assertGreaterEqual(r["features"]["speed_drop"]["value"], 0.0)
+
+    def test_all_null_cap_below_high(self):
+        # brak bazy prędkości i rzadki AIS: żadna cecha; v1.0 daje 0.841, v1.1 < high
+        recs = legs_track([((55.00, 20.003), (55.05, 20.003), 6.0)], 120)
+        r10, r11 = run(recs), run(recs, cfg=CFG11)
+        self.assertEqual(len(r10["behavior_null_features"]), 4)
+        self.assertGreaterEqual(r10["score"], CFG["thresholds"]["high"])
+        self.assertLess(r11["score"], CFG11["thresholds"]["high"])
+        self.assertGreaterEqual(r11["score"], CFG11["thresholds"]["alert"])
 
 
 class TestPreRegistrationGuard(unittest.TestCase):

@@ -66,6 +66,8 @@ export interface WireVessel {
   eta_utc: string | null;
   built: number | null;
   nav_status: string;
+  /** Klasa transpondera AIS (większość raportów pozycji); brak = plik sprzed v1.1 (tylko klasa A). */
+  ais_class?: "A" | "B";
   /** Stan w chwili snapshotu. */
   position: { lat: number; lon: number; sog_kn: number; cog_deg: number; ais: "on" | "off"; last_ais_utc: string };
   risk: {

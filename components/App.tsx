@@ -23,7 +23,8 @@ import ShipPanel from "./ShipPanel";
 import { DarkCardPanel } from "./SarEvidence";
 import Sidebar, { relatesToAsset } from "./Sidebar";
 import SourcesModal from "./SourcesModal";
-import { useSnapshot } from "./SnapshotContext";
+import { useSnapshot, useWorkspace } from "./SnapshotContext";
+import { isClientWorkspace } from "@/lib/workspace";
 import Timeline, { type TimeMarker } from "./Timeline";
 
 const SPEEDS = [10, 30, 60, 120, 300, 600];
@@ -98,8 +99,13 @@ export default function App() {
   const [sources, setSources] = useState(false);
 
   // ── konfigurator misji: stan w URL (link do udostępnienia) ─────
+  const { ws } = useWorkspace();
+  const clientWs = isClientWorkspace(ws);
   const assetIds = useMemo(() => snap.assets.map((a) => a.id), [snap]);
-  const [mission, setMissionState] = useState<Mission>(() => parseMission(window.location.search, assetIds));
+  // przestrzeń klienta bez kabla domyślnego: start na pierwszym obiekcie klienta z geometrią
+  const [mission, setMissionState] = useState<Mission>(() =>
+    parseMission(window.location.search, assetIds, snap.assets.find((a) => a.parts.length)?.id),
+  );
   const setMission = useCallback((m: Mission) => setMissionState(m), []);
   useEffect(() => {
     const q = serializeMission(mission);
@@ -457,8 +463,10 @@ export default function App() {
       snap, asset: mAsset, segment: seg, from: fFrom, to: fTo, bufferKm, rows,
       presetLabel: mission.preset ? windowPresets(snap).find((x) => x.id === mission.preset)?.label ?? mission.preset : null,
     });
-    if (kind === "json") download(reportFilename(rep, "json"), JSON.stringify(rep, null, 2), "application/json");
-    else download(reportFilename(rep, "html"), reportHtml(rep), "text/html");
+    // eksport z przestrzeni klienta: przypadek udostępnienia incydentu służbom
+    const out = clientWs ? { ...rep, shared_with: "authority" } : rep;
+    if (kind === "json") download(reportFilename(rep, "json"), JSON.stringify(out, null, 2), "application/json");
+    else download(reportFilename(rep, "html"), reportHtml(out), "text/html");
     flash(`Evidence exported: ${reportFilename(rep, kind)}`, "#fb923c");
   };
 
@@ -637,7 +645,7 @@ export default function App() {
 
   const snapLabel = `${fmtDateUTC(SNAP_T).slice(0, 5)} ${fmtUTC(SNAP_T, false)} UTC${snap.synthetic ? " · synthetic vessels" : ""}`;
   const fReplay = !!preview && previewKind === "forensics";
-  const colTop = "top-[80px]";
+  const colTop = clientWs ? "top-[112px]" : "top-[80px]";
 
   return (
     <main className="fixed inset-0 overflow-hidden bg-[#070b11]">
@@ -668,6 +676,13 @@ export default function App() {
         {/* nagłówek: snapshot, config, odznaki, konfigurator misji (zarys, sekcja 2: nigdy „live”) */}
         <div className="absolute inset-x-4 top-4 z-20">
           <Header mission={mission} onMission={setMission} reconstructed={fReplay && !!preview?.trackReconstructed} onSources={() => setSources(true)} />
+          {clientWs && (
+            <div className="mt-1.5 flex justify-center">
+              <div className="pointer-events-auto max-w-full truncate rounded-full border border-violet-300/25 bg-[#0a1018]/92 px-3 py-1 text-[11px] text-violet-100 shadow-lg backdrop-blur-md" title={ws.label}>
+                Example workspace · scoped to {snap.assets.map((a) => a.name).join(", ") || "no assets in the data"} · other clients’ assets and data are not visible
+              </div>
+            </div>
+          )}
         </div>
 
         {/* lewa kolumna */}
@@ -736,7 +751,7 @@ export default function App() {
 
         {/* HUD replay w trybie śledczym: SOG i pochodzenie śladu */}
         {fReplay && preview && pst && (
-          <div className="absolute left-1/2 top-[80px] -translate-x-1/2 max-lg:hidden min-[1400px]:left-[calc(50%+250px)]">
+          <div className={`absolute left-1/2 ${colTop} -translate-x-1/2 max-lg:hidden min-[1400px]:left-[calc(50%+250px)]`}>
             <div className="pointer-events-auto flex items-center gap-3 rounded-full border border-orange-300/25 bg-[#0a1018]/92 py-1.5 pl-4 pr-1.5 shadow-xl backdrop-blur-md">
               <span className="h-2 w-2 animate-pulse rounded-full bg-orange-400" />
               <span className="whitespace-nowrap text-[11px] font-semibold uppercase tracking-[0.14em] text-orange-200">Forensics replay</span>
@@ -759,7 +774,7 @@ export default function App() {
 
         {/* HUD replay z bliska */}
         {followShip && fst && !preview && (
-          <div className="absolute left-1/2 top-[80px] -translate-x-1/2 max-[1100px]:hidden">
+          <div className={`absolute left-1/2 ${colTop} -translate-x-1/2 max-[1100px]:hidden`}>
             <div className="pointer-events-auto flex items-center gap-3 rounded-full border border-cyan-300/25 bg-[#0a1018]/90 py-1.5 pl-4 pr-1.5 shadow-xl backdrop-blur-md">
               <span className="h-2 w-2 animate-pulse rounded-full bg-cyan-300" />
               <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-cyan-200">Close-up replay</span>
@@ -896,7 +911,7 @@ export default function App() {
         </div>
 
         {toast && (
-          <div className="absolute left-1/2 top-[80px] z-30 -translate-x-1/2">
+          <div className={`absolute left-1/2 ${colTop} z-30 -translate-x-1/2`}>
             <div
               className="rounded-xl border bg-[#0a1018]/95 px-4 py-2.5 text-[13px] text-slate-100 shadow-2xl backdrop-blur"
               style={{ borderColor: toast.color + "66" }}

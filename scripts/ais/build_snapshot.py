@@ -3,7 +3,8 @@
 V.E.C.T.O.R. Maritime: prawdziwy snapshot AIS z nagrań rejestratora (scripts/ais/record_ais.py).
 
 Czyta godzinne pliki <raw_dir>/<dzień>/ais_<YYYYMMDDTHH>.jsonl.gz strumieniowo (linia po linii,
-nigdy wszystkie godziny naraz), zostawia PositionReport (klasa A) i ShipStaticData, łączy dane
+nigdy wszystkie godziny naraz), zostawia typy wiadomości z config/validation.json (od v1.1 klasa A i B:
+PositionReport, StandardClassBPositionReport, ExtendedClassBPositionReport, ShipStaticData, StaticDataReport), łączy dane
 statyczne po MMSI i zapisuje:
   public/data/tracks/snapshot.json       ślady w formacie mocka (TracksFile, lib/data/contract.ts)
   data/derived/ais_tracks_full.json      te same ślady + kurs dziobu (heading_deg) dla silnika wyniku;
@@ -17,8 +18,15 @@ Czas snapshotu = czas ostatniej wiadomości (UTC). Przy mniej niż min_hours nag
 W pliku dla UI pomijamy wiersze z SOG/COG „niedostępne” (ITU-R M.1371), bo UI interpoluje te pola;
 w pliku dla silnika zostają (silnik zamienia je na brak).
 
+Tryb --normal-traffic (walidacja, nie UI): całe nagranie z config/validation.json → normal_traffic,
+raporty klasy A i B (StandardClassBPositionReport, ExtendedClassBPositionReport, StaticDataReport).
+Zapisuje tylko data/derived/normal_traffic_tracks.json i normal_traffic_deck.json (niecommitowane,
+pochodzą z nagrań AIS) oraz public/data/normal_traffic_summary.json; snapshotu UI nie rusza.
+Karta statku (w obu trybach) ma pole ais_class („A” albo „B”, większość raportów pozycji).
+
 Użycie (z katalogu repo):
     python3 scripts/ais/build_snapshot.py
+    python3 scripts/ais/build_snapshot.py --normal-traffic
     python3 scripts/ais/build_snapshot.py --start 2026-11-28T12:00:00Z --end 2026-11-28T15:00:00Z
     python3 scripts/ais/build_snapshot.py --dry-run
 Potem: python3 scripts/scoring/run_scoring.py --tracks data/derived/ais_tracks_full.json
@@ -37,11 +45,16 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 DATA = ROOT / "public" / "data"
 CFG_VALIDATION = ROOT / "config" / "validation.json"
-CFG_SCORING = ROOT / "config" / "scoring_config.json"
+CFG_SCORING = ROOT / "config" / "scoring_config_v1.1.json"  # aktywny config (scripts/scoring.CONFIG_PATH)
 OUT_TRACKS = DATA / "tracks" / "snapshot.json"
 OUT_FULL = ROOT / "data" / "derived" / "ais_tracks_full.json"
 OUT_DECK = DATA / "alerts_deck.json"
 OUT_SUMMARY = DATA / "ais_snapshot_summary.json"
+NT_TRACKS = ROOT / "data" / "derived" / "normal_traffic_tracks.json"
+NT_DECK = ROOT / "data" / "derived" / "normal_traffic_deck.json"
+NT_SUMMARY = DATA / "normal_traffic_summary.json"
+# typ wiadomości pozycji -> klasa AIS
+POSITION_TYPES = {"PositionReport": "A", "StandardClassBPositionReport": "B", "ExtendedClassBPositionReport": "B"}
 SCHEMA_VERSION = 1
 
 # status nawigacyjny AIS (ITU-R M.1371, pole Navigational Status)
@@ -136,6 +149,34 @@ def ship_class(code: int | None, classes: dict[str, list[list[int]]]) -> str:
     return "other"
 
 
+def static_update(static: dict[int, dict], mmsi: int, mt: str, body: dict) -> None:
+    """Dane statyczne w jednym formacie (pola jak w ShipStaticData) z wiadomości klasy A i B."""
+    cur = static.setdefault(mmsi, {})
+    if mt == "ShipStaticData":
+        if body.get("Valid", True):
+            cur.update(body)
+        return
+    if mt == "StaticDataReport":
+        ra, rb = body.get("ReportA") or {}, body.get("ReportB") or {}
+        if ra.get("Valid") and clean_text(ra.get("Name")):
+            cur.setdefault("Name", ra["Name"])
+        if rb.get("Valid"):
+            if rb.get("ShipType"):
+                cur.setdefault("Type", rb["ShipType"])
+            if rb.get("Dimension"):
+                cur.setdefault("Dimension", rb["Dimension"])
+            if clean_text(rb.get("CallSign")):
+                cur.setdefault("CallSign", rb["CallSign"])
+        return
+    if mt == "ExtendedClassBPositionReport":
+        if clean_text(body.get("Name")):
+            cur.setdefault("Name", body["Name"])
+        if body.get("Type"):
+            cur.setdefault("Type", body["Type"])
+        if body.get("Dimension"):
+            cur.setdefault("Dimension", body["Dimension"])
+
+
 def clean_text(s: object) -> str:
     return re.sub(r"\s+", " ", str(s or "")).strip().strip("@").strip()
 
@@ -146,9 +187,10 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--start", default=None, help="ISO UTC, początek zakresu nagrania")
     ap.add_argument("--end", default=None, help="ISO UTC, koniec zakresu nagrania")
     ap.add_argument("--dry-run", action="store_true")
+    ap.add_argument("--normal-traffic", action="store_true", help="długie nagranie do walidacji (klasa A i B), bez zmian w snapshocie UI")
     a = ap.parse_args(argv)
 
-    vc = json.loads(CFG_VALIDATION.read_text(encoding="utf-8"))["ais_snapshot"]
+    vc = json.loads(CFG_VALIDATION.read_text(encoding="utf-8"))["normal_traffic" if a.normal_traffic else "ais_snapshot"]
     scfg = json.loads(CFG_SCORING.read_text(encoding="utf-8"))
     raw = ROOT / (a.raw or Path(vc["raw_dir"]))
     start = parse_iso(a.start) if a.start else (parse_iso(vc["start_utc"]) if vc["start_utc"] else None)
@@ -168,6 +210,7 @@ def main(argv: list[str] | None = None) -> int:
     first_rx = last_rx = prev_rx = None
     gaps: list[dict] = []
     pos: dict[int, list[tuple]] = defaultdict(list)
+    cls_count: dict[int, Counter] = defaultdict(Counter)
     static: dict[int, dict] = {}
     meta_name: dict[int, str] = {}
     dropped = Counter()
@@ -202,9 +245,9 @@ def main(argv: list[str] | None = None) -> int:
                 if not isinstance(mmsi, int) or not valid_mmsi(mmsi):
                     dropped["invalid_mmsi"] += 1
                     continue
-                if mt == "ShipStaticData":
-                    if body.get("Valid", True):
-                        static[mmsi] = body
+                if mt in ("ShipStaticData", "StaticDataReport", "ExtendedClassBPositionReport"):
+                    static_update(static, mmsi, mt, body)
+                if mt not in POSITION_TYPES:
                     continue
                 lat, lon = body.get("Latitude"), body.get("Longitude")
                 if not body.get("Valid", True) or lat is None or lon is None or not (x0 <= lon <= x1 and y0 <= lat <= y1):
@@ -212,6 +255,7 @@ def main(argv: list[str] | None = None) -> int:
                     continue
                 t = msg_time(meta, rx)
                 pos[mmsi].append((t, lat, lon, body.get("Sog"), body.get("Cog"), body.get("TrueHeading"), body.get("NavigationalStatus")))
+                cls_count[mmsi][POSITION_TYPES[mt]] += 1
                 if meta.get("ShipName"):
                     meta_name[mmsi] = clean_text(meta["ShipName"])
                 pbox = [min(pbox[0], lon), min(pbox[1], lat), max(pbox[2], lon), max(pbox[3], lat)]
@@ -308,6 +352,7 @@ def main(argv: list[str] | None = None) -> int:
             "blind_spots": [],
             "incidents": [],
         })
+        vessels[-1]["ais_class"] = cls_count[mmsi].most_common(1)[0][0]
     summary["dropped"] = dict(dropped)
     summary["vessels_kept"] = len(vessels)
     summary["track_points_ui"] = n_points
@@ -327,6 +372,16 @@ def main(argv: list[str] | None = None) -> int:
           f"{len(gaps)} luk > {gap_s} s · {len(pos)} MMSI z pozycją, {len(vessels)} statków w snapshocie · {n_points} punktów")
     if a.dry_run:
         print(json.dumps(summary, indent=1)[:3000])
+        return 0
+    summary["vessels_by_ais_class"] = dict(Counter(v["ais_class"] for v in vessels))
+    if a.normal_traffic:
+        summary["purpose"] = "Normal-traffic recording for validation only (not the UI snapshot)."
+        NT_TRACKS.parent.mkdir(parents=True, exist_ok=True)
+        NT_TRACKS.write_text(json.dumps(tracks_full, separators=(",", ":")) + "\n", encoding="utf-8")
+        NT_DECK.write_text(json.dumps(deck, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
+        NT_SUMMARY.write_text(json.dumps(summary, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+        for q in (NT_TRACKS, NT_DECK, NT_SUMMARY):
+            print(f"[ais] zapisano {q.relative_to(ROOT)} ({q.stat().st_size / 1e6:.2f} MB)")
         return 0
     OUT_FULL.parent.mkdir(parents=True, exist_ok=True)
     OUT_FULL.write_text(json.dumps(tracks_full, separators=(",", ":")) + "\n", encoding="utf-8")

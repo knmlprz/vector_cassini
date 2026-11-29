@@ -32,6 +32,7 @@ const LAYERS: { title: string; tone: string; items: [string, string][] }[] = [
       ["Recommended actions", "Hail via VTS or Border Guard, USV dispatch, Galileo OSNMA-authenticated navigation for responding units."],
       ["Response Fit", "Which patrol vessel, helicopter or USV can reach the alert in time at the current sea state; operational only, never changes the score."],
       ["Offline build in the client network", "The same static build runs from a disk with zero internet requests."],
+      ["Client separation by deployment", "Each client runs its own build with only its assets; authorities can receive incident exports."],
     ],
   },
   {

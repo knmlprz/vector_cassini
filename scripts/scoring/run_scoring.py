@@ -2,10 +2,10 @@
 """
 V.E.C.T.O.R. Maritime: Cable Risk Score dla śladów w formacie tracks/*.json.
 
-Czyta config/scoring_config.json (jedyne źródło progów), ślady i karty statków (metadane: typ, długość),
+Czyta aktywny config (scripts/scoring/__init__.py → CONFIG_PATH, dziś config/scoring_config_v1.1.json), ślady i karty statków (metadane: typ, długość),
 kontekst z public/data/ (cables.geojson, assets.json, traps.geojson, sea_state.json) i głębokość z
 data/derived/dtm_*.tif. Dopisuje wynik do kart w alerts_deck.json i kopiuje config bajt w bajt do
-public/data/scoring_config.json (to czyta UI).
+public/data/scoring_config.json (to czyta UI); kopia powstaje tylko dla aktywnego configu.
 
 Użycie (z katalogu repo):
     python3 scripts/scoring/run_scoring.py                      # mock: tracks/snapshot.json + alerts_deck.json
@@ -29,7 +29,7 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from scoring import CONFIG_PATH, ROOT, load_config, missing_rationale  # noqa: E402
+from scoring import CONFIG_PATH, ROOT, ais_classes, load_config, missing_rationale  # noqa: E402
 from scoring.context import Context  # noqa: E402
 from scoring.features import FleetBaseline  # noqa: E402
 from scoring.score import LEGACY_CATEGORY, evaluate_vessel  # noqa: E402
@@ -90,9 +90,10 @@ def main(argv: list[str] | None = None) -> int:
     # przebieg 1: trajektorie, kontekst punktów, baza floty
     fleet = FleetBaseline(cfg)
     prepared = []
+    classes = ais_classes(cfg)
     for v in deck["vessels"]:
         rows = tracks["vessels"].get(v["id"])
-        if not rows:
+        if not rows or v.get("ais_class", "A") not in classes:
             continue
         tr = build_trajectory(
             v["id"], from_track_rows(rows, tracks["columns"]), cfg, snapshot_t=snap_t, mmsi=v.get("mmsi"),

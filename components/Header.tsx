@@ -2,7 +2,8 @@
 
 import { fmtDayMonth, fmtUTC } from "@/lib/time";
 import type { Mission } from "@/lib/mission";
-import { useSnapshot } from "./SnapshotContext";
+import { WORKSPACES } from "@/lib/workspace";
+import { useSnapshot, useWorkspace } from "./SnapshotContext";
 
 interface Props {
   mission: Mission;
@@ -79,6 +80,8 @@ export default function Header({ mission, onMission, reconstructed, onSources }:
 
         <div className="flex-1 max-sm:hidden" />
 
+        <WorkspacePicker />
+
         <ModeToggle mission={mission} onMission={onMission} />
 
         <a
@@ -90,6 +93,26 @@ export default function Header({ mission, onMission, reconstructed, onSources }:
         </a>
       </div>
     </div>
+  );
+}
+
+/** Przestrzeń robocza klienta (config/workspaces.json, ?ws=…): zawęża obiekty, statki i alerty. Tylko UI, bez logowania. */
+function WorkspacePicker() {
+  const { ws, setWs } = useWorkspace();
+  return (
+    <label className="flex min-w-0 shrink items-center gap-1.5 max-md:hidden" title="Example client workspaces: UI-only scoping, no login. In deployment each client runs its own build.">
+      <span className="text-[10px] font-semibold uppercase tracking-[0.12em] text-slate-500">Workspace</span>
+      <select
+        aria-label="Workspace"
+        value={ws.id}
+        onChange={(e) => setWs(e.target.value)}
+        className="min-w-0 max-w-[240px] truncate rounded-md border border-violet-300/25 bg-[#0d1520] px-1.5 py-1 text-[12px] font-medium text-violet-100 outline-none focus:border-violet-300/60"
+      >
+        {WORKSPACES.map((w) => (
+          <option key={w.id} value={w.id}>{w.label}</option>
+        ))}
+      </select>
+    </label>
   );
 }
 

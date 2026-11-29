@@ -15,7 +15,7 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from scoring import ROOT, load_config  # noqa: E402
+from scoring import ROOT, ais_classes, load_config  # noqa: E402
 from scoring.context import Context, PointContext  # noqa: E402
 from scoring.features import Episode, FleetBaseline, find_episodes  # noqa: E402
 from scoring.score import evaluate_episode, evaluate_vessel  # noqa: E402
@@ -55,9 +55,10 @@ def prepare_snapshot(cfg: dict[str, Any], ctx: Context, tracks_path: Path, deck_
     snap_t = iso_ts(deck["snapshot_utc"])
     fleet = FleetBaseline(cfg)
     out: list[Prepared] = []
+    classes = ais_classes(cfg)
     for v in deck["vessels"]:
         rows = tracks["vessels"].get(v["id"])
-        if not rows:
+        if not rows or v.get("ais_class", "A") not in classes:
             continue
         tr = build_trajectory(
             v["id"], from_track_rows(rows, tracks["columns"]), cfg, snapshot_t=snap_t, mmsi=v.get("mmsi"),

@@ -5,11 +5,11 @@
  "results": [
   {
    "id": "eagle_s",
-   "waypoints": 3,
-   "points": 723,
+   "waypoints": 6,
+   "points": 1686,
    "start_utc": "2024-12-25T10:26:00Z",
-   "end_utc": "2024-12-25T22:28:00Z",
-   "duration_h": 12.03,
+   "end_utc": "2024-12-26T14:31:00Z",
+   "duration_h": 28.08,
    "assets": [
     {
      "asset_id": "estlink2",
@@ -38,15 +38,15 @@
      ],
      "failure_utc": "2024-12-25T16:44:00Z",
      "crossings_utc": [
-      "2024-12-25T16:13:01Z"
+      "2024-12-25T16:14:25Z"
      ],
-     "first_in_buffer_utc": "2024-12-25T15:58:00Z",
+     "first_in_buffer_utc": "2024-12-25T16:00:00Z",
      "min_dist_km": 0.0,
-     "t_min_dist_utc": "2024-12-25T16:13:01Z",
-     "offset_vs_failure_min": -31.0,
+     "t_min_dist_utc": "2024-12-25T16:14:25Z",
+     "offset_vs_failure_min": -29.6,
      "status": "CROSSES",
      "waypoints_on_line": [
-      1
+      3
      ],
      "by_construction": true,
      "fault_ref": {
@@ -63,10 +63,13 @@
    ],
    "speed": {
     "segments_kn": [
-     7.22,
-     1.31
+     7.87,
+     0.0,
+     7.87,
+     1.31,
+     0.0
     ],
-    "max_kn": 7.22,
+    "max_kn": 7.87,
     "flag_over_kn": 20,
     "flagged": []
    }
@@ -146,11 +149,11 @@
   },
   {
    "id": "newnew_polar_bear",
-   "waypoints": 2,
-   "points": 421,
-   "start_utc": "2023-10-07T15:20:00Z",
-   "end_utc": "2023-10-07T22:20:00Z",
-   "duration_h": 7.0,
+   "waypoints": 4,
+   "points": 517,
+   "start_utc": "2023-10-07T15:13:00Z",
+   "end_utc": "2023-10-07T23:49:00Z",
+   "duration_h": 8.6,
    "assets": [
     {
      "asset_id": "balticconnector",
@@ -159,14 +162,16 @@
       "emodnet-pipe-balticconnector"
      ],
      "failure_utc": "2023-10-07T22:20:00Z",
-     "crossings_utc": [],
-     "first_in_buffer_utc": "2023-10-07T22:15:00Z",
+     "crossings_utc": [
+      "2023-10-07T22:20:00Z"
+     ],
+     "first_in_buffer_utc": "2023-10-07T22:10:00Z",
      "min_dist_km": 0.0,
      "t_min_dist_utc": "2023-10-07T22:20:00Z",
-     "offset_vs_failure_min": -5.0,
-     "status": "IN_BUFFER",
+     "offset_vs_failure_min": 0.0,
+     "status": "CROSSES",
      "waypoints_on_line": [
-      1
+      2
      ],
      "by_construction": true,
      "fault_ref": {
@@ -186,13 +191,13 @@
      "line_ids": [
       "tg-sweden-estonia-ee-s-1-0"
      ],
-     "failure_utc": "2023-10-07T15:20:00Z",
+     "failure_utc": "2023-10-07T15:13:00Z",
      "crossings_utc": [
-      "2023-10-07T15:20:01Z"
+      "2023-10-07T15:13:01Z"
      ],
-     "first_in_buffer_utc": "2023-10-07T15:20:00Z",
+     "first_in_buffer_utc": "2023-10-07T15:13:00Z",
      "min_dist_km": 0.0,
-     "t_min_dist_utc": "2023-10-07T15:20:01Z",
+     "t_min_dist_utc": "2023-10-07T15:13:01Z",
      "offset_vs_failure_min": 0.0,
      "status": "CROSSES",
      "waypoints_on_line": [
@@ -205,17 +210,47 @@
       "uncertainty_m": 12000
      },
      "track_min_dist_to_fault_ref_km": 0.0,
-     "t_nearest_fault_ref_utc": "2023-10-07T15:20:00Z",
+     "t_nearest_fault_ref_utc": "2023-10-07T15:13:00Z",
      "nearest_fault_ref_offset_vs_failure_min": 0.0,
      "track_to_fault_ref_at_failure_km": 0.0,
+     "within_combined_uncertainty": true
+    },
+    {
+     "asset_id": null,
+     "line_id": "tg-kingisepp-kaliningrad-system-baltika-0",
+     "line_ids": [
+      "tg-kingisepp-kaliningrad-system-baltika-0"
+     ],
+     "failure_utc": "2023-10-07T20:30:00Z",
+     "crossings_utc": [],
+     "first_in_buffer_utc": "2023-10-07T19:52:00Z",
+     "min_dist_km": 0.1,
+     "t_min_dist_utc": "2023-10-07T20:20:00Z",
+     "offset_vs_failure_min": -38.0,
+     "status": "IN_BUFFER",
+     "waypoints_on_line": [
+      1
+     ],
+     "by_construction": true,
+     "fault_ref": {
+      "lat": 59.5008,
+      "lon": 23.7198,
+      "uncertainty_m": 10000
+     },
+     "track_min_dist_to_fault_ref_km": 0.0,
+     "t_nearest_fault_ref_utc": "2023-10-07T20:20:00Z",
+     "nearest_fault_ref_offset_vs_failure_min": -10.0,
+     "track_to_fault_ref_at_failure_km": 2.33,
      "within_combined_uncertainty": true
     }
    ],
    "speed": {
     "segments_kn": [
-     11.41
+     12.89,
+     7.55,
+     9.12
     ],
-    "max_kn": 11.41,
+    "max_kn": 12.89,
     "flag_over_kn": 20,
     "flagged": []
    }

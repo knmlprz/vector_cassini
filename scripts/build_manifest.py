@@ -6,7 +6,8 @@ Scala w jeden plik to, co aplikacja pokazuje jako pochodzenie danych:
   - czas snapshotu i flaga „dane syntetyczne” (z alerts_deck.json),
   - commit repozytorium i czy drzewo robocze było czyste,
   - scoring_config.json: wersja, SHA-256, flaga frozen, commit, w którym plik źródłowy
-    (config/scoring_config.json) ostatnio zmieniono, i czy od tego commitu był zmieniany
+    (config/scoring_config*.json, którego kopią jest public/data/scoring_config.json; dziś v1.1) ostatnio zmieniono,
+    i czy od tego commitu był zmieniany
     (pre-rejestracja progów, zarys sekcja 3 i 6); ostrzeżenie, gdy kopia w public/data/ się różni,
   - snapshot_time, config_commit i zakres nagrania AIS (ais_snapshot_summary.json) albo notatka ais_recording_insufficient,
   - lista plików danych z rozmiarem i SHA-256 (odtwarzalność),
@@ -29,7 +30,9 @@ DATA = ROOT / "public" / "data"
 OUT = DATA / "manifest.json"
 CONFIG = DATA / "scoring_config.json"
 # źródło progów (pre-rejestracja): config/scoring_config.json; public/data/ ma jego kopię bajt w bajt
-CONFIG_SRC = ROOT / "config" / "scoring_config.json"
+# źródło = ten config/scoring_config*.json, którego kopią bajt w bajt jest public/data/scoring_config.json
+# (aktywny: v1.1, config/scoring_config_v1.1.json; v1.0 = config/scoring_config.json bez zmian)
+CONFIG_ACTIVE = ROOT / "config" / "scoring_config_v1.1.json"
 SCHEMA_VERSION = 1
 
 # pliki, z których bierzemy tylko metadane źródła (nie całą treść)
@@ -70,11 +73,20 @@ def git_info() -> dict:
     }
 
 
+def config_source() -> Path:
+    if CONFIG.exists():
+        h = sha256(CONFIG)
+        for p in sorted((ROOT / "config").glob("scoring_config*.json")):
+            if sha256(p) == h:
+                return p
+    return CONFIG_ACTIVE
+
+
 def config_info() -> dict:
-    src = CONFIG_SRC if CONFIG_SRC.exists() else CONFIG
+    src = config_source()
     if src != CONFIG and sha256(src) != sha256(CONFIG):
         print(
-            f"[manifest] UWAGA: {CONFIG.relative_to(ROOT)} różni się od {CONFIG_SRC.relative_to(ROOT)}. "
+            f"[manifest] UWAGA: {CONFIG.relative_to(ROOT)} różni się od {src.relative_to(ROOT)}. "
             "Uruchom python3 scripts/scoring/run_scoring.py.",
             file=sys.stderr,
         )
@@ -92,6 +104,7 @@ def config_info() -> dict:
         "frozen": cfg.get("frozen"),
         "committed_in": committed_in,
         "modified_since_commit": modified,
+        "source_file": rel,
     }
 
 

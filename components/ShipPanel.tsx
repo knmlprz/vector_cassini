@@ -12,7 +12,7 @@ import { FLAGS } from "@/lib/flags";
 import { fmtLat, fmtLon, nearestOnParts, type LL } from "@/lib/geo";
 import {
   BEHAVIOUR_BASIS, CATEGORY_COLOR, CATEGORY_LABEL, EVIDENCE_HINT, EVIDENCE_LABEL, EVIDENCE_TIER_COLOR, EVIDENCE_TIER_HINT, EVIDENCE_TIER_LABEL,
-  FEATURE_BASIS_LABEL, FEATURE_LABEL, INCIDENT_LABEL, SEVERITY_COLOR, SHIP_COLOR, SHIP_TYPE_LABEL, nullReason, riskLevel,
+  CABLE_ROUTE_CONTEXT, FEATURE_BASIS_LABEL, FEATURE_LABEL, INCIDENT_LABEL, SEVERITY_COLOR, SHIP_COLOR, SHIP_TYPE_LABEL, nullReason, riskLevel,
 } from "@/lib/labels";
 import { MIN, f1, f2, fmtAgo, fmtDayMonth, fmtDur, fmtUTC } from "@/lib/time";
 import { stateAt } from "@/lib/track";
@@ -266,6 +266,7 @@ export default function ShipPanel(p: Props) {
             <Field label="SOG" mono>{off ? "—" : `${f1(st.sog)} kn`}</Field>
             <Field label="COG" mono>{off ? "—" : `${Math.round(st.cog).toString().padStart(3, "0")}°`}</Field>
             <Field label="Nav status">{ship.navStatus}</Field>
+            <Field label="AIS class">{ship.aisClass ? `Class ${ship.aisClass}` : "—"}</Field>
             <Field label="Last message" mono>
               <span className={off ? "text-red-300" : ""}>{off ? `${fmtDur(t - st.kT)} ago` : "< 1 min"}</span>
             </Field>
@@ -286,6 +287,9 @@ export default function ShipPanel(p: Props) {
 
         {/* kontekst z danych źródłowych */}
         <Section title="Context" aside={`${fmtDayMonth(tb)} ${fmtUTC(tb, false)} UTC · vessel position`}>
+          <p className="mb-2.5 rounded-lg border border-white/[0.06] bg-white/[0.03] px-2.5 py-1.5 text-[11.5px] leading-snug text-slate-300">
+            {CABLE_ROUTE_CONTEXT}
+          </p>
           <dl className="grid grid-cols-2 gap-x-4 gap-y-2.5">
             <Field
               label="Normal-traffic zone"

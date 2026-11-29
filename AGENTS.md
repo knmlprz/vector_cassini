@@ -48,7 +48,7 @@ Before handing off a TS/TSX change: `npm run typecheck` and `npm test`; for UI c
 - **README.md, AGENTS.md and CLAUDE.md: in English.** Code comments and documentation in `docs/`: in Polish, with proper Polish diacritics.
 - **Every new source** (data, API, basemap, font, library) must be added in the same change to the "Sources" section of README.md: link, what it is used for, which script, license. Mark non-commercial licenses (TeleGeography, EOX) explicitly.
 - **Data honesty.** Vessels in `public/data/` are real: an aisstream.io AIS snapshot of 29.11.2026, 02:00–06:59 UTC, built by `scripts/ais/build_snapshot.py` (`synthetic: false` in the manifest). Benchmark tracks (Eagle S, Yi Peng 3, NewNew Polar Bear) are reconstructed from public reporting (`reconstructed: true`), not recorded. The mock (`scripts/mock/build_mock.ts`, `npm run data:mock`) is for tests and UI development only; do not commit its output over the real snapshot, and never present synthetic or reconstructed data as recorded. Features carry provenance (`FeatureBasis`: `real` / `reconstructed` / `synthetic` / `missing`); missing data is `missing`, not zero.
-- **`scoring_config.json` is pre-registered.** When it has `frozen: true`, do not change thresholds; a change requires a new version and re-validation.
+- **`scoring_config.json` is pre-registered.** When it has `frozen: true`, do not change thresholds; a change requires a new version and re-validation. `config/scoring_config.json` stays v1.0 (pre-registered, unchanged); the app uses v1.1 from `config/scoring_config_v1.1.json` (also frozen; the active path is `CONFIG_PATH` in `scripts/scoring/__init__.py`). A new version = a new file, committed before its validation runs (`run_validation.py` refuses uncommitted configs).
 - **Do not commit** AIS recordings (`data/ais/`), caches (`data/cache/`, `data/derived/`), offline tiles (`public/basemap/tiles/`) or keys (`.env*.local`).
 
 ## Repo map
@@ -59,7 +59,7 @@ Before handing off a TS/TSX change: `npm run typecheck` and `npm test`; for UI c
 | `components/` | `MapView` (Leaflet), `Header` (snapshot + Triage/Forensics toggle), `Sidebar` (triage + protected-asset picker; the demo starts on `DEFAULT_ASSET` in `lib/mission.ts`), `ShipPanel`, `ForensicsPanel`, `IncidentPanel`, `Timeline`, `Limitations` (`/limitations`), `SnapshotContext` |
 | `lib/data/` | contract, snapshot loading, seabed infrastructure (`seabed.ts`), context (normal-traffic zones, SAR passes) |
 | `lib/` | app types, labels, geometry, time, track decoding, flags, basemaps |
-| `config/` | cable registry and time windows (input for scripts); `response_units.json` = assumed Response Fit unit parameters (imported by the UI at build time) |
+| `config/` | cable registry and time windows (input for scripts); `response_units.json` = assumed Response Fit unit parameters (imported by the UI at build time); `workspaces.json` = example client workspaces (`?ws=`, UI-only scoping in `lib/workspace.ts`, no login) |
 | `lib/response/` | Response Fit (pure, tested, not wired into the demo UI): never reads or changes the Cable Risk Score |
 | `lib/forensics/` | Cable Cut Forensics: buffer crossings, ranking by precomputed pipeline episodes, evidence report |
 | `lib/mission.ts` | mission state in URL query params |

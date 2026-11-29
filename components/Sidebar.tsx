@@ -12,7 +12,8 @@ import type { Mission } from "@/lib/mission";
 import { episodeOnAsset } from "@/lib/forensics/rank";
 import { alertInfo, riskColor, type InfraKind } from "@/lib/alerts";
 import type { Vessel } from "@/lib/types";
-import { useSnapshot } from "./SnapshotContext";
+import { isClientWorkspace } from "@/lib/workspace";
+import { useSnapshot, useWorkspace } from "./SnapshotContext";
 import { assetLabel } from "./SarEvidence";
 
 interface Props {
@@ -55,6 +56,9 @@ export default function Sidebar({ layers, onLayers, basemap, onBasemap, selected
   const snap = useSnapshot();
   const th = snap.config.thresholds;
   const asset = mission.asset === "all" ? null : snap.assetById[mission.asset] ?? null;
+  // przestrzeń klienta: alerty tylko z epizodem albo incydentem na obiektach klienta
+  const clientWs = isClientWorkspace(useWorkspace().ws);
+  const allLabel = clientWs ? "All workspace assets" : "All Baltic";
   const [sort, setSort] = useState<SortKey>("score");
   const [riskF, setRiskF] = useState<RiskFilter>("all");
   const [kindF, setKindF] = useState<KindFilter>("all");
@@ -67,8 +71,8 @@ export default function Sidebar({ layers, onLayers, basemap, onBasemap, selected
   const [legend, setLegend] = useState(false);
 
   const all = useMemo(
-    () => snap.ships.filter((s) => isAlert(s, snap) && (!asset || relatesToAsset(s, asset))).map((s) => ({ s, info: alertInfo(s, snap.seabed, snap.t, asset) })),
-    [snap, asset],
+    () => snap.ships.filter((s) => isAlert(s, snap) && (asset ? relatesToAsset(s, asset) : !clientWs || snap.assets.some((a) => relatesToAsset(s, a)))).map((s) => ({ s, info: alertInfo(s, snap.seabed, snap.t, asset) })),
+    [snap, asset, clientWs],
   );
   // Domyślnie wyłącznie po Cable Risk Score (remisy: bliżej obiektu wyżej); inne sortowanie wybiera operator.
   const alerts = useMemo(() => {
@@ -90,7 +94,7 @@ export default function Sidebar({ layers, onLayers, basemap, onBasemap, selected
   // echa bez AIS przy obiekcie (karty dark vessel z pipeline'u): przy jednym obiekcie tylko jego linie
   const darkCards = useMemo(
     () => (snap.sar?.darkCards ?? []).filter((c) => !asset || c.assetId === asset.id || asset.lineIds.includes(c.assetId)).sort((a, b) => b.peakDb - a.peakDb),
-    [snap, asset],
+    [snap, asset, clientWs],
   );
   const darkAll = snap.sar?.darkCards.length ?? 0;
   const backedCount = useMemo(() => all.filter(({ info }) => !info.behaviourMissing).length, [all]);
@@ -219,32 +223,34 @@ export default function Sidebar({ layers, onLayers, basemap, onBasemap, selected
                 <span>3.5 m</span>
               </div>
             )}
-            <div className="mx-2 mb-1 mt-1.5 border-t border-white/[0.06] pt-2.5">
-              <div className="section-title mb-1.5">Basemap</div>
-              <div className={`grid ${BASEMAPS.length % 2 ? "grid-cols-3" : "grid-cols-2"} gap-1 rounded-xl border border-white/10 p-1`}>
-                {BASEMAPS.map((b) => (
-                  <button
-                    key={b.id}
-                    title={b.source}
-                    onClick={() => onBasemap(b.id)}
-                    className={`rounded-lg px-2 py-1 text-[12px] font-medium transition ${
-                      basemap === b.id ? "bg-cyan-400/20 text-cyan-100" : "text-slate-400 hover:bg-white/5 hover:text-white"
-                    }`}
-                  >
-                    {b.label}
-                  </button>
-                ))}
-              </div>
-              {BATHY_LEGEND[basemap] && (
-                <div className="mt-2 flex items-center gap-2 text-[11px] text-slate-400">
-                  <span>deep</span>
-                  <span className="h-1.5 flex-1 rounded-full" style={{ background: BATHY_LEGEND[basemap] }} />
-                  <span>shallow</span>
-                </div>
-              )}
-            </div>
           </div>
         )}
+
+        {/* podkład: zawsze widoczny (także przy zwiniętych warstwach), jeden rząd przycisków */}
+        <div className="mx-1 mt-1.5 border-t border-white/[0.06] pt-1.5" role="group" aria-label="Basemap">
+          <div className="flex gap-0.5 rounded-lg border border-white/10 p-0.5">
+            {BASEMAPS.map((b) => (
+              <button
+                key={b.id}
+                title={`Basemap: ${b.source}`}
+                aria-pressed={basemap === b.id}
+                onClick={() => onBasemap(b.id)}
+                className={`flex-auto whitespace-nowrap rounded-md px-1 py-1 text-[11px] font-medium transition ${
+                  basemap === b.id ? "bg-cyan-400/20 text-cyan-100" : "text-slate-400 hover:bg-white/5 hover:text-white"
+                }`}
+              >
+                {b.label}
+              </button>
+            ))}
+          </div>
+          {layersOpen && BATHY_LEGEND[basemap] && (
+            <div className="mx-1 mt-1.5 flex items-center gap-2 text-[11px] text-slate-400">
+              <span>deep</span>
+              <span className="h-1.5 flex-1 rounded-full" style={{ background: BATHY_LEGEND[basemap] }} />
+              <span>shallow</span>
+            </div>
+          )}
+        </div>
 
         {legend && (
           <div className="mt-2 grid grid-cols-2 gap-x-3 gap-y-1.5 border-t border-white/[0.06] px-2 pb-1 pt-2.5 text-[11.5px] text-slate-300">
@@ -313,7 +319,7 @@ export default function Sidebar({ layers, onLayers, basemap, onBasemap, selected
                 .map((a) => (
                   <option key={a.id} value={a.id}>{a.name}</option>
                 ))}
-              <option value="all">All Baltic</option>
+              <option value="all">{allLabel}</option>
             </select>
           </label>
           <span className="shrink-0 font-mono text-[11px] text-slate-400" title={`${highCount} at or above the high threshold (${f2(th.high)})`}>
@@ -369,7 +375,7 @@ export default function Sidebar({ layers, onLayers, basemap, onBasemap, selected
             {darkCards.length === 0 ? (
               <div className="px-2 text-[11.5px] leading-snug text-slate-400">
                 {asset
-                  ? `No Sentinel-1 echo without AIS near ${asset.name} in the ${snap.sar.scenes.length ? "snapshot passes" : "snapshot"}.${darkAll ? ` ${darkAll} elsewhere: pick “All Baltic”.` : ""}`
+                  ? `No Sentinel-1 echo without AIS near ${asset.name} in the ${snap.sar.scenes.length ? "snapshot passes" : "snapshot"}.${darkAll ? ` ${darkAll} elsewhere: pick “${allLabel}”.` : ""}`
                   : "No Sentinel-1 echo without AIS near an asset in the snapshot passes."}
               </div>
             ) : (

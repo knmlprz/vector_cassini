@@ -122,7 +122,8 @@ export function reportFilename(r: ForensicsReport, ext: "json" | "html") {
 const esc = (v: unknown) =>
   String(v ?? "—").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 
-export function reportHtml(r: ForensicsReport): string {
+/** shared_with: eksport z przestrzeni klienta, udostępniany służbom (przypadek współdzielenia incydentu). */
+export function reportHtml(r: ForensicsReport & { shared_with?: string }): string {
   const row = (cells: unknown[]) => `<tr>${cells.map((c) => `<td>${esc(c)}</td>`).join("")}</tr>`;
   const head = (cells: string[]) => `<tr>${cells.map((c) => `<th>${esc(c)}</th>`).join("")}</tr>`;
   const sar = Array.isArray(r.sar_passes_in_window) ? r.sar_passes_in_window : [];
@@ -133,7 +134,7 @@ table{border-collapse:collapse;width:100%}td,th{border:1px solid #bbb;padding:3p
 <h1>${esc(r.report)}</h1>
 <div class="meta">Asset: <b>${esc(r.asset.name)}</b> (${esc(r.asset.id)}) · segment: ${esc(r.segment.description)} · buffer ${esc(r.segment.buffer_km)} km<br>
 Window: ${esc(r.window.start_utc)} – ${esc(r.window.end_utc)}${r.window.preset ? ` · preset: ${esc(r.window.preset)}` : ""} · snapshot ${esc(r.snapshot_utc)}<br>
-Scoring config ${esc(r.config.scoring_config_version)} (${r.config.frozen ? "frozen" : "draft"}, sha256 <code>${esc(r.config.sha256?.slice(0, 16))}</code>, committed in <code>${esc(r.config.committed_in?.slice(0, 10))}</code>) · data commit <code>${esc(r.data.commit?.slice(0, 10))}</code>${r.data.dirty ? " (uncommitted changes)" : ""}</div>
+Scoring config ${esc(r.config.scoring_config_version)} (${r.config.frozen ? "frozen" : "draft"}, sha256 <code>${esc(r.config.sha256?.slice(0, 16))}</code>, committed in <code>${esc(r.config.committed_in?.slice(0, 10))}</code>) · data commit <code>${esc(r.data.commit?.slice(0, 10))}</code>${r.data.dirty ? " (uncommitted changes)" : ""}${r.shared_with ? `<br>Shared with: <b>${esc(r.shared_with)}</b>` : ""}</div>
 ${r.data_provenance.reconstructed_tracks ? `<div class="warn"><b>${esc(r.data_provenance.reconstructed_disclaimer)}</b></div>` : ""}
 ${r.data_provenance.synthetic_vessels ? `<div class="warn"><b>SYNTHETIC VESSELS:</b> vessel data in this snapshot is sample data.</div>` : ""}
 <h2>Sourced failure times</h2>

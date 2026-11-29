@@ -1,0 +1,61 @@
+{
+  "_comment": "Przestrzenie robocze klientów (tylko UI, bez logowania i backendu). Wybór w nagłówku, w URL jako ?ws=<id>. asset_ids = id z config/assets.json albo \"all\" (widok służb). vessels: \"all\" = wszystkie statki z nagrania AIS (alerty, epizody i incydenty nadal tylko na obiektach klienta); \"near\" = tylko statki, których ślad w oknie snapshotu zbliża się do obiektów klienta na vessel_radius_km (promień zawęża też pułapki i echa SAR). Przykłady są rolami, nie rzeczywistymi klientami; mniejsze (jeden typ obiektu) i większe (wiele obiektów różnych typów, kilka akwenów, większy promień). Obiekty ze statusem MISSING (estlink1, fennoskan, balticpipe) zostają w przestrzeni: lista pokazuje je jako brak trasy, nie jako brak zagrożenia. Brak przestrzeni dla operatora farmy wiatrowej: rejestr nie zawiera kabla eksportowego farmy. Nie zmienia wyniku ani danych w public/data/.",
+  "default": "authority",
+  "workspaces": [
+    {
+      "id": "interconnector",
+      "label": "Example · Interconnector operator",
+      "asset_ids": ["estlink2", "estlink1", "fennoskan", "nordbalt", "swepol"],
+      "vessels": "all",
+      "vessel_radius_km": 10
+    },
+    {
+      "id": "gas",
+      "label": "Example · Gas pipeline operator",
+      "asset_ids": ["balticconnector"],
+      "vessels": "all",
+      "vessel_radius_km": 10
+    },
+    {
+      "id": "telecom",
+      "label": "Example · Telecom carrier",
+      "asset_ids": ["clion1", "bcs", "se-d-5"],
+      "vessels": "all",
+      "vessel_radius_km": 10
+    },
+    {
+      "id": "energy-group",
+      "label": "Example · Energy group (power + gas)",
+      "asset_ids": ["estlink2", "estlink1", "balticconnector"],
+      "vessels": "all",
+      "vessel_radius_km": 10
+    },
+    {
+      "id": "gas-tso",
+      "label": "Example · Regional gas transmission",
+      "asset_ids": ["balticconnector", "balticpipe", "nordstream"],
+      "vessels": "all",
+      "vessel_radius_km": 15
+    },
+    {
+      "id": "grid-tso",
+      "label": "Example · Transmission grid (all links)",
+      "asset_ids": ["estlink2", "estlink1", "fennoskan", "nordbalt", "swepol", "balticconnector"],
+      "vessels": "all",
+      "vessel_radius_km": 15
+    },
+    {
+      "id": "coalition",
+      "label": "Example · Critical-infrastructure coalition",
+      "asset_ids": ["estlink2", "estlink1", "fennoskan", "nordbalt", "swepol", "clion1", "bcs", "se-d-5", "balticconnector", "balticpipe"],
+      "vessels": "all",
+      "vessel_radius_km": 15
+    },
+    {
+      "id": "authority",
+      "label": "Authority view (Border Guard / Navy)",
+      "asset_ids": "all",
+      "vessel_radius_km": 10
+    }
+  ]
+}

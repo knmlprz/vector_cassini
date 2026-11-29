@@ -1,30 +1,31 @@
 {
  "schema_version": 1,
- "generated_utc": "2026-11-29T08:28:59Z",
+ "generated_utc": "2026-11-29T09:32:24Z",
  "snapshot_utc": "2026-11-29T06:59:59Z",
  "synthetic": false,
  "git": {
-  "commit": "2131138d75c00cfb43de1da00790933973be5391",
+  "commit": "fa24a19e5c88262c7baa44f398a7fccffae83784",
   "dirty": false,
-  "branch": "docs-english"
+  "branch": "validation-v1.1"
  },
  "scoring_config": {
-  "version": "1.0.0",
-  "sha256": "0b28585bf73bae18074152d5655efc3c61994a88d98fa80bd9593ace4ba862d9",
+  "version": "1.1.0",
+  "sha256": "f7b965aea45d6bdc3a6151013e17d634f259e729f72b6f9c4d77f7091c7ec6be",
   "frozen": true,
-  "committed_in": "27a15732dcfc6a6c5db38245886d60d57ddb33ce",
-  "modified_since_commit": false
+  "committed_in": "5e4d125a5b105992d529b1ebe2c040b9e572e10a",
+  "modified_since_commit": false,
+  "source_file": "config/scoring_config_v1.1.json"
  },
  "files": [
   {
    "path": "ais_snapshot_summary.json",
-   "bytes": 1127,
-   "sha256": "c9a460f93fc27581032caf171f4403ea3c3d881cb41060ae7ab5900bc6b30fad"
+   "bytes": 1274,
+   "sha256": "bd1b51ff14a18a39406ab22a6de922161554d7a661bd414a370da479a6950675"
   },
   {
    "path": "alerts_deck.json",
-   "bytes": 9336821,
-   "sha256": "7175ec9242d2007fe726ba5405371070cb16d40c53187304062cf0e8d1f92369"
+   "bytes": 11501766,
+   "sha256": "8edeb467686e6522c12a921af80b8104c9da21d45b470585154236755f78a0e5"
   },
   {
    "path": "assets.json",
@@ -38,18 +39,23 @@
   },
   {
    "path": "manifest_benchmarks.json",
-   "bytes": 2956,
-   "sha256": "eb0d7f37d6beb124353ed3ce2ac8c3e4dbe5831b420f8dbe214d3c393bd738b1"
+   "bytes": 3041,
+   "sha256": "6c5fc259fd166050ad2b19c31d9c2a8df00c6b185882fd6261f813b73ac88bce"
   },
   {
    "path": "manifest_seabed.json",
-   "bytes": 5347,
-   "sha256": "c23820dde25225d6640e51de5ad73c238b75b6dea939a136c7a2ef851fd5426b"
+   "bytes": 5682,
+   "sha256": "f68cac1fede2cff9859985a1e87f65babf89b22ba9186e33d76709d4fab96709"
   },
   {
    "path": "manifest_traps.json",
    "bytes": 2726,
    "sha256": "74c141b73efa091053d932d7066dfe38249473f8fc1738d747f403cc45ecfc11"
+  },
+  {
+   "path": "normal_traffic_summary.json",
+   "bytes": 2190,
+   "sha256": "94846fc9e4ac917ae1bf4477edb77b601f458cc803dcc63762f0fdf81c52a31f"
   },
   {
    "path": "optical_chips/yi_peng_3/20241127T1043_context.png",
@@ -257,14 +263,14 @@
    "sha256": "5bdb0d3b323b86173e43c903efcc9616a5609d7df54ed0cf687f7f0e6b0d7499"
   },
   {
-   "path": "sar_chips/demo_gulf_gdansk_20261129T045926/043.png",
-   "bytes": 6361,
-   "sha256": "7ab296fd01e9469056ff83be5619c7fab0ba30760a114532504ee33cee054444"
+   "path": "sar_chips/demo_gulf_gdansk_20261129T045926/046.png",
+   "bytes": 6438,
+   "sha256": "49913ab0d337a65b7396acf1d57759fbed4449c70661e165151b621c60ce2bcd"
   },
   {
    "path": "sar_detections.json",
-   "bytes": 86618,
-   "sha256": "15f3c71c0a50e831eeb2d212f9354e9e6bfbb5bec27bde26a4f57d12761ae10c"
+   "bytes": 88389,
+   "sha256": "e33dd7d825878754db9a38b21626111129013fbe9acdc6cc901da56ad52f02f2"
   },
   {
    "path": "sar_passes.json",
@@ -273,18 +279,18 @@
   },
   {
    "path": "scan_grid.bin",
-   "bytes": 343200,
-   "sha256": "3e507e508c5771a91bfb2ae5ab004992ddb5448b2d4242936614e9228cc4e2b5"
+   "bytes": 1372800,
+   "sha256": "41b012becec58dc76c59292462eb12e941cbfc33592d70b4b83aa1f43d7d65dc"
   },
   {
    "path": "scan_grid.meta.json",
-   "bytes": 1530,
-   "sha256": "fe0a27e174a74d348e79c36824a0e1c31f325d1530a7f6f3fec3d4a02defffcb"
+   "bytes": 1669,
+   "sha256": "1e55559849aed119a1b0f22130d1e48574571cd3ed0aff3ff9074f6b05c5eaef"
   },
   {
    "path": "scoring_config.json",
-   "bytes": 13807,
-   "sha256": "0b28585bf73bae18074152d5655efc3c61994a88d98fa80bd9593ace4ba862d9"
+   "bytes": 17288,
+   "sha256": "f7b965aea45d6bdc3a6151013e17d634f259e729f72b6f9c4d77f7091c7ec6be"
   },
   {
    "path": "sea_state.json",
@@ -298,13 +304,13 @@
   },
   {
    "path": "tracks/benchmarks.json",
-   "bytes": 144401,
-   "sha256": "6cf8e8ac56752bd75ccda9ff9e5763b48a10149de735f91dae9ae9ef3dc15946"
+   "bytes": 210831,
+   "sha256": "f67a13e7f2b2eec9bdf553614175f4f14f5272af00bd25d267ac8d39627e9fdc"
   },
   {
    "path": "tracks/snapshot.json",
-   "bytes": 3867883,
-   "sha256": "be2226833ce920274542cf322017f502499f6246ae08c6a12bcbc2da79e48948"
+   "bytes": 4272128,
+   "sha256": "6433b203974f9256c8ef900fdb49d844a3d4d720c96232171afdd22103b17ea7"
   },
   {
    "path": "traps.geojson",
@@ -313,13 +319,18 @@
   },
   {
    "path": "validation_report.json",
-   "bytes": 12841,
-   "sha256": "3b44c85121354890769689fa9af28a3d79deddbe9b9e27591b7c45f2731e5397"
+   "bytes": 21722,
+   "sha256": "f07f757a45c294874e6e2fcbd6b8779d99be486c340c1d90a4193b1a41ea12b4"
+  },
+  {
+   "path": "validation_report_v1.0.json",
+   "bytes": 21644,
+   "sha256": "4a865eb732dce86cdfb0d48b9695e67dc465e1bb9d35488b0d8aa9911e7d4e9c"
   }
  ],
  "sources": {
   "benchmarks": {
-   "generated_utc": "2026-11-28T13:53:10Z",
+   "generated_utc": "2026-11-29T08:44:01Z",
    "script": "scripts/benchmarks/build_tracks.py",
    "file": "public/data/tracks/benchmarks.json",
    "inputs": [
@@ -332,16 +343,16 @@
    "reconstructed": true,
    "benchmarks": {
     "eagle_s": {
-     "waypoints": 3,
-     "points": 723
+     "waypoints": 6,
+     "points": 1686
     },
     "yi_peng_3": {
      "waypoints": 2,
      "points": 882
     },
     "newnew_polar_bear": {
-     "waypoints": 2,
-     "points": 421
+     "waypoints": 4,
+     "points": 517
     }
    },
    "dossier": "docs/benchmarks/SOURCES.md",
@@ -367,13 +378,14 @@
     "https://www.cinia.fi/en/news/fault-detected-in-cinia-c-lion1-submarine-cable",
     "https://www.lloydslist.com/LL1151512/Chinese-bulker-suspected-of-cutting-Baltic-cables",
     "https://www.lrt.lt/en/news-in-english/19/2416311/sweden-probing-undersea-cable-incident-lithuania-clarifying-details",
+    "https://www.marinelink.com/news/russian-firm-says-baltic-telecoms-cable-509285",
     "https://www.vesselfinder.com/vessels/details/9329760",
     "https://yle.fi/a/74-20133606"
    ],
    "license": "Positions derived from cited public reporting (facts, paraphrased). Cable/pipeline geometry: see manifest_seabed.json (EMODnet, OSM ODbL, TeleGeography non-commercial)."
   },
   "seabed": {
-   "generated_utc": "2026-11-28T12:38:15+00:00",
+   "generated_utc": "2026-11-29T08:48:55+00:00",
    "script": "scripts/fetch_seabed_data.py",
    "baltic_bbox": [
     9.0,
@@ -518,6 +530,16 @@
       "tiles_ok": 8,
       "tiles_missing": [],
       "vertical_datum": "LAT (EMODnet DTM); negative values = depth below the surface"
+     },
+     "registry": {
+      "region": "registry_routes",
+      "status": "ok",
+      "files": "data/derived/dtm_registry_*.tif",
+      "tile_deg": 1,
+      "buffer_deg": 0.05,
+      "tiles_ok": 41,
+      "tiles_missing": [],
+      "vertical_datum": "LAT (EMODnet DTM); negative values = depth below the surface"
      }
     }
    },
@@ -635,7 +657,7 @@
    "license": "Copernicus Sentinel data, free and open (cite: contains modified Copernicus Sentinel data [year])"
   },
   "sar_detections": {
-   "generated_utc": "2026-11-29T08:26:59Z",
+   "generated_utc": "2026-11-29T09:30:39Z",
    "source": "Copernicus Sentinel-1 IW GRDH via Microsoft Planetary Computer (STAC 'sentinel-1-grd', COG)",
    "license": "Copernicus Sentinel data, free and open: contains modified Copernicus Sentinel data [2024, 2026]",
    "note": "Evidence tier never changes the Cable Risk Score. Sentinel-1C/1D on-board AIS is restricted and not used. Scenes without recorded AIS at acquisition time are detection-only.",
@@ -658,7 +680,7 @@
   }
  },
  "snapshot_time": "2026-11-29T06:59:59Z",
- "config_commit": "27a15732dcfc6a6c5db38245886d60d57ddb33ce",
+ "config_commit": "5e4d125a5b105992d529b1ebe2c040b9e572e10a",
  "ais_recording": {
   "status": "ok",
   "recorded_start_utc": "2026-11-29T02:00:00Z",
@@ -666,8 +688,8 @@
   "hours_covered": 5.0,
   "gaps": [],
   "messages_total": 252019,
-  "unique_mmsi_position": 2960,
-  "vessels_kept": 2533
+  "unique_mmsi_position": 4029,
+  "vessels_kept": 3114
  },
  "notes": []
 }

@@ -1,17 +1,20 @@
 /**
  * Stan konfiguratora misji i trybu śledczego w parametrach URL (link do udostępnienia, bez backendu).
  *
- *   ?role=border_guard&units=patrol_vessel,helicopter&asset=estlink2&mode=forensics
+ *   ?ws=interconnector&role=border_guard&units=patrol_vessel,helicopter&asset=estlink2&mode=forensics
  *    &seg=0:20.0-68.0&from=2024-12-22T00:00Z&to=2024-12-28T00:00Z&vessel=benchmark-eagle_s&preset=eagle_s
  *
  * Nieznane albo zepsute wartości wracają do domyślnych (nigdy wyjątek).
  */
 import type { Segment } from "./forensics/crossings";
 import { RESPONSE, ROLE_IDS, UNIT_IDS, type RoleId, type UnitId } from "./response/units";
+import { DEFAULT_WORKSPACE, parseWorkspace } from "./workspace";
 
 export type Mode = "triage" | "forensics";
 
 export interface Mission {
+  /** Przestrzeń robocza klienta z config/workspaces.json (lib/workspace.ts). */
+  ws: string;
   role: RoleId;
   units: UnitId[];
   /** Id obiektu z assets.json albo "all" (cały Bałtyk). */
@@ -38,7 +41,7 @@ export const DEFAULT_ROLE: RoleId = "cable_operator";
 export const DEFAULT_ASSET = "clion1";
 
 export const defaultMission = (): Mission => ({
-  role: DEFAULT_ROLE, units: [...RESPONSE.roles[DEFAULT_ROLE].default_units], asset: DEFAULT_ASSET, mode: "triage",
+  ws: DEFAULT_WORKSPACE, role: DEFAULT_ROLE, units: [...RESPONSE.roles[DEFAULT_ROLE].default_units], asset: DEFAULT_ASSET, mode: "triage",
   seg: null, from: null, to: null, vessel: null, entry: null, preset: null,
 });
 
@@ -49,9 +52,14 @@ const parseT = (v: string | null) => {
   return Number.isFinite(t) ? t : null;
 };
 
-export function parseMission(search: string, assetIds: readonly string[]): Mission {
+/**
+ * fallbackAsset: obiekt startowy, gdy DEFAULT_ASSET nie należy do bieżącej przestrzeni klienta
+ * (bez niego start wraca do "all").
+ */
+export function parseMission(search: string, assetIds: readonly string[], fallbackAsset?: string): Mission {
   const q = new URLSearchParams(search);
   const m = defaultMission();
+  m.ws = parseWorkspace(search);
   const role = q.get("role");
   if (role && (ROLE_IDS as string[]).includes(role)) {
     m.role = role as RoleId;
@@ -64,7 +72,7 @@ export function parseMission(search: string, assetIds: readonly string[]): Missi
   }
   const asset = q.get("asset");
   if (asset === "all" || (asset && assetIds.includes(asset))) m.asset = asset;
-  if (m.asset !== "all" && !assetIds.includes(m.asset)) m.asset = "all";
+  if (m.asset !== "all" && !assetIds.includes(m.asset)) m.asset = fallbackAsset && assetIds.includes(fallbackAsset) ? fallbackAsset : "all";
   if (q.get("mode") === "forensics") m.mode = "forensics";
   const seg = q.get("seg")?.match(/^(\d+):(\d+(?:\.\d+)?)-(\d+(?:\.\d+)?)$/);
   if (seg) m.seg = { part: +seg[1], fromKm: +seg[2], toKm: +seg[3] };
@@ -80,6 +88,7 @@ export function parseMission(search: string, assetIds: readonly string[]): Missi
 export function serializeMission(m: Mission): string {
   const q = new URLSearchParams();
   const d = defaultMission();
+  if (m.ws !== d.ws) q.set("ws", m.ws);
   if (m.role !== d.role) q.set("role", m.role);
   const roleDefault = RESPONSE.roles[m.role].default_units;
   if (m.units.join() !== roleDefault.join()) q.set("units", m.units.join(","));
