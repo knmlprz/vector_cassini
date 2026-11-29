@@ -7412,7 +7412,7 @@
     },
     "category": "normal",
     "reasons": [
-     "Closest approach to Kabel telekomunikacyjny · linx international was 214 m, with 4.6 km travelled inside the 2.0 km buffer.",
+     "Closest approach to Telecom cable · linx international was 214 m, with 4.6 km travelled inside the 2.0 km buffer.",
      "Median speed over the asset was 5.9 kn, 5% below the baseline of 6.2 kn (its own speed after the episode).",
      "Seabed depth of about 65 m is beyond the assumed anchor reach of 50 m for a small vessel.",
      "Not computed: heading/COG divergence (AIS reports too sparse), speed jitter (AIS reports too sparse)."
@@ -7469,7 +7469,7 @@
     "end_utc": "2026-11-29T05:06:12Z",
     "distance_km": 4.6467
    },
-   "explanation": "Closest approach to Kabel telekomunikacyjny · linx international was 214 m, with 4.6 km travelled inside the 2.0 km buffer. Median speed over the asset was 5.9 kn, 5% below the baseline of 6.2 kn (its own speed after the episode). Seabed depth of about 65 m is beyond the assumed anchor reach of 50 m for a small vessel. Not computed: heading/COG divergence (AIS reports too sparse), speed jitter (AIS reports too sparse).",
+   "explanation": "Closest approach to Telecom cable · linx international was 214 m, with 4.6 km travelled inside the 2.0 km buffer. Median speed over the asset was 5.9 kn, 5% below the baseline of 6.2 kn (its own speed after the episode). Seabed depth of about 65 m is beyond the assumed anchor reach of 50 m for a small vessel. Not computed: heading/COG divergence (AIS reports too sparse), speed jitter (AIS reports too sparse).",
    "config_version": "1.0.0",
    "scoring_detail": {
     "behavior_null_features": [
@@ -7511,7 +7511,7 @@
      "duplicate_time": 0
     },
     "explanation_sentences": [
-     "Closest approach to Kabel telekomunikacyjny · linx international was 214 m, with 4.6 km travelled inside the 2.0 km buffer.",
+     "Closest approach to Telecom cable · linx international was 214 m, with 4.6 km travelled inside the 2.0 km buffer.",
      "Median speed over the asset was 5.9 kn, 5% below the baseline of 6.2 kn (its own speed after the episode).",
      "Seabed depth of about 65 m is beyond the assumed anchor reach of 50 m for a small vessel.",
      "Not computed: heading/COG divergence (AIS reports too sparse), speed jitter (AIS reports too sparse)."
@@ -105514,7 +105514,7 @@
     },
     "category": "anomaly",
     "reasons": [
-     "Closest approach to Gazociąg · psg was 154 m, with 5.5 km travelled inside the 2.0 km buffer.",
+     "Closest approach to Gas pipeline · psg was 154 m, with 5.5 km travelled inside the 2.0 km buffer.",
      "Median speed over the asset was 4.0 kn, 62% below the baseline of 10.4 kn (same-class vessels in the area).",
      "Seabed depth of about 18 m is within the assumed anchor reach of 100 m for a medium vessel.",
      "Not computed: heading/COG divergence (AIS reports too sparse), speed jitter (AIS reports too sparse)."
@@ -105571,7 +105571,7 @@
     "end_utc": "2026-11-29T02:54:25Z",
     "distance_km": 5.5487
    },
-   "explanation": "Closest approach to Gazociąg · psg was 154 m, with 5.5 km travelled inside the 2.0 km buffer. Median speed over the asset was 4.0 kn, 62% below the baseline of 10.4 kn (same-class vessels in the area). Seabed depth of about 18 m is within the assumed anchor reach of 100 m for a medium vessel. Not computed: heading/COG divergence (AIS reports too sparse), speed jitter (AIS reports too sparse).",
+   "explanation": "Closest approach to Gas pipeline · psg was 154 m, with 5.5 km travelled inside the 2.0 km buffer. Median speed over the asset was 4.0 kn, 62% below the baseline of 10.4 kn (same-class vessels in the area). Seabed depth of about 18 m is within the assumed anchor reach of 100 m for a medium vessel. Not computed: heading/COG divergence (AIS reports too sparse), speed jitter (AIS reports too sparse).",
    "config_version": "1.0.0",
    "scoring_detail": {
     "behavior_null_features": [
@@ -105645,7 +105645,7 @@
      "duplicate_time": 0
     },
     "explanation_sentences": [
-     "Closest approach to Gazociąg · psg was 154 m, with 5.5 km travelled inside the 2.0 km buffer.",
+     "Closest approach to Gas pipeline · psg was 154 m, with 5.5 km travelled inside the 2.0 km buffer.",
      "Median speed over the asset was 4.0 kn, 62% below the baseline of 10.4 kn (same-class vessels in the area).",
      "Seabed depth of about 18 m is within the assumed anchor reach of 100 m for a medium vessel.",
      "Not computed: heading/COG divergence (AIS reports too sparse), speed jitter (AIS reports too sparse)."
@@ -137419,7 +137419,7 @@
     },
     "category": "normal",
     "reasons": [
-     "Closest approach to Gazociąg · lotos petrobaltic was 780 m, with 0.9 km travelled inside the 2.0 km buffer.",
+     "Closest approach to Gas pipeline · lotos petrobaltic was 780 m, with 0.9 km travelled inside the 2.0 km buffer.",
      "Median speed over the asset was 10.2 kn, 5% below the baseline of 10.7 kn (its own speed before the episode).",
      "Seabed depth of about 30 m is within the assumed anchor reach of 100 m for a medium vessel.",
      "Not computed: heading/COG divergence (AIS reports too sparse), speed jitter (AIS reports too sparse)."
@@ -137476,7 +137476,7 @@
     "end_utc": "2026-11-29T02:28:50Z",
     "distance_km": 0.8631
    },
-   "explanation": "Closest approach to Gazociąg · lotos petrobaltic was 780 m, with 0.9 km travelled inside the 2.0 km buffer. Median speed over the asset was 10.2 kn, 5% below the baseline of 10.7 kn (its own speed before the episode). Seabed depth of about 30 m is within the assumed anchor reach of 100 m for a medium vessel. Not computed: heading/COG divergence (AIS reports too sparse), speed jitter (AIS reports too sparse).",
+   "explanation": "Closest approach to Gas pipeline · lotos petrobaltic was 780 m, with 0.9 km travelled inside the 2.0 km buffer. Median speed over the asset was 10.2 kn, 5% below the baseline of 10.7 kn (its own speed before the episode). Seabed depth of about 30 m is within the assumed anchor reach of 100 m for a medium vessel. Not computed: heading/COG divergence (AIS reports too sparse), speed jitter (AIS reports too sparse).",
    "config_version": "1.0.0",
    "scoring_detail": {
     "behavior_null_features": [
@@ -137526,7 +137526,7 @@
      "duplicate_time": 0
     },
     "explanation_sentences": [
-     "Closest approach to Gazociąg · lotos petrobaltic was 780 m, with 0.9 km travelled inside the 2.0 km buffer.",
+     "Closest approach to Gas pipeline · lotos petrobaltic was 780 m, with 0.9 km travelled inside the 2.0 km buffer.",
      "Median speed over the asset was 10.2 kn, 5% below the baseline of 10.7 kn (its own speed before the episode).",
      "Seabed depth of about 30 m is within the assumed anchor reach of 100 m for a medium vessel.",
      "Not computed: heading/COG divergence (AIS reports too sparse), speed jitter (AIS reports too sparse)."
@@ -138287,7 +138287,7 @@
     },
     "category": "normal",
     "reasons": [
-     "Closest approach to Gazociąg · baltic gas was 699 m, with 0.0 km travelled inside the 2.0 km buffer.",
+     "Closest approach to Gas pipeline · baltic gas was 699 m, with 0.0 km travelled inside the 2.0 km buffer.",
      "No speed baseline was available, so the speed drop could not be measured.",
      "Seabed depth of about 0 m is within the assumed anchor reach of 50 m for a small vessel.",
      "Not computed: speed drop (no speed baseline), heading/COG divergence (AIS reports too sparse), slow distance over the asset (no speed baseline), speed jitter (AIS reports too sparse)."
@@ -138344,7 +138344,7 @@
     "end_utc": "2026-11-29T04:27:23Z",
     "distance_km": 0.0144
    },
-   "explanation": "Closest approach to Gazociąg · baltic gas was 699 m, with 0.0 km travelled inside the 2.0 km buffer. No speed baseline was available, so the speed drop could not be measured. Seabed depth of about 0 m is within the assumed anchor reach of 50 m for a small vessel. Not computed: speed drop (no speed baseline), heading/COG divergence (AIS reports too sparse), slow distance over the asset (no speed baseline), speed jitter (AIS reports too sparse).",
+   "explanation": "Closest approach to Gas pipeline · baltic gas was 699 m, with 0.0 km travelled inside the 2.0 km buffer. No speed baseline was available, so the speed drop could not be measured. Seabed depth of about 0 m is within the assumed anchor reach of 50 m for a small vessel. Not computed: speed drop (no speed baseline), heading/COG divergence (AIS reports too sparse), slow distance over the asset (no speed baseline), speed jitter (AIS reports too sparse).",
    "config_version": "1.0.0",
    "scoring_detail": {
     "behavior_null_features": [
@@ -138420,7 +138420,7 @@
      "duplicate_time": 0
     },
     "explanation_sentences": [
-     "Closest approach to Gazociąg · baltic gas was 699 m, with 0.0 km travelled inside the 2.0 km buffer.",
+     "Closest approach to Gas pipeline · baltic gas was 699 m, with 0.0 km travelled inside the 2.0 km buffer.",
      "No speed baseline was available, so the speed drop could not be measured.",
      "Seabed depth of about 0 m is within the assumed anchor reach of 50 m for a small vessel.",
      "Not computed: speed drop (no speed baseline), heading/COG divergence (AIS reports too sparse), slow distance over the asset (no speed baseline), speed jitter (AIS reports too sparse)."
@@ -138703,7 +138703,7 @@
     },
     "category": "normal",
     "reasons": [
-     "Closest approach to Gazociąg · psg was 1.9 km, with 0.4 km travelled inside the 2.0 km buffer.",
+     "Closest approach to Gas pipeline · psg was 1.9 km, with 0.4 km travelled inside the 2.0 km buffer.",
      "Median speed over the asset was 0.1 kn, which is consistent with anchoring or drifting rather than dragging.",
      "Seabed depth of about 16 m is within the assumed anchor reach of 100 m for a medium vessel.",
      "Not computed: heading/COG divergence (AIS reports too sparse), speed jitter (AIS reports too sparse)."
@@ -138760,7 +138760,7 @@
     "end_utc": "2026-11-29T06:56:44Z",
     "distance_km": 0.371
    },
-   "explanation": "Closest approach to Gazociąg · psg was 1.9 km, with 0.4 km travelled inside the 2.0 km buffer. Median speed over the asset was 0.1 kn, which is consistent with anchoring or drifting rather than dragging. Seabed depth of about 16 m is within the assumed anchor reach of 100 m for a medium vessel. Not computed: heading/COG divergence (AIS reports too sparse), speed jitter (AIS reports too sparse).",
+   "explanation": "Closest approach to Gas pipeline · psg was 1.9 km, with 0.4 km travelled inside the 2.0 km buffer. Median speed over the asset was 0.1 kn, which is consistent with anchoring or drifting rather than dragging. Seabed depth of about 16 m is within the assumed anchor reach of 100 m for a medium vessel. Not computed: heading/COG divergence (AIS reports too sparse), speed jitter (AIS reports too sparse).",
    "config_version": "1.0.0",
    "scoring_detail": {
     "behavior_null_features": [
@@ -138810,7 +138810,7 @@
      "duplicate_time": 0
     },
     "explanation_sentences": [
-     "Closest approach to Gazociąg · psg was 1.9 km, with 0.4 km travelled inside the 2.0 km buffer.",
+     "Closest approach to Gas pipeline · psg was 1.9 km, with 0.4 km travelled inside the 2.0 km buffer.",
      "Median speed over the asset was 0.1 kn, which is consistent with anchoring or drifting rather than dragging.",
      "Seabed depth of about 16 m is within the assumed anchor reach of 100 m for a medium vessel.",
      "Not computed: heading/COG divergence (AIS reports too sparse), speed jitter (AIS reports too sparse)."
@@ -145151,7 +145151,7 @@
     },
     "category": "trap",
     "reasons": [
-     "Closest approach to Kabel telekomunikacyjny · zmp police was 307 m, with 4.4 km travelled inside the 2.0 km buffer.",
+     "Closest approach to Telecom cable · zmp police was 307 m, with 4.4 km travelled inside the 2.0 km buffer.",
      "Median speed over the asset was 9.5 kn, 12% above the baseline of 8.4 kn (its own speed after the episode).",
      "The vessel was inside a port approach, where slow movement is normal, so the score is zeroed.",
      "Not computed: heading/COG divergence (AIS reports too sparse), slow distance over the asset (no depth data), speed jitter (AIS reports too sparse)."
@@ -145208,7 +145208,7 @@
     "end_utc": "2026-11-29T04:17:03Z",
     "distance_km": 4.4366
    },
-   "explanation": "Closest approach to Kabel telekomunikacyjny · zmp police was 307 m, with 4.4 km travelled inside the 2.0 km buffer. Median speed over the asset was 9.5 kn, 12% above the baseline of 8.4 kn (its own speed after the episode). The vessel was inside a port approach, where slow movement is normal, so the score is zeroed. Not computed: heading/COG divergence (AIS reports too sparse), slow distance over the asset (no depth data), speed jitter (AIS reports too sparse).",
+   "explanation": "Closest approach to Telecom cable · zmp police was 307 m, with 4.4 km travelled inside the 2.0 km buffer. Median speed over the asset was 9.5 kn, 12% above the baseline of 8.4 kn (its own speed after the episode). The vessel was inside a port approach, where slow movement is normal, so the score is zeroed. Not computed: heading/COG divergence (AIS reports too sparse), slow distance over the asset (no depth data), speed jitter (AIS reports too sparse).",
    "config_version": "1.0.0",
    "scoring_detail": {
     "behavior_null_features": [
@@ -145251,7 +145251,7 @@
      "duplicate_time": 0
     },
     "explanation_sentences": [
-     "Closest approach to Kabel telekomunikacyjny · zmp police was 307 m, with 4.4 km travelled inside the 2.0 km buffer.",
+     "Closest approach to Telecom cable · zmp police was 307 m, with 4.4 km travelled inside the 2.0 km buffer.",
      "Median speed over the asset was 9.5 kn, 12% above the baseline of 8.4 kn (its own speed after the episode).",
      "The vessel was inside a port approach, where slow movement is normal, so the score is zeroed.",
      "Not computed: heading/COG divergence (AIS reports too sparse), slow distance over the asset (no depth data), speed jitter (AIS reports too sparse)."
@@ -148642,7 +148642,7 @@
     },
     "category": "normal",
     "reasons": [
-     "Closest approach to Gazociąg · lotos petrobaltic was 21 m, with 1.0 km travelled inside the 2.0 km buffer.",
+     "Closest approach to Gas pipeline · lotos petrobaltic was 21 m, with 1.0 km travelled inside the 2.0 km buffer.",
      "Median speed over the asset was 12.1 kn, 2% above the baseline of 11.9 kn (its own speed before the episode).",
      "Seabed depth of about 22 m is within the assumed anchor reach of 100 m for a medium vessel.",
      "Not computed: heading/COG divergence (AIS reports too sparse), speed jitter (AIS reports too sparse)."
@@ -148699,7 +148699,7 @@
     "end_utc": "2026-11-29T02:50:43Z",
     "distance_km": 1.0044
    },
-   "explanation": "Closest approach to Gazociąg · lotos petrobaltic was 21 m, with 1.0 km travelled inside the 2.0 km buffer. Median speed over the asset was 12.1 kn, 2% above the baseline of 11.9 kn (its own speed before the episode). Seabed depth of about 22 m is within the assumed anchor reach of 100 m for a medium vessel. Not computed: heading/COG divergence (AIS reports too sparse), speed jitter (AIS reports too sparse).",
+   "explanation": "Closest approach to Gas pipeline · lotos petrobaltic was 21 m, with 1.0 km travelled inside the 2.0 km buffer. Median speed over the asset was 12.1 kn, 2% above the baseline of 11.9 kn (its own speed before the episode). Seabed depth of about 22 m is within the assumed anchor reach of 100 m for a medium vessel. Not computed: heading/COG divergence (AIS reports too sparse), speed jitter (AIS reports too sparse).",
    "config_version": "1.0.0",
    "scoring_detail": {
     "behavior_null_features": [
@@ -148773,7 +148773,7 @@
      "duplicate_time": 0
     },
     "explanation_sentences": [
-     "Closest approach to Gazociąg · lotos petrobaltic was 21 m, with 1.0 km travelled inside the 2.0 km buffer.",
+     "Closest approach to Gas pipeline · lotos petrobaltic was 21 m, with 1.0 km travelled inside the 2.0 km buffer.",
      "Median speed over the asset was 12.1 kn, 2% above the baseline of 11.9 kn (its own speed before the episode).",
      "Seabed depth of about 22 m is within the assumed anchor reach of 100 m for a medium vessel.",
      "Not computed: heading/COG divergence (AIS reports too sparse), speed jitter (AIS reports too sparse)."
@@ -166234,7 +166234,7 @@
     },
     "category": "normal",
     "reasons": [
-     "Closest approach to Gazociąg · psg was 189 m, with 4.1 km travelled inside the 2.0 km buffer.",
+     "Closest approach to Gas pipeline · psg was 189 m, with 4.1 km travelled inside the 2.0 km buffer.",
      "Median speed over the asset was 10.0 kn, 12% below the baseline of 11.3 kn (its own speed after the episode).",
      "Seabed depth of about 16 m is within the assumed anchor reach of 100 m for a medium vessel.",
      "Not computed: heading/COG divergence (AIS reports too sparse), speed jitter (AIS reports too sparse)."
@@ -166291,7 +166291,7 @@
     "end_utc": "2026-11-29T03:03:39Z",
     "distance_km": 4.1411
    },
-   "explanation": "Closest approach to Gazociąg · psg was 189 m, with 4.1 km travelled inside the 2.0 km buffer. Median speed over the asset was 10.0 kn, 12% below the baseline of 11.3 kn (its own speed after the episode). Seabed depth of about 16 m is within the assumed anchor reach of 100 m for a medium vessel. Not computed: heading/COG divergence (AIS reports too sparse), speed jitter (AIS reports too sparse).",
+   "explanation": "Closest approach to Gas pipeline · psg was 189 m, with 4.1 km travelled inside the 2.0 km buffer. Median speed over the asset was 10.0 kn, 12% below the baseline of 11.3 kn (its own speed after the episode). Seabed depth of about 16 m is within the assumed anchor reach of 100 m for a medium vessel. Not computed: heading/COG divergence (AIS reports too sparse), speed jitter (AIS reports too sparse).",
    "config_version": "1.0.0",
    "scoring_detail": {
     "behavior_null_features": [
@@ -166357,7 +166357,7 @@
      "duplicate_time": 0
     },
     "explanation_sentences": [
-     "Closest approach to Gazociąg · psg was 189 m, with 4.1 km travelled inside the 2.0 km buffer.",
+     "Closest approach to Gas pipeline · psg was 189 m, with 4.1 km travelled inside the 2.0 km buffer.",
      "Median speed over the asset was 10.0 kn, 12% below the baseline of 11.3 kn (its own speed after the episode).",
      "Seabed depth of about 16 m is within the assumed anchor reach of 100 m for a medium vessel.",
      "Not computed: heading/COG divergence (AIS reports too sparse), speed jitter (AIS reports too sparse)."
@@ -166538,7 +166538,7 @@
     },
     "category": "normal",
     "reasons": [
-     "Closest approach to Gazociąg · psg was 651 m, with 1.9 km travelled inside the 2.0 km buffer.",
+     "Closest approach to Gas pipeline · psg was 651 m, with 1.9 km travelled inside the 2.0 km buffer.",
      "Median speed over the asset was 14.9 kn, 64% above the baseline of 9.1 kn (its own speed before the episode).",
      "Seabed depth of about 37 m is within the assumed anchor reach of 100 m for a medium vessel.",
      "Not computed: heading/COG divergence (AIS reports too sparse), speed jitter (AIS reports too sparse)."
@@ -166595,7 +166595,7 @@
     "end_utc": "2026-11-29T04:14:50Z",
     "distance_km": 1.8732
    },
-   "explanation": "Closest approach to Gazociąg · psg was 651 m, with 1.9 km travelled inside the 2.0 km buffer. Median speed over the asset was 14.9 kn, 64% above the baseline of 9.1 kn (its own speed before the episode). Seabed depth of about 37 m is within the assumed anchor reach of 100 m for a medium vessel. Not computed: heading/COG divergence (AIS reports too sparse), speed jitter (AIS reports too sparse).",
+   "explanation": "Closest approach to Gas pipeline · psg was 651 m, with 1.9 km travelled inside the 2.0 km buffer. Median speed over the asset was 14.9 kn, 64% above the baseline of 9.1 kn (its own speed before the episode). Seabed depth of about 37 m is within the assumed anchor reach of 100 m for a medium vessel. Not computed: heading/COG divergence (AIS reports too sparse), speed jitter (AIS reports too sparse).",
    "config_version": "1.0.0",
    "scoring_detail": {
     "behavior_null_features": [
@@ -166645,7 +166645,7 @@
      "duplicate_time": 0
     },
     "explanation_sentences": [
-     "Closest approach to Gazociąg · psg was 651 m, with 1.9 km travelled inside the 2.0 km buffer.",
+     "Closest approach to Gas pipeline · psg was 651 m, with 1.9 km travelled inside the 2.0 km buffer.",
      "Median speed over the asset was 14.9 kn, 64% above the baseline of 9.1 kn (its own speed before the episode).",
      "Seabed depth of about 37 m is within the assumed anchor reach of 100 m for a medium vessel.",
      "Not computed: heading/COG divergence (AIS reports too sparse), speed jitter (AIS reports too sparse)."
@@ -168610,7 +168610,7 @@
     },
     "category": "normal",
     "reasons": [
-     "Closest approach to Gazociąg · psg was 748 m, with 2.9 km travelled inside the 2.0 km buffer.",
+     "Closest approach to Gas pipeline · psg was 748 m, with 2.9 km travelled inside the 2.0 km buffer.",
      "Median speed over the asset was 12.5 kn, 3% below the baseline of 12.9 kn (its own speed before the episode).",
      "Seabed depth of about 16 m is within the assumed anchor reach of 100 m for a medium vessel.",
      "Not computed: heading/COG divergence (AIS reports too sparse), speed jitter (AIS reports too sparse)."
@@ -168667,7 +168667,7 @@
     "end_utc": "2026-11-29T04:20:56Z",
     "distance_km": 2.8738
    },
-   "explanation": "Closest approach to Gazociąg · psg was 748 m, with 2.9 km travelled inside the 2.0 km buffer. Median speed over the asset was 12.5 kn, 3% below the baseline of 12.9 kn (its own speed before the episode). Seabed depth of about 16 m is within the assumed anchor reach of 100 m for a medium vessel. Not computed: heading/COG divergence (AIS reports too sparse), speed jitter (AIS reports too sparse).",
+   "explanation": "Closest approach to Gas pipeline · psg was 748 m, with 2.9 km travelled inside the 2.0 km buffer. Median speed over the asset was 12.5 kn, 3% below the baseline of 12.9 kn (its own speed before the episode). Seabed depth of about 16 m is within the assumed anchor reach of 100 m for a medium vessel. Not computed: heading/COG divergence (AIS reports too sparse), speed jitter (AIS reports too sparse).",
    "config_version": "1.0.0",
    "scoring_detail": {
     "behavior_null_features": [
@@ -168725,7 +168725,7 @@
      "duplicate_time": 0
     },
     "explanation_sentences": [
-     "Closest approach to Gazociąg · psg was 748 m, with 2.9 km travelled inside the 2.0 km buffer.",
+     "Closest approach to Gas pipeline · psg was 748 m, with 2.9 km travelled inside the 2.0 km buffer.",
      "Median speed over the asset was 12.5 kn, 3% below the baseline of 12.9 kn (its own speed before the episode).",
      "Seabed depth of about 16 m is within the assumed anchor reach of 100 m for a medium vessel.",
      "Not computed: heading/COG divergence (AIS reports too sparse), speed jitter (AIS reports too sparse)."
@@ -192684,7 +192684,7 @@
     },
     "category": "trap",
     "reasons": [
-     "Closest approach to Kabel telekomunikacyjny · zmp police was 340 m, with 3.0 km travelled inside the 2.0 km buffer.",
+     "Closest approach to Telecom cable · zmp police was 340 m, with 3.0 km travelled inside the 2.0 km buffer.",
      "Median speed over the asset was 10.6 kn, 74% above the baseline of 6.1 kn (its own speed after the episode).",
      "The vessel was inside a port approach, where slow movement is normal, so the score is zeroed.",
      "Not computed: heading/COG divergence (AIS reports too sparse), slow distance over the asset (no depth data), speed jitter (AIS reports too sparse)."
@@ -192741,7 +192741,7 @@
     "end_utc": "2026-11-29T05:48:18Z",
     "distance_km": 3.0107
    },
-   "explanation": "Closest approach to Kabel telekomunikacyjny · zmp police was 340 m, with 3.0 km travelled inside the 2.0 km buffer. Median speed over the asset was 10.6 kn, 74% above the baseline of 6.1 kn (its own speed after the episode). The vessel was inside a port approach, where slow movement is normal, so the score is zeroed. Not computed: heading/COG divergence (AIS reports too sparse), slow distance over the asset (no depth data), speed jitter (AIS reports too sparse).",
+   "explanation": "Closest approach to Telecom cable · zmp police was 340 m, with 3.0 km travelled inside the 2.0 km buffer. Median speed over the asset was 10.6 kn, 74% above the baseline of 6.1 kn (its own speed after the episode). The vessel was inside a port approach, where slow movement is normal, so the score is zeroed. Not computed: heading/COG divergence (AIS reports too sparse), slow distance over the asset (no depth data), speed jitter (AIS reports too sparse).",
    "config_version": "1.0.0",
    "scoring_detail": {
     "behavior_null_features": [
@@ -192784,7 +192784,7 @@
      "duplicate_time": 0
     },
     "explanation_sentences": [
-     "Closest approach to Kabel telekomunikacyjny · zmp police was 340 m, with 3.0 km travelled inside the 2.0 km buffer.",
+     "Closest approach to Telecom cable · zmp police was 340 m, with 3.0 km travelled inside the 2.0 km buffer.",
      "Median speed over the asset was 10.6 kn, 74% above the baseline of 6.1 kn (its own speed after the episode).",
      "The vessel was inside a port approach, where slow movement is normal, so the score is zeroed.",
      "Not computed: heading/COG divergence (AIS reports too sparse), slow distance over the asset (no depth data), speed jitter (AIS reports too sparse)."
@@ -211433,7 +211433,7 @@
     },
     "category": "anomaly",
     "reasons": [
-     "Closest approach to Gazociąg · psg was 127 m, with 2.2 km travelled inside the 2.0 km buffer.",
+     "Closest approach to Gas pipeline · psg was 127 m, with 2.2 km travelled inside the 2.0 km buffer.",
      "Median speed over the asset was 9.4 kn, 57% below the baseline of 21.8 kn (its own speed before the episode).",
      "Seabed depth of about 16 m is within the assumed anchor reach of 50 m for a small vessel.",
      "Not computed: heading/COG divergence (AIS reports too sparse), speed jitter (AIS reports too sparse)."
@@ -211490,7 +211490,7 @@
     "end_utc": "2026-11-29T05:55:10Z",
     "distance_km": 2.1954
    },
-   "explanation": "Closest approach to Gazociąg · psg was 127 m, with 2.2 km travelled inside the 2.0 km buffer. Median speed over the asset was 9.4 kn, 57% below the baseline of 21.8 kn (its own speed before the episode). Seabed depth of about 16 m is within the assumed anchor reach of 50 m for a small vessel. Not computed: heading/COG divergence (AIS reports too sparse), speed jitter (AIS reports too sparse).",
+   "explanation": "Closest approach to Gas pipeline · psg was 127 m, with 2.2 km travelled inside the 2.0 km buffer. Median speed over the asset was 9.4 kn, 57% below the baseline of 21.8 kn (its own speed before the episode). Seabed depth of about 16 m is within the assumed anchor reach of 50 m for a small vessel. Not computed: heading/COG divergence (AIS reports too sparse), speed jitter (AIS reports too sparse).",
    "config_version": "1.0.0",
    "scoring_detail": {
     "behavior_null_features": [
@@ -211564,7 +211564,7 @@
      "duplicate_time": 0
     },
     "explanation_sentences": [
-     "Closest approach to Gazociąg · psg was 127 m, with 2.2 km travelled inside the 2.0 km buffer.",
+     "Closest approach to Gas pipeline · psg was 127 m, with 2.2 km travelled inside the 2.0 km buffer.",
      "Median speed over the asset was 9.4 kn, 57% below the baseline of 21.8 kn (its own speed before the episode).",
      "Seabed depth of about 16 m is within the assumed anchor reach of 50 m for a small vessel.",
      "Not computed: heading/COG divergence (AIS reports too sparse), speed jitter (AIS reports too sparse)."
@@ -214047,7 +214047,7 @@
     },
     "category": "normal",
     "reasons": [
-     "Closest approach to Gazociąg · psg was 268 m, with 0.0 km travelled inside the 2.0 km buffer.",
+     "Closest approach to Gas pipeline · psg was 268 m, with 0.0 km travelled inside the 2.0 km buffer.",
      "No speed baseline was available, so the speed drop could not be measured.",
      "Seabed depth of about 1 m is within the assumed anchor reach of 50 m for a small vessel.",
      "Not computed: speed drop (no speed baseline), heading/COG divergence (AIS reports too sparse), slow distance over the asset (no speed baseline), speed jitter (AIS reports too sparse)."
@@ -214104,7 +214104,7 @@
     "end_utc": "2026-11-29T06:54:11Z",
     "distance_km": 0.013
    },
-   "explanation": "Closest approach to Gazociąg · psg was 268 m, with 0.0 km travelled inside the 2.0 km buffer. No speed baseline was available, so the speed drop could not be measured. Seabed depth of about 1 m is within the assumed anchor reach of 50 m for a small vessel. Not computed: speed drop (no speed baseline), heading/COG divergence (AIS reports too sparse), slow distance over the asset (no speed baseline), speed jitter (AIS reports too sparse).",
+   "explanation": "Closest approach to Gas pipeline · psg was 268 m, with 0.0 km travelled inside the 2.0 km buffer. No speed baseline was available, so the speed drop could not be measured. Seabed depth of about 1 m is within the assumed anchor reach of 50 m for a small vessel. Not computed: speed drop (no speed baseline), heading/COG divergence (AIS reports too sparse), slow distance over the asset (no speed baseline), speed jitter (AIS reports too sparse).",
    "config_version": "1.0.0",
    "scoring_detail": {
     "behavior_null_features": [
@@ -214180,7 +214180,7 @@
      "duplicate_time": 0
     },
     "explanation_sentences": [
-     "Closest approach to Gazociąg · psg was 268 m, with 0.0 km travelled inside the 2.0 km buffer.",
+     "Closest approach to Gas pipeline · psg was 268 m, with 0.0 km travelled inside the 2.0 km buffer.",
      "No speed baseline was available, so the speed drop could not be measured.",
      "Seabed depth of about 1 m is within the assumed anchor reach of 50 m for a small vessel.",
      "Not computed: speed drop (no speed baseline), heading/COG divergence (AIS reports too sparse), slow distance over the asset (no speed baseline), speed jitter (AIS reports too sparse)."
@@ -215579,7 +215579,7 @@
     },
     "category": "normal",
     "reasons": [
-     "Closest approach to Gazociąg · psg was 233 m, with 14.3 km travelled inside the 2.0 km buffer.",
+     "Closest approach to Gas pipeline · psg was 233 m, with 14.3 km travelled inside the 2.0 km buffer.",
      "Median speed over the asset was 0.7 kn, which is consistent with anchoring or drifting rather than dragging.",
      "Seabed depth of about 3 m is within the assumed anchor reach of 50 m for a small vessel.",
      "Not computed: heading/COG divergence (AIS reports too sparse), speed jitter (AIS reports too sparse)."
@@ -215636,7 +215636,7 @@
     "end_utc": "2026-11-29T06:49:40Z",
     "distance_km": 14.3177
    },
-   "explanation": "Closest approach to Gazociąg · psg was 233 m, with 14.3 km travelled inside the 2.0 km buffer. Median speed over the asset was 0.7 kn, which is consistent with anchoring or drifting rather than dragging. Seabed depth of about 3 m is within the assumed anchor reach of 50 m for a small vessel. Not computed: heading/COG divergence (AIS reports too sparse), speed jitter (AIS reports too sparse).",
+   "explanation": "Closest approach to Gas pipeline · psg was 233 m, with 14.3 km travelled inside the 2.0 km buffer. Median speed over the asset was 0.7 kn, which is consistent with anchoring or drifting rather than dragging. Seabed depth of about 3 m is within the assumed anchor reach of 50 m for a small vessel. Not computed: heading/COG divergence (AIS reports too sparse), speed jitter (AIS reports too sparse).",
    "config_version": "1.0.0",
    "scoring_detail": {
     "behavior_null_features": [
@@ -215694,7 +215694,7 @@
      "duplicate_time": 0
     },
     "explanation_sentences": [
-     "Closest approach to Gazociąg · psg was 233 m, with 14.3 km travelled inside the 2.0 km buffer.",
+     "Closest approach to Gas pipeline · psg was 233 m, with 14.3 km travelled inside the 2.0 km buffer.",
      "Median speed over the asset was 0.7 kn, which is consistent with anchoring or drifting rather than dragging.",
      "Seabed depth of about 3 m is within the assumed anchor reach of 50 m for a small vessel.",
      "Not computed: heading/COG divergence (AIS reports too sparse), speed jitter (AIS reports too sparse)."
@@ -215977,7 +215977,7 @@
     },
     "category": "normal",
     "reasons": [
-     "Closest approach to Gazociąg · psg was 1.9 km, with 0.0 km travelled inside the 2.0 km buffer.",
+     "Closest approach to Gas pipeline · psg was 1.9 km, with 0.0 km travelled inside the 2.0 km buffer.",
      "No speed baseline was available, so the speed drop could not be measured.",
      "Seabed depth of about 0 m is within the assumed anchor reach of 50 m for a small vessel.",
      "Not computed: speed drop (no speed baseline), heading/COG divergence (AIS reports too sparse), slow distance over the asset (no speed baseline), speed jitter (AIS reports too sparse)."
@@ -216034,7 +216034,7 @@
     "end_utc": "2026-11-29T05:44:08Z",
     "distance_km": 0.0076
    },
-   "explanation": "Closest approach to Gazociąg · psg was 1.9 km, with 0.0 km travelled inside the 2.0 km buffer. No speed baseline was available, so the speed drop could not be measured. Seabed depth of about 0 m is within the assumed anchor reach of 50 m for a small vessel. Not computed: speed drop (no speed baseline), heading/COG divergence (AIS reports too sparse), slow distance over the asset (no speed baseline), speed jitter (AIS reports too sparse).",
+   "explanation": "Closest approach to Gas pipeline · psg was 1.9 km, with 0.0 km travelled inside the 2.0 km buffer. No speed baseline was available, so the speed drop could not be measured. Seabed depth of about 0 m is within the assumed anchor reach of 50 m for a small vessel. Not computed: speed drop (no speed baseline), heading/COG divergence (AIS reports too sparse), slow distance over the asset (no speed baseline), speed jitter (AIS reports too sparse).",
    "config_version": "1.0.0",
    "scoring_detail": {
     "behavior_null_features": [
@@ -216110,7 +216110,7 @@
      "duplicate_time": 0
     },
     "explanation_sentences": [
-     "Closest approach to Gazociąg · psg was 1.9 km, with 0.0 km travelled inside the 2.0 km buffer.",
+     "Closest approach to Gas pipeline · psg was 1.9 km, with 0.0 km travelled inside the 2.0 km buffer.",
      "No speed baseline was available, so the speed drop could not be measured.",
      "Seabed depth of about 0 m is within the assumed anchor reach of 50 m for a small vessel.",
      "Not computed: speed drop (no speed baseline), heading/COG divergence (AIS reports too sparse), slow distance over the asset (no speed baseline), speed jitter (AIS reports too sparse)."
@@ -299228,7 +299228,7 @@
     },
     "category": "normal",
     "reasons": [
-     "Closest approach to Gazociąg · psg was 1.0 km, with 3.8 km travelled inside the 2.0 km buffer.",
+     "Closest approach to Gas pipeline · psg was 1.0 km, with 3.8 km travelled inside the 2.0 km buffer.",
      "Median speed over the asset was 9.9 kn, 48% above the baseline of 6.7 kn (its own speed before the episode).",
      "Seabed depth of about 43 m is within the assumed anchor reach of 100 m for a medium vessel.",
      "Not computed: heading/COG divergence (AIS reports too sparse), speed jitter (AIS reports too sparse)."
@@ -299285,7 +299285,7 @@
     "end_utc": "2026-11-29T04:55:02Z",
     "distance_km": 3.7799
    },
-   "explanation": "Closest approach to Gazociąg · psg was 1.0 km, with 3.8 km travelled inside the 2.0 km buffer. Median speed over the asset was 9.9 kn, 48% above the baseline of 6.7 kn (its own speed before the episode). Seabed depth of about 43 m is within the assumed anchor reach of 100 m for a medium vessel. Not computed: heading/COG divergence (AIS reports too sparse), speed jitter (AIS reports too sparse).",
+   "explanation": "Closest approach to Gas pipeline · psg was 1.0 km, with 3.8 km travelled inside the 2.0 km buffer. Median speed over the asset was 9.9 kn, 48% above the baseline of 6.7 kn (its own speed before the episode). Seabed depth of about 43 m is within the assumed anchor reach of 100 m for a medium vessel. Not computed: heading/COG divergence (AIS reports too sparse), speed jitter (AIS reports too sparse).",
    "config_version": "1.0.0",
    "scoring_detail": {
     "behavior_null_features": [
@@ -299335,7 +299335,7 @@
      "duplicate_time": 0
     },
     "explanation_sentences": [
-     "Closest approach to Gazociąg · psg was 1.0 km, with 3.8 km travelled inside the 2.0 km buffer.",
+     "Closest approach to Gas pipeline · psg was 1.0 km, with 3.8 km travelled inside the 2.0 km buffer.",
      "Median speed over the asset was 9.9 kn, 48% above the baseline of 6.7 kn (its own speed before the episode).",
      "Seabed depth of about 43 m is within the assumed anchor reach of 100 m for a medium vessel.",
      "Not computed: heading/COG divergence (AIS reports too sparse), speed jitter (AIS reports too sparse)."
@@ -318811,7 +318811,7 @@
     },
     "category": "normal",
     "reasons": [
-     "Closest approach to Kabel telekomunikacyjny · linx international was 176 m, with 3.4 km travelled inside the 2.0 km buffer.",
+     "Closest approach to Telecom cable · linx international was 176 m, with 3.4 km travelled inside the 2.0 km buffer.",
      "Median speed over the asset was 9.9 kn, 58% above the baseline of 6.3 kn (same-class vessels in the area).",
      "Seabed depth of about 70 m is within the assumed anchor reach of 100 m for a medium vessel (length unknown).",
      "Not computed: heading/COG divergence (AIS reports too sparse), speed jitter (AIS reports too sparse)."
@@ -318868,7 +318868,7 @@
     "end_utc": "2026-11-29T06:29:23Z",
     "distance_km": 3.4276
    },
-   "explanation": "Closest approach to Kabel telekomunikacyjny · linx international was 176 m, with 3.4 km travelled inside the 2.0 km buffer. Median speed over the asset was 9.9 kn, 58% above the baseline of 6.3 kn (same-class vessels in the area). Seabed depth of about 70 m is within the assumed anchor reach of 100 m for a medium vessel (length unknown). Not computed: heading/COG divergence (AIS reports too sparse), speed jitter (AIS reports too sparse).",
+   "explanation": "Closest approach to Telecom cable · linx international was 176 m, with 3.4 km travelled inside the 2.0 km buffer. Median speed over the asset was 9.9 kn, 58% above the baseline of 6.3 kn (same-class vessels in the area). Seabed depth of about 70 m is within the assumed anchor reach of 100 m for a medium vessel (length unknown). Not computed: heading/COG divergence (AIS reports too sparse), speed jitter (AIS reports too sparse).",
    "config_version": "1.0.0",
    "scoring_detail": {
     "behavior_null_features": [
@@ -318926,7 +318926,7 @@
      "duplicate_time": 0
     },
     "explanation_sentences": [
-     "Closest approach to Kabel telekomunikacyjny · linx international was 176 m, with 3.4 km travelled inside the 2.0 km buffer.",
+     "Closest approach to Telecom cable · linx international was 176 m, with 3.4 km travelled inside the 2.0 km buffer.",
      "Median speed over the asset was 9.9 kn, 58% above the baseline of 6.3 kn (same-class vessels in the area).",
      "Seabed depth of about 70 m is within the assumed anchor reach of 100 m for a medium vessel (length unknown).",
      "Not computed: heading/COG divergence (AIS reports too sparse), speed jitter (AIS reports too sparse)."
@@ -319471,7 +319471,7 @@
     },
     "category": "normal",
     "reasons": [
-     "Closest approach to Gazociąg · psg was 124 m, with 2.1 km travelled inside the 2.0 km buffer.",
+     "Closest approach to Gas pipeline · psg was 124 m, with 2.1 km travelled inside the 2.0 km buffer.",
      "Median speed over the asset was 9.8 kn, 1% below the baseline of 9.9 kn (its own speed before the episode).",
      "Seabed depth of about 38 m is within the assumed anchor reach of 100 m for a medium vessel.",
      "Not computed: heading/COG divergence (AIS reports too sparse), speed jitter (AIS reports too sparse)."
@@ -319528,7 +319528,7 @@
     "end_utc": "2026-11-29T05:09:00Z",
     "distance_km": 2.1087
    },
-   "explanation": "Closest approach to Gazociąg · psg was 124 m, with 2.1 km travelled inside the 2.0 km buffer. Median speed over the asset was 9.8 kn, 1% below the baseline of 9.9 kn (its own speed before the episode). Seabed depth of about 38 m is within the assumed anchor reach of 100 m for a medium vessel. Not computed: heading/COG divergence (AIS reports too sparse), speed jitter (AIS reports too sparse).",
+   "explanation": "Closest approach to Gas pipeline · psg was 124 m, with 2.1 km travelled inside the 2.0 km buffer. Median speed over the asset was 9.8 kn, 1% below the baseline of 9.9 kn (its own speed before the episode). Seabed depth of about 38 m is within the assumed anchor reach of 100 m for a medium vessel. Not computed: heading/COG divergence (AIS reports too sparse), speed jitter (AIS reports too sparse).",
    "config_version": "1.0.0",
    "scoring_detail": {
     "behavior_null_features": [
@@ -319578,7 +319578,7 @@
      "duplicate_time": 0
     },
     "explanation_sentences": [
-     "Closest approach to Gazociąg · psg was 124 m, with 2.1 km travelled inside the 2.0 km buffer.",
+     "Closest approach to Gas pipeline · psg was 124 m, with 2.1 km travelled inside the 2.0 km buffer.",
      "Median speed over the asset was 9.8 kn, 1% below the baseline of 9.9 kn (its own speed before the episode).",
      "Seabed depth of about 38 m is within the assumed anchor reach of 100 m for a medium vessel.",
      "Not computed: heading/COG divergence (AIS reports too sparse), speed jitter (AIS reports too sparse)."
@@ -319861,7 +319861,7 @@
     },
     "category": "normal",
     "reasons": [
-     "Closest approach to Gazociąg · psg was 580 m, with 0.0 km travelled inside the 2.0 km buffer.",
+     "Closest approach to Gas pipeline · psg was 580 m, with 0.0 km travelled inside the 2.0 km buffer.",
      "Median speed over the asset was 0.0 kn, which is consistent with anchoring or drifting rather than dragging.",
      "Seabed depth of about 26 m is within the assumed anchor reach of 150 m for a large vessel.",
      "Not computed: heading/COG divergence (AIS reports too sparse), speed jitter (AIS reports too sparse)."
@@ -319918,7 +319918,7 @@
     "end_utc": "2026-11-29T03:50:46Z",
     "distance_km": 0.0306
    },
-   "explanation": "Closest approach to Gazociąg · psg was 580 m, with 0.0 km travelled inside the 2.0 km buffer. Median speed over the asset was 0.0 kn, which is consistent with anchoring or drifting rather than dragging. Seabed depth of about 26 m is within the assumed anchor reach of 150 m for a large vessel. Not computed: heading/COG divergence (AIS reports too sparse), speed jitter (AIS reports too sparse).",
+   "explanation": "Closest approach to Gas pipeline · psg was 580 m, with 0.0 km travelled inside the 2.0 km buffer. Median speed over the asset was 0.0 kn, which is consistent with anchoring or drifting rather than dragging. Seabed depth of about 26 m is within the assumed anchor reach of 150 m for a large vessel. Not computed: heading/COG divergence (AIS reports too sparse), speed jitter (AIS reports too sparse).",
    "config_version": "1.0.0",
    "scoring_detail": {
     "behavior_null_features": [
@@ -319992,7 +319992,7 @@
      "duplicate_time": 0
     },
     "explanation_sentences": [
-     "Closest approach to Gazociąg · psg was 580 m, with 0.0 km travelled inside the 2.0 km buffer.",
+     "Closest approach to Gas pipeline · psg was 580 m, with 0.0 km travelled inside the 2.0 km buffer.",
      "Median speed over the asset was 0.0 kn, which is consistent with anchoring or drifting rather than dragging.",
      "Seabed depth of about 26 m is within the assumed anchor reach of 150 m for a large vessel.",
      "Not computed: heading/COG divergence (AIS reports too sparse), speed jitter (AIS reports too sparse)."
@@ -320033,7 +320033,7 @@
     },
     "category": "normal",
     "reasons": [
-     "Closest approach to Gazociąg · psg was 1.6 km, with 0.3 km travelled inside the 2.0 km buffer.",
+     "Closest approach to Gas pipeline · psg was 1.6 km, with 0.3 km travelled inside the 2.0 km buffer.",
      "Median speed over the asset was 0.0 kn, which is consistent with anchoring or drifting rather than dragging.",
      "Seabed depth of about 19 m is within the assumed anchor reach of 150 m for a large vessel.",
      "Not computed: heading/COG divergence (AIS reports too sparse), speed jitter (AIS reports too sparse)."
@@ -320090,7 +320090,7 @@
     "end_utc": "2026-11-29T06:52:34Z",
     "distance_km": 0.26
    },
-   "explanation": "Closest approach to Gazociąg · psg was 1.6 km, with 0.3 km travelled inside the 2.0 km buffer. Median speed over the asset was 0.0 kn, which is consistent with anchoring or drifting rather than dragging. Seabed depth of about 19 m is within the assumed anchor reach of 150 m for a large vessel. Not computed: heading/COG divergence (AIS reports too sparse), speed jitter (AIS reports too sparse).",
+   "explanation": "Closest approach to Gas pipeline · psg was 1.6 km, with 0.3 km travelled inside the 2.0 km buffer. Median speed over the asset was 0.0 kn, which is consistent with anchoring or drifting rather than dragging. Seabed depth of about 19 m is within the assumed anchor reach of 150 m for a large vessel. Not computed: heading/COG divergence (AIS reports too sparse), speed jitter (AIS reports too sparse).",
    "config_version": "1.0.0",
    "scoring_detail": {
     "behavior_null_features": [
@@ -320140,7 +320140,7 @@
      "duplicate_time": 0
     },
     "explanation_sentences": [
-     "Closest approach to Gazociąg · psg was 1.6 km, with 0.3 km travelled inside the 2.0 km buffer.",
+     "Closest approach to Gas pipeline · psg was 1.6 km, with 0.3 km travelled inside the 2.0 km buffer.",
      "Median speed over the asset was 0.0 kn, which is consistent with anchoring or drifting rather than dragging.",
      "Seabed depth of about 19 m is within the assumed anchor reach of 150 m for a large vessel.",
      "Not computed: heading/COG divergence (AIS reports too sparse), speed jitter (AIS reports too sparse)."
@@ -324324,7 +324324,7 @@
     },
     "category": "normal",
     "reasons": [
-     "Closest approach to Gazociąg · psg was 141 m, with 0.0 km travelled inside the 2.0 km buffer.",
+     "Closest approach to Gas pipeline · psg was 141 m, with 0.0 km travelled inside the 2.0 km buffer.",
      "Median speed over the asset was 0.0 kn, which is consistent with anchoring or drifting rather than dragging.",
      "Seabed depth of about 26 m is within the assumed anchor reach of 150 m for a large vessel.",
      "Not computed: heading/COG divergence (AIS reports too sparse), speed jitter (AIS reports too sparse)."
@@ -324381,7 +324381,7 @@
     "end_utc": "2026-11-29T02:56:55Z",
     "distance_km": 0.0471
    },
-   "explanation": "Closest approach to Gazociąg · psg was 141 m, with 0.0 km travelled inside the 2.0 km buffer. Median speed over the asset was 0.0 kn, which is consistent with anchoring or drifting rather than dragging. Seabed depth of about 26 m is within the assumed anchor reach of 150 m for a large vessel. Not computed: heading/COG divergence (AIS reports too sparse), speed jitter (AIS reports too sparse).",
+   "explanation": "Closest approach to Gas pipeline · psg was 141 m, with 0.0 km travelled inside the 2.0 km buffer. Median speed over the asset was 0.0 kn, which is consistent with anchoring or drifting rather than dragging. Seabed depth of about 26 m is within the assumed anchor reach of 150 m for a large vessel. Not computed: heading/COG divergence (AIS reports too sparse), speed jitter (AIS reports too sparse).",
    "config_version": "1.0.0",
    "scoring_detail": {
     "behavior_null_features": [
@@ -324447,7 +324447,7 @@
      "duplicate_time": 0
     },
     "explanation_sentences": [
-     "Closest approach to Gazociąg · psg was 141 m, with 0.0 km travelled inside the 2.0 km buffer.",
+     "Closest approach to Gas pipeline · psg was 141 m, with 0.0 km travelled inside the 2.0 km buffer.",
      "Median speed over the asset was 0.0 kn, which is consistent with anchoring or drifting rather than dragging.",
      "Seabed depth of about 26 m is within the assumed anchor reach of 150 m for a large vessel.",
      "Not computed: heading/COG divergence (AIS reports too sparse), speed jitter (AIS reports too sparse)."
@@ -330724,7 +330724,7 @@
     },
     "category": "normal",
     "reasons": [
-     "Closest approach to Gazociąg · psg was 1.9 km, with 0.1 km travelled inside the 2.0 km buffer.",
+     "Closest approach to Gas pipeline · psg was 1.9 km, with 0.1 km travelled inside the 2.0 km buffer.",
      "Median speed over the asset was 0.0 kn, which is consistent with anchoring or drifting rather than dragging.",
      "Seabed depth of about 28 m is within the assumed anchor reach of 150 m for a large vessel.",
      "Not computed: heading/COG divergence (AIS reports too sparse), speed jitter (AIS reports too sparse)."
@@ -330781,7 +330781,7 @@
     "end_utc": "2026-11-29T06:36:48Z",
     "distance_km": 0.0855
    },
-   "explanation": "Closest approach to Gazociąg · psg was 1.9 km, with 0.1 km travelled inside the 2.0 km buffer. Median speed over the asset was 0.0 kn, which is consistent with anchoring or drifting rather than dragging. Seabed depth of about 28 m is within the assumed anchor reach of 150 m for a large vessel. Not computed: heading/COG divergence (AIS reports too sparse), speed jitter (AIS reports too sparse).",
+   "explanation": "Closest approach to Gas pipeline · psg was 1.9 km, with 0.1 km travelled inside the 2.0 km buffer. Median speed over the asset was 0.0 kn, which is consistent with anchoring or drifting rather than dragging. Seabed depth of about 28 m is within the assumed anchor reach of 150 m for a large vessel. Not computed: heading/COG divergence (AIS reports too sparse), speed jitter (AIS reports too sparse).",
    "config_version": "1.0.0",
    "scoring_detail": {
     "behavior_null_features": [
@@ -330847,7 +330847,7 @@
      "duplicate_time": 0
     },
     "explanation_sentences": [
-     "Closest approach to Gazociąg · psg was 1.9 km, with 0.1 km travelled inside the 2.0 km buffer.",
+     "Closest approach to Gas pipeline · psg was 1.9 km, with 0.1 km travelled inside the 2.0 km buffer.",
      "Median speed over the asset was 0.0 kn, which is consistent with anchoring or drifting rather than dragging.",
      "Seabed depth of about 28 m is within the assumed anchor reach of 150 m for a large vessel.",
      "Not computed: heading/COG divergence (AIS reports too sparse), speed jitter (AIS reports too sparse)."
@@ -334482,7 +334482,7 @@
     },
     "category": "normal",
     "reasons": [
-     "Closest approach to Gazociąg · psg was 1.7 km, with 0.0 km travelled inside the 2.0 km buffer.",
+     "Closest approach to Gas pipeline · psg was 1.7 km, with 0.0 km travelled inside the 2.0 km buffer.",
      "Median speed over the asset was 0.0 kn, which is consistent with anchoring or drifting rather than dragging.",
      "Seabed depth of about 29 m is within the assumed anchor reach of 150 m for a large vessel.",
      "Not computed: heading/COG divergence (AIS reports too sparse), speed jitter (AIS reports too sparse)."
@@ -334539,7 +334539,7 @@
     "end_utc": "2026-11-29T03:28:29Z",
     "distance_km": 0.0039
    },
-   "explanation": "Closest approach to Gazociąg · psg was 1.7 km, with 0.0 km travelled inside the 2.0 km buffer. Median speed over the asset was 0.0 kn, which is consistent with anchoring or drifting rather than dragging. Seabed depth of about 29 m is within the assumed anchor reach of 150 m for a large vessel. Not computed: heading/COG divergence (AIS reports too sparse), speed jitter (AIS reports too sparse).",
+   "explanation": "Closest approach to Gas pipeline · psg was 1.7 km, with 0.0 km travelled inside the 2.0 km buffer. Median speed over the asset was 0.0 kn, which is consistent with anchoring or drifting rather than dragging. Seabed depth of about 29 m is within the assumed anchor reach of 150 m for a large vessel. Not computed: heading/COG divergence (AIS reports too sparse), speed jitter (AIS reports too sparse).",
    "config_version": "1.0.0",
    "scoring_detail": {
     "behavior_null_features": [
@@ -334613,7 +334613,7 @@
      "duplicate_time": 0
     },
     "explanation_sentences": [
-     "Closest approach to Gazociąg · psg was 1.7 km, with 0.0 km travelled inside the 2.0 km buffer.",
+     "Closest approach to Gas pipeline · psg was 1.7 km, with 0.0 km travelled inside the 2.0 km buffer.",
      "Median speed over the asset was 0.0 kn, which is consistent with anchoring or drifting rather than dragging.",
      "Seabed depth of about 29 m is within the assumed anchor reach of 150 m for a large vessel.",
      "Not computed: heading/COG divergence (AIS reports too sparse), speed jitter (AIS reports too sparse)."

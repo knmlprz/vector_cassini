@@ -329,8 +329,8 @@ def main(argv=None) -> int:
         "by_type": summary.to_dict(orient="records"),
         "sources": sources,
         "notes": [
-            "Kotwicowiska i tory z OpenSeaMap: kompletność zależy od społeczności; brakujące dorysuj w data/raw/traps/.",
-            "Kutry rybackie nie są tu poligonami: rozpoznajemy je po typie statku w AIS (kategoria 'ryzyko przypadkowe').",
+            "Anchorages and fairways come from OpenSeaMap: completeness depends on the community; add missing ones in data/raw/traps/.",
+            "Fishing vessels are not polygons here: they are recognised by AIS ship type (category 'accidental_risk').",
         ],
     }
     (PUBLIC / "manifest_traps.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=2))

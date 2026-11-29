@@ -240,7 +240,7 @@
       "status": "ok"
      }
     ],
-    "warning": "Zawiera dane TeleGeography na licencji NC: nie do produktu komercyjnego."
+    "warning": "Contains TeleGeography data under a non-commercial (NC) license: not for a commercial product."
    },
    "bathymetry": {
     "source": "EMODnet Bathymetry DTM",
@@ -248,7 +248,7 @@
     "url": "https://ows.emodnet-bathymetry.eu/wcs",
     "coverage": "emodnet__mean",
     "license": "EMODnet: free reuse, cite source",
-    "vertical_datum": "LAT (EMODnet DTM); wartości ujemne = głębokość pod wodą",
+    "vertical_datum": "LAT (EMODnet DTM); negative values = depth below the surface",
     "regions": {
      "gulf_finland": {
       "region": "gulf_finland",
@@ -267,7 +267,7 @@
       "resolution_deg": 0.0010416666666666667,
       "tiles_ok": 12,
       "tiles_missing": [],
-      "vertical_datum": "LAT (EMODnet DTM); wartości ujemne = głębokość pod wodą"
+      "vertical_datum": "LAT (EMODnet DTM); negative values = depth below the surface"
      },
      "central_baltic": {
       "region": "central_baltic",
@@ -286,7 +286,7 @@
       "resolution_deg": 0.0010416666666666667,
       "tiles_ok": 30,
       "tiles_missing": [],
-      "vertical_datum": "LAT (EMODnet DTM); wartości ujemne = głębokość pod wodą"
+      "vertical_datum": "LAT (EMODnet DTM); negative values = depth below the surface"
      },
      "gulf_gdansk": {
       "region": "gulf_gdansk",
@@ -305,7 +305,7 @@
       "resolution_deg": 0.0010416666666666667,
       "tiles_ok": 8,
       "tiles_missing": [],
-      "vertical_datum": "LAT (EMODnet DTM); wartości ujemne = głębokość pod wodą"
+      "vertical_datum": "LAT (EMODnet DTM); negative values = depth below the surface"
      }
     }
    }
@@ -407,8 +407,8 @@
     }
    ],
    "notes": [
-    "Kotwicowiska i tory z OpenSeaMap: kompletność zależy od społeczności; brakujące dorysuj w data/raw/traps/.",
-    "Kutry rybackie nie są tu poligonami: rozpoznajemy je po typie statku w AIS (kategoria 'ryzyko przypadkowe')."
+    "Anchorages and fairways come from OpenSeaMap: completeness depends on the community; add missing ones in data/raw/traps/.",
+    "Fishing vessels are not polygons here: they are recognised by AIS ship type (category 'accidental_risk')."
    ]
   },
   "sar_passes": {
@@ -428,7 +428,7 @@
    "generated_utc": "2026-11-28T12:07:38+00:00",
    "source": "Copernicus Marine Service, Baltic Sea wave model",
    "license": "Copernicus Marine Service: free, cite 'E.U. Copernicus Marine Service Information'",
-   "note": "Dane modelowe dla obszaru, nie pomiar przy statku."
+   "note": "Model data for the area, not a measurement at the vessel."
   }
  },
  "snapshot_time": "2026-11-29T06:59:59Z",

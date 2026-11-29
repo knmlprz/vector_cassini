@@ -59,7 +59,8 @@ Użycie
     python scripts/fetch_seabed_data.py --offline          # tylko cache + data/raw, bez sieci
 
 Każdy etap ma cache w data/cache/. --force pobiera od nowa.
-Miejsca oznaczone TODO_VERIFY trzeba potwierdzić przy pierwszym uruchomieniu z siecią.
+Założenia o zewnętrznych endpointach sprawdzone 29.11.2026 (opis w manifest_seabed.json → verified);
+gdy któryś przestanie działać, log podpowiada, co sprawdzić.
 """
 from __future__ import annotations
 
@@ -105,8 +106,14 @@ HTTP_TIMEOUT = 120
 # Konfiguracja źródeł
 # --------------------------------------------------------------------------
 EMODNET_BATHY_WCS = "https://ows.emodnet-bathymetry.eu/wcs"
-# TODO_VERIFY: zakładamy, że "emodnet__mean" (bez roku) = najnowszy DTM (2024).
+# "emodnet__mean" (bez roku) = najnowsze wydanie DTM. Sprawdzone 29.11.2026: GetCapabilities wskazuje dla niego
+# rekord metadanych "EMODnet Digital Bathymetry (DTM 2024)" (publikacja 2024-12-31); wydania z rokiem kończą się na 2022.
 EMODNET_BATHY_COVERAGE = "emodnet__mean"
+EMODNET_BATHY_RELEASE = "DTM 2024"
+EMODNET_BATHY_METADATA = ("https://sextant.ifremer.fr/geonetwork/srv/eng/csw?request=GetRecordById&elementSetName=full"
+                          "&service=CSW&version=2.0.2&OutputSchema=http://www.isotc211.org/2005/gmd"
+                          "&id=cf51df64-56f9-4a99-b1aa-36b8d7b743a1")
+VERTICAL_DATUM = "LAT (EMODnet DTM); negative values = depth below the surface"
 # Etykiety osi w subset= zależą od serwera; skrypt próbuje po kolei.
 WCS_AXIS_CANDIDATES = [("Lat", "Long"), ("lat", "long"), ("y", "x"), ("Y", "X")]
 
@@ -132,16 +139,29 @@ HELCOM_PL_LABEL = "HELCOM BalticSea2Land: PL Maritime Office permits (cables and
 HELCOM_PL_LICENSE = "HELCOM Map and Data Service; data: Polish Maritime Offices, cite source"
 # cable_pip0 -> (kind, medium, etykieta typu)
 HELCOM_PL_TYPES = {
-    "energy": ("power", None, "Kabel energetyczny"),
-    "telecom": ("telecom", None, "Kabel telekomunikacyjny"),
-    "kabel_tel": ("telecom", None, "Kabel telekomunikacyjny"),
-    "gas": ("pipeline", "Gas", "Gazociąg"),
-    "gazociag": ("pipeline", "Gas", "Gazociąg"),
+    "energy": ("power", None, "Power cable"),
+    "telecom": ("telecom", None, "Telecom cable"),
+    "kabel_tel": ("telecom", None, "Telecom cable"),
+    "gas": ("pipeline", "Gas", "Gas pipeline"),
+    "gazociag": ("pipeline", "Gas", "Gas pipeline"),
 }
 
-# TODO_VERIFY: publiczny endpoint mapy; może się zmienić.
+# Publiczny, nieudokumentowany endpoint mapy (nie API z umową), więc może się zmienić bez zapowiedzi.
+# Sprawdzone 29.11.2026: HTTP 200, GeoJSON ok. 0.75 MB.
 TELEGEOGRAPHY_URL = "https://www.submarinecablemap.com/api/v3/cable/cable-geo.json"
 TELEGEOGRAPHY_LICENSE = "CC BY-NC-SA 3.0 (NON-COMMERCIAL, demo only)"
+
+# Co i kiedy sprawdziliśmy ręcznie w zewnętrznych serwisach (trafia do manifest_seabed.json → verified).
+ENDPOINTS_VERIFIED = {
+    "checked_utc": "2026-11-29T08:05:00Z",
+    "emodnet_bathymetry_coverage": (
+        "WCS GetCapabilities lists 'emodnet__mean' next to the dated releases 2016-2022; its metadata record is "
+        "'EMODnet Digital Bathymetry (DTM 2024)', published 2024-12-31."),
+    "emodnet_bathymetry_axes": "All 50 WCS tiles for the three regions downloaded on 2026-11-28 with no missing tile.",
+    "telegeography_url": (
+        "Unofficial public endpoint of submarinecablemap.com, not a contracted API: HTTP 200, GeoJSON about 0.75 MB. "
+        "It can change without notice; the cached copy in data/cache/wfs/ keeps the build reproducible."),
+}
 
 OVERPASS_URLS = ["https://overpass-api.de/api/interpreter", "https://overpass.kumi.systems/api/interpreter"]
 OSM_LICENSE = "© OpenStreetMap contributors, ODbL"
@@ -253,7 +273,7 @@ def stage_bathy(region: str, bbox, force: bool, offline: bool) -> dict:
                 tile_paths.append(p)
             else:
                 missing.append(p.name)
-                log(f"  ! brak kafla {p.name} (sprawdź coverageId/osie, TODO_VERIFY)")
+                log(f"  ! brak kafla {p.name} (sprawdź EMODNET_BATHY_COVERAGE i WCS_AXIS_CANDIDATES w GetCapabilities)")
 
     if not tile_paths:
         log("Głębokość: brak żadnego kafla, pomijam składanie.")
@@ -282,7 +302,7 @@ def stage_bathy(region: str, bbox, force: bool, offline: bool) -> dict:
         "resolution_deg": res,
         "tiles_ok": len(tile_paths),
         "tiles_missing": missing,
-        "vertical_datum": "LAT (EMODnet DTM); wartości ujemne = głębokość pod wodą",
+        "vertical_datum": VERTICAL_DATUM,
     }
 
 
@@ -612,7 +632,7 @@ def stage_lines(bbox, force: bool, offline: bool, include_tg: bool) -> tuple[gpd
                 cache_file.write_bytes(r.content)
                 raw = gpd.read_file(cache_file)
             else:
-                log(f"  ! TeleGeography HTTP {r.status_code} (TODO_VERIFY URL)")
+                log(f"  ! TeleGeography HTTP {r.status_code} (sprawdź TELEGEOGRAPHY_URL: endpoint jest nieoficjalny)")
         g = normalize(raw, "telecom", "TeleGeography Submarine Cable Map", "cable-geo", TELEGEOGRAPHY_LICENSE,
                       "schematic")
         parts.append(g)
@@ -815,8 +835,9 @@ def main(argv=None) -> int:
             regions[region] = stage_bathy(region, bbox, a.force, a.offline)
         manifest["bathymetry"] = {
             "source": "EMODnet Bathymetry DTM", "method": "WCS (API)", "url": EMODNET_BATHY_WCS,
-            "coverage": EMODNET_BATHY_COVERAGE, "license": EMODNET_LICENSE,
-            "vertical_datum": "LAT (EMODnet DTM); wartości ujemne = głębokość pod wodą",
+            "coverage": EMODNET_BATHY_COVERAGE, "release": EMODNET_BATHY_RELEASE,
+            "metadata_url": EMODNET_BATHY_METADATA, "license": EMODNET_LICENSE,
+            "vertical_datum": VERTICAL_DATUM,
             "regions": regions,
         }
 
@@ -842,8 +863,9 @@ def main(argv=None) -> int:
         print_report(rep)
         manifest["lines"] = {"file": str(out.relative_to(ROOT)), "n": int(len(lines)), **meta}
         if a.include_telegeography:
-            manifest["lines"]["warning"] = "Zawiera dane TeleGeography na licencji NC: nie do produktu komercyjnego."
+            manifest["lines"]["warning"] = "Contains TeleGeography data under a non-commercial (NC) license: not for a commercial product."
 
+    manifest["verified"] = ENDPOINTS_VERIFIED
     PUBLIC.mkdir(parents=True, exist_ok=True)
     (PUBLIC / "manifest_seabed.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=2))
     log(f"Manifest: {(PUBLIC / 'manifest_seabed.json').relative_to(ROOT)}")

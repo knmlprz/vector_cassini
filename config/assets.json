@@ -43,7 +43,7 @@
       "kind": "power",
       "operator": "Svenska kraftnät / PSE",
       "year": 2000,
-      "patterns": ["^Kabel energetyczny · abb elbud$"],
+      "patterns": ["^Power cable · abb elbud$"],
       "note": "Only the section in Polish waters (Maritime Office permit, HELCOM). Identified by investor (ABB) and the route from Ustka: to be confirmed."
     },
     {

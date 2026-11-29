@@ -192,7 +192,7 @@ def main(argv=None) -> int:
         "generated_utc": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),
         "source": "Copernicus Marine Service, Baltic Sea wave model",
         "license": "Copernicus Marine Service: free, cite 'E.U. Copernicus Marine Service Information'",
-        "note": "Dane modelowe dla obszaru, nie pomiar przy statku.",
+        "note": "Model data for the area, not a measurement at the vessel.",
         "assumptions": {"hs_sar_small_boat_m": HS_SAR_SMALL_BOAT_M, "grid_step_deg": GRID_STEP_DEG},
         "windows": list(old.values()),
     }, ensure_ascii=False, separators=(",", ":")))
