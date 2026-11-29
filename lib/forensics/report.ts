@@ -35,7 +35,7 @@ export function buildReport(i: ReportInput) {
   const anyReconstructed = i.rows.some((r) => r.reconstructed);
   const bench = [...new Set(i.rows.filter((r) => r.vessel.benchmark).map((r) => r.vessel.benchmark!.windowId))];
   const m = snap.manifest;
-  const used = new Set(["alerts_deck.json", "tracks/snapshot.json", "tracks/benchmarks.json", "assets.json", "cables.geojson", "scoring_config.json", "validation_report.json", "sar_passes.json"]);
+  const used = new Set(["alerts_deck.json", "tracks/snapshot.json", "tracks/benchmarks.json", "assets.json", "cables.geojson", "scoring_config.json", "validation_report.json", "sar_passes.json", "optical_context.json"]);
 
   return {
     report: "V.E.C.T.O.R. Maritime · Cable Cut Forensics",
@@ -76,6 +76,19 @@ export function buildReport(i: ReportInput) {
         first_alert_level_episode: fa ? { asset_or_line_id: fa.assetId, start_utc: iso(fa.start), score: fa.score } : null,
       };
     }),
+    post_incident_optical_context: bench.flatMap((id) => snap.optical[id] ?? []).map((o) => ({
+      title: o.title,
+      summary: o.summary,
+      reported_position: o.reported,
+      reported_stay: { from_utc: iso(o.stay.from), to_utc: iso(o.stay.to), sources: o.stay.sources },
+      scenes: o.scenes.map((s) => ({
+        item_id: s.itemId, datetime_utc: iso(s.t), status: s.status, sun_elevation_deg: s.sunElevationDeg,
+        target: s.target ? { lat: s.target.lat, lon: s.target.lon, distance_from_reported_position_m: s.target.distM, length_m: s.target.lengthM, width_m: s.target.widthM } : null,
+      })),
+      caveat: o.note,
+      source: o.source,
+      license: o.license,
+    })),
     sar_passes_in_window: passes
       ? passes.map((g) => ({ satellite: g.sat, start_utc: iso(g.t), orbit: g.orbit, scenes: g.scenes.map((s) => s.name) }))
       : "sar_passes.json not loaded",
@@ -134,6 +147,10 @@ ${r.ranked_vessels.map((v) => row([v.rank, `${v.vessel.name} · MMSI ${v.vessel.
 ${r.ranked_vessels.map((v) => row([v.vessel.name, ...(["speed_drop", "heading_divergence", "slow_distance", "speed_jitter"] as const).map((f) => (v.features[f].value != null ? v.features[f].value : `null: ${v.features[f].null_reason}`)), v.first_alert_level_episode ? `${v.first_alert_level_episode.start_utc} · ${v.first_alert_level_episode.asset_or_line_id} · ${v.first_alert_level_episode.score}` : "—"])).join("")}</table>
 <h2>Sentinel-1 passes over the segment in window</h2>
 ${Array.isArray(r.sar_passes_in_window) ? `<table>${head(["Satellite", "Start (UTC)", "Orbit", "Scenes"])}${sar.map((p) => row([p.satellite, p.start_utc, p.orbit, p.scenes.join(", ")])).join("") || row(["no pass in window", "", "", ""])}</table>` : `<p>${esc(r.sar_passes_in_window)}</p>`}
+${r.post_incident_optical_context.map((o) => `<h2>Post-incident context: ${esc(o.title)}</h2><p>${esc(o.summary)}</p>
+<p class="meta">Reported position ${esc(o.reported_position.lat)} N, ${esc(o.reported_position.lon)} E (${esc(o.reported_position.source)}) · reported stay ${esc(o.reported_stay.from_utc)} – ${esc(o.reported_stay.to_utc)}</p>
+<table>${head(["Scene", "Time (UTC)", "Status", "Sun elev.", "Target"])}${o.scenes.map((s) => row([s.item_id, s.datetime_utc, s.status, `${s.sun_elevation_deg}°`, s.target ? `${s.target.lat}, ${s.target.lon} · ${s.target.distance_from_reported_position_m} m from position${s.target.length_m != null ? ` · ~${s.target.length_m} × ${s.target.width_m} m` : ""}` : "—"])).join("")}</table>
+<div class="warn">${esc(o.caveat)}</div><p class="meta">${esc(o.license)} · ${esc(o.source)}</p>`).join("")}
 ${Object.keys(r.data_provenance.benchmark_sources).length ? `<h2>Reconstructed track waypoints and sources</h2><table>${head(["Benchmark", "Time (UTC)", "Uncertainty", "Source", "Note"])}${Object.entries(r.data_provenance.benchmark_sources).flatMap(([id, ws]) => ws.map((w) => row([id, w.t, `${Math.round(w.uncertainty_m / 1000)} km`, w.source, w.note]))).join("")}</table>` : ""}
 <h2>Method</h2><ul>${r.method.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>
 <h2>Data files</h2><table>${head(["File", "sha256"])}${r.data_provenance.files.map((f) => row([f.path, f.sha256])).join("")}</table>

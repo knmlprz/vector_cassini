@@ -417,3 +417,58 @@ export interface ValidationReportFile {
   }[];
   concerns?: string[];
 }
+
+// ── optical_context.json (generuje scripts/sentinel2/find_yi_peng_3.py) ──
+// Kontekst po incydencie z Copernicus Sentinel-2: gdzie według źródeł stał statek i co widać na zdjęciach.
+// Nie identyfikuje statku i nie zmienia Cable Risk Score.
+
+export type WireOpticalSceneStatus = "measured" | "position_only" | "cloud_over_anchorage" | "cloudy_in_catalogue" | "no_data_at_anchorage" | "no_target";
+
+export interface WireOpticalScene {
+  item_id: string;
+  datetime_utc: string;
+  catalogue_cloud_cover_pct: number;
+  catalogue_nodata_pct: number;
+  sun_elevation_deg: number;
+  status: WireOpticalSceneStatus;
+  /** Udział czystej wody (SCL = 6) w promieniu 1 km; brak, gdy wycinka nie czytano. */
+  clear_water_fraction_1km?: number;
+  /** measured: pełny pomiar; position_only: tylko pozycja; inaczej null albo brak. */
+  detection?: {
+    lat: number;
+    lon: number;
+    distance_from_reported_anchorage_m: number;
+    length_m?: number;
+    width_m?: number;
+    axis_azimuth_deg?: number;
+  } | null;
+  /** Ścieżki względem public/data/. */
+  chip_zoom?: string;
+  chip_context?: string;
+}
+
+export interface WireOpticalItem {
+  id: string;
+  /** Okno benchmarku z config/windows.json. */
+  window_id: string;
+  vessel_name: string;
+  kind: "post_incident_location";
+  title: string;
+  reported_position: { lat: number; lon: number; source: string };
+  reported_stay: { from_utc: string; to_utc: string; sources: string[] };
+  vessel_length_m: number;
+  search_window_utc: [string, string];
+  summary: string;
+  scenes: WireOpticalScene[];
+}
+
+export interface OpticalContextFile {
+  schema_version: number;
+  generated_utc: string;
+  script: string;
+  source: string;
+  license: string;
+  method: string;
+  note: string;
+  items: WireOpticalItem[];
+}

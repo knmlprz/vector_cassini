@@ -15,6 +15,7 @@ const LAYERS: { title: string; tone: string; items: [string, string][] }[] = [
       ["Position integrity checks", "Implied-speed jumps and duplicate MMSI flags computed in the pipeline on the recorded AIS."],
       ["Sentinel-1 in benchmark and demo-day windows", "Real IW GRD passes from the CDSE catalogue; echoes matched to AIS where a scene exists."],
       ["Sea state from Copernicus Marine", "Model wave height feeds the sensor blind spots; it is area model data, not a measurement at the vessel."],
+      ["Sentinel-2 post-incident context", "Yi Peng 3 located at its reported Kattegat anchorage on a clear 27 Nov 2024 scene; context only, it does not identify the vessel or change the score."],
       ["Forensics on reconstructed tracks", "Eagle S, Yi Peng 3 and NewNew Polar Bear replayed from public reports, labelled as reconstructed."],
       ["Dated snapshot, triage decisions", "The header always shows the snapshot time; DISPATCH exports GeoJSON, DEFER and FALSE ALARM are logged in the session only (not yet saved as local zones)."],
     ],

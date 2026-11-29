@@ -6,7 +6,10 @@ import {
   DEMO_PRESET_ID, DEMO_PRESET_LABEL, assetOrLineName, failureName, failureOnAsset, relTime, rowKey, windowPresets,
 } from "@/lib/forensics/helpers";
 import { firstAlertEpisode, type ForensicsRow } from "@/lib/forensics/rank";
-import { DENSITY_LABEL, EVIDENCE_TIER_COLOR, EVIDENCE_TIER_LABEL, riskLevel } from "@/lib/labels";
+import {
+  DENSITY_LABEL, EVIDENCE_TIER_COLOR, EVIDENCE_TIER_LABEL, OPTICAL_CAVEAT, OPTICAL_SECTION_LABEL, OPTICAL_STATUS_LABEL, riskLevel,
+} from "@/lib/labels";
+import type { OpticalContext } from "@/lib/types";
 import type { Mission } from "@/lib/mission";
 import { f1, f2, fmtDateUTC, fmtDayMonth, fmtUTC } from "@/lib/time";
 import { trackState } from "@/lib/track";
@@ -287,6 +290,7 @@ export default function ForensicsPanel(p: Props) {
         </p>
 
         {sel && asset && <ReplayInfo row={sel} from={p.from} to={p.to} t={p.replayT} assetId={asset.id} lineIds={asset.lineIds} />}
+        {sel?.vessel.benchmark && snap.optical[sel.vessel.benchmark.windowId]?.map((o) => <OpticalCard key={o.id} ctx={o} />)}
 
         {asset && p.rows.length > 0 && (
           <div className="mt-4 grid grid-cols-2 gap-2">
@@ -349,6 +353,96 @@ function ReplayInfo({ row, from, to, t, assetId, lineIds }: { row: ForensicsRow;
         threshold. The score points to whom to check; it does not prove intent.
       </p>
     </div>
+  );
+}
+
+/**
+ * Kontekst Sentinel-2 po incydencie (optical_context.json): gdzie według źródeł stał statek i co widać na zdjęciach.
+ * Tylko pokazujemy wynik skryptu scripts/sentinel2/find_yi_peng_3.py; nic tu nie liczymy i nie zmieniamy wyniku.
+ */
+function OpticalCard({ ctx }: { ctx: OpticalContext }) {
+  const best = ctx.scenes.find((s) => s.status === "measured") ?? null;
+  const shown = ctx.scenes.filter((s) => s.chipZoom);
+  const usable = shown.length;
+  const counts = ctx.scenes.reduce<Record<string, number>>((a, s) => ((a[s.status] = (a[s.status] ?? 0) + 1), a), {});
+  const unusable = Object.entries(counts)
+    .filter(([k]) => k !== "measured" && k !== "position_only")
+    .map(([k, n]) => `${n} ${OPTICAL_STATUS_LABEL[k as keyof typeof OPTICAL_STATUS_LABEL]}`);
+  const sun = ctx.scenes.map((s) => s.sunElevationDeg);
+  const date = (t: number) => fmtDateUTC(t).slice(0, 10);
+  return (
+    <div className="mt-4 rounded-xl border border-sky-300/20 bg-sky-400/[0.05] p-3">
+      <div className="text-[10px] font-semibold uppercase tracking-[0.12em] text-sky-300">{OPTICAL_SECTION_LABEL}</div>
+      <div className="mt-1 text-[13px] font-semibold text-white">{ctx.title}</div>
+      <p className="mt-1 text-[11.5px] leading-snug text-slate-300">{ctx.summary}</p>
+
+      {best?.chipContext && best.chipZoom && (
+        <div className="mt-2.5 grid grid-cols-2 gap-2">
+          <Chip src={best.chipContext} alt={`Sentinel-2 ${date(best.t)}, 8 × 8 km around the reported position`}
+            caption={`${date(best.t)} · 8 × 8 km`} sub="+ reported position · box = zoom" />
+          <Chip src={best.chipZoom} alt={`Sentinel-2 ${date(best.t)}, 1.2 km zoom on the target`}
+            caption={`${date(best.t)} ${fmtUTC(best.t, false)} UTC · zoom 1.2 km`}
+            sub={best.target ? `~${best.target.lengthM} × ${best.target.widthM} m · ${best.target.distM} m from position` : ""} />
+        </div>
+      )}
+      {shown.filter((s) => s !== best).length > 0 && (
+        <div className="mt-2 grid grid-cols-2 gap-2">
+          {shown.filter((s) => s !== best).map((s) => (
+            <Chip key={s.itemId} src={s.chipZoom!} alt={`Sentinel-2 ${date(s.t)}, same zoom`}
+              caption={`${date(s.t)} · same zoom`}
+              sub={`${OPTICAL_STATUS_LABEL[s.status]}${s.target ? ` · ${s.target.distM} m from position` : ""}`} />
+          ))}
+        </div>
+      )}
+
+      <dl className="mt-2.5 space-y-1 text-[11px]">
+        <div className="flex gap-2">
+          <dt className="w-[92px] shrink-0 text-slate-500">Reported stay</dt>
+          <dd className="text-slate-300">
+            {date(ctx.stay.from)} – {date(ctx.stay.to)} at {ctx.reported.lat.toFixed(4)} N, {ctx.reported.lon.toFixed(4)} E ·{" "}
+            {ctx.stay.sources.map((u, i) => (
+              <a key={u} href={u} target="_blank" rel="noreferrer" className="underline decoration-dotted hover:text-white">
+                source {i + 1}
+              </a>
+            )).reduce<React.ReactNode[]>((a, el, i) => (i ? [...a, ", ", el] : [el]), [])}
+          </dd>
+        </div>
+        <div className="flex gap-2">
+          <dt className="w-[92px] shrink-0 text-slate-500">Scenes</dt>
+          <dd className="text-slate-300">
+            {ctx.scenes.length} checked · {usable} usable{unusable.length ? ` · ${unusable.join(", ")}` : ""}
+          </dd>
+        </div>
+        <div className="flex gap-2">
+          <dt className="w-[92px] shrink-0 text-slate-500">Sun elevation</dt>
+          <dd className="text-slate-300">
+            {f1(Math.min(...sun))}–{f1(Math.max(...sun))}° at the 10:30 UTC pass: winter optical imagery over the Baltic is rare and dim
+          </dd>
+        </div>
+        <div className="flex gap-2">
+          <dt className="w-[92px] shrink-0 text-slate-500">Vessel</dt>
+          <dd className="text-slate-300">{ctx.vesselName}, {ctx.vesselLengthM} m (sourced); measured length is a rough 10 m pixel extent</dd>
+        </div>
+      </dl>
+      <p className="mt-2 text-[9.5px] leading-snug text-slate-500">{OPTICAL_CAVEAT}</p>
+      <p className="mt-1 text-[9.5px] leading-snug text-slate-600">{ctx.license} · {ctx.source}</p>
+    </div>
+  );
+}
+
+function Chip({ src, alt, caption, sub }: { src: string; alt: string; caption: string; sub: string }) {
+  return (
+    <figure className="min-w-0">
+      <a href={src} target="_blank" rel="noreferrer" title="Open full size">
+        {/* statyczny eksport: zwykły <img> (next/image wymaga optymalizacji po stronie serwera) */}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={src} alt={alt} className="aspect-square w-full rounded-md border border-white/10 object-cover [image-rendering:pixelated]" />
+      </a>
+      <figcaption className="mt-1 text-[10.5px] leading-tight text-slate-300">
+        {caption}
+        {sub && <span className="block text-slate-500">{sub}</span>}
+      </figcaption>
+    </figure>
   );
 }
 

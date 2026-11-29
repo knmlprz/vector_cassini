@@ -7,7 +7,9 @@
  *   prod (lenient) → warstwa ukryta, jedno ostrzeżenie w konsoli i w nagłówku.
  * Bez zależności od przeglądarki i Node.
  */
-import type { BenchmarkTracksFile, SarCatalogFile, SeaStateFile, TrapsFile, TrapType, ValidationReportFile } from "./contract";
+import type {
+  BenchmarkTracksFile, OpticalContextFile, SarCatalogFile, SeaStateFile, TrapsFile, TrapType, ValidationReportFile, WireOpticalSceneStatus,
+} from "./contract";
 
 export class ContractError extends Error {
   constructor(
@@ -221,6 +223,44 @@ export function validateValidationReport(raw: unknown): ValidationReportFile {
   });
   c(raw.concerns === undefined || (Array.isArray(raw.concerns) && raw.concerns.every(isStr)), "$.concerns", "expected a list of strings");
   return raw as unknown as ValidationReportFile;
+}
+
+const OPTICAL_STATUSES: readonly WireOpticalSceneStatus[] = [
+  "measured", "position_only", "cloud_over_anchorage", "cloudy_in_catalogue", "no_data_at_anchorage", "no_target",
+];
+const isChipPath = (v: unknown) => v === undefined || (isStr(v) && /^[\w./-]+\.png$/.test(v) && !v.includes(".."));
+
+/** optical_context.json: kontekst Sentinel-2 po incydencie (tryb Forensics). */
+export function validateOpticalContext(raw: unknown): OpticalContextFile {
+  const c: Check = checker("optical_context.json");
+  c(isObj(raw), "$", "expected an object");
+  c(isNum(raw.schema_version) && isIsoUtc(raw.generated_utc), "$", "expected schema_version and generated_utc");
+  c(isStr(raw.source) && isStr(raw.license) && isStr(raw.note), "$", "expected source, license and note");
+  c(Array.isArray(raw.items), "$.items", "expected a list");
+  raw.items.forEach((it, i) => {
+    const path = `$.items[${i}]`;
+    c(isObj(it) && isStr(it.id) && isStr(it.window_id) && isStr(it.vessel_name) && isStr(it.title) && isStr(it.summary), path, "expected id, window_id, vessel_name, title, summary");
+    const rp = it.reported_position;
+    c(isObj(rp) && isNum(rp.lat) && isNum(rp.lon) && isStr(rp.source), `${path}.reported_position`, "expected lat, lon, source");
+    c(Math.abs(rp.lat) <= 90 && Math.abs(rp.lon) <= 180, `${path}.reported_position`, "position out of WGS84 range");
+    const st = it.reported_stay;
+    c(isObj(st) && isIsoUtc(st.from_utc) && isIsoUtc(st.to_utc) && Array.isArray(st.sources), `${path}.reported_stay`, "expected from_utc, to_utc, sources");
+    c(isNum(it.vessel_length_m), `${path}.vessel_length_m`, "expected a number");
+    c(Array.isArray(it.scenes), `${path}.scenes`, "expected a list");
+    it.scenes.forEach((s, j) => {
+      const sp = `${path}.scenes[${j}]`;
+      c(isObj(s) && isStr(s.item_id) && isIsoUtc(s.datetime_utc), sp, "expected item_id and datetime_utc");
+      c(OPTICAL_STATUSES.includes(s.status as WireOpticalSceneStatus), `${sp}.status`, `expected one of ${OPTICAL_STATUSES.join(", ")}`);
+      c(isNum(s.sun_elevation_deg), `${sp}.sun_elevation_deg`, "expected a number");
+      c(isChipPath(s.chip_zoom) && isChipPath(s.chip_context), sp, "chip paths must be relative .png paths");
+      const d = s.detection;
+      if (s.status === "measured" || s.status === "position_only") {
+        c(isObj(d) && isNum(d.lat) && isNum(d.lon) && isNum(d.distance_from_reported_anchorage_m), `${sp}.detection`, "expected lat, lon, distance");
+        if (s.status === "measured") c(isNum(d.length_m) && isNum(d.width_m), `${sp}.detection`, "measured scene needs length_m and width_m");
+      }
+    });
+  });
+  return raw as unknown as OpticalContextFile;
 }
 
 export interface OptionalResult<T> {

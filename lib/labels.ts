@@ -1,5 +1,5 @@
 import type { RouteQuality, SeabedKind, SeabedState } from "./data/seabed";
-import type { FeatureBasis, FeatureId, WireDensity, WireEvidenceTier } from "./data/contract";
+import type { FeatureBasis, FeatureId, WireDensity, WireEvidenceTier, WireOpticalSceneStatus } from "./data/contract";
 import type { AssetKind, Evidence, IncidentType, RiskCategory, Severity, ShipType } from "./types";
 
 export const SHIP_TYPE_LABEL: Record<ShipType, string> = {
@@ -180,6 +180,22 @@ export const EVIDENCE_TIER_COLOR: Record<WireEvidenceTier, string> = {
   dark_vessel: "#ef4444",
   position_integrity_anomaly: "#a855f7",
 };
+
+// ── kontekst Sentinel-2 po incydencie (optical_context.json) ──
+
+export const OPTICAL_SECTION_LABEL = "After the incident · Copernicus Sentinel-2";
+
+export const OPTICAL_STATUS_LABEL: Record<WireOpticalSceneStatus, string> = {
+  measured: "clear: target measured",
+  position_only: "haze: position only",
+  cloud_over_anchorage: "cloud over the position",
+  cloudy_in_catalogue: "cloudy (catalogue)",
+  no_data_at_anchorage: "no data at the position (swath edge)",
+  no_target: "clear: no target",
+};
+
+export const OPTICAL_CAVEAT =
+  "An optical image locates a vessel-sized target at the reported position. It does not identify the vessel, says nothing about anchor dragging and does not change the Cable Risk Score.";
 
 export const DENSITY_LABEL: Record<WireDensity, string> = {
   dense: "dense AIS",

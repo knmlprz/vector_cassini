@@ -1,0 +1,166 @@
+{
+ "schema_version": 1,
+ "generated_utc": "2026-11-29T08:18:27Z",
+ "script": "scripts/sentinel2/find_yi_peng_3.py",
+ "source": "Copernicus Sentinel-2 L2A via Microsoft Planetary Computer (STAC 'sentinel-2-l2a', COG)",
+ "license": "Copernicus Sentinel data, free and open: contains modified Copernicus Sentinel data [2024]",
+ "method": "NIR (B08) residual over a 150 m median background > 8.0 robust SD, largest component within 1000 m of the reported position; length/width = PCA pixel extent + 10 m; length measured only when at least 95% of SCL pixels within 1000 m are water, position only when at least 85%.",
+ "note": "Post-incident context only. An optical image locates a vessel-sized target at the reported position; it does not identify the vessel and says nothing about anchor dragging. Does not change the Cable Risk Score.",
+ "items": [
+  {
+   "id": "yi_peng_3_kattegat_anchorage",
+   "window_id": "yi_peng_3",
+   "vessel_name": "Yi Peng 3",
+   "kind": "post_incident_location",
+   "title": "Yi Peng 3 at its reported Kattegat anchorage",
+   "reported_position": {
+    "lat": 56.41165,
+    "lon": 11.653553,
+    "source": "https://en.wikipedia.org/wiki/2024_Baltic_Sea_submarine_cable_disruptions"
+   },
+   "reported_stay": {
+    "from_utc": "2024-11-20T00:00:00Z",
+    "to_utc": "2024-12-21T00:00:00Z",
+    "sources": [
+     "https://en.wikipedia.org/wiki/2024_Baltic_Sea_submarine_cable_disruptions",
+     "https://www.bloomberg.com/news/articles/2024-12-21/chinese-vessel-linked-to-broken-baltic-sea-data-cables-sails-off",
+     "https://www.lloydslist.com/LL1151916/Yi-Peng-3-sails-from-Danish-strait-amid-Swedish-claims-China-stifled-investigation"
+    ]
+   },
+   "vessel_length_m": 225,
+   "search_window_utc": [
+    "2024-11-19T00:00:00Z",
+    "2024-12-22T00:00:00Z"
+   ],
+   "summary": "13 Sentinel-2 scenes checked during the reported stay; on 2024-11-27 a ~234 m elongated target sits 300 m from the reported anchorage (vessel length 225 m).",
+   "scenes": [
+    {
+     "item_id": "S2A_MSIL2A_20241119T103331_R108_T32VPH_20241119T144751",
+     "datetime_utc": "2024-11-19T10:33:31.024000Z",
+     "catalogue_cloud_cover_pct": 90.6,
+     "catalogue_nodata_pct": 0.0,
+     "sun_elevation_deg": 13.9,
+     "status": "cloudy_in_catalogue"
+    },
+    {
+     "item_id": "S2A_MSIL2A_20241122T104351_R008_T32VPH_20241122T145849",
+     "datetime_utc": "2024-11-22T10:43:51.024000Z",
+     "catalogue_cloud_cover_pct": 84.9,
+     "catalogue_nodata_pct": 38.1,
+     "sun_elevation_deg": 13.3,
+     "status": "cloudy_in_catalogue"
+    },
+    {
+     "item_id": "S2B_MSIL2A_20241124T103259_R108_T32VPH_20241124T115756",
+     "datetime_utc": "2024-11-24T10:32:59.024000Z",
+     "catalogue_cloud_cover_pct": 100.0,
+     "catalogue_nodata_pct": 0.0,
+     "sun_elevation_deg": 12.8,
+     "status": "cloudy_in_catalogue"
+    },
+    {
+     "item_id": "S2B_MSIL2A_20241127T104309_R008_T32VPH_20241127T114204",
+     "datetime_utc": "2024-11-27T10:43:09.024000Z",
+     "catalogue_cloud_cover_pct": 19.9,
+     "catalogue_nodata_pct": 38.8,
+     "sun_elevation_deg": 12.3,
+     "clear_water_fraction_1km": 0.994,
+     "status": "measured",
+     "detection": {
+      "lat": 56.411507,
+      "lon": 11.658403,
+      "distance_from_reported_anchorage_m": 300,
+      "length_m": 234,
+      "width_m": 54,
+      "axis_azimuth_deg": 73,
+      "pixels": 97,
+      "peak_nir_reflectance": 0.235
+     },
+     "chip_zoom": "optical_chips/yi_peng_3/20241127T1043_zoom.png",
+     "chip_context": "optical_chips/yi_peng_3/20241127T1043_context.png"
+    },
+    {
+     "item_id": "S2A_MSIL2A_20241129T103401_R108_T32VPH_20241129T143846",
+     "datetime_utc": "2024-11-29T10:34:01.024000Z",
+     "catalogue_cloud_cover_pct": 88.4,
+     "catalogue_nodata_pct": 0.0,
+     "sun_elevation_deg": 11.9,
+     "status": "cloudy_in_catalogue"
+    },
+    {
+     "item_id": "S2A_MSIL2A_20241202T104421_R008_T32VPH_20241202T145857",
+     "datetime_utc": "2024-12-02T10:44:21.024000Z",
+     "catalogue_cloud_cover_pct": 98.9,
+     "catalogue_nodata_pct": 38.2,
+     "sun_elevation_deg": 11.5,
+     "status": "cloudy_in_catalogue"
+    },
+    {
+     "item_id": "S2B_MSIL2A_20241204T103329_R108_T32VPH_20241204T124517",
+     "datetime_utc": "2024-12-04T10:33:29.024000Z",
+     "catalogue_cloud_cover_pct": 0.0,
+     "catalogue_nodata_pct": 100.0,
+     "sun_elevation_deg": 11.1,
+     "status": "no_data_at_anchorage"
+    },
+    {
+     "item_id": "S2B_MSIL2A_20241207T104339_R008_T32VPH_20241207T155029",
+     "datetime_utc": "2024-12-07T10:43:39.024000Z",
+     "catalogue_cloud_cover_pct": 100.0,
+     "catalogue_nodata_pct": 38.5,
+     "sun_elevation_deg": 10.9,
+     "status": "cloudy_in_catalogue"
+    },
+    {
+     "item_id": "S2A_MSIL2A_20241209T103431_R108_T32VPH_20241209T144752",
+     "datetime_utc": "2024-12-09T10:34:31.024000Z",
+     "catalogue_cloud_cover_pct": 53.4,
+     "catalogue_nodata_pct": 0.0,
+     "sun_elevation_deg": 10.5,
+     "clear_water_fraction_1km": 0.698,
+     "status": "cloud_over_anchorage",
+     "detection": null
+    },
+    {
+     "item_id": "S2A_MSIL2A_20241212T104441_R008_T32VPH_20241212T150047",
+     "datetime_utc": "2024-12-12T10:44:41.025000Z",
+     "catalogue_cloud_cover_pct": 99.9,
+     "catalogue_nodata_pct": 38.4,
+     "sun_elevation_deg": 10.4,
+     "status": "cloudy_in_catalogue"
+    },
+    {
+     "item_id": "S2B_MSIL2A_20241214T103339_R108_T32VPH_20241214T124812",
+     "datetime_utc": "2024-12-14T10:33:39.024000Z",
+     "catalogue_cloud_cover_pct": 98.5,
+     "catalogue_nodata_pct": 0.0,
+     "sun_elevation_deg": 10.1,
+     "status": "cloudy_in_catalogue"
+    },
+    {
+     "item_id": "S2B_MSIL2A_20241217T104349_R008_T32VPH_20241217T125302",
+     "datetime_utc": "2024-12-17T10:43:49.025000Z",
+     "catalogue_cloud_cover_pct": 37.8,
+     "catalogue_nodata_pct": 38.5,
+     "sun_elevation_deg": 10.1,
+     "clear_water_fraction_1km": 0.905,
+     "status": "position_only",
+     "detection": {
+      "lat": 56.411522,
+      "lon": 11.660327,
+      "distance_from_reported_anchorage_m": 418
+     },
+     "chip_zoom": "optical_chips/yi_peng_3/20241217T1043_zoom.png"
+    },
+    {
+     "item_id": "S2A_MSIL2A_20241219T103441_R108_T32VPH_20241219T143146",
+     "datetime_utc": "2024-12-19T10:34:41.024000Z",
+     "catalogue_cloud_cover_pct": 98.3,
+     "catalogue_nodata_pct": 0.0,
+     "sun_elevation_deg": 9.9,
+     "status": "cloudy_in_catalogue"
+    }
+   ]
+  }
+ ]
+}

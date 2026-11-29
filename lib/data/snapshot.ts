@@ -4,14 +4,14 @@
  * Wynik naukowy (Cable Risk Score) przychodzi gotowy z pipeline'u: tu niczego się nie przelicza.
  */
 import { decodeTrack } from "../track";
-import type { Asset, Incident, SarPass, ScoredEpisode, Ship, Vessel } from "../types";
+import type { Asset, Incident, OpticalContext, SarPass, ScoredEpisode, Ship, Vessel } from "../types";
 import { HIGH_SEA_STATE_HS_M, buildSarCatalog, buildTraps, windowFrom, type SarCatalog, type Trap, type Window } from "./context";
 import { loadSeabed, type Seabed } from "./seabed";
 import {
-  parseOptional, validateBenchmarkTracks, validateSarCatalog, validateSeaState, validateTraps, validateValidationReport,
+  parseOptional, validateBenchmarkTracks, validateOpticalContext, validateSarCatalog, validateSeaState, validateTraps, validateValidationReport,
 } from "./validate";
 import {
-  SCHEMA_VERSION, type AlertsDeckFile, type BenchmarkTracksFile, type ManifestFile, type SarCatalogFile, type ScoringConfigFile,
+  SCHEMA_VERSION, type AlertsDeckFile, type OpticalContextFile, type BenchmarkTracksFile, type ManifestFile, type SarCatalogFile, type ScoringConfigFile,
   type SeaStateFile, type TracksFile, type ValidationReportFile, type WireBenchmarkCard, type WireBenchmarkMeta, type WireIncident,
   type WireScoringDetail, type WireVessel,
 } from "./contract";
@@ -64,6 +64,8 @@ export interface Snapshot {
   windows: Window[];
   /** validation_report.json albo null. */
   validation: ValidationReportFile | null;
+  /** Kontekst Sentinel-2 po incydencie (optical_context.json), klucz = window_id benchmarku. Nie zmienia wyniku. */
+  optical: Record<string, OpticalContext[]>;
 }
 
 const ms = (iso: string) => {
@@ -186,9 +188,33 @@ function benchmarkFrom(c: WireBenchmarkCard, bt: BenchmarkTracksFile | null, val
   };
 }
 
+/** optical_context.json → OpticalContext pogrupowane po oknie benchmarku; ścieżki wycinków z bazą danych. */
+function opticalFrom(f: OpticalContextFile | null, base: string): Record<string, OpticalContext[]> {
+  const out: Record<string, OpticalContext[]> = {};
+  for (const it of f?.items ?? []) {
+    (out[it.window_id] ??= []).push({
+      id: it.id, windowId: it.window_id, vesselName: it.vessel_name, title: it.title, summary: it.summary,
+      reported: it.reported_position,
+      stay: { from: ms(it.reported_stay.from_utc), to: ms(it.reported_stay.to_utc), sources: it.reported_stay.sources },
+      vesselLengthM: it.vessel_length_m,
+      scenes: it.scenes.map((s) => ({
+        itemId: s.item_id, t: ms(s.datetime_utc), status: s.status, sunElevationDeg: s.sun_elevation_deg, cloudPct: s.catalogue_cloud_cover_pct,
+        clearWater: s.clear_water_fraction_1km ?? null,
+        target: s.detection
+          ? { lat: s.detection.lat, lon: s.detection.lon, distM: s.detection.distance_from_reported_anchorage_m, lengthM: s.detection.length_m ?? null, widthM: s.detection.width_m ?? null }
+          : null,
+        chipZoom: s.chip_zoom ? `${base}/${s.chip_zoom}` : null,
+        chipContext: s.chip_context ? `${base}/${s.chip_context}` : null,
+      })),
+      source: f!.source, license: f!.license, note: f!.note,
+    });
+  }
+  return out;
+}
+
 export async function loadSnapshot(base = "/data", opts: LoadOptions = {}): Promise<Snapshot> {
   const strict = opts.strict ?? process.env.NODE_ENV !== "production";
-  const [deck, tracks, config, manifest, seabed, trapsRaw, sarRaw, seaRaw, benchRaw, valRaw] = await Promise.all([
+  const [deck, tracks, config, manifest, seabed, trapsRaw, sarRaw, seaRaw, benchRaw, valRaw, optRaw] = await Promise.all([
     getJson<AlertsDeckFile>(`${base}/alerts_deck.json`),
     getJson<TracksFile>(`${base}/tracks/snapshot.json`),
     getJson<ScoringConfigFile>(`${base}/scoring_config.json`),
@@ -199,6 +225,7 @@ export async function loadSnapshot(base = "/data", opts: LoadOptions = {}): Prom
     getOptionalRaw(`${base}/sea_state.json`),
     getOptionalRaw(`${base}/tracks/benchmarks.json`),
     getOptionalRaw(`${base}/validation_report.json`),
+    getOptionalRaw(`${base}/optical_context.json`),
   ]);
   const traps = parseOptional("traps.geojson", trapsRaw, validateTraps, { strict, missingHint: "run `python3 scripts/fetch_traps.py`" });
   const sar = parseOptional<SarCatalogFile>("sar_passes.json", sarRaw, validateSarCatalog, { strict, missingHint: "run `python3 scripts/sentinel1_search.py`" });
@@ -222,7 +249,10 @@ export async function loadSnapshot(base = "/data", opts: LoadOptions = {}): Prom
     warnings.push(`Scores were computed with config ${deck.scoring_config_version}, but scoring_config.json is version ${config.version}.`);
   if (!manifest) warnings.push("manifest.json missing: run `npm run data:manifest`.");
   else if (manifest.snapshot_utc !== deck.snapshot_utc) warnings.push("manifest.json is out of date relative to alerts_deck.json.");
-  for (const r of [traps, sar, sea, bench, val]) if (r.warning) warnings.push(r.warning);
+  const opt = parseOptional<OpticalContextFile>("optical_context.json", optRaw, validateOpticalContext, {
+    strict, missingHint: "run `python3 -P scripts/sentinel2/find_yi_peng_3.py`",
+  });
+  for (const r of [traps, sar, sea, bench, val, opt]) if (r.warning) warnings.push(r.warning);
   if (seaState && seaState.assumptions.hs_sar_small_boat_m !== HIGH_SEA_STATE_HS_M)
     warnings.push(`HIGH_SEA_STATE_HS_M = ${HIGH_SEA_STATE_HS_M} m differs from sea_state.json assumptions.hs_sar_small_boat_m = ${seaState.assumptions.hs_sar_small_boat_m} m.`);
 
@@ -253,6 +283,7 @@ export async function loadSnapshot(base = "/data", opts: LoadOptions = {}): Prom
     benchmarks, benchmarkMeta, failures,
     windows: sarFileWindows?.windows ?? seaState?.windows.map(windowFrom) ?? [],
     validation: val.data,
+    optical: opticalFrom(opt.data, base),
   };
 }
 

@@ -101,7 +101,7 @@ def sources() -> dict:
         m = load_json(p)
         if m is not None:
             out[p.stem.removeprefix("manifest_")] = m
-    for name in ("sar_passes.json", "sar_detections.json", "sea_state.json"):
+    for name in ("sar_passes.json", "sar_detections.json", "sea_state.json", "optical_context.json"):
         p = DATA / name
         if p.exists():
             m = load_json(p)

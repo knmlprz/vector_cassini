@@ -1,5 +1,5 @@
 import type { LL } from "./geo";
-import type { FeatureBasis, FeatureId, RouteQuality, WireDensity, WireEvidenceTier, WireFeatureValue } from "./data/contract";
+import type { FeatureBasis, FeatureId, RouteQuality, WireDensity, WireEvidenceTier, WireFeatureValue, WireOpticalSceneStatus } from "./data/contract";
 
 export type ShipType = "cargo" | "tanker" | "passenger" | "fishing" | "tug" | "other";
 export type AisState = "on" | "off";
@@ -180,4 +180,34 @@ export interface SarPass {
   synthetic: boolean;
   poly: LL[];
   detections: SarDetection[];
+}
+
+/** Scena Sentinel-2 w kontekście po incydencie (optical_context.json). */
+export interface OpticalScene {
+  itemId: string;
+  t: number;
+  status: WireOpticalSceneStatus;
+  sunElevationDeg: number;
+  cloudPct: number;
+  clearWater: number | null;
+  target: { lat: number; lon: number; distM: number; lengthM: number | null; widthM: number | null } | null;
+  /** Pełne URL-e (z bazą danych), gotowe do <img src>. */
+  chipZoom: string | null;
+  chipContext: string | null;
+}
+
+/** Gdzie według źródeł stał statek po incydencie i co widać na zdjęciach Sentinel-2. Nie zmienia wyniku. */
+export interface OpticalContext {
+  id: string;
+  windowId: string;
+  vesselName: string;
+  title: string;
+  summary: string;
+  reported: { lat: number; lon: number; source: string };
+  stay: { from: number; to: number; sources: string[] };
+  vesselLengthM: number;
+  scenes: OpticalScene[];
+  source: string;
+  license: string;
+  note: string;
 }
