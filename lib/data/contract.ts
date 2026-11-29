@@ -47,6 +47,8 @@ export interface AlertsDeckFile {
   sar_passes: WireSarPass[];
   /** Benchmarki (Eagle S, Yi Peng 3, NewNew Polar Bear) policzone tym samym zamrożonym configiem. */
   benchmark_cards?: WireBenchmarkCard[];
+  /** Echa Sentinel-1 bez AIS przy obiekcie (scripts/sar/match_ais.py); zawsze do weryfikacji. */
+  sar_dark_cards?: WireDarkCard[];
 }
 
 export interface WireVessel {
@@ -86,6 +88,8 @@ export interface WireVessel {
   /** Obiekt epizodu z najwyższym wynikiem. */
   asset_id?: string | null;
   scoring_detail?: WireScoringDetail;
+  /** Dopasowanie echa Sentinel-1 (tylko statki z evidence_tier ≠ ais_only). */
+  sar?: WireVesselSar;
 }
 
 export type WireEvidenceTier = "ais_only" | "sar_confirmed" | "dark_vessel" | "position_integrity_anomaly";
@@ -416,6 +420,121 @@ export interface ValidationReportFile {
     }[];
   }[];
   concerns?: string[];
+}
+
+// ── sar_detections.json i pola SAR w alerts_deck.json (generuje scripts/sar/match_ais.py) ──
+
+/** Wycinek obrazu radarowego (public/data/sar_chips/…), geometria radaru: północ nie jest u góry. */
+export interface WireSarChip {
+  /** Ścieżka względem public/data/. */
+  path: string;
+  size_px: number;
+  pixel_m: number;
+  /** [x, y] w pikselach wycinka. */
+  echo_px: [number, number];
+  /** Pozycja AIS w chwili zdjęcia, [x, y]; null = brak (echo bez AIS) albo poza kadrem nie liczona. */
+  ais_px: [number, number] | null;
+  /** Kierunek północy w kadrze, stopnie zgodnie z ruchem wskazówek od góry. */
+  north_deg: number;
+}
+
+export interface WireSarAisAt {
+  lat: number;
+  lon: number;
+  /** Odstęp od najbliższego raportu AIS użytego do interpolacji. */
+  dt_to_report_s: number;
+}
+
+export interface WireVesselSar {
+  evidence_tier: WireEvidenceTier;
+  det_id: string;
+  offset_m: number;
+  review_required: boolean;
+  scene_id: string;
+  t_utc: string;
+  platform?: string | null;
+  echo?: { lat: number; lon: number; length_m_rough: number; peak_db: number };
+  ais_at_acquisition?: WireSarAisAt | null;
+  chip?: WireSarChip | null;
+}
+
+export interface WireDarkCard {
+  id: string;
+  evidence_tier: "dark_vessel";
+  scene_id: string;
+  t_utc: string;
+  det_id: string;
+  lat: number;
+  lon: number;
+  /** Id obiektu z rejestru albo id linii z cables.geojson. */
+  asset_id: string;
+  asset_distance_m: number;
+  length_m_rough: number;
+  peak_db: number;
+  /** Odległość do najbliższej pozycji AIS w chwili zdjęcia (null = brak pozycji AIS w scenie). */
+  nearest_ais_m: number | null;
+  note: string;
+  /** snapshot = AIS snapshotu, recording = ciągłe nagranie poza snapshotem (inna chwila). */
+  ais_source: "snapshot" | "recording" | "none";
+  chip: WireSarChip | null;
+}
+
+export type WireSarResult =
+  | "matched"
+  | "position_integrity_candidate"
+  | "unmatched"
+  | "unmatched_near_asset"
+  | "unmatched_no_ais"
+  | "unmatched_ais_ambiguous"
+  | "unmatched_low_reception";
+
+export interface WireSarDetection {
+  id: string;
+  lat: number;
+  lon: number;
+  peak_db: number;
+  length_m_rough: number;
+  result: WireSarResult;
+  /** Statek dopasowany albo (dla unmatched_ais_ambiguous) statek, który mógł dać to echo. */
+  vessel_id: string | null;
+  offset_m: number | null;
+  nearest_asset: { asset_id: string; distance_m: number } | null;
+  ais_at_acquisition?: WireSarAisAt;
+}
+
+export type WireSarCoverage = "recorded_ais" | "recorded_ais_outside_snapshot" | "no_reception_in_subset" | "none";
+
+export interface WireSarScene {
+  id: string;
+  item_id: string;
+  window_id: string;
+  kind: "benchmark" | "demo";
+  t_utc: string;
+  platform: string | null;
+  footprint: { type: "Polygon" | "MultiPolygon"; coordinates: unknown };
+  subset_bbox: [number, number, number, number];
+  pixel_m: number;
+  valid_fraction: number;
+  ais_coverage: WireSarCoverage;
+  /** adequate / partial (AIS wyjaśnia < min_explained_fraction ech) / none. */
+  ais_reception?: "adequate" | "partial" | "none";
+  ais_reception_note?: string | null;
+  ais_explained_fraction?: number | null;
+  primary_scene_id?: string | null;
+  counts: Record<string, number>;
+  detections: WireSarDetection[];
+}
+
+export interface SarDetectionsFile {
+  schema_version: number;
+  generated_utc: string;
+  source: string;
+  license: string;
+  method: string;
+  match_config: Record<string, unknown>;
+  evidence_tiers: Record<string, number>;
+  dark_vessel_cards: WireDarkCard[];
+  scenes: WireSarScene[];
 }
 
 // ── optical_context.json (generuje scripts/sentinel2/find_yi_peng_3.py) ──

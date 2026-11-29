@@ -9,6 +9,11 @@ Reguły (zarys sekcja 4.5; poziom dowodu NIGDY nie zmienia wyniku):
   - echo <-> AIS w tolerancji, 1:1, najbliższe pierwsze -> statek: sar_confirmed;
   - echo bez AIS w tolerancji, w buforze obiektu, przy pokryciu AIS w chwili zdjęcia -> karta dark_vessel;
     bez nagranego AIS w chwili zdjęcia echo zostaje „unmatched_no_ais” i NIC nie oskarża;
+  - echo w zasięgu statku AIS, który nadał w t ± ambiguity_window_s, ale nie ma pozycji w chwili zdjęcia
+    (zasięg = tolerancja + SOG·|Δt|) -> „unmatched_ais_ambiguous”: mógł to być ten statek, więc bez karty;
+  - scena, w której AIS wyjaśnia mniej niż min_explained_fraction ech (dopasowane + kandydaci integralności),
+    ma niepełny odbiór AIS -> echa „unmatched_low_reception”, bez kart dark_vessel
+    (niewyjaśnione echa mówią wtedy więcej o zasięgu odbiorników niż o statkach);
   - statek AIS w obserwowanym obszarze bez echa -> tylko raport (mała jednostka, clutter), nigdy oskarżenie;
   - echo + statek AIS bez echa w odległości tolerancja..integrity_max_offset_m o zgodnej długości
     -> kandydat position_integrity_anomaly z flagą review_required;
@@ -26,6 +31,7 @@ from __future__ import annotations
 
 import json
 import re
+import shutil
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
@@ -37,12 +43,15 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from sar.common import CONFIG_DET, CONFIG_SCENES, DERIVED, LICENSE, PUBLIC, ROOT, SOURCE, Poly2Geo, load_json, log  # noqa: E402
 from sar.matching import Det, Ves, match  # noqa: E402
 from sar.tracks import (  # noqa: E402
-    benchmark_positions, parse_utc, recording_positions, recording_rows, reports_in_bbox, snapshot_positions,
-    snapshot_span,
+    ambiguous_reach, benchmark_positions, parse_utc, recording_positions, recording_rows, reports_in_bbox,
+    snapshot_positions, snapshot_span,
 )
+from sar.common import haversine_m  # noqa: E402
 
 DECK = PUBLIC / "alerts_deck.json"
 OUT = PUBLIC / "sar_detections.json"
+CHIPS = PUBLIC / "sar_chips"
+CHIP_PX = 96  # ok. 1,9 km przy 20 m/px: kadłub to kilka-kilkanaście pikseli, przesunięcie AIS mieści się w kadrze
 TIER_TO_WIRE = {"sar_confirmed": "RADAR_CONFIRMED"}  # integralność pozycji: bez zmiany etykiety UI (wymaga weryfikacji)
 
 
@@ -70,6 +79,11 @@ class Observed:
         m = np.load(npz_path)
         self.valid, self.land, self.struct = m["valid"], m["land"], m["struct"]
 
+    def px(self, lon: float, lat: float) -> tuple[float, float]:
+        """(wiersz, kolumna) na siatce wycinka po decymacji (ułamkowe)."""
+        r, c = self.geo.rowcol(np.array([lon]), np.array([lat]))
+        return float((r[0] - self.r0) / self.dec), float((c[0] - self.c0) / self.dec)
+
     def state(self, lon: float, lat: float) -> str:
         r, c = self.geo.rowcol(np.array([lon]), np.array([lat]))
         i = int((r[0] - self.r0) // self.dec); j = int((c[0] - self.c0) // self.dec)
@@ -85,6 +99,42 @@ class Observed:
         return "outside"
 
 
+def nearest_ais_m(d: dict, ais: list) -> int | None:
+    if not ais:
+        return None
+    return round(min(float(haversine_m(d["lat"], d["lon"], v.lat, v.lon)) for v in ais))
+
+
+def write_chip(scene_id: str, det: dict, obs: Observed, db8: np.ndarray, pixel_m: float,
+               ais: tuple[float, float] | None) -> dict:
+    """
+    Wycinek obrazu radarowego wokół echa: public/data/sar_chips/<scena>/<nr>.png (skala szarości, dB -25..+5).
+    Geometria radaru (nie północ u góry): north_deg = kierunek północy w kadrze, zgodnie z ruchem wskazówek od góry.
+    """
+    from PIL import Image
+
+    r, c = obs.px(det["lon"], det["lat"])
+    h = CHIP_PX // 2
+    r0, c0 = int(round(r)) - h, int(round(c)) - h
+    out = np.zeros((CHIP_PX, CHIP_PX), np.uint8)
+    rs, cs = max(r0, 0), max(c0, 0)
+    re_, ce = min(r0 + CHIP_PX, db8.shape[0]), min(c0 + CHIP_PX, db8.shape[1])
+    if re_ > rs and ce > cs:
+        out[rs - r0:re_ - r0, cs - c0:ce - c0] = db8[rs:re_, cs:ce]
+    num = det["id"].rsplit("#", 1)[1]
+    path = CHIPS / scene_id / f"{num}.png"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    Image.fromarray(out, "L").save(path, optimize=True)
+    rn, cn = obs.px(det["lon"], det["lat"] + 0.01)
+    north = float(np.degrees(np.arctan2(cn - c, -(rn - r))) % 360)
+    ais_px = None
+    if ais is not None:
+        ra, ca = obs.px(ais[1], ais[0])
+        ais_px = [round(ca - c0, 1), round(ra - r0, 1)]
+    return {"path": path.relative_to(PUBLIC).as_posix(), "size_px": CHIP_PX, "pixel_m": pixel_m,
+            "echo_px": [round(c - c0, 1), round(r - r0, 1)], "ais_px": ais_px, "north_deg": round(north, 1)}
+
+
 def process_scene(scene: dict, mcfg: dict, deck_lengths: dict, ctx, span) -> dict:
     det_doc = load_json(DERIVED / f"{scene['id']}.detections.json")
     obs = Observed(det_doc, DERIVED / f"{scene['id']}.mask.npz")
@@ -95,13 +145,16 @@ def process_scene(scene: dict, mcfg: dict, deck_lengths: dict, ctx, span) -> dic
     rec_cov = None
     half = mcfg["recording_half_window_s"]
     reception = None
+    tracks: dict = {}
     if source == "snapshot":
         ais = snapshot_positions(t, mcfg, deck_lengths)
-        reception = reports_in_bbox(load_json(PUBLIC / "tracks" / "snapshot.json")["vessels"], det_doc["subset_bbox"], t, half)
+        tracks = load_json(PUBLIC / "tracks" / "snapshot.json")["vessels"]
+        reception = reports_in_bbox(tracks, det_doc["subset_bbox"], t, half)
     elif source == "recording":
         rows, rec_len, rec_cov = recording_rows(t, half, mcfg["recording_gap_s"])
         if rec_cov["complete"]:
             ais = recording_positions(t, mcfg, rows, rec_len | {k: v for k, v in deck_lengths.items() if v})
+            tracks = rows
             reception = reports_in_bbox(rows, det_doc["subset_bbox"], t, half)
         else:
             log(f"{scene['id']}: AIS recording incomplete around acquisition time "
@@ -156,21 +209,48 @@ def process_scene(scene: dict, mcfg: dict, deck_lengths: dict, ctx, span) -> dic
         od[det_id].update(result="position_integrity_candidate", vessel_id=vid, offset_m=round(off))
         tiers[vid] = {"evidence_tier": "position_integrity_anomaly", "det_id": det_id, "offset_m": round(off),
                       "review_required": True}
+    # echa w zasięgu statków AIS bez pozycji w chwili zdjęcia (rzadkie raporty): mogły to być te statki
+    reach = ambiguous_reach(tracks, t, mcfg["ambiguity_window_s"], tol, {v.vessel_id for v in ais}) if ais_coverage else []
+    for det_id in res.unmatched_dets:
+        d = od[det_id]
+        if not ais_coverage:
+            d["result"] = "unmatched_no_ais"
+            continue
+        best = None
+        for vid, la, lo, rad in reach:
+            dist = float(haversine_m(d["lat"], d["lon"], la, lo))
+            if dist <= rad and (best is None or dist < best[1]):
+                best = (vid, dist)
+        if best is not None:
+            d.update(result="unmatched_ais_ambiguous", vessel_id=best[0], offset_m=round(best[1]))
+    n_det = len(dets)
+    # miara odbioru: tylko echa z pozycją AIS w chwili zdjęcia (niejednoznaczne nie świadczą o zasięgu odbiorników)
+    explained = sum(1 for d in out_dets if d["result"] in ("matched", "position_integrity_candidate"))
+    explained_fraction = round(explained / n_det, 3) if n_det else None
+    low_reception = bool(ais_coverage and n_det and explained_fraction < mcfg["min_explained_fraction"])
+    if low_reception:
+        log(f"{scene['id']}: AIS explains {explained}/{n_det} echoes (< {mcfg['min_explained_fraction']:.0%}): "
+            "partial receiver coverage, no dark-vessel cards")
     dark_cards = []
     for det_id in res.unmatched_dets:
         d = od[det_id]
+        if d["result"] is not None:
+            continue
         near_asset = d["nearest_asset"] and d["nearest_asset"]["distance_m"] <= mcfg["near_asset_m"]
-        if not ais_coverage:
-            d["result"] = "unmatched_no_ais"
+        if low_reception:
+            d["result"] = "unmatched_low_reception"
             continue
         d["result"] = "unmatched_near_asset" if near_asset else "unmatched"
         if near_asset:
             dark_cards.append({
                 "id": f"dark-{det_id}", "evidence_tier": "dark_vessel", "scene_id": scene["id"], "t_utc": det_doc["t_utc"],
-                "lat": d["lat"], "lon": d["lon"], "asset_id": d["nearest_asset"]["asset_id"],
+                "det_id": det_id, "lat": d["lat"], "lon": d["lon"], "asset_id": d["nearest_asset"]["asset_id"],
                 "asset_distance_m": d["nearest_asset"]["distance_m"], "length_m_rough": d["length_m_rough"],
-                "note": "SAR echo with no AIS position within the matching tolerance near a seabed asset. "
-                        "Could also be a vessel without AIS obligation, a fixed object missing from the masks, or clutter: verify.",
+                "peak_db": d["peak_db"],
+                "nearest_ais_m": nearest_ais_m(d, ais),
+                "note": "SAR echo with no AIS position within the matching tolerance near a seabed asset, and no AIS vessel "
+                        "with an unknown position that could have reached it. Could also be a vessel without AIS obligation, "
+                        "a fixed object missing from the masks, or clutter: verify.",
             })
     uncertain = {}
     for det_id, vid, dist in res.uncertain:
@@ -205,6 +285,28 @@ def process_scene(scene: dict, mcfg: dict, deck_lengths: dict, ctx, span) -> dic
             ),
         })
 
+    # wycinki obrazu na karty: dopasowane, kandydaci integralności, karty dark_vessel
+    db8_path = DERIVED / f"{scene['id']}.db8.npz"
+    if source != "none" and db8_path.exists():
+        db8 = np.load(db8_path)["db8"]
+        card_ids = {c["det_id"] for c in dark_cards}
+        for d in out_dets:
+            if d["result"] in ("matched", "position_integrity_candidate") or d["id"] in card_ids:
+                v = vmap.get(d["vessel_id"]) if d["vessel_id"] else None
+                d["chip"] = write_chip(scene["id"], d, obs, db8, det_doc["pixel_m"], (v.lat, v.lon) if v else None)
+                if v is not None:
+                    d["ais_at_acquisition"] = {"lat": round(v.lat, 5), "lon": round(v.lon, 5),
+                                               "dt_to_report_s": round(v.dt_to_report_s)}
+        chips = {d["id"]: d["chip"] for d in out_dets if "chip" in d}
+        for c in dark_cards:
+            c["chip"] = chips.get(c["det_id"])
+    for vid, tr in tiers.items():
+        d = od[tr["det_id"]]
+        tr["echo"] = {"lat": d["lat"], "lon": d["lon"], "length_m_rough": d["length_m_rough"], "peak_db": d["peak_db"]}
+        tr["ais_at_acquisition"] = d.get("ais_at_acquisition")
+        tr["chip"] = d.get("chip")
+        tr["platform"] = det_doc["platform"]
+
     counts = {
         "detections": len(dets),
         "matched": len(res.matched),
@@ -212,6 +314,8 @@ def process_scene(scene: dict, mcfg: dict, deck_lengths: dict, ctx, span) -> dic
         "unmatched": sum(1 for d in out_dets if d["result"] in ("unmatched", "unmatched_near_asset")),
         "unmatched_near_asset": sum(1 for d in out_dets if d["result"] == "unmatched_near_asset"),
         "unmatched_no_ais": sum(1 for d in out_dets if d["result"] == "unmatched_no_ais"),
+        "unmatched_ais_ambiguous": sum(1 for d in out_dets if d["result"] == "unmatched_ais_ambiguous"),
+        "unmatched_low_reception": sum(1 for d in out_dets if d["result"] == "unmatched_low_reception"),
         "near_asset_any": sum(1 for d in out_dets if d["nearest_asset"] and d["nearest_asset"]["distance_m"] <= mcfg["near_asset_m"]),
         "ais_in_observed_area": sum(1 for v in vessels_obs if v.source == "ais"),
         "ais_without_detection": len(ais_wo),
@@ -228,6 +332,15 @@ def process_scene(scene: dict, mcfg: dict, deck_lengths: dict, ctx, span) -> dic
             "ais_coverage": "no_reception_in_subset" if no_reception else
                             {"snapshot": "recorded_ais", "recording": "recorded_ais_outside_snapshot", "none": "none"}[source],
             "ais_vessels_reporting_in_subset": reception,
+            "ais_explained_fraction": explained_fraction,
+            "ais_reception": ("none" if not ais_coverage else "partial" if low_reception else "adequate"),
+            "ais_reception_note": (
+                f"AIS explains {explained} of {n_det} echoes (an AIS position at acquisition time within the "
+                "matching tolerance or the integrity radius), below "
+                f"{mcfg['min_explained_fraction']:.0%}: the shore receivers feeding the stream see only part of this area. "
+                "Unmatched echoes are not called dark."
+            ) if low_reception else None,
+            "primary_scene_id": det_doc.get("primary_scene_id"),
             "ais_coverage_note": (
                 "AIS was recorded at acquisition time, but no vessel reported inside this subset within "
                 f"+/-{half / 60:.0f} min: the shore receivers feeding the stream do not cover it. Detection-only scene: "
@@ -263,6 +376,8 @@ def main() -> int:
     ctx = asset_context()
     span = snapshot_span()
 
+    if CHIPS.exists():
+        shutil.rmtree(CHIPS)
     scenes_out, all_tiers, dark_cards = [], {}, []
     for s in sc["scenes"]:
         if not (DERIVED / f"{s['id']}.detections.json").exists():

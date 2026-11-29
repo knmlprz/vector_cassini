@@ -20,6 +20,7 @@ import type { Incident, Ship, Vessel } from "@/lib/types";
 import type { Mission } from "@/lib/mission";
 import { RESPONSE } from "@/lib/response/units";
 import { useSnapshot } from "./SnapshotContext";
+import { VesselSarSection } from "./SarEvidence";
 
 interface Props {
   ship: Vessel;
@@ -165,6 +166,9 @@ export default function ShipPanel(p: Props) {
             {tier ? EVIDENCE_TIER_HINT[tier] : EVIDENCE_HINT[ship.evidence]} Computed in the pipeline with the frozen config; the browser does not change it.
           </div>
         </Section>
+
+        {/* echo Sentinel-1 dopasowane do AIS: „to jest ten statek z satelity” */}
+        {"sar" in ship && ship.sar && <VesselSarSection sar={ship.sar} name={ship.name} />}
 
         {/* dlaczego taki poziom: czynniki wyniku od najsilniejszego */}
         <Section title={`Why ${lvl.label} risk?`}>

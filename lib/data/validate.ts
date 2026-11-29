@@ -1,5 +1,5 @@
 /**
- * Walidacja w czasie działania plików kontekstu (traps.geojson, sar_passes.json, sea_state.json).
+ * Walidacja w czasie działania plików kontekstu (traps.geojson, sar_passes.json, sar_detections.json, sea_state.json).
  *
  * Typy z lib/data/contract.ts znikają po kompilacji, więc plik o złym kształcie wywróciłby UI
  * w przypadkowym miejscu. Tu sprawdzamy KAŻDY rekord przy wczytaniu:
@@ -8,7 +8,8 @@
  * Bez zależności od przeglądarki i Node.
  */
 import type {
-  BenchmarkTracksFile, OpticalContextFile, SarCatalogFile, SeaStateFile, TrapsFile, TrapType, ValidationReportFile, WireOpticalSceneStatus,
+  BenchmarkTracksFile, OpticalContextFile, SarCatalogFile, SarDetectionsFile, SeaStateFile, TrapsFile, TrapType, ValidationReportFile,
+  WireOpticalSceneStatus, WireSarResult,
 } from "./contract";
 
 export class ContractError extends Error {
@@ -287,4 +288,59 @@ export function parseOptional<T>(
     const msg = e instanceof Error ? e.message : String(e);
     return { data: null, warning: `${file} failed validation (${msg}). Layer hidden.` };
   }
+}
+
+const SAR_RESULTS: readonly WireSarResult[] = [
+  "matched", "position_integrity_candidate", "unmatched", "unmatched_near_asset", "unmatched_no_ais", "unmatched_ais_ambiguous",
+  "unmatched_low_reception",
+];
+const SAR_COVERAGE = ["recorded_ais", "recorded_ais_outside_snapshot", "no_reception_in_subset", "none"];
+
+function checkChip(c: Check, v: unknown, path: string) {
+  if (v === null || v === undefined) return;
+  c(isObj(v), path, "expected chip object or null");
+  c(isStr(v.path) && /^sar_chips\/[\w.-]+\/\d+\.png$/.test(v.path), `${path}.path`, "expected sar_chips/<scene>/<n>.png");
+  c(isNum(v.size_px) && isNum(v.pixel_m) && isNum(v.north_deg), path, "size_px, pixel_m, north_deg must be numbers");
+  c(Array.isArray(v.echo_px) && v.echo_px.length === 2 && v.echo_px.every(isNum), `${path}.echo_px`, "expected [x, y]");
+  c(v.ais_px === null || (Array.isArray(v.ais_px) && v.ais_px.length === 2 && v.ais_px.every(isNum)), `${path}.ais_px`, "expected [x, y] or null");
+}
+
+const isLat = (v: unknown) => isNum(v) && v >= -90 && v <= 90;
+const isLon = (v: unknown) => isNum(v) && v >= -180 && v <= 180;
+
+export function validateSarDetections(raw: unknown): SarDetectionsFile {
+  const c: Check = checker("sar_detections.json");
+  c(isObj(raw), "$", "expected an object");
+  c(raw.schema_version === 1, "$.schema_version", "expected 1");
+  c(isStr(raw.license) && isStr(raw.source), "$", "missing source/license");
+  c(Array.isArray(raw.scenes), "$.scenes", "expected an array");
+  raw.scenes.forEach((s: unknown, i: number) => {
+    const at = `scenes[${i}]`;
+    c(isObj(s) && isStr(s.id) && s.id.length > 0, `${at}.id`, "missing scene id");
+    c(isIsoUtc(s.t_utc), `${at}.t_utc`, "expected ISO UTC");
+    c(SAR_COVERAGE.includes(s.ais_coverage as string), `${at}.ais_coverage`, `unknown ais_coverage ${JSON.stringify(s.ais_coverage)}`);
+    c(Array.isArray(s.subset_bbox) && s.subset_bbox.length === 4 && s.subset_bbox.every(isNum), `${at}.subset_bbox`, "expected bbox");
+    checkPolygonal(c, s.footprint, `${at}.footprint`);
+    c(Array.isArray(s.detections), `${at}.detections`, "expected an array");
+    s.detections.forEach((d: unknown, j: number) => {
+      const dt = `${at}.detections[${j}]`;
+      c(isObj(d) && isStr(d.id), `${dt}.id`, "missing id");
+      c(isLat(d.lat) && isLon(d.lon), dt, "lat/lon out of range");
+      c(SAR_RESULTS.includes(d.result as WireSarResult), `${dt}.result`, `unknown result ${JSON.stringify(d.result)}`);
+      c(isStrOrNull(d.vessel_id) && isNumOrNull(d.offset_m), dt, "vessel_id/offset_m must be string/number or null");
+      c(isNum(d.length_m_rough) && isNum(d.peak_db), dt, "length_m_rough/peak_db must be numbers");
+      if (d.ais_at_acquisition !== undefined)
+        c(isObj(d.ais_at_acquisition) && isLat(d.ais_at_acquisition.lat) && isLon(d.ais_at_acquisition.lon), `${dt}.ais_at_acquisition`, "expected {lat, lon}");
+      checkChip(c, d.chip, `${dt}.chip`);
+    });
+  });
+  c(Array.isArray(raw.dark_vessel_cards), "$.dark_vessel_cards", "expected an array");
+  raw.dark_vessel_cards.forEach((d: unknown, i: number) => {
+    const at = `dark_vessel_cards[${i}]`;
+    c(isObj(d) && isStr(d.id) && isStr(d.scene_id) && isStr(d.asset_id), at, "missing id/scene_id/asset_id");
+    c(isIsoUtc(d.t_utc), `${at}.t_utc`, "expected ISO UTC");
+    c(isLat(d.lat) && isLon(d.lon), at, "lat/lon out of range");
+    checkChip(c, d.chip, `${at}.chip`);
+  });
+  return raw as unknown as SarDetectionsFile;
 }

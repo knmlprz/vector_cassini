@@ -9,7 +9,9 @@ Kroki na scenę:
   3. maska: ląd z Natural Earth (public/basemap/land.geojson) poszerzony o coast_buffer_m w morze,
      konstrukcje stałe z traps.geojson (farmy wiatrowe, platformy) + structure_buffer_m, brak danych, poza bbox;
   4. CA-CFAR (config/sar_detection.json), spójne składowe, min. powierzchnia, centroid, szczyt, zgrubna długość;
-  5. zapis: data/derived/sar/<scena>.detections.json + .mask.npz (dla match_ais.py), podgląd docs/img/sar_<scena>.png.
+     klatka sąsiednia tego samego przelotu (exclude_footprints) ma zamaskowany obrys klatki głównej;
+  5. zapis: data/derived/sar/<scena>.detections.json + .mask.npz + .db8.npz (dla match_ais.py: maski i obraz
+     do wycinków na kartach), podgląd docs/img/sar_<scena>.png.
 
 Pobieramy tylko wycinek (HTTP range), nigdy całą scenę. Bez konta (anonimowy token SAS).
     python3 -P scripts/sar/detect_ships.py [--scene ID]
@@ -169,7 +171,11 @@ def process(scene: dict, cfg: dict) -> dict:
     st_feats = [f for f in traps if f["properties"]["trap_type"] in set(mk["structure_trap_types"])]
     struct = dilate_m(rasterize_lonlat(clip_geoms(st_feats, bbox), (h, w), to_px), mk["structure_buffer_m"], pixel_m)
 
-    valid = ~(nodata | land_buf | struct | outside)
+    # klatka sąsiednia przelotu: obszar klatki głównej już obserwowany (każde echo raz)
+    covered = np.zeros((h, w), bool)
+    if scene.get("exclude_footprints"):
+        covered = rasterize_lonlat(clip_geoms(scene["exclude_footprints"], bbox), (h, w), to_px)
+    valid = ~(nodata | land_buf | struct | outside | covered)
     det, _thr = ca_cfar(sig, valid, cf["guard_radius_px"], cf["background_radius_px"], cf["pfa"], cf["enl"],
                         cf["min_background_fraction"])
     blobs = components(det, sig, cf["min_area_px"], cf["max_area_px"], cf["cluster_dilate_px"], cf["min_peak_db"])
@@ -193,12 +199,17 @@ def process(scene: dict, cfg: dict) -> dict:
         rr_, cc2 = to_px(np.array([ref["lon"]]), np.array([ref["lat"]]))
         refs.append((float(rr_[0]), float(cc2[0]), ref.get("uncertainty_m"), f"{ref['vessel_id']} (reconstructed)"))
     img = IMG / f"sar_{scene['id']}.png"
-    quicklook(img, 10 * np.log10(np.maximum(sig, 1e-6)), land_buf, struct, outside | nodata,
+    db = 10 * np.log10(np.maximum(sig, 1e-6))
+    quicklook(img, db, land_buf, struct, outside | nodata | covered,
               [(b.row, b.col) for b in blobs], refs,
               f"{item['id']}  {scene['t_utc']}  VV sigma0", pixel_m)
 
     DERIVED.mkdir(parents=True, exist_ok=True)
     np.savez_compressed(DERIVED / f"{scene['id']}.mask.npz", valid=valid, land=land_buf, struct=struct)
+    # obraz do wycinków na kartach (match_ais.py): dB -25..+5 -> 0..255, brak danych = 0
+    db8 = np.clip((np.nan_to_num(db, nan=-25.0) + 25.0) / 30.0 * 255, 0, 255).astype(np.uint8)
+    db8[nodata] = 0
+    np.savez_compressed(DERIVED / f"{scene['id']}.db8.npz", db8=db8)
     out = {
         "scene_id": scene["id"], "item_id": item["id"], "window_id": scene["window_id"], "kind": scene["kind"],
         "t_utc": scene["t_utc"],
@@ -207,7 +218,9 @@ def process(scene: dict, cfg: dict) -> dict:
         "pixel_m": round(pixel_m, 1), "subset_px": [w, h], "window_full_px": {"row0": r0, "col0": c0, "decimation": dec},
         "geo": geo.to_dict(),
         "valid_fraction": round(float(valid.mean()), 3), "masked_land_fraction": round(float(land_buf.mean()), 3),
-        "masked_structure_px": int(struct.sum()), "sea_median_db": round(float(sea_db), 1) if sea_db is not None else None,
+        "masked_structure_px": int(struct.sum()),
+        "primary_scene_id": scene.get("primary_scene_id"),
+        "masked_primary_frame_fraction": round(float(covered.mean()), 3), "sea_median_db": round(float(sea_db), 1) if sea_db is not None else None,
         "n_detections": len(dets), "detections": dets, "quicklook": str(img.relative_to(ROOT)),
         "source": SOURCE, "license": LICENSE,
         "generated_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),

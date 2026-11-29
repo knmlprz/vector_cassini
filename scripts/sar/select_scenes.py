@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Faza 1: wybór scen Sentinel-1 (maks. 6) -> config/sar_scenes.json.
+Faza 1: wybór scen Sentinel-1 (maks. 10) -> config/sar_scenes.json.
 
 Benchmarki: przelot najbliższy zdarzeniu, w którym pozycja statku z odtworzonej trasy leży w obrysie sceny
 w chwili zdjęcia albo najwyżej max_offset_h od niej. Brak takiego przelotu = benchmark zostaje ais_only.
@@ -21,7 +21,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 import numpy as np
-from shapely.geometry import Point, box, shape
+from shapely.geometry import Point, box, mapping, shape
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
@@ -40,6 +40,9 @@ DEMO_SUBSET = {
 MIN_SUBSET_COVER = 0.5  # ręczny wycinek tylko, gdy klatka pokrywa co najmniej połowę; inaczej wycinek automatyczny
 MAX_DEMO_PASSES_WITH_AIS = 3
 MAX_DEMO_OFFSET_H = 24.0  # scena bez AIS: tylko detekcja (test clutteru), najwyżej tyle od nagrania snapshotu
+# przelot w oknie snapshotu: także sąsiednie klatki (ta sama chwila AIS, reszta wycinka/AOI);
+# klatka sąsiednia dzieli wycinek z główną, jeśli pokrywa z niego co najmniej tyle
+MIN_SIBLING_SUBSET_COVER = 0.05
 KM_PER_DEG_LAT = 111.2
 
 
@@ -130,14 +133,23 @@ def ais_coverage(t: float, span: tuple[float, float], extra_s: float, rec_hours:
     return "none"
 
 
-def demo_scene(win: dict, c: dict, max_km: float) -> dict:
+def demo_scene(win: dict, c: dict, max_km: float, primary: dict | None = None) -> dict | None:
+    """primary = scena z główną klatką tego samego przelotu (c to klatka sąsiednia). None = klatka bez morza w AOI."""
     aoi = box(*win["aoi"])
     sub = DEMO_SUBSET.get(win["id"])
-    if sub and (c["subset_cover"] or 0) >= MIN_SUBSET_COVER:
+    shared = primary is not None and c["_fp"].intersection(box(*primary["subset_bbox"])).area >= (
+        MIN_SIBLING_SUBSET_COVER * box(*primary["subset_bbox"]).area)
+    if shared:
+        b = primary["subset_bbox"]
+        sub_note = (f"Adjacent frame of the same pass as {primary['id']}: same subset, the part already covered by "
+                    "that frame is masked so each echo is counted once.")
+    elif sub and (c["subset_cover"] or 0) >= MIN_SUBSET_COVER:
         b, sub_note = sub[0], sub[1] + f" The frame covers {c['subset_cover']:.0%} of the subset."
     else:
         # środek wycinka na części morskiej (ląd i tak jest maskowany)
         inter = c["_fp"].intersection(aoi).difference(_land(win["aoi"]))
+        if inter.is_empty:
+            return None
         ctr = inter.representative_point()
         b = cap_bbox(list(inter.bounds), max_km, (ctr.y, ctr.x))
         sub_note = f"Subset capped at {max_km:.0f} km around the footprint/AOI overlap (sea part)."
@@ -153,12 +165,17 @@ def demo_scene(win: dict, c: dict, max_km: float) -> dict:
         head = f"Demo area pass {h:.1f} h outside the AIS snapshot, with no AIS recorded at acquisition time"
         tail = (" Detection-only scene (coastal clutter test): echoes cannot be matched, "
                 "and no vessel can be called dark from it.")
-    return {
+    out = {
         "id": f"{win['id']}_{c['item_id'][17:32]}",
         "item_id": c["item_id"], "window_id": win["id"], "kind": "demo", "t_utc": c["t_utc"],
         "ais_coverage": cov, "subset_bbox": b, "reference": None,
         "reason": f"{head}, AOI cover {c['aoi_cover']:.0%}. {sub_note}{tail}",
     }
+    if primary is not None:
+        # obrys klatki głównej: detect_ships.py maskuje go w klatce sąsiedniej (każde echo raz)
+        out["primary_scene_id"] = primary["id"]
+        out["exclude_footprints"] = [mapping(primary["_fp"])]
+    return out
 
 
 def demo_choice(win: dict, items: list[dict], span: tuple[float, float], max_km: float,
@@ -189,7 +206,24 @@ def demo_choice(win: dict, items: list[dict], span: tuple[float, float], max_km:
                       key=lambda c: (c["ais_coverage"] != "snapshot", c["hours_from_ais_window"]))[:MAX_DEMO_PASSES_WITH_AIS]
     det_only = sorted((c for c in passes if c["ais_coverage"] == "none" and c["hours_from_ais_window"] <= MAX_DEMO_OFFSET_H),
                       key=lambda c: (c["hours_from_ais_window"], -c["aoi_cover"]))[:1]
-    chosen = [demo_scene(win, c, max_km) for c in with_ais + det_only]
+    chosen = []
+    for c in with_ais + det_only:
+        main_sc = demo_scene(win, c, max_km)
+        if main_sc is None:
+            continue
+        chosen.append(main_sc)
+        if c["ais_coverage"] != "snapshot":
+            continue
+        k = pass_key(c["item_id"])
+        main_sc["_fp"] = c["_fp"]
+        for o in considered:
+            if o is not c and pass_key(o["item_id"]) == k and o["aoi_cover"] >= MIN_DEMO_COVER:
+                sib = demo_scene(win, o, max_km, primary=main_sc)
+                if sib is not None:
+                    chosen.append(sib)
+                else:
+                    log(f"{win['id']}: {o['item_id'][17:32]} (same pass) has no sea inside the AOI; skipped")
+        main_sc.pop("_fp")
     for c in considered:
         c.pop("_fp")
     return chosen, considered

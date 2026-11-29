@@ -13,7 +13,8 @@ const LAYERS: { title: string; tone: string; items: [string, string][] }[] = [
     items: [
       ["Cable Risk Score from AIS", "Proximity, anchor reach, behaviour and normal-traffic-zone distance; speed features everywhere, heading and jitter only where AIS is dense enough."],
       ["Position integrity checks", "Implied-speed jumps and duplicate MMSI flags computed in the pipeline on the recorded AIS."],
-      ["Sentinel-1 in benchmark and demo-day windows", "Real IW GRD passes from the CDSE catalogue; echoes matched to AIS where a scene exists."],
+      ["Sentinel-1 echoes matched to live AIS", "The 29 Nov 04:58 UTC Sentinel-1C pass falls inside the AIS snapshot: on the Gdańsk anchorages 35 of 48 echoes match an AIS position and every AIS vessel in the observed area has an echo (36 vessels SAR confirmed in total, median offset 56 m). 2 weak echoes without AIS near pipelines are review cards. Matching uses the AIS position at the acquisition time; anchored vessels keep their last report for up to 1 h."],
+      ["Low AIS reception is not a dark fleet", "At the Gulf of Finland entrance AIS explains 1 of 16 echoes: the shore receivers of our stream barely cover it, so the scene issues no dark-vessel cards. An echo a vessel with an uncertain AIS position could have reached is never called dark."],
       ["Sea state from Copernicus Marine", "Model wave height feeds the sensor blind spots; it is area model data, not a measurement at the vessel."],
       ["Sentinel-2 post-incident context", "Yi Peng 3 located at its reported Kattegat anchorage on a clear 27 Nov 2024 scene; context only, it does not identify the vessel or change the score."],
       ["Forensics on reconstructed tracks", "Eagle S, Yi Peng 3 and NewNew Polar Bear replayed from public reports, labelled as reconstructed."],
@@ -52,6 +53,7 @@ const CANNOT: [string, string][] = [
   ["Cannot prove intent", "The score points to whom to check. It is not evidence of a deliberate act."],
   ["Cannot stop a vessel", "V.E.C.T.O.R. informs a human decision. Outside territorial waters the action is shadow, hail and report — not stop."],
   ["No continuous satellite coverage", "AIS gives continuity; Sentinel-1 audits positions roughly once a day. A dark vessel is visible only during a pass."],
+  ["Radar sees hulls, not names", "A matched echo confirms an AIS position at one moment; it does not identify the vessel. Echo lengths are rough (blur and side lobes add tens of metres), and an echo without AIS can be small craft, a structure or clutter."],
   ["Schematic cable routes", "Public routes are indicative; a pilot uses the client’s as-built routes."],
   ["Three reconstructed benchmarks only", "Thresholds were frozen before validation; we report consistency, not invented accuracy."],
 ];

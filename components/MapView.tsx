@@ -17,10 +17,15 @@ import {
   SEABED_COLOR,
   SEABED_KIND_LABEL,
   SEABED_STATE_LABEL,
+  SAR_ECHO_COLOR,
+  SAR_ECHO_LABEL,
+  SAR_RESULT_LABEL,
   SHIP_COLOR,
   hsColor,
   riskLevel,
+  satLabel,
 } from "@/lib/labels";
+import { echoClass } from "@/lib/data/sar";
 import { H, MIN, f1, fmtDayMonth, fmtUTC } from "@/lib/time";
 import { stateAt } from "@/lib/track";
 import type { Asset, Incident, Ship, ShipState, TrackPoint } from "@/lib/types";
@@ -37,6 +42,8 @@ export interface Layers {
   sar: boolean;
   /** Siatka Hs z Copernicus Marine — public/data/sea_state.json (domyślnie wyłączona) */
   waves: boolean;
+  /** Echa Sentinel-1 z chwili snapshotu dopasowane do AIS — public/data/sar_detections.json */
+  sarEchoes: boolean;
 }
 
 export interface RenderState {
@@ -65,6 +72,8 @@ export interface MapApi {
   zoom(): number;
   /** Podświetla statek (kursor nad wierszem Triage); null zdejmuje podświetlenie. */
   hoverShip(id: string | null): void;
+  /** Kadr na punkt (echo Sentinel-1 z karty dark vessel), z miejscem na panel po prawej. */
+  flyToPoint(ll: LL, zoom: number): Promise<void>;
 }
 
 interface Props {
@@ -73,6 +82,8 @@ interface Props {
   basemap: BasemapId;
   apiRef: MutableRefObject<MapApi | null>;
   onShipClick: (id: string) => void;
+  /** Kliknięcie w echo Sentinel-1 bez AIS (id karty dark vessel). */
+  onDarkClick: (id: string) => void;
   onMapClick: (ll: LL) => void;
   /** Kliknięcie w chroniony obiekt (wybór kabla w trybie śledczym). */
   onAssetClick: (id: string, ll: LL) => void;
@@ -198,12 +209,12 @@ function trackIndex(tr: TrackPoint[], t: number) {
   return lo;
 }
 
-export default function MapView({ snapshot, layers, basemap, apiRef, onShipClick, onMapClick, onAssetClick, onUserPan, onBasemapFail }: Props) {
+export default function MapView({ snapshot, layers, basemap, apiRef, onShipClick, onDarkClick, onMapClick, onAssetClick, onUserPan, onBasemapFail }: Props) {
   const elRef = useRef<HTMLDivElement>(null);
-  const groupsRef = useRef<Record<"ships" | "trails" | "cables" | "pipes" | "seabed" | "traps" | "sarCat" | "waves", L.LayerGroup> | null>(null);
+  const groupsRef = useRef<Record<"ships" | "trails" | "cables" | "pipes" | "seabed" | "traps" | "sarCat" | "sarEchoes" | "waves", L.LayerGroup> | null>(null);
   const mapRef = useRef<L.Map | null>(null);
-  const cb = useRef({ onShipClick, onMapClick, onAssetClick, onUserPan, onBasemapFail });
-  cb.current = { onShipClick, onMapClick, onAssetClick, onUserPan, onBasemapFail };
+  const cb = useRef({ onShipClick, onDarkClick, onMapClick, onAssetClick, onUserPan, onBasemapFail });
+  cb.current = { onShipClick, onDarkClick, onMapClick, onAssetClick, onUserPan, onBasemapFail };
 
   useEffect(() => {
     // snapshot jest stały przez całe życie komponentu (Root montuje mapę dopiero po wczytaniu danych)
@@ -270,6 +281,9 @@ export default function MapView({ snapshot, layers, basemap, apiRef, onShipClick
     const sarCatPane = map.createPane("sarcat");
     sarCatPane.style.zIndex = "398";
     sarCatPane.style.pointerEvents = "none";
+    // echa Sentinel-1: pod statkami (markerPane 600), nad śladami; klikalne
+    const sarEchoPane = map.createPane("sarecho");
+    sarEchoPane.style.zIndex = "590";
     const trailsPane = map.createPane("trails");
     trailsPane.style.zIndex = "399";
     trailsPane.style.pointerEvents = "none";
@@ -287,6 +301,7 @@ export default function MapView({ snapshot, layers, basemap, apiRef, onShipClick
       seabed: L.layerGroup(),
       traps: L.layerGroup(),
       sarCat: L.layerGroup(),
+      sarEchoes: L.layerGroup(),
       waves: L.layerGroup(),
       trails: L.layerGroup(),
       ships: L.layerGroup(),
@@ -379,6 +394,63 @@ export default function MapView({ snapshot, layers, basemap, apiRef, onShipClick
           g.addLayer(m);
         }
         sarByWindow.set(w.id, g);
+      }
+    }
+
+    // ── echa Sentinel-1 z chwili snapshotu (sar_detections.json): echo ↔ pozycja AIS w chwili zdjęcia ──
+    if (snapshot.sar && snapshot.sar.scenes.length) {
+      const sd = snapshot.sar;
+      const darkIds = new Set(sd.darkCards.map((c) => c.id));
+      const seenBox = new Set<string>();
+      for (const sc of sd.scenes) {
+        const when = `${fmtDayMonth(sc.t)} ${fmtUTC(sc.t, false)} UTC`;
+        const sat = satLabel(sc.platform);
+        const key = sc.bbox.join(",");
+        if (!seenBox.has(key)) {
+          seenBox.add(key);
+          const [x0, y0, x1, y1] = sc.bbox;
+          const partial = sc.reception === "partial";
+          const r = L.rectangle([[y0, x0], [y1, x1]], {
+            pane: "sarcat", interactive: false, color: partial ? "#f59e0b" : "#e2e8f0", weight: 1, opacity: 0.55, dashArray: "6 6", fill: false,
+          });
+          groups.sarEchoes.addLayer(r);
+          groups.sarEchoes.addLayer(
+            L.marker([y1, x0], {
+              pane: "sarcat", keyboard: false, interactive: false,
+              icon: L.divIcon({
+                className: "",
+                html: `<div class="sar-label sar-label-real">${sat} radar subset · ${when}${partial ? " · AIS reception partial" : ""}</div>`,
+                iconSize: [0, 0],
+              }),
+            }),
+          );
+        }
+        for (const e of sc.echoes) {
+          const k = echoClass(e.result);
+          const col = SAR_ECHO_COLOR[k];
+          const ship = e.vesselId ? shipById[e.vesselId] : undefined;
+          if (k === "matched" && e.aisAt) {
+            groups.sarEchoes.addLayer(L.polyline([[e.lat, e.lon], e.aisAt], { pane: "sarecho", interactive: false, color: col, weight: 1.5, opacity: 0.9, dashArray: "2 3" }));
+            groups.sarEchoes.addLayer(L.circleMarker(e.aisAt, { pane: "sarecho", interactive: false, radius: 2, stroke: false, fillColor: col, fillOpacity: 1 }));
+          }
+          const cm = L.circleMarker([e.lat, e.lon], {
+            pane: "sarecho", radius: k === "dark" ? 7 : k === "matched" ? 6 : 4, color: col, weight: k === "dark" ? 2.5 : 1.5,
+            fillColor: col, fillOpacity: k === "dark" ? 0.25 : 0.08, dashArray: k === "unexplained" ? "2 2" : undefined,
+          });
+          const head = k === "matched" && ship ? esc(ship.name) : SAR_ECHO_LABEL[k];
+          cm.bindTooltip(
+            `<div class="tip-title">${head}</div>
+            <div class="tip-row" style="color:#e2e8f0">${sat} · ${when}</div>
+            <div class="tip-row">Echo ~${e.lengthM} m (rough) · peak ${e.peakDb.toFixed(1)} dB</div>
+            <div class="tip-row">${esc(SAR_RESULT_LABEL[e.result] ?? e.result)}${e.offsetM != null && k === "matched" ? ` · ${e.offsetM} m from AIS` : ""}</div>
+            ${k === "dark" ? `<div class="tip-note">Candidate for review: click for the radar image.</div>` : ""}
+            ${k === "matched" && ship ? `<div class="tip-note">Click to open the vessel card.</div>` : ""}`,
+            { className: "vt-tip", direction: "top", offset: [0, -6] },
+          );
+          if (k === "matched" && ship) cm.on("click", () => cb.current.onShipClick(ship.id));
+          else if (k === "dark" && darkIds.has(`dark-${e.id}`)) cm.on("click", () => cb.current.onDarkClick(`dark-${e.id}`));
+          groups.sarEchoes.addLayer(cm);
+        }
       }
     }
 
@@ -732,6 +804,14 @@ export default function MapView({ snapshot, layers, basemap, apiRef, onShipClick
     const api: MapApi = {
       hoverShip: () => {},
       zoom: () => map.getZoom(),
+      async flyToPoint(ll, zoom) {
+        lastPanel = true;
+        map.stop();
+        flying = true;
+        const p = waitMoveEnd(1600);
+        map.flyTo(centerFor(ll, zoom), zoom, { duration: 1.5, easeLinearity: 0.2 });
+        await p;
+      },
       async flyToShip(id, t, zoom, duration = 1.6) {
         const s = shipById[id];
         if (!s) return;
@@ -988,6 +1068,7 @@ export default function MapView({ snapshot, layers, basemap, apiRef, onShipClick
     };
     set(g.traps, layers.traps);
     set(g.sarCat, layers.sar);
+    set(g.sarEchoes, layers.sarEchoes);
     set(g.waves, layers.waves);
     set(g.seabed, layers.seabed);
     set(g.cables, layers.cables);

@@ -2,7 +2,10 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { loadSnapshot } from "./snapshot";
-import { ContractError, parseOptional, validateOpticalContext, validateSarCatalog, validateSeaState, validateTraps } from "./validate";
+import { existsSync } from "node:fs";
+import {
+  ContractError, parseOptional, validateOpticalContext, validateSarCatalog, validateSarDetections, validateSeaState, validateTraps,
+} from "./validate";
 
 const DATA = join(__dirname, "../../public/data");
 const read = (f: string) => JSON.parse(readFileSync(join(DATA, f), "utf8"));
@@ -34,6 +37,16 @@ describe("context file validators: valid samples", () => {
   it("accepts the real traps.geojson (every record)", () => {
     const f = validateTraps(read("traps.geojson"));
     expect(f.features.length).toBeGreaterThan(0);
+  });
+  it("accepts the real sar_detections.json, and every chip it names exists", () => {
+    const f = validateSarDetections(read("sar_detections.json"));
+    const chips = [...f.scenes.flatMap((s) => s.detections.map((d) => (d as { chip?: { path: string } }).chip)), ...f.dark_vessel_cards.map((d) => d.chip)];
+    for (const c of chips) if (c) expect(existsSync(join(DATA, c.path)), c.path).toBe(true);
+  });
+  it("rejects a SAR echo with an unknown result", () => {
+    const f = read("sar_detections.json");
+    f.scenes[0].detections[0].result = "dark";
+    expect(() => validateSarDetections(f)).toThrow(/sar_detections\.json: scenes\[0\]\.detections\[0\]\.result/);
   });
   it("accepts the real sar_passes.json", () => {
     expect(validateSarCatalog(read("sar_passes.json")).windows.length).toBeGreaterThan(0);

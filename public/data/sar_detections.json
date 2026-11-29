@@ -1,12 +1,12 @@
 {
  "schema_version": 1,
- "generated_utc": "2026-11-29T07:37:30Z",
+ "generated_utc": "2026-11-29T08:26:59Z",
  "source": "Copernicus Sentinel-1 IW GRDH via Microsoft Planetary Computer (STAC 'sentinel-1-grd', COG)",
  "license": "Copernicus Sentinel data, free and open: contains modified Copernicus Sentinel data [2024, 2026]",
  "script": "scripts/sar/detect_ships.py, scripts/sar/match_ais.py",
  "method": "Calibrated sigma0 VV subset (~20 m), land mask (Natural Earth + EMODnet DTM above -2 m) with a 500 m coastal buffer, fixed-structure mask (traps.geojson), CA-CFAR, connected components; one-to-one nearest-first matching to AIS interpolated to acquisition time. Lengths are rough pixel extents.",
  "note": "Evidence tier never changes the Cable Risk Score. Sentinel-1C/1D on-board AIS is restricted and not used. Scenes without recorded AIS at acquisition time are detection-only.",
- "detection_config_version": "0.2.0",
+ "detection_config_version": "0.3.0",
  "match_config": {
   "tolerance_m": 1500,
   "max_interp_gap_s": 600,
@@ -16,6 +16,11 @@
   "near_asset_m": 2000,
   "recording_half_window_s": 900,
   "recording_gap_s": 30,
+  "stationary_sog_kn": 1.0,
+  "max_stationary_gap_s": 3600,
+  "stationary_max_drift_m": 500,
+  "ambiguity_window_s": 1800,
+  "min_explained_fraction": 0.5,
   "reconstructed_requires_uncertainty_below_tolerance": true
  },
  "windows_without_scene": [
@@ -26,47 +31,2222 @@
   {
    "window_id": "newnew_polar_bear",
    "note": "No pass within +/-6 h of the reconstructed vessel position (the reconstructed track only covers the hours around the event). Benchmark keeps evidence tier ais_only."
-  },
-  {
-   "window_id": "demo_gulf_finland",
-   "note": "No pass covers the demo AOI with recorded AIS at acquisition time, or within 24 h of the AIS snapshot recording."
   }
  ],
- "pending_scenes": [
-  {
-   "item_id": "S1C_IW_GRDH_1SDV_20261129T045721_20261129T045746_010547_015166",
-   "t_utc": "2026-11-29T04:57:21Z",
-   "aoi_cover": 0.053,
-   "ais_coverage": "snapshot",
-   "window_id": "demo_gulf_finland"
-  },
-  {
-   "item_id": "S1C_IW_GRDH_1SDV_20261129T045746_20261129T045811_010547_015166",
-   "t_utc": "2026-11-29T04:57:46Z",
-   "aoi_cover": 0.18,
-   "ais_coverage": "snapshot",
-   "window_id": "demo_gulf_finland"
-  },
-  {
-   "item_id": "S1C_IW_GRDH_1SDV_20261129T045901_20261129T045926_010547_015166",
-   "t_utc": "2026-11-29T04:59:01Z",
-   "aoi_cover": 0.419,
-   "ais_coverage": "snapshot",
-   "window_id": "demo_gulf_gdansk"
-  },
-  {
-   "item_id": "S1C_IW_GRDH_1SDV_20261129T045926_20261129T045951_010547_015166",
-   "t_utc": "2026-11-29T04:59:26Z",
-   "aoi_cover": 0.436,
-   "ais_coverage": "snapshot",
-   "window_id": "demo_gulf_gdansk"
-  }
- ],
+ "pending_scenes": [],
  "evidence_tiers": {
-  "ais_only": 2533
+  "ais_only": 2497,
+  "sar_confirmed": 36
  },
- "dark_vessel_cards": [],
+ "dark_vessel_cards": [
+  {
+   "id": "dark-demo_gulf_gdansk_20261129T045926#002",
+   "evidence_tier": "dark_vessel",
+   "scene_id": "demo_gulf_gdansk_20261129T045926",
+   "t_utc": "2026-11-29T04:59:38Z",
+   "det_id": "demo_gulf_gdansk_20261129T045926#002",
+   "lat": 54.61982,
+   "lon": 18.54818,
+   "asset_id": "emodnet-pipe-f079f382aa",
+   "asset_distance_m": 56,
+   "length_m_rough": 108,
+   "peak_db": -5.6,
+   "nearest_ais_m": 8704,
+   "note": "SAR echo with no AIS position within the matching tolerance near a seabed asset, and no AIS vessel with an unknown position that could have reached it. Could also be a vessel without AIS obligation, a fixed object missing from the masks, or clutter: verify.",
+   "chip": {
+    "path": "sar_chips/demo_gulf_gdansk_20261129T045926/002.png",
+    "size_px": 96,
+    "pixel_m": 20.1,
+    "echo_px": [47.7,47.5],
+    "ais_px": null,
+    "north_deg": 10.2
+   },
+   "ais_source": "snapshot"
+  },
+  {
+   "id": "dark-demo_gulf_gdansk_20261129T045926#043",
+   "evidence_tier": "dark_vessel",
+   "scene_id": "demo_gulf_gdansk_20261129T045926",
+   "t_utc": "2026-11-29T04:59:38Z",
+   "det_id": "demo_gulf_gdansk_20261129T045926#043",
+   "lat": 54.41499,
+   "lon": 18.79939,
+   "asset_id": "helcom-pl-gazoci-g-psg-2",
+   "asset_distance_m": 512,
+   "length_m_rough": 60,
+   "peak_db": -5.0,
+   "nearest_ais_m": 2702,
+   "note": "SAR echo with no AIS position within the matching tolerance near a seabed asset, and no AIS vessel with an unknown position that could have reached it. Could also be a vessel without AIS obligation, a fixed object missing from the masks, or clutter: verify.",
+   "chip": {
+    "path": "sar_chips/demo_gulf_gdansk_20261129T045926/043.png",
+    "size_px": 96,
+    "pixel_m": 20.1,
+    "echo_px": [48.2,48.3],
+    "ais_px": null,
+    "north_deg": 10.4
+   },
+   "ais_source": "snapshot"
+  }
+ ],
  "scenes": [
+  {
+   "id": "demo_gulf_finland_20261129T045746",
+   "item_id": "S1C_IW_GRDH_1SDV_20261129T045746_20261129T045811_010547_015166",
+   "window_id": "demo_gulf_finland",
+   "kind": "demo",
+   "t_utc": "2026-11-29T04:57:58Z",
+   "platform": "sentinel-1c",
+   "orbit_state": "descending",
+   "reason": "Demo area pass inside the AIS snapshot recording, AOI cover 18%. Subset capped at 70 km around the footprint/AOI overlap (sea part). Echoes are matched to the snapshot AIS at acquisition time; matches set the vessel evidence tier.",
+   "footprint": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [22.844378000000006,58.922688],
+      [23.509668000000005,60.405457],
+      [18.723263000000003,60.850334],
+      [18.264328000000006,59.359814],
+      [22.844378000000006,58.922688]
+     ]
+    ]
+   },
+   "subset_bbox": [22.0,59.1121,23.1541,59.7415],
+   "pixel_m": 20.1,
+   "valid_fraction": 0.661,
+   "sea_median_db": -12.2,
+   "geolocation_fit_rms_m": 5.6,
+   "ais_coverage": "recorded_ais",
+   "ais_vessels_reporting_in_subset": 8,
+   "ais_explained_fraction": 0.062,
+   "ais_reception": "partial",
+   "ais_reception_note": "AIS explains 1 of 16 echoes (an AIS position at acquisition time within the matching tolerance or the integrity radius), below 50%: the shore receivers feeding the stream see only part of this area. Unmatched echoes are not called dark.",
+   "primary_scene_id": null,
+   "ais_coverage_note": null,
+   "ais_recording_check": null,
+   "quicklook": "docs/img/sar_demo_gulf_finland_20261129T045746.png",
+   "counts": {
+    "detections": 16,
+    "matched": 1,
+    "position_integrity_candidates": 0,
+    "unmatched": 0,
+    "unmatched_near_asset": 0,
+    "unmatched_no_ais": 0,
+    "unmatched_ais_ambiguous": 13,
+    "unmatched_low_reception": 2,
+    "near_asset_any": 6,
+    "ais_in_observed_area": 1,
+    "ais_without_detection": 0,
+    "ais_not_observable": 0,
+    "dark_vessel_cards": 0
+   },
+   "detections": [
+    {
+     "id": "demo_gulf_finland_20261129T045746#001",
+     "lat": 59.62632,
+     "lon": 22.60682,
+     "peak_db": 0.2,
+     "area_px": 5,
+     "length_m_rough": 65,
+     "length_flag": "rough",
+     "nearest_asset": {
+      "asset_id": "tg-baltic-sea-submarine-cable-0",
+      "distance_m": 3379
+     },
+     "result": "unmatched_ais_ambiguous",
+     "vessel_id": "461000239",
+     "offset_m": 11196
+    },
+    {
+     "id": "demo_gulf_finland_20261129T045746#002",
+     "lat": 59.52515,
+     "lon": 22.72341,
+     "peak_db": 16.8,
+     "area_px": 22,
+     "length_m_rough": 192,
+     "length_flag": "rough",
+     "nearest_asset": {
+      "asset_id": "tg-baltic-sea-submarine-cable-0",
+      "distance_m": 3706
+     },
+     "result": "matched",
+     "vessel_id": "273329660",
+     "offset_m": 318,
+     "chip": {
+      "path": "sar_chips/demo_gulf_finland_20261129T045746/002.png",
+      "size_px": 96,
+      "pixel_m": 20.1,
+      "echo_px": [47.8,48.3],
+      "ais_px": [48.9,64.0],
+      "north_deg": 12.6
+     },
+     "ais_at_acquisition": {
+      "lat": 59.5224,
+      "lon": 22.72182,
+      "dt_to_report_s": 40
+     }
+    },
+    {
+     "id": "demo_gulf_finland_20261129T045746#003",
+     "lat": 59.49213,
+     "lon": 22.49155,
+     "peak_db": 15.0,
+     "area_px": 42,
+     "length_m_rough": 305,
+     "length_flag": "rough",
+     "nearest_asset": {
+      "asset_id": "nordstream",
+      "distance_m": 4418
+     },
+     "result": "unmatched_ais_ambiguous",
+     "vessel_id": "461000239",
+     "offset_m": 4823
+    },
+    {
+     "id": "demo_gulf_finland_20261129T045746#004",
+     "lat": 59.43364,
+     "lon": 22.67399,
+     "peak_db": 6.1,
+     "area_px": 34,
+     "length_m_rough": 254,
+     "length_flag": "rough",
+     "nearest_asset": {
+      "asset_id": "nordstream",
+      "distance_m": 3014
+     },
+     "result": "unmatched_ais_ambiguous",
+     "vessel_id": "244562000",
+     "offset_m": 1469
+    },
+    {
+     "id": "demo_gulf_finland_20261129T045746#005",
+     "lat": 59.462,
+     "lon": 22.40035,
+     "peak_db": 12.7,
+     "area_px": 40,
+     "length_m_rough": 219,
+     "length_flag": "rough",
+     "nearest_asset": {
+      "asset_id": "nordstream",
+      "distance_m": 3802
+     },
+     "result": "unmatched_ais_ambiguous",
+     "vessel_id": "244130690",
+     "offset_m": 9718
+    },
+    {
+     "id": "demo_gulf_finland_20261129T045746#006",
+     "lat": 59.39392,
+     "lon": 22.61708,
+     "peak_db": 4.5,
+     "area_px": 16,
+     "length_m_rough": 128,
+     "length_flag": "rough",
+     "nearest_asset": {
+      "asset_id": "nordstream",
+      "distance_m": 293
+     },
+     "result": "unmatched_ais_ambiguous",
+     "vessel_id": "273342810",
+     "offset_m": 1510
+    },
+    {
+     "id": "demo_gulf_finland_20261129T045746#007",
+     "lat": 59.38695,
+     "lon": 22.50365,
+     "peak_db": 5.5,
+     "area_px": 19,
+     "length_m_rough": 164,
+     "length_flag": "rough",
+     "nearest_asset": {
+      "asset_id": "nordstream",
+      "distance_m": 842
+     },
+     "result": "unmatched_ais_ambiguous",
+     "vessel_id": "314747000",
+     "offset_m": 2812
+    },
+    {
+     "id": "demo_gulf_finland_20261129T045746#008",
+     "lat": 59.38098,
+     "lon": 22.55232,
+     "peak_db": 5.1,
+     "area_px": 11,
+     "length_m_rough": 137,
+     "length_flag": "rough",
+     "nearest_asset": {
+      "asset_id": "nordstream",
+      "distance_m": 604
+     },
+     "result": "unmatched_ais_ambiguous",
+     "vessel_id": "244562000",
+     "offset_m": 1691
+    },
+    {
+     "id": "demo_gulf_finland_20261129T045746#009",
+     "lat": 59.35282,
+     "lon": 22.38144,
+     "peak_db": 25.7,
+     "area_px": 68,
+     "length_m_rough": 298,
+     "length_flag": "rough",
+     "nearest_asset": {
+      "asset_id": "nordstream",
+      "distance_m": 765
+     },
+     "result": "unmatched_ais_ambiguous",
+     "vessel_id": "244130690",
+     "offset_m": 4607
+    },
+    {
+     "id": "demo_gulf_finland_20261129T045746#010",
+     "lat": 59.37322,
+     "lon": 22.09486,
+     "peak_db": 16.9,
+     "area_px": 47,
+     "length_m_rough": 242,
+     "length_flag": "rough",
+     "nearest_asset": {
+      "asset_id": "nordstream",
+      "distance_m": 579
+     },
+     "result": "unmatched_ais_ambiguous",
+     "vessel_id": "255806257",
+     "offset_m": 4815
+    },
+    {
+     "id": "demo_gulf_finland_20261129T045746#011",
+     "lat": 59.31786,
+     "lon": 22.51611,
+     "peak_db": 6.7,
+     "area_px": 7,
+     "length_m_rough": 60,
+     "length_flag": "rough",
+     "nearest_asset": {
+      "asset_id": "clion1",
+      "distance_m": 3323
+     },
+     "result": "unmatched_ais_ambiguous",
+     "vessel_id": "244130690",
+     "offset_m": 7750
+    },
+    {
+     "id": "demo_gulf_finland_20261129T045746#012",
+     "lat": 59.35533,
+     "lon": 22.12671,
+     "peak_db": 15.8,
+     "area_px": 29,
+     "length_m_rough": 219,
+     "length_flag": "rough",
+     "nearest_asset": {
+      "asset_id": "nordstream",
+      "distance_m": 3085
+     },
+     "result": "unmatched_ais_ambiguous",
+     "vessel_id": "255806257",
+     "offset_m": 7175
+    },
+    {
+     "id": "demo_gulf_finland_20261129T045746#013",
+     "lat": 59.35512,
+     "lon": 22.06098,
+     "peak_db": -1.1,
+     "area_px": 6,
+     "length_m_rough": 92,
+     "length_flag": "rough",
+     "nearest_asset": {
+      "asset_id": "nordstream",
+      "distance_m": 2239
+     },
+     "result": "unmatched_ais_ambiguous",
+     "vessel_id": "255806257",
+     "offset_m": 3916
+    },
+    {
+     "id": "demo_gulf_finland_20261129T045746#014",
+     "lat": 59.28834,
+     "lon": 22.23785,
+     "peak_db": 11.7,
+     "area_px": 32,
+     "length_m_rough": 226,
+     "length_flag": "rough",
+     "nearest_asset": {
+      "asset_id": "nordstream",
+      "distance_m": 5234
+     },
+     "result": "unmatched_ais_ambiguous",
+     "vessel_id": "244130690",
+     "offset_m": 4136
+    },
+    {
+     "id": "demo_gulf_finland_20261129T045746#015",
+     "lat": 59.17468,
+     "lon": 22.49267,
+     "peak_db": 12.2,
+     "area_px": 15,
+     "length_m_rough": 134,
+     "length_flag": "rough",
+     "nearest_asset": {
+      "asset_id": "tg-kingisepp-kaliningrad-system-baltika-0",
+      "distance_m": 373
+     },
+     "result": "unmatched_low_reception",
+     "vessel_id": null,
+     "offset_m": null
+    },
+    {
+     "id": "demo_gulf_finland_20261129T045746#016",
+     "lat": 59.14235,
+     "lon": 22.52377,
+     "peak_db": 1.3,
+     "area_px": 7,
+     "length_m_rough": 83,
+     "length_flag": "rough",
+     "nearest_asset": {
+      "asset_id": "tg-kingisepp-kaliningrad-system-baltika-0",
+      "distance_m": 3656
+     },
+     "result": "unmatched_low_reception",
+     "vessel_id": null,
+     "offset_m": null
+    }
+   ],
+   "ais_without_detection": [],
+   "ais_not_observable": [],
+   "benchmark_checks": []
+  },
+  {
+   "id": "demo_gulf_gdansk_20261129T045926",
+   "item_id": "S1C_IW_GRDH_1SDV_20261129T045926_20261129T045951_010547_015166",
+   "window_id": "demo_gulf_gdansk",
+   "kind": "demo",
+   "t_utc": "2026-11-29T04:59:38Z",
+   "platform": "sentinel-1c",
+   "orbit_state": "descending",
+   "reason": "Demo area pass inside the AIS snapshot recording, AOI cover 44%. Subset on the Gdansk/Gdynia anchorages and port approaches: dense, partly anchored traffic and a long coastline, a stress test for coastal clutter. The frame covers 72% of the subset. Echoes are matched to the snapshot AIS at acquisition time; matches set the vessel evidence tier.",
+   "footprint": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [20.543385999999998,52.971306],
+      [21.074265999999994,54.461571],
+      [17.01201599999999,54.882023],
+      [16.622473000000014,53.388245],
+      [20.543385999999998,52.971306]
+     ]
+    ]
+   },
+   "subset_bbox": [18.3,54.35,19.05,54.85],
+   "pixel_m": 20.1,
+   "valid_fraction": 0.415,
+   "sea_median_db": -16.6,
+   "geolocation_fit_rms_m": 45.6,
+   "ais_coverage": "recorded_ais",
+   "ais_vessels_reporting_in_subset": 141,
+   "ais_explained_fraction": 0.723,
+   "ais_reception": "adequate",
+   "ais_reception_note": null,
+   "primary_scene_id": null,
+   "ais_coverage_note": null,
+   "ais_recording_check": null,
+   "quicklook": "docs/img/sar_demo_gulf_gdansk_20261129T045926.png",
+   "counts": {
+    "detections": 47,
+    "matched": 34,
+    "position_integrity_candidates": 0,
+    "unmatched": 4,
+    "unmatched_near_asset": 2,
+    "unmatched_no_ais": 0,
+    "unmatched_ais_ambiguous": 9,
+    "unmatched_low_reception": 0,
+    "near_asset_any": 12,
+    "ais_in_observed_area": 34,
+    "ais_without_detection": 0,
+    "ais_not_observable": 118,
+    "dark_vessel_cards": 2
+   },
+   "detections": [
+    {
+     "id": "demo_gulf_gdansk_20261129T045926#001",
+     "lat": 54.66195,
+     "lon": 18.56049,
+     "peak_db": -6.3,
+     "area_px": 12,
+     "length_m_rough": 121,
+     "length_flag": "rough",
+     "nearest_asset": {
+      "asset_id": "helcom-pl-gazoci-g-psg-2",
+      "distance_m": 2770
+     },
+     "result": "unmatched",
+     "vessel_id": null,
+     "offset_m": null
+    },
+    {
+     "id": "demo_gulf_gdansk_20261129T045926#002",
+     "lat": 54.61982,
+     "lon": 18.54818,
+     "peak_db": -5.6,
+     "area_px": 9,
+     "length_m_rough": 108,
+     "length_flag": "rough",
+     "nearest_asset": {
+      "asset_id": "emodnet-pipe-f079f382aa",
+      "distance_m": 56
+     },
+     "result": "unmatched_near_asset",
+     "vessel_id": null,
+     "offset_m": null,
+     "chip": {
+      "path": "sar_chips/demo_gulf_gdansk_20261129T045926/002.png",
+      "size_px": 96,
+      "pixel_m": 20.1,
+      "echo_px": [47.7,47.5],
+      "ais_px": null,
+      "north_deg": 10.2
+     }
+    },
+    {
+     "id": "demo_gulf_gdansk_20261129T045926#003",
+     "lat": 54.55776,
+     "lon": 18.85122,
+     "peak_db": 11.4,
+     "area_px": 47,
+     "length_m_rough": 259,
+     "length_flag": "rough",
+     "nearest_asset": {
+      "asset_id": "helcom-pl-gazoci-g-psg-2",
+      "distance_m": 2990
+     },
+     "result": "matched",
+     "vessel_id": "305313000",
+     "offset_m": 135,
+     "chip": {
+      "path": "sar_chips/demo_gulf_gdansk_20261129T045926/003.png",
+      "size_px": 96,
+      "pixel_m": 20.1,
+      "echo_px": [48.3,47.8],
+      "ais_px": [50.2,41.4],
+      "north_deg": 10.5
+     },
+     "ais_at_acquisition": {
+      "lat": 54.55896,
+      "lon": 18.85098,
+      "dt_to_report_s": 165
+     }
+    },
+    {
+     "id": "demo_gulf_gdansk_20261129T045926#004",
+     "lat": 54.54706,
+     "lon": 18.80945,
+     "peak_db": 4.4,
+     "area_px": 19,
+     "length_m_rough": 134,
+     "length_flag": "rough",
+     "nearest_asset": {
+      "asset_id": "helcom-pl-gazoci-g-psg-2",
+      "distance_m": 457
+     },
+     "result": "matched",
+     "vessel_id": "538008844",
+     "offset_m": 176,
+     "chip": {
+      "path": "sar_chips/demo_gulf_gdansk_20261129T045926/004.png",
+      "size_px": 96,
+      "pixel_m": 20.1,
+      "echo_px": [48.4,47.8],
+      "ais_px": [49.0,56.5],
+      "north_deg": 10.4
+     },
+     "ais_at_acquisition": {
+      "lat": 54.54553,
+      "lon": 18.80878,
+      "dt_to_report_s": 94
+     }
+    },
+    {
+     "id": "demo_gulf_gdansk_20261129T045926#005",
+     "lat": 54.54436,
+     "lon": 18.61112,
+     "peak_db": 4.1,
+     "area_px": 13,
+     "length_m_rough": 120,
+     "length_flag": "rough",
+     "nearest_asset": {
+      "asset_id": "helcom-pl-gazoci-g-psg-2",
+      "distance_m": 7190
+     },
+     "result": "matched",
+     "vessel_id": "261182060",
+     "offset_m": 261,
+     "chip": {
+      "path": "sar_chips/demo_gulf_gdansk_20261129T045926/005.png",
+      "size_px": 96,
+      "pixel_m": 20.1,
+      "echo_px": [47.6,48.3],
+      "ais_px": [47.9,61.2],
+      "north_deg": 10.3
+     },
+     "ais_at_acquisition": {
+      "lat": 54.54206,
+      "lon": 18.61033,
+      "dt_to_report_s": 173
+     }
+    },
+    {
+     "id": "demo_gulf_gdansk_20261129T045926#006",
+     "lat": 54.54304,
+     "lon": 18.5916,
+     "peak_db": -0.2,
+     "area_px": 15,
+     "length_m_rough": 142,
+     "length_flag": "rough",
+     "nearest_asset": {
+      "asset_id": "helcom-pl-gazoci-g-psg-2",
+      "distance_m": 8038
+     },
+     "result": "unmatched_ais_ambiguous",
+     "vessel_id": "261031580",
+     "offset_m": 2547
+    },
+    {
+     "id": "demo_gulf_gdansk_20261129T045926#007",
+     "lat": 54.53845,
+     "lon": 18.58213,
+     "peak_db": 2.1,
+     "area_px": 37,
+     "length_m_rough": 344,
+     "length_flag": "rough",
+     "nearest_asset": {
+      "asset_id": "helcom-pl-gazoci-g-psg-2",
+      "distance_m": 8808
+     },
+     "result": "unmatched_ais_ambiguous",
+     "vessel_id": "261031580",
+     "offset_m": 1810
+    },
+    {
+     "id": "demo_gulf_gdansk_20261129T045926#008",
+     "lat": 54.53783,
+     "lon": 18.57786,
+     "peak_db": -3.2,
+     "area_px": 6,
+     "length_m_rough": 60,
+     "length_flag": "rough",
+     "nearest_asset": {
+      "asset_id": "emodnet-pipe-b304e48127",
+      "distance_m": 8876
+     },
+     "result": "unmatched_ais_ambiguous",
+     "vessel_id": "261031580",
+     "offset_m": 1526
+    },
+    {
+     "id": "demo_gulf_gdansk_20261129T045926#009",
+     "lat": 54.52921,
+     "lon": 18.62941,
+     "peak_db": 10.5,
+     "area_px": 48,
+     "length_m_rough": 271,
+     "length_flag": "rough",
+     "nearest_asset": {
+      "asset_id": "helcom-pl-gazoci-g-psg-2",
+      "distance_m": 7886
+     },
+     "result": "matched",
+     "vessel_id": "405000390",
+     "offset_m": 65,
+     "chip": {
+      "path": "sar_chips/demo_gulf_gdansk_20261129T045926/009.png",
+      "size_px": 96,
+      "pixel_m": 20.1,
+      "echo_px": [47.6,48.4],
+      "ais_px": [49.0,45.5],
+      "north_deg": 10.3
+     },
+     "ais_at_acquisition": {
+      "lat": 54.52977,
+      "lon": 18.62913,
+      "dt_to_report_s": 754
+     }
+    },
+    {
+     "id": "demo_gulf_gdansk_20261129T045926#010",
+     "lat": 54.52489,
+     "lon": 18.65324,
+     "peak_db": 8.8,
+     "area_px": 41,
+     "length_m_rough": 266,
+     "length_flag": "rough",
+     "nearest_asset": {
+      "asset_id": "helcom-pl-gazoci-g-psg-2",
+      "distance_m": 7391
+     },
+     "result": "matched",
+     "vessel_id": "636016900",
+     "offset_m": 53,
+     "chip": {
+      "path": "sar_chips/demo_gulf_gdansk_20261129T045926/010.png",
+      "size_px": 96,
+      "pixel_m": 20.1,
+      "echo_px": [48.5,47.8],
+      "ais_px": [49.6,45.4],
+      "north_deg": 10.3
+     },
+     "ais_at_acquisition": {
+      "lat": 54.52535,
+      "lon": 18.65302,
+      "dt_to_report_s": 264
+     }
+    },
+    {
+     "id": "demo_gulf_gdansk_20261129T045926#011",
+     "lat": 54.5281,
+     "lon": 18.60787,
+     "peak_db": 3.0,
+     "area_px": 11,
+     "length_m_rough": 105,
+     "length_flag": "rough",
+     "nearest_asset": {
+      "asset_id": "emodnet-pipe-8cc23d8a89",
+      "distance_m": 8584
+     },
+     "result": "matched",
+     "vessel_id": "209336000",
+     "offset_m": 25,
+     "chip": {
+      "path": "sar_chips/demo_gulf_gdansk_20261129T045926/011.png",
+      "size_px": 96,
+      "pixel_m": 20.1,
+      "echo_px": [48.0,48.1],
+      "ais_px": [48.1,46.9],
+      "north_deg": 10.3
+     },
+     "ais_at_acquisition": {
+      "lat": 54.52832,
+      "lon": 18.60792,
+      "dt_to_report_s": 193
+     }
+    },
+    {
+     "id": "demo_gulf_gdansk_20261129T045926#012",
+     "lat": 54.51922,
+     "lon": 18.66462,
+     "peak_db": 8.6,
+     "area_px": 69,
+     "length_m_rough": 363,
+     "length_flag": "rough",
+     "nearest_asset": {
+      "asset_id": "helcom-pl-gazoci-g-psg-2",
+      "distance_m": 7481
+     },
+     "result": "matched",
+     "vessel_id": "477625500",
+     "offset_m": 87,
+     "chip": {
+      "path": "sar_chips/demo_gulf_gdansk_20261129T045926/012.png",
+      "size_px": 96,
+      "pixel_m": 20.1,
+      "echo_px": [47.7,48.3],
+      "ais_px": [48.8,44.1],
+      "north_deg": 10.3
+     },
+     "ais_at_acquisition": {
+      "lat": 54.52,
+      "lon": 18.66451,
+      "dt_to_report_s": 264
+     }
+    },
+    {
+     "id": "demo_gulf_gdansk_20261129T045926#013",
+     "lat": 54.52212,
+     "lon": 18.63421,
+     "peak_db": 10.1,
+     "area_px": 50,
+     "length_m_rough": 288,
+     "length_flag": "rough",
+     "nearest_asset": {
+      "asset_id": "helcom-pl-gazoci-g-psg-2",
+      "distance_m": 8352
+     },
+     "result": "matched",
+     "vessel_id": "308271000",
+     "offset_m": 53,
+     "chip": {
+      "path": "sar_chips/demo_gulf_gdansk_20261129T045926/013.png",
+      "size_px": 96,
+      "pixel_m": 20.1,
+      "echo_px": [48.3,48.2],
+      "ais_px": [49.0,45.6],
+      "north_deg": 10.3
+     },
+     "ais_at_acquisition": {
+      "lat": 54.5226,
+      "lon": 18.63413,
+      "dt_to_report_s": 371
+     }
+    },
+    {
+     "id": "demo_gulf_gdansk_20261129T045926#014",
+     "lat": 54.52295,
+     "lon": 18.59919,
+     "peak_db": 7.0,
+     "area_px": 17,
+     "length_m_rough": 149,
+     "length_flag": "rough",
+     "nearest_asset": {
+      "asset_id": "emodnet-pipe-8cc23d8a89",
+      "distance_m": 7884
+     },
+     "result": "matched",
+     "vessel_id": "255917349",
+     "offset_m": 30,
+     "chip": {
+      "path": "sar_chips/demo_gulf_gdansk_20261129T045926/014.png",
+      "size_px": 96,
+      "pixel_m": 20.1,
+      "echo_px": [47.6,47.8],
+      "ais_px": [47.1,46.3],
+      "north_deg": 10.3
+     },
+     "ais_at_acquisition": {
+      "lat": 54.52319,
+      "lon": 18.59941,
+      "dt_to_report_s": 21
+     }
+    },
+    {
+     "id": "demo_gulf_gdansk_20261129T045926#015",
+     "lat": 54.46544,
+     "lon": 18.86496,
+     "peak_db": 10.4,
+     "area_px": 71,
+     "length_m_rough": 335,
+     "length_flag": "rough",
+     "nearest_asset": {
+      "asset_id": "helcom-pl-gazoci-g-psg-2",
+      "distance_m": 3724
+     },
+     "result": "matched",
+     "vessel_id": "636024113",
+     "offset_m": 56,
+     "chip": {
+      "path": "sar_chips/demo_gulf_gdansk_20261129T045926/015.png",
+      "size_px": 96,
+      "pixel_m": 20.1,
+      "echo_px": [48.4,47.8],
+      "ais_px": [49.7,45.3],
+      "north_deg": 10.4
+     },
+     "ais_at_acquisition": {
+      "lat": 54.46592,
+      "lon": 18.8647,
+      "dt_to_report_s": 359
+     }
+    },
+    {
+     "id": "demo_gulf_gdansk_20261129T045926#016",
+     "lat": 54.46179,
+     "lon": 18.88564,
+     "peak_db": 8.8,
+     "area_px": 66,
+     "length_m_rough": 442,
+     "length_flag": "rough",
+     "nearest_asset": {
+      "asset_id": "helcom-pl-gazoci-g-psg-2",
+      "distance_m": 5115
+     },
+     "result": "matched",
+     "vessel_id": "311000765",
+     "offset_m": 57,
+     "chip": {
+      "path": "sar_chips/demo_gulf_gdansk_20261129T045926/016.png",
+      "size_px": 96,
+      "pixel_m": 20.1,
+      "echo_px": [47.8,48.0],
+      "ais_px": [48.7,45.3],
+      "north_deg": 10.5
+     },
+     "ais_at_acquisition": {
+      "lat": 54.4623,
+      "lon": 18.88553,
+      "dt_to_report_s": 415
+     }
+    },
+    {
+     "id": "demo_gulf_gdansk_20261129T045926#017",
+     "lat": 54.46452,
+     "lon": 18.84829,
+     "peak_db": 10.9,
+     "area_px": 57,
+     "length_m_rough": 311,
+     "length_flag": "rough",
+     "nearest_asset": {
+      "asset_id": "helcom-pl-gazoci-g-psg-2",
+      "distance_m": 2678
+     },
+     "result": "matched",
+     "vessel_id": "258026000",
+     "offset_m": 61,
+     "chip": {
+      "path": "sar_chips/demo_gulf_gdansk_20261129T045926/017.png",
+      "size_px": 96,
+      "pixel_m": 20.1,
+      "echo_px": [47.6,48.0],
+      "ais_px": [48.3,45.1],
+      "north_deg": 10.4
+     },
+     "ais_at_acquisition": {
+      "lat": 54.46507,
+      "lon": 18.84821,
+      "dt_to_report_s": 89
+     }
+    },
+    {
+     "id": "demo_gulf_gdansk_20261129T045926#018",
+     "lat": 54.46441,
+     "lon": 18.80907,
+     "peak_db": 13.5,
+     "area_px": 52,
+     "length_m_rough": 254,
+     "length_flag": "rough",
+     "nearest_asset": {
+      "asset_id": "helcom-pl-gazoci-g-psg-2",
+      "distance_m": 177
+     },
+     "result": "matched",
+     "vessel_id": "563307400",
+     "offset_m": 56,
+     "chip": {
+      "path": "sar_chips/demo_gulf_gdansk_20261129T045926/018.png",
+      "size_px": 96,
+      "pixel_m": 20.1,
+      "echo_px": [48.4,48.4],
+      "ais_px": [49.4,45.8],
+      "north_deg": 10.4
+     },
+     "ais_at_acquisition": {
+      "lat": 54.46491,
+      "lon": 18.80893,
+      "dt_to_report_s": 125
+     }
+    },
+    {
+     "id": "demo_gulf_gdansk_20261129T045926#019",
+     "lat": 54.45489,
+     "lon": 18.84594,
+     "peak_db": 9.4,
+     "area_px": 51,
+     "length_m_rough": 299,
+     "length_flag": "rough",
+     "nearest_asset": {
+      "asset_id": "helcom-pl-gazoci-g-psg-2",
+      "distance_m": 2715
+     },
+     "result": "matched",
+     "vessel_id": "205410000",
+     "offset_m": 56,
+     "chip": {
+      "path": "sar_chips/demo_gulf_gdansk_20261129T045926/019.png",
+      "size_px": 96,
+      "pixel_m": 20.1,
+      "echo_px": [48.5,48.5],
+      "ais_px": [49.3,45.8],
+      "north_deg": 10.4
+     },
+     "ais_at_acquisition": {
+      "lat": 54.45539,
+      "lon": 18.84583,
+      "dt_to_report_s": 100
+     }
+    },
+    {
+     "id": "demo_gulf_gdansk_20261129T045926#020",
+     "lat": 54.45248,
+     "lon": 18.86064,
+     "peak_db": 5.2,
+     "area_px": 22,
+     "length_m_rough": 147,
+     "length_flag": "rough",
+     "nearest_asset": {
+      "asset_id": "helcom-pl-gazoci-g-psg-2",
+      "distance_m": 3700
+     },
+     "result": "matched",
+     "vessel_id": "255802940",
+     "offset_m": 9,
+     "chip": {
+      "path": "sar_chips/demo_gulf_gdansk_20261129T045926/020.png",
+      "size_px": 96,
+      "pixel_m": 20.1,
+      "echo_px": [48.2,48.3],
+      "ais_px": [48.2,47.9],
+      "north_deg": 10.4
+     },
+     "ais_at_acquisition": {
+      "lat": 54.45256,
+      "lon": 18.86068,
+      "dt_to_report_s": 30
+     }
+    },
+    {
+     "id": "demo_gulf_gdansk_20261129T045926#021",
+     "lat": 54.45383,
+     "lon": 18.83021,
+     "peak_db": 8.3,
+     "area_px": 59,
+     "length_m_rough": 299,
+     "length_flag": "rough",
+     "nearest_asset": {
+      "asset_id": "helcom-pl-gazoci-g-psg-2",
+      "distance_m": 1731
+     },
+     "result": "matched",
+     "vessel_id": "636092749",
+     "offset_m": 57,
+     "chip": {
+      "path": "sar_chips/demo_gulf_gdansk_20261129T045926/021.png",
+      "size_px": 96,
+      "pixel_m": 20.1,
+      "echo_px": [47.5,47.9],
+      "ais_px": [48.7,45.3],
+      "north_deg": 10.4
+     },
+     "ais_at_acquisition": {
+      "lat": 54.45433,
+      "lon": 18.83001,
+      "dt_to_report_s": 71
+     }
+    },
+    {
+     "id": "demo_gulf_gdansk_20261129T045926#022",
+     "lat": 54.45485,
+     "lon": 18.81293,
+     "peak_db": 10.9,
+     "area_px": 52,
+     "length_m_rough": 289,
+     "length_flag": "rough",
+     "nearest_asset": {
+      "asset_id": "helcom-pl-gazoci-g-psg-2",
+      "distance_m": 608
+     },
+     "result": "matched",
+     "vessel_id": "538009298",
+     "offset_m": 46,
+     "chip": {
+      "path": "sar_chips/demo_gulf_gdansk_20261129T045926/022.png",
+      "size_px": 96,
+      "pixel_m": 20.1,
+      "echo_px": [47.6,48.0],
+      "ais_px": [48.4,45.9],
+      "north_deg": 10.4
+     },
+     "ais_at_acquisition": {
+      "lat": 54.45526,
+      "lon": 18.81282,
+      "dt_to_report_s": 140
+     }
+    },
+    {
+     "id": "demo_gulf_gdansk_20261129T045926#023",
+     "lat": 54.445,
+     "lon": 18.88706,
+     "peak_db": 5.0,
+     "area_px": 18,
+     "length_m_rough": 120,
+     "length_flag": "rough",
+     "nearest_asset": {
+      "asset_id": "helcom-pl-gazoci-g-psg-2",
+      "distance_m": 5531
+     },
+     "result": "matched",
+     "vessel_id": "255915968",
+     "offset_m": 16,
+     "chip": {
+      "path": "sar_chips/demo_gulf_gdansk_20261129T045926/023.png",
+      "size_px": 96,
+      "pixel_m": 20.1,
+      "echo_px": [47.5,48.0],
+      "ais_px": [47.8,47.3],
+      "north_deg": 10.5
+     },
+     "ais_at_acquisition": {
+      "lat": 54.44514,
+      "lon": 18.88702,
+      "dt_to_report_s": 433
+     }
+    },
+    {
+     "id": "demo_gulf_gdansk_20261129T045926#024",
+     "lat": 54.44807,
+     "lon": 18.84367,
+     "peak_db": 8.9,
+     "area_px": 58,
+     "length_m_rough": 307,
+     "length_flag": "rough",
+     "nearest_asset": {
+      "asset_id": "helcom-pl-gazoci-g-psg-2",
+      "distance_m": 2702
+     },
+     "result": "matched",
+     "vessel_id": "255805620",
+     "offset_m": 64,
+     "chip": {
+      "path": "sar_chips/demo_gulf_gdansk_20261129T045926/024.png",
+      "size_px": 96,
+      "pixel_m": 20.1,
+      "echo_px": [47.9,47.6],
+      "ais_px": [48.4,44.5],
+      "north_deg": 10.4
+     },
+     "ais_at_acquisition": {
+      "lat": 54.44865,
+      "lon": 18.84368,
+      "dt_to_report_s": 722
+     }
+    },
+    {
+     "id": "demo_gulf_gdansk_20261129T045926#025",
+     "lat": 54.46334,
+     "lon": 18.67977,
+     "peak_db": 4.7,
+     "area_px": 25,
+     "length_m_rough": 209,
+     "length_flag": "rough",
+     "nearest_asset": {
+      "asset_id": "emodnet-pipe-4a7df94071",
+      "distance_m": 6632
+     },
+     "result": "matched",
+     "vessel_id": "304199000",
+     "offset_m": 29,
+     "chip": {
+      "path": "sar_chips/demo_gulf_gdansk_20261129T045926/025.png",
+      "size_px": 96,
+      "pixel_m": 20.1,
+      "echo_px": [48.4,47.6],
+      "ais_px": [47.5,46.5],
+      "north_deg": 10.3
+     },
+     "ais_at_acquisition": {
+      "lat": 54.46352,
+      "lon": 18.6801,
+      "dt_to_report_s": 333
+     }
+    },
+    {
+     "id": "demo_gulf_gdansk_20261129T045926#026",
+     "lat": 54.45418,
+     "lon": 18.77239,
+     "peak_db": 2.1,
+     "area_px": 20,
+     "length_m_rough": 127,
+     "length_flag": "rough",
+     "nearest_asset": {
+      "asset_id": "helcom-pl-gazoci-g-psg-2",
+      "distance_m": 1967
+     },
+     "result": "matched",
+     "vessel_id": "232063371",
+     "offset_m": 30,
+     "chip": {
+      "path": "sar_chips/demo_gulf_gdansk_20261129T045926/026.png",
+      "size_px": 96,
+      "pixel_m": 20.1,
+      "echo_px": [48.1,48.1],
+      "ais_px": [46.7,48.7],
+      "north_deg": 10.4
+     },
+     "ais_at_acquisition": {
+      "lat": 54.45404,
+      "lon": 18.77279,
+      "dt_to_report_s": 93
+     }
+    },
+    {
+     "id": "demo_gulf_gdansk_20261129T045926#027",
+     "lat": 54.46533,
+     "lon": 18.65604,
+     "peak_db": 8.8,
+     "area_px": 34,
+     "length_m_rough": 226,
+     "length_flag": "rough",
+     "nearest_asset": {
+      "asset_id": "emodnet-pipe-4a7df94071",
+      "distance_m": 5412
+     },
+     "result": "matched",
+     "vessel_id": "538009053",
+     "offset_m": 66,
+     "chip": {
+      "path": "sar_chips/demo_gulf_gdansk_20261129T045926/027.png",
+      "size_px": 96,
+      "pixel_m": 20.1,
+      "echo_px": [47.9,47.8],
+      "ais_px": [47.9,44.6],
+      "north_deg": 10.3
+     },
+     "ais_at_acquisition": {
+      "lat": 54.46591,
+      "lon": 18.65623,
+      "dt_to_report_s": 459
+     }
+    },
+    {
+     "id": "demo_gulf_gdansk_20261129T045926#028",
+     "lat": 54.4433,
+     "lon": 18.86658,
+     "peak_db": 12.8,
+     "area_px": 64,
+     "length_m_rough": 304,
+     "length_flag": "rough",
+     "nearest_asset": {
+      "asset_id": "helcom-pl-gazoci-g-psg-2",
+      "distance_m": 4257
+     },
+     "result": "matched",
+     "vessel_id": "241866000",
+     "offset_m": 24,
+     "chip": {
+      "path": "sar_chips/demo_gulf_gdansk_20261129T045926/028.png",
+      "size_px": 96,
+      "pixel_m": 20.1,
+      "echo_px": [48.1,47.7],
+      "ais_px": [48.8,46.7],
+      "north_deg": 10.4
+     },
+     "ais_at_acquisition": {
+      "lat": 54.4435,
+      "lon": 18.86644,
+      "dt_to_report_s": 108
+     }
+    },
+    {
+     "id": "demo_gulf_gdansk_20261129T045926#029",
+     "lat": 54.46265,
+     "lon": 18.66496,
+     "peak_db": 8.4,
+     "area_px": 20,
+     "length_m_rough": 169,
+     "length_flag": "rough",
+     "nearest_asset": {
+      "asset_id": "emodnet-pipe-4a7df94071",
+      "distance_m": 5744
+     },
+     "result": "matched",
+     "vessel_id": "304577000",
+     "offset_m": 84,
+     "chip": {
+      "path": "sar_chips/demo_gulf_gdansk_20261129T045926/029.png",
+      "size_px": 96,
+      "pixel_m": 20.1,
+      "echo_px": [47.9,48.5],
+      "ais_px": [44.7,51.2],
+      "north_deg": 10.3
+     },
+     "ais_at_acquisition": {
+      "lat": 54.46206,
+      "lon": 18.66579,
+      "dt_to_report_s": 841
+     }
+    },
+    {
+     "id": "demo_gulf_gdansk_20261129T045926#030",
+     "lat": 54.45836,
+     "lon": 18.66957,
+     "peak_db": 9.4,
+     "area_px": 50,
+     "length_m_rough": 208,
+     "length_flag": "rough",
+     "nearest_asset": {
+      "asset_id": "emodnet-pipe-4a7df94071",
+      "distance_m": 5801
+     },
+     "result": "matched",
+     "vessel_id": "376686000",
+     "offset_m": 57,
+     "chip": {
+      "path": "sar_chips/demo_gulf_gdansk_20261129T045926/030.png",
+      "size_px": 96,
+      "pixel_m": 20.1,
+      "echo_px": [48.0,48.2],
+      "ais_px": [48.1,45.4],
+      "north_deg": 10.3
+     },
+     "ais_at_acquisition": {
+      "lat": 54.45886,
+      "lon": 18.66968,
+      "dt_to_report_s": 80
+     }
+    },
+    {
+     "id": "demo_gulf_gdansk_20261129T045926#031",
+     "lat": 54.45962,
+     "lon": 18.65661,
+     "peak_db": 17.0,
+     "area_px": 32,
+     "length_m_rough": 206,
+     "length_flag": "rough",
+     "nearest_asset": {
+      "asset_id": "emodnet-pipe-4a7df94071",
+      "distance_m": 5108
+     },
+     "result": "matched",
+     "vessel_id": "246524000",
+     "offset_m": 130,
+     "chip": {
+      "path": "sar_chips/demo_gulf_gdansk_20261129T045926/031.png",
+      "size_px": 96,
+      "pixel_m": 20.1,
+      "echo_px": [47.5,48.4],
+      "ais_px": [42.6,52.7],
+      "north_deg": 10.3
+     },
+     "ais_at_acquisition": {
+      "lat": 54.45871,
+      "lon": 18.65786,
+      "dt_to_report_s": 13
+     }
+    },
+    {
+     "id": "demo_gulf_gdansk_20261129T045926#032",
+     "lat": 54.44137,
+     "lon": 18.83017,
+     "peak_db": 11.4,
+     "area_px": 49,
+     "length_m_rough": 272,
+     "length_flag": "rough",
+     "nearest_asset": {
+      "asset_id": "helcom-pl-gazoci-g-psg-2",
+      "distance_m": 1969
+     },
+     "result": "matched",
+     "vessel_id": "636023885",
+     "offset_m": 67,
+     "chip": {
+      "path": "sar_chips/demo_gulf_gdansk_20261129T045926/032.png",
+      "size_px": 96,
+      "pixel_m": 20.1,
+      "echo_px": [48.3,48.4],
+      "ais_px": [49.2,45.2],
+      "north_deg": 10.4
+     },
+     "ais_at_acquisition": {
+      "lat": 54.44197,
+      "lon": 18.83006,
+      "dt_to_report_s": 70
+     }
+    },
+    {
+     "id": "demo_gulf_gdansk_20261129T045926#033",
+     "lat": 54.45542,
+     "lon": 18.69538,
+     "peak_db": 5.4,
+     "area_px": 18,
+     "length_m_rough": 122,
+     "length_flag": "rough",
+     "nearest_asset": {
+      "asset_id": "helcom-pl-gazoci-g-psg-2",
+      "distance_m": 6909
+     },
+     "result": "matched",
+     "vessel_id": "255917332",
+     "offset_m": 8,
+     "chip": {
+      "path": "sar_chips/demo_gulf_gdansk_20261129T045926/033.png",
+      "size_px": 96,
+      "pixel_m": 20.1,
+      "echo_px": [47.8,47.9],
+      "ais_px": [47.7,47.5],
+      "north_deg": 10.3
+     },
+     "ais_at_acquisition": {
+      "lat": 54.45549,
+      "lon": 18.69543,
+      "dt_to_report_s": 266
+     }
+    },
+    {
+     "id": "demo_gulf_gdansk_20261129T045926#034",
+     "lat": 54.45671,
+     "lon": 18.67699,
+     "peak_db": 3.5,
+     "area_px": 16,
+     "length_m_rough": 161,
+     "length_flag": "rough",
+     "nearest_asset": {
+      "asset_id": "emodnet-pipe-4a7df94071",
+      "distance_m": 6179
+     },
+     "result": "matched",
+     "vessel_id": "304957000",
+     "offset_m": 41,
+     "chip": {
+      "path": "sar_chips/demo_gulf_gdansk_20261129T045926/034.png",
+      "size_px": 96,
+      "pixel_m": 20.1,
+      "echo_px": [47.7,48.0],
+      "ais_px": [46.5,46.4],
+      "north_deg": 10.3
+     },
+     "ais_at_acquisition": {
+      "lat": 54.45697,
+      "lon": 18.67745,
+      "dt_to_report_s": 234
+     }
+    },
+    {
+     "id": "demo_gulf_gdansk_20261129T045926#035",
+     "lat": 54.43829,
+     "lon": 18.84777,
+     "peak_db": 5.5,
+     "area_px": 25,
+     "length_m_rough": 201,
+     "length_flag": "rough",
+     "nearest_asset": {
+      "asset_id": "helcom-pl-gazoci-g-psg-2",
+      "distance_m": 3153
+     },
+     "result": "matched",
+     "vessel_id": "249362000",
+     "offset_m": 13,
+     "chip": {
+      "path": "sar_chips/demo_gulf_gdansk_20261129T045926/035.png",
+      "size_px": 96,
+      "pixel_m": 20.1,
+      "echo_px": [48.1,48.3],
+      "ais_px": [48.1,47.6],
+      "north_deg": 10.4
+     },
+     "ais_at_acquisition": {
+      "lat": 54.43841,
+      "lon": 18.84781,
+      "dt_to_report_s": 119
+     }
+    },
+    {
+     "id": "demo_gulf_gdansk_20261129T045926#036",
+     "lat": 54.46268,
+     "lon": 18.61443,
+     "peak_db": -8.7,
+     "area_px": 3,
+     "length_m_rough": 49,
+     "length_flag": "rough",
+     "nearest_asset": {
+      "asset_id": "emodnet-pipe-7032377b84",
+      "distance_m": 2997
+     },
+     "result": "unmatched",
+     "vessel_id": null,
+     "offset_m": null
+    },
+    {
+     "id": "demo_gulf_gdansk_20261129T045926#037",
+     "lat": 54.43491,
+     "lon": 18.82275,
+     "peak_db": 10.4,
+     "area_px": 48,
+     "length_m_rough": 308,
+     "length_flag": "rough",
+     "nearest_asset": {
+      "asset_id": "helcom-pl-gazoci-g-psg-2",
+      "distance_m": 1620
+     },
+     "result": "matched",
+     "vessel_id": "538009299",
+     "offset_m": 31,
+     "chip": {
+      "path": "sar_chips/demo_gulf_gdansk_20261129T045926/037.png",
+      "size_px": 96,
+      "pixel_m": 20.1,
+      "echo_px": [48.5,48.5],
+      "ais_px": [49.2,47.1],
+      "north_deg": 10.4
+     },
+     "ais_at_acquisition": {
+      "lat": 54.43518,
+      "lon": 18.82262,
+      "dt_to_report_s": 4
+     }
+    },
+    {
+     "id": "demo_gulf_gdansk_20261129T045926#038",
+     "lat": 54.45034,
+     "lon": 18.64376,
+     "peak_db": 8.3,
+     "area_px": 18,
+     "length_m_rough": 142,
+     "length_flag": "rough",
+     "nearest_asset": {
+      "asset_id": "emodnet-pipe-4a7df94071",
+      "distance_m": 3915
+     },
+     "result": "matched",
+     "vessel_id": "232057882",
+     "offset_m": 68,
+     "chip": {
+      "path": "sar_chips/demo_gulf_gdansk_20261129T045926/038.png",
+      "size_px": 96,
+      "pixel_m": 20.1,
+      "echo_px": [48.4,47.8],
+      "ais_px": [45.0,47.5],
+      "north_deg": 10.3
+     },
+     "ais_at_acquisition": {
+      "lat": 54.45028,
+      "lon": 18.64481,
+      "dt_to_report_s": 59
+     }
+    },
+    {
+     "id": "demo_gulf_gdansk_20261129T045926#039",
+     "lat": 54.44537,
+     "lon": 18.64928,
+     "peak_db": 1.1,
+     "area_px": 18,
+     "length_m_rough": 142,
+     "length_flag": "rough",
+     "nearest_asset": {
+      "asset_id": "emodnet-pipe-4a7df94071",
+      "distance_m": 4098
+     },
+     "result": "matched",
+     "vessel_id": "257884000",
+     "offset_m": 53,
+     "chip": {
+      "path": "sar_chips/demo_gulf_gdansk_20261129T045926/039.png",
+      "size_px": 96,
+      "pixel_m": 20.1,
+      "echo_px": [47.9,47.6],
+      "ais_px": [46.6,50.0],
+      "north_deg": 10.3
+     },
+     "ais_at_acquisition": {
+      "lat": 54.44492,
+      "lon": 18.64953,
+      "dt_to_report_s": 71
+     }
+    },
+    {
+     "id": "demo_gulf_gdansk_20261129T045926#040",
+     "lat": 54.44112,
+     "lon": 18.64922,
+     "peak_db": -1.0,
+     "area_px": 13,
+     "length_m_rough": 108,
+     "length_flag": "rough",
+     "nearest_asset": {
+      "asset_id": "emodnet-pipe-4a7df94071",
+      "distance_m": 4021
+     },
+     "result": "matched",
+     "vessel_id": "209938000",
+     "offset_m": 46,
+     "chip": {
+      "path": "sar_chips/demo_gulf_gdansk_20261129T045926/040.png",
+      "size_px": 96,
+      "pixel_m": 20.1,
+      "echo_px": [47.9,47.7],
+      "ais_px": [46.1,46.2],
+      "north_deg": 10.3
+     },
+     "ais_at_acquisition": {
+      "lat": 54.44132,
+      "lon": 18.64984,
+      "dt_to_report_s": 208
+     }
+    },
+    {
+     "id": "demo_gulf_gdansk_20261129T045926#041",
+     "lat": 54.42461,
+     "lon": 18.74276,
+     "peak_db": -5.7,
+     "area_px": 9,
+     "length_m_rough": 84,
+     "length_flag": "rough",
+     "nearest_asset": {
+      "asset_id": "helcom-pl-gazoci-g-psg-2",
+      "distance_m": 3292
+     },
+     "result": "unmatched_ais_ambiguous",
+     "vessel_id": "261482000",
+     "offset_m": 2813
+    },
+    {
+     "id": "demo_gulf_gdansk_20261129T045926#042",
+     "lat": 54.42314,
+     "lon": 18.7406,
+     "peak_db": -9.0,
+     "area_px": 4,
+     "length_m_rough": 40,
+     "length_flag": "rough",
+     "nearest_asset": {
+      "asset_id": "helcom-pl-gazoci-g-psg-2",
+      "distance_m": 3402
+     },
+     "result": "unmatched_ais_ambiguous",
+     "vessel_id": "261482000",
+     "offset_m": 2603
+    },
+    {
+     "id": "demo_gulf_gdansk_20261129T045926#043",
+     "lat": 54.41499,
+     "lon": 18.79939,
+     "peak_db": -5.0,
+     "area_px": 3,
+     "length_m_rough": 60,
+     "length_flag": "rough",
+     "nearest_asset": {
+      "asset_id": "helcom-pl-gazoci-g-psg-2",
+      "distance_m": 512
+     },
+     "result": "unmatched_near_asset",
+     "vessel_id": null,
+     "offset_m": null,
+     "chip": {
+      "path": "sar_chips/demo_gulf_gdansk_20261129T045926/043.png",
+      "size_px": 96,
+      "pixel_m": 20.1,
+      "echo_px": [48.2,48.3],
+      "ais_px": null,
+      "north_deg": 10.4
+     }
+    },
+    {
+     "id": "demo_gulf_gdansk_20261129T045926#044",
+     "lat": 54.41124,
+     "lon": 18.77628,
+     "peak_db": -4.2,
+     "area_px": 4,
+     "length_m_rough": 60,
+     "length_flag": "rough",
+     "nearest_asset": {
+      "asset_id": "helcom-pl-gazoci-g-psg-2",
+      "distance_m": 893
+     },
+     "result": "unmatched_ais_ambiguous",
+     "vessel_id": "261482000",
+     "offset_m": 3640
+    },
+    {
+     "id": "demo_gulf_gdansk_20261129T045926#045",
+     "lat": 54.42057,
+     "lon": 18.66459,
+     "peak_db": -8.9,
+     "area_px": 3,
+     "length_m_rough": 49,
+     "length_flag": "rough",
+     "nearest_asset": {
+      "asset_id": "emodnet-pipe-43976ced1f",
+      "distance_m": 4043
+     },
+     "result": "unmatched_ais_ambiguous",
+     "vessel_id": "261482000",
+     "offset_m": 4241
+    },
+    {
+     "id": "demo_gulf_gdansk_20261129T045926#046",
+     "lat": 54.39558,
+     "lon": 18.75982,
+     "peak_db": 12.5,
+     "area_px": 157,
+     "length_m_rough": 625,
+     "length_flag": "rough",
+     "nearest_asset": {
+      "asset_id": "helcom-pl-gazoci-g-pgnig",
+      "distance_m": 1524
+     },
+     "result": "unmatched_ais_ambiguous",
+     "vessel_id": "261482000",
+     "offset_m": 2552
+    },
+    {
+     "id": "demo_gulf_gdansk_20261129T045926#047",
+     "lat": 54.3928,
+     "lon": 18.73595,
+     "peak_db": 6.8,
+     "area_px": 61,
+     "length_m_rough": 348,
+     "length_flag": "rough",
+     "nearest_asset": {
+      "asset_id": "emodnet-pipe-43976ced1f",
+      "distance_m": 1910
+     },
+     "result": "unmatched_ais_ambiguous",
+     "vessel_id": "261482000",
+     "offset_m": 1387
+    }
+   ],
+   "ais_without_detection": [],
+   "ais_not_observable": [
+    {
+     "vessel_id": "209150000",
+     "state": "masked_coast"
+    },
+    {
+     "vessel_id": "209183000",
+     "state": "masked_coast"
+    },
+    {
+     "vessel_id": "210444000",
+     "state": "masked_coast"
+    },
+    {
+     "vessel_id": "210550000",
+     "state": "masked_coast"
+    },
+    {
+     "vessel_id": "212569000",
+     "state": "masked_coast"
+    },
+    {
+     "vessel_id": "219020398",
+     "state": "masked_coast"
+    },
+    {
+     "vessel_id": "219026071",
+     "state": "masked_coast"
+    },
+    {
+     "vessel_id": "219031310",
+     "state": "masked_coast"
+    },
+    {
+     "vessel_id": "219249000",
+     "state": "masked_coast"
+    },
+    {
+     "vessel_id": "229630000",
+     "state": "masked_coast"
+    },
+    {
+     "vessel_id": "230941700",
+     "state": "masked_coast"
+    },
+    {
+     "vessel_id": "231336000",
+     "state": "masked_coast"
+    },
+    {
+     "vessel_id": "235089046",
+     "state": "masked_coast"
+    },
+    {
+     "vessel_id": "244140321",
+     "state": "masked_coast"
+    },
+    {
+     "vessel_id": "245943000",
+     "state": "masked_coast"
+    },
+    {
+     "vessel_id": "246140000",
+     "state": "masked_coast"
+    },
+    {
+     "vessel_id": "248020000",
+     "state": "masked_coast"
+    },
+    {
+     "vessel_id": "255791000",
+     "state": "masked_coast"
+    },
+    {
+     "vessel_id": "255805774",
+     "state": "masked_coast"
+    },
+    {
+     "vessel_id": "255805884",
+     "state": "masked_coast"
+    },
+    {
+     "vessel_id": "255806436",
+     "state": "masked_coast"
+    },
+    {
+     "vessel_id": "255806451",
+     "state": "masked_coast"
+    },
+    {
+     "vessel_id": "255806452",
+     "state": "masked_coast"
+    },
+    {
+     "vessel_id": "255915782",
+     "state": "masked_coast"
+    },
+    {
+     "vessel_id": "257060000",
+     "state": "masked_coast"
+    },
+    {
+     "vessel_id": "257881900",
+     "state": "masked_coast"
+    },
+    {
+     "vessel_id": "257897000",
+     "state": "masked_coast"
+    },
+    {
+     "vessel_id": "259034000",
+     "state": "masked_coast"
+    },
+    {
+     "vessel_id": "261000130",
+     "state": "masked_coast"
+    },
+    {
+     "vessel_id": "261000140",
+     "state": "masked_coast"
+    },
+    {
+     "vessel_id": "261000150",
+     "state": "masked_coast"
+    },
+    {
+     "vessel_id": "261000197",
+     "state": "masked_coast"
+    },
+    {
+     "vessel_id": "261000210",
+     "state": "masked_coast"
+    },
+    {
+     "vessel_id": "261000320",
+     "state": "masked_coast"
+    },
+    {
+     "vessel_id": "261000490",
+     "state": "masked_coast"
+    },
+    {
+     "vessel_id": "261001240",
+     "state": "masked_coast"
+    },
+    {
+     "vessel_id": "261001250",
+     "state": "masked_coast"
+    },
+    {
+     "vessel_id": "261001520",
+     "state": "masked_coast"
+    },
+    {
+     "vessel_id": "261001620",
+     "state": "masked_coast"
+    },
+    {
+     "vessel_id": "261001880",
+     "state": "masked_coast"
+    },
+    {
+     "vessel_id": "261002065",
+     "state": "masked_coast"
+    },
+    {
+     "vessel_id": "261002080",
+     "state": "masked_coast"
+    },
+    {
+     "vessel_id": "261002100",
+     "state": "masked_coast"
+    },
+    {
+     "vessel_id": "261002110",
+     "state": "masked_coast"
+    },
+    {
+     "vessel_id": "261002120",
+     "state": "masked_coast"
+    },
+    {
+     "vessel_id": "261003330",
+     "state": "masked_coast"
+    },
+    {
+     "vessel_id": "261003910",
+     "state": "masked_coast"
+    },
+    {
+     "vessel_id": "261004168",
+     "state": "masked_coast"
+    },
+    {
+     "vessel_id": "261004170",
+     "state": "masked_coast"
+    },
+    {
+     "vessel_id": "261004420",
+     "state": "masked_coast"
+    },
+    {
+     "vessel_id": "261004658",
+     "state": "masked_coast"
+    },
+    {
+     "vessel_id": "261004962",
+     "state": "masked_coast"
+    },
+    {
+     "vessel_id": "261006828",
+     "state": "masked_coast"
+    },
+    {
+     "vessel_id": "261007726",
+     "state": "masked_coast"
+    },
+    {
+     "vessel_id": "261008236",
+     "state": "masked_coast"
+    },
+    {
+     "vessel_id": "261008481",
+     "state": "masked_coast"
+    },
+    {
+     "vessel_id": "261009465",
+     "state": "masked_coast"
+    },
+    {
+     "vessel_id": "261009805",
+     "state": "masked_coast"
+    },
+    {
+     "vessel_id": "261010711",
+     "state": "masked_coast"
+    },
+    {
+     "vessel_id": "261011160",
+     "state": "masked_coast"
+    },
+    {
+     "vessel_id": "261011547",
+     "state": "masked_coast"
+    },
+    {
+     "vessel_id": "261011879",
+     "state": "masked_coast"
+    },
+    {
+     "vessel_id": "261014410",
+     "state": "masked_coast"
+    },
+    {
+     "vessel_id": "261024110",
+     "state": "masked_coast"
+    },
+    {
+     "vessel_id": "261027110",
+     "state": "masked_coast"
+    },
+    {
+     "vessel_id": "261028820",
+     "state": "masked_coast"
+    },
+    {
+     "vessel_id": "261036130",
+     "state": "masked_coast"
+    },
+    {
+     "vessel_id": "261036820",
+     "state": "masked_coast"
+    },
+    {
+     "vessel_id": "261044070",
+     "state": "masked_coast"
+    },
+    {
+     "vessel_id": "261059070",
+     "state": "masked_coast"
+    },
+    {
+     "vessel_id": "261080070",
+     "state": "masked_coast"
+    },
+    {
+     "vessel_id": "261082060",
+     "state": "masked_coast"
+    },
+    {
+     "vessel_id": "261092010",
+     "state": "masked_coast"
+    },
+    {
+     "vessel_id": "261139000",
+     "state": "masked_coast"
+    },
+    {
+     "vessel_id": "261148000",
+     "state": "masked_coast"
+    },
+    {
+     "vessel_id": "261182201",
+     "state": "masked_coast"
+    },
+    {
+     "vessel_id": "261183810",
+     "state": "masked_coast"
+    },
+    {
+     "vessel_id": "261184790",
+     "state": "masked_coast"
+    },
+    {
+     "vessel_id": "261184890",
+     "state": "masked_coast"
+    },
+    {
+     "vessel_id": "261185762",
+     "state": "masked_coast"
+    },
+    {
+     "vessel_id": "261186081",
+     "state": "masked_coast"
+    },
+    {
+     "vessel_id": "261186564",
+     "state": "masked_coast"
+    },
+    {
+     "vessel_id": "261198000",
+     "state": "masked_coast"
+    },
+    {
+     "vessel_id": "261208000",
+     "state": "masked_coast"
+    },
+    {
+     "vessel_id": "261269000",
+     "state": "masked_coast"
+    },
+    {
+     "vessel_id": "261355001",
+     "state": "masked_coast"
+    },
+    {
+     "vessel_id": "261379000",
+     "state": "masked_coast"
+    },
+    {
+     "vessel_id": "261506000",
+     "state": "masked_coast"
+    },
+    {
+     "vessel_id": "261521000",
+     "state": "masked_coast"
+    },
+    {
+     "vessel_id": "261535000",
+     "state": "masked_coast"
+    },
+    {
+     "vessel_id": "265339000",
+     "state": "masked_coast"
+    },
+    {
+     "vessel_id": "266420000",
+     "state": "masked_coast"
+    },
+    {
+     "vessel_id": "268235802",
+     "state": "masked_coast"
+    },
+    {
+     "vessel_id": "268268603",
+     "state": "masked_coast"
+    },
+    {
+     "vessel_id": "305415000",
+     "state": "masked_coast"
+    },
+    {
+     "vessel_id": "305912000",
+     "state": "masked_coast"
+    },
+    {
+     "vessel_id": "308315000",
+     "state": "masked_coast"
+    },
+    {
+     "vessel_id": "308851000",
+     "state": "masked_coast"
+    },
+    {
+     "vessel_id": "311001656",
+     "state": "masked_coast"
+    },
+    {
+     "vessel_id": "311001912",
+     "state": "masked_coast"
+    },
+    {
+     "vessel_id": "311055400",
+     "state": "masked_coast"
+    },
+    {
+     "vessel_id": "314604000",
+     "state": "masked_coast"
+    },
+    {
+     "vessel_id": "351074000",
+     "state": "masked_coast"
+    },
+    {
+     "vessel_id": "352003639",
+     "state": "masked_coast"
+    },
+    {
+     "vessel_id": "356731000",
+     "state": "masked_coast"
+    },
+    {
+     "vessel_id": "366479000",
+     "state": "masked_coast"
+    },
+    {
+     "vessel_id": "370603000",
+     "state": "masked_coast"
+    },
+    {
+     "vessel_id": "373188000",
+     "state": "masked_coast"
+    },
+    {
+     "vessel_id": "538005819",
+     "state": "masked_coast"
+    },
+    {
+     "vessel_id": "538006176",
+     "state": "masked_coast"
+    },
+    {
+     "vessel_id": "538009927",
+     "state": "masked_coast"
+    },
+    {
+     "vessel_id": "538012548",
+     "state": "masked_coast"
+    },
+    {
+     "vessel_id": "538012697",
+     "state": "masked_coast"
+    },
+    {
+     "vessel_id": "563087500",
+     "state": "masked_coast"
+    },
+    {
+     "vessel_id": "567279000",
+     "state": "masked_coast"
+    },
+    {
+     "vessel_id": "636015105",
+     "state": "masked_coast"
+    },
+    {
+     "vessel_id": "636017165",
+     "state": "masked_coast"
+    },
+    {
+     "vessel_id": "636024886",
+     "state": "masked_coast"
+    }
+   ],
+   "benchmark_checks": []
+  },
+  {
+   "id": "demo_gulf_gdansk_20261129T045901",
+   "item_id": "S1C_IW_GRDH_1SDV_20261129T045901_20261129T045926_010547_015166",
+   "window_id": "demo_gulf_gdansk",
+   "kind": "demo",
+   "t_utc": "2026-11-29T04:59:13Z",
+   "platform": "sentinel-1c",
+   "orbit_state": "descending",
+   "reason": "Demo area pass inside the AIS snapshot recording, AOI cover 42%. Adjacent frame of the same pass as demo_gulf_gdansk_20261129T045926: same subset, the part already covered by that frame is masked so each echo is counted once. Echoes are matched to the snapshot AIS at acquisition time; matches set the vessel evidence tier.",
+   "footprint": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [21.074302999999986,54.461658],
+      [21.631237,55.950447],
+      [17.412718000000012,56.375374],
+      [17.010502000000002,54.882248],
+      [21.074302999999986,54.461658]
+     ]
+    ]
+   },
+   "subset_bbox": [18.3,54.35,19.05,54.85],
+   "pixel_m": 20.1,
+   "valid_fraction": 0.545,
+   "sea_median_db": -16.0,
+   "geolocation_fit_rms_m": 6.1,
+   "ais_coverage": "recorded_ais",
+   "ais_vessels_reporting_in_subset": 141,
+   "ais_explained_fraction": 1.0,
+   "ais_reception": "adequate",
+   "ais_reception_note": null,
+   "primary_scene_id": "demo_gulf_gdansk_20261129T045926",
+   "ais_coverage_note": null,
+   "ais_recording_check": null,
+   "quicklook": "docs/img/sar_demo_gulf_gdansk_20261129T045901.png",
+   "counts": {
+    "detections": 1,
+    "matched": 1,
+    "position_integrity_candidates": 0,
+    "unmatched": 0,
+    "unmatched_near_asset": 0,
+    "unmatched_no_ais": 0,
+    "unmatched_ais_ambiguous": 0,
+    "unmatched_low_reception": 0,
+    "near_asset_any": 0,
+    "ais_in_observed_area": 1,
+    "ais_without_detection": 0,
+    "ais_not_observable": 2,
+    "dark_vessel_cards": 0
+   },
+   "detections": [
+    {
+     "id": "demo_gulf_gdansk_20261129T045901#001",
+     "lat": 54.70345,
+     "lon": 18.97475,
+     "peak_db": 20.2,
+     "area_px": 69,
+     "length_m_rough": 362,
+     "length_flag": "rough",
+     "nearest_asset": {
+      "asset_id": "helcom-pl-gazoci-g-psg-2",
+      "distance_m": 20818
+     },
+     "result": "matched",
+     "vessel_id": "255806148",
+     "offset_m": 138,
+     "chip": {
+      "path": "sar_chips/demo_gulf_gdansk_20261129T045901/001.png",
+      "size_px": 96,
+      "pixel_m": 20.1,
+      "echo_px": [47.8,47.8],
+      "ais_px": [50.9,53.9],
+      "north_deg": 10.4
+     },
+     "ais_at_acquisition": {
+      "lat": 54.70246,
+      "lon": 18.97345,
+      "dt_to_report_s": 19
+     }
+    }
+   ],
+   "ais_without_detection": [],
+   "ais_not_observable": [
+    {
+     "vessel_id": "232047463",
+     "state": "masked_coast"
+    },
+    {
+     "vessel_id": "236745000",
+     "state": "masked_coast"
+    }
+   ],
+   "benchmark_checks": []
+  },
   {
    "id": "yi_peng_3_20241117T163720",
    "item_id": "S1A_IW_GRDH_1SDV_20241117T163720_20241117T163745_056597_06F0F0",
@@ -95,6 +2275,10 @@
    "geolocation_fit_rms_m": 12.3,
    "ais_coverage": "none",
    "ais_vessels_reporting_in_subset": null,
+   "ais_explained_fraction": 0.0,
+   "ais_reception": "none",
+   "ais_reception_note": null,
+   "primary_scene_id": null,
    "ais_coverage_note": "No recorded AIS at acquisition time: detection-only scene. Echoes are not matched and nobody is called dark.",
    "ais_recording_check": null,
    "quicklook": "docs/img/sar_yi_peng_3_20241117T163720.png",
@@ -105,6 +2289,8 @@
     "unmatched": 0,
     "unmatched_near_asset": 0,
     "unmatched_no_ais": 6,
+    "unmatched_ais_ambiguous": 0,
+    "unmatched_low_reception": 0,
     "near_asset_any": 0,
     "ais_in_observed_area": 0,
     "ais_without_detection": 0,
@@ -263,6 +2449,10 @@
    "geolocation_fit_rms_m": 31.0,
    "ais_coverage": "no_reception_in_subset",
    "ais_vessels_reporting_in_subset": 0,
+   "ais_explained_fraction": 0.0,
+   "ais_reception": "none",
+   "ais_reception_note": null,
+   "primary_scene_id": null,
    "ais_coverage_note": "AIS was recorded at acquisition time, but no vessel reported inside this subset within +/-15 min: the shore receivers feeding the stream do not cover it. Detection-only scene: echoes here show what terrestrial AIS cannot see, and nobody is called dark.",
    "ais_recording_check": {
     "window_s": [1795881872,1795883672],
@@ -278,6 +2468,8 @@
     "unmatched": 0,
     "unmatched_near_asset": 0,
     "unmatched_no_ais": 8,
+    "unmatched_ais_ambiguous": 0,
+    "unmatched_low_reception": 0,
     "near_asset_any": 0,
     "ais_in_observed_area": 0,
     "ais_without_detection": 0,
@@ -446,6 +2638,10 @@
    "geolocation_fit_rms_m": 52.8,
    "ais_coverage": "none",
    "ais_vessels_reporting_in_subset": null,
+   "ais_explained_fraction": 0.0,
+   "ais_reception": "none",
+   "ais_reception_note": null,
+   "primary_scene_id": null,
    "ais_coverage_note": "No recorded AIS at acquisition time: detection-only scene. Echoes are not matched and nobody is called dark.",
    "ais_recording_check": null,
    "quicklook": "docs/img/sar_demo_gulf_gdansk_20261128T050749.png",
@@ -456,6 +2652,8 @@
     "unmatched": 0,
     "unmatched_near_asset": 0,
     "unmatched_no_ais": 47,
+    "unmatched_ais_ambiguous": 0,
+    "unmatched_low_reception": 0,
     "near_asset_any": 13,
     "ais_in_observed_area": 0,
     "ais_without_detection": 0,

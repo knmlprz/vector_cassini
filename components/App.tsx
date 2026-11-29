@@ -20,6 +20,7 @@ import Header from "./Header";
 import IncidentPanel from "./IncidentPanel";
 import MapView, { type Layers, type MapApi, type RenderState } from "./MapView";
 import ShipPanel from "./ShipPanel";
+import { DarkCardPanel } from "./SarEvidence";
 import Sidebar, { relatesToAsset } from "./Sidebar";
 import SourcesModal from "./SourcesModal";
 import { useSnapshot } from "./SnapshotContext";
@@ -66,7 +67,7 @@ export default function App() {
   const SNAP_T = snap.t;
   const { shipById } = snap;
   const mapApi = useRef<MapApi | null>(null);
-  const [layers, setLayers] = useState<Layers>({ ships: true, cables: true, pipes: true, seabed: true, traps: true, sar: true, waves: false });
+  const [layers, setLayers] = useState<Layers>({ ships: true, cables: true, pipes: true, seabed: true, traps: true, sar: true, sarEchoes: true, waves: false });
   const [basemap, setBasemapState] = useState<BasemapId>(() => {
     try {
       const v = localStorage.getItem("vector.basemap");
@@ -270,6 +271,7 @@ export default function App() {
   // ── statki ────────────────────────────────────────────────────
   const selectShip = (id: string) => {
     if (preview) closePreview(false);
+    setDarkId(null);
     setSelectedId(id);
     if (followId && followId !== id) {
       setFollowId(null);
@@ -283,6 +285,19 @@ export default function App() {
     setSelectedId(null);
     setFollowId(null);
     setCloseUp(false);
+  };
+
+  // ── echa Sentinel-1 bez AIS (karty dark vessel) ──────────────
+  const [darkId, setDarkId] = useState<string | null>(null);
+  const darkCard = darkId ? snap.sar?.darkCards.find((c) => c.id === darkId) ?? null : null;
+  const selectDark = (id: string) => {
+    const c = snap.sar?.darkCards.find((d) => d.id === id);
+    if (!c) return;
+    if (preview) closePreview(false);
+    closeShip();
+    setDarkId(id);
+    if (!layers.sarEchoes) setLayers({ ...layers, sarEchoes: true });
+    mapApi.current?.flyToPoint([c.lat, c.lon], 12);
   };
 
   const closeUpReplay = async (h: number = rangeH) => {
@@ -563,6 +578,7 @@ export default function App() {
         setPick(null);
       } else if (preview) closePreview();
       else if (selectedId) closeShip();
+      else if (darkId) setDarkId(null);
     }
   };
   useEffect(() => {
@@ -631,6 +647,7 @@ export default function App() {
         basemap={basemap}
         apiRef={mapApi}
         onShipClick={selectShip}
+        onDarkClick={selectDark}
         onMapClick={(ll) => {
           if (forensics && picking) pickAt(ll);
         }}
@@ -682,7 +699,7 @@ export default function App() {
           </div>
         ) : (
           <div className={`absolute bottom-[104px] left-4 ${colTop} w-[300px] ${selected ? "max-lg:hidden" : ""} ${preview ? "hidden" : ""}`}>
-            <Sidebar layers={layers} onLayers={setLayers} basemap={basemap} onBasemap={setBasemap} selectedId={selectedId} onSelect={selectShip} onHover={(id) => mapApi.current?.hoverShip(id)} mission={mission} onAsset={onAsset} />
+            <Sidebar layers={layers} onLayers={setLayers} basemap={basemap} onBasemap={setBasemap} selectedId={selectedId} onSelect={selectShip} onHover={(id) => mapApi.current?.hoverShip(id)} mission={mission} onAsset={onAsset} darkId={darkId} onSelectDark={selectDark} />
           </div>
         )}
 
@@ -708,6 +725,12 @@ export default function App() {
               onFollow={toggleFollow}
               onDecision={decide}
             />
+          </div>
+        )}
+
+        {darkCard && !selected && !preview && (
+          <div className={`absolute bottom-[104px] right-4 ${colTop} w-[min(400px,calc(100vw-2rem))]`}>
+            <DarkCardPanel card={darkCard} onClose={() => setDarkId(null)} />
           </div>
         )}
 

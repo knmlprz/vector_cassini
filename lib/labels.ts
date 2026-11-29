@@ -219,3 +219,38 @@ export const NULL_REASON_LABEL: Record<string, string> = {
 };
 export const nullReason = (r: string | null | undefined) => (r ? NULL_REASON_LABEL[r] ?? r.replace(/_/g, " ") : "—");
 
+
+// ── echa Sentinel-1 (sar_detections.json): warstwa mapy, karty dark vessel, wycinek na karcie statku ──
+
+export const SAR_ECHO_COLOR = { matched: "#22d3ee", dark: "#ef4444", ambiguous: "#f59e0b", unexplained: "#94a3b8" } as const;
+
+export const SAR_ECHO_LABEL = {
+  matched: "Echo matches AIS",
+  dark: "Echo, no AIS, near an asset",
+  ambiguous: "Echo, AIS position uncertain",
+  unexplained: "Echo, no AIS (not near an asset or low AIS reception)",
+} as const;
+
+export const SAR_RESULT_LABEL: Record<string, string> = {
+  matched: "matches an AIS position",
+  position_integrity_candidate: "AIS position offset beyond tolerance: integrity check",
+  unmatched: "no AIS within tolerance",
+  unmatched_near_asset: "no AIS within tolerance, near an asset",
+  unmatched_no_ais: "no AIS recorded at acquisition time",
+  unmatched_ais_ambiguous: "a vessel with an uncertain AIS position could have been here",
+  unmatched_low_reception: "no AIS, but AIS reception in this area is partial",
+};
+
+export const SAR_RECEPTION_LABEL = { adequate: "AIS reception adequate", partial: "AIS reception partial", none: "no AIS reception" } as const;
+
+export const SAR_SECTION_LABEL = "Seen from space · Copernicus Sentinel-1";
+export const DARK_SECTION_LABEL = "Radar echoes without AIS";
+
+export const SAR_CHIP_CAPTION =
+  "Radar image subset (VV, ~20 m pixels, radar geometry: north is the arrow, not up). Red ring = echo, cyan cross = AIS position interpolated to the acquisition time. Moving ships are shifted along the satellite track (Doppler), typically by tens to hundreds of metres.";
+
+export const DARK_CAVEAT =
+  "Candidate for review, not an accusation. An echo without AIS can also be a vessel without AIS obligation, a fixed structure missing from the masks, or clutter. The Cable Risk Score is not affected.";
+
+export const satLabel = (platform: string | null | undefined) =>
+  platform ? platform.replace(/^sentinel-/i, "Sentinel-").replace(/(\d)([a-z])$/i, (_, d, l) => d + l.toUpperCase()) : "Sentinel-1";

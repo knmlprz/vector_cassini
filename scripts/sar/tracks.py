@@ -2,7 +2,10 @@
 Pozycje statków w chwili zdjęcia SAR.
 
   - snapshot (tracks/snapshot.json): nagrany AIS; interpolacja liniowa między dwoma raportami z ais=1,
-    o ile przerwa <= max_interp_gap_s; poza końcami śladu ekstrapolacja z SOG/COG do max_extrapolation_s.
+    o ile przerwa <= max_interp_gap_s; poza końcami śladu (albo przy dłuższej przerwie, od bliższego raportu)
+    ekstrapolacja z SOG/COG do max_extrapolation_s. Statek stojący (SOG < stationary_sog_kn, np. na kotwicy)
+    zachowuje ostatnią pozycję do max_stationary_gap_s: strumień aisstream.io podaje takie statki rzadko
+    (mediana ok. 3 min, często 10–50 min przerwy), a kotwica przesuwa się o setki metrów, nie kilometry.
   - benchmarki (tracks/benchmarks.json): trasy ODTWORZONE z raportów; niepewność pozycji
     = większa z niepewności dwóch otaczających punktów trasy (config/benchmarks/*.waypoints.json).
     Punkt z ais=0 oznacza, że statek wtedy NIE nadawał (pozycja nie jest raportem AIS).
@@ -44,32 +47,69 @@ def _dest(lat: float, lon: float, cog: float, dist_m: float) -> tuple[float, flo
     return math.degrees(la2), math.degrees(lo2)
 
 
-def interp_track(rows: list[list], t: float, max_gap_s: float, max_extra_s: float, only_ais: bool = True):
-    """(lat, lon, ais_on, dt_do_najbliższego_punktu) albo None. rows: [t, lat, lon, sog, cog, ais, ...]."""
+def interp_track(rows: list[list], t: float, max_gap_s: float, max_extra_s: float, only_ais: bool = True,
+                 stationary_sog_kn: float | None = None, max_stationary_gap_s: float = 0.0,
+                 stationary_max_drift_m: float = 500.0):
+    """
+    (lat, lon, ais_on, dt_do_najbliższego_punktu) albo None. rows: [t, lat, lon, sog, cog, ais, ...].
+
+    stationary_sog_kn = None wyłącza regułę statku stojącego (benchmarki, testy starego zachowania).
+    """
     if not rows:
         return None
     pts = [r for r in rows if r[5] == 1] if only_ais else rows
     if not pts:
         return None
+
+    def still(r) -> bool:
+        return stationary_sog_kn is not None and r[3] is not None and r[3] < stationary_sog_kn
+
+    def extrapolate(r, allow_hold: bool = True):
+        dt = t - r[0]
+        if abs(dt) <= max_extra_s:
+            lat, lon = _dest(r[1], r[2], r[4], r[3] * 1852.0 / 3600.0 * dt)
+            return lat, lon, bool(r[5]), float(abs(dt))
+        if allow_hold and still(r) and abs(dt) <= max_stationary_gap_s:
+            return r[1], r[2], bool(r[5]), float(abs(dt))
+        return None
+
     ts = np.fromiter((r[0] for r in pts), float)
     i = int(np.searchsorted(ts, t))
-    if 0 < i < len(pts):
-        a, b = pts[i - 1], pts[i]
-        if b[0] - a[0] > max_gap_s:
-            return None
-        f = (t - a[0]) / (b[0] - a[0]) if b[0] > a[0] else 0.0
-        lat = a[1] + f * (b[1] - a[1])
-        lon = a[2] + f * (b[2] - a[2])
-        return lat, lon, bool(a[5] and b[5]), float(min(t - a[0], b[0] - t))
     if i < len(pts) and ts[i] == t:
         r = pts[i]
         return r[1], r[2], bool(r[5]), 0.0
-    r = pts[0] if i == 0 else pts[-1]
-    dt = t - r[0]
-    if abs(dt) > max_extra_s:
+    if 0 < i < len(pts):
+        a, b = pts[i - 1], pts[i]
+        gap = b[0] - a[0]
+        moved = float(_hav(a[1], a[2], b[1], b[2]))
+        if gap <= max_gap_s or (still(a) and still(b) and gap <= max_stationary_gap_s and moved <= stationary_max_drift_m):
+            f = (t - a[0]) / gap if gap > 0 else 0.0
+            lat = a[1] + f * (b[1] - a[1])
+            lon = a[2] + f * (b[2] - a[2])
+            return lat, lon, bool(a[5] and b[5]), float(min(t - a[0], b[0] - t))
+        # długa przerwa: tylko od bliższego raportu (krótka ekstrapolacja albo statek stojący);
+        # pozycję statku stojącego trzymamy tylko, gdy drugi raport temu nie przeczy (np. wleczona kotwica)
+        near_first = sorted((a, b), key=lambda r: abs(t - r[0]))
+        for r in near_first:
+            p = extrapolate(r, allow_hold=moved <= stationary_max_drift_m)
+            if p is not None:
+                return p
         return None
-    lat, lon = _dest(r[1], r[2], r[4], r[3] * 1852.0 / 3600.0 * dt)
-    return lat, lon, bool(r[5]), float(abs(dt))
+    return extrapolate(pts[0] if i == 0 else pts[-1])
+
+
+def _hav(lat1, lon1, lat2, lon2) -> float:
+    from .common import haversine_m
+
+    return float(haversine_m(lat1, lon1, lat2, lon2))
+
+
+def interp_kwargs(mcfg: dict) -> dict:
+    """Parametry interp_track dla nagranego AIS z config/sar_detection.json (match)."""
+    return {"max_gap_s": mcfg["max_interp_gap_s"], "max_extra_s": mcfg["max_extrapolation_s"], "only_ais": True,
+            "stationary_sog_kn": mcfg.get("stationary_sog_kn"),
+            "max_stationary_gap_s": mcfg.get("max_stationary_gap_s", 0.0),
+            "stationary_max_drift_m": mcfg.get("stationary_max_drift_m", 500.0)}
 
 
 def snapshot_span(path: Path | None = None) -> tuple[float, float]:
@@ -82,7 +122,7 @@ def snapshot_positions(t: float, mcfg: dict, lengths: dict[str, float | None], p
     d = load_json(path or ROOT / "public" / "data" / "tracks" / "snapshot.json")
     out = []
     for vid, rows in d["vessels"].items():
-        p = interp_track(rows, t, mcfg["max_interp_gap_s"], mcfg["max_extrapolation_s"], only_ais=True)
+        p = interp_track(rows, t, **interp_kwargs(mcfg))
         if p is None:
             continue
         out.append(VesselAt(vid, p[0], p[1], "ais", p[2], 0.0, p[3], lengths.get(vid)))
@@ -175,7 +215,7 @@ def reports_in_bbox(tracks: dict, bbox: list[float], t: float, half_s: float) ->
 def recording_positions(t: float, mcfg: dict, rows: dict, lengths: dict) -> list[VesselAt]:
     out = []
     for vid, r in rows.items():
-        p = interp_track(r, t, mcfg["max_interp_gap_s"], mcfg["max_extrapolation_s"], only_ais=True)
+        p = interp_track(r, t, **interp_kwargs(mcfg))
         if p is None:
             continue
         out.append(VesselAt(vid, p[0], p[1], "ais", p[2], 0.0, p[3], lengths.get(vid)))
@@ -208,4 +248,24 @@ def benchmark_positions(t: float, path: Path | None = None) -> list[VesselAt]:
             u = max(cand) if cand else max(x[1] for x in unc)
         meta = d.get("meta", {}).get(vid, {})
         out.append(VesselAt(vid, p[0], p[1], "reconstructed", p[2], u, p[3], meta.get("length_m"), benchmark=True))
+    return out
+
+
+def ambiguous_reach(tracks: dict, t: float, window_s: float, tol_m: float, exclude: set[str],
+                    min_sog_kn: float = 0.5) -> list[tuple[str, float, float, float]]:
+    """
+    Statki AIS, które nadały w t ± window_s, ale nie mają pozycji w chwili zdjęcia (exclude = statki z pozycją).
+    Dla każdego raportu: (vessel_id, lat, lon, promień zasięgu w m) = tolerancja + SOG·|Δt| (min. min_sog_kn).
+    Echo w takim zasięgu mogło pochodzić od tego statku: nie wolno go nazwać „ciemnym”.
+    """
+    out = []
+    for vid, rows in tracks.items():
+        if vid in exclude:
+            continue
+        for r in rows:
+            dt = abs(r[0] - t)
+            if dt > window_s or (len(r) > 5 and r[5] != 1):
+                continue
+            sog = max(r[3] or 0.0, min_sog_kn)
+            out.append((vid, r[1], r[2], tol_m + sog * 1852.0 / 3600.0 * dt))
     return out

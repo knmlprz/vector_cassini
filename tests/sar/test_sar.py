@@ -196,6 +196,45 @@ class TestTracks(unittest.TestCase):
         self.assertIsNone(interp_track(rows, 100, max_gap_s=600, max_extra_s=10))
 
 
+class TestStationaryAndAmbiguity(unittest.TestCase):
+    """Reguły 0.3.0: statek na kotwicy z rzadkimi raportami, echo w zasięgu statku bez pozycji w chwili zdjęcia."""
+
+    KW = {"max_gap_s": 600, "max_extra_s": 180, "stationary_sog_kn": 1.0, "max_stationary_gap_s": 3600, "stationary_max_drift_m": 500}
+
+    def test_anchored_vessel_keeps_position_across_long_gap(self):
+        rows = [[0, 54.5, 18.8, 0.1, 200, 1], [2400, 54.5005, 18.8003, 0.2, 210, 1]]
+        p = interp_track(rows, 1200, **self.KW)
+        self.assertIsNotNone(p)
+        self.assertAlmostEqual(p[0], 54.50025, places=5)
+        # bez reguły statku stojącego: brak pozycji (stare zachowanie)
+        self.assertIsNone(interp_track(rows, 1200, max_gap_s=600, max_extra_s=180))
+
+    def test_anchored_vessel_one_sided_hold_is_limited(self):
+        rows = [[0, 54.5, 18.8, 0.0, 0, 1]]
+        self.assertIsNotNone(interp_track(rows, 3000, **self.KW))
+        self.assertIsNone(interp_track(rows, 4000, **self.KW))
+
+    def test_moving_vessel_long_gap_uses_only_short_extrapolation(self):
+        rows = [[0, 55.0, 18.0, 10.0, 90.0, 1], [3000, 55.0, 18.3, 10.0, 90.0, 1]]
+        self.assertIsNotNone(interp_track(rows, 100, **self.KW))  # 100 s od raportu: ekstrapolacja
+        self.assertIsNone(interp_track(rows, 1500, **self.KW))  # środek długiej przerwy: brak pozycji
+
+    def test_dragging_anchor_is_not_held(self):
+        # SOG < 1 kn w obu raportach, ale przesunięcie 2 km: nie interpolujemy jak statku stojącego
+        rows = [[0, 54.5, 18.8, 0.5, 0, 1], [2400, 54.518, 18.8, 0.5, 0, 1]]
+        self.assertIsNone(interp_track(rows, 1200, **self.KW))
+
+    def test_ambiguous_reach_grows_with_time_and_speed(self):
+        from sar.tracks import ambiguous_reach
+
+        tracks = {"a": [[0, 55.0, 18.0, 10.0, 90.0, 1]], "b": [[0, 55.0, 18.0, 0.0, 0.0, 1]], "c": [[0, 55.0, 18.0, 10.0, 90.0, 1]]}
+        r = {vid: rad for vid, _, _, rad in ambiguous_reach(tracks, 600, 1800, 1500, exclude={"c"})}
+        self.assertNotIn("c", r)  # statek z pozycją w chwili zdjęcia nie tworzy niejednoznaczności
+        self.assertAlmostEqual(r["a"], 1500 + 10 * 1852 / 3600 * 600, delta=1)
+        self.assertAlmostEqual(r["b"], 1500 + 0.5 * 1852 / 3600 * 600, delta=1)  # minimalny SOG 0,5 kn
+        self.assertEqual(ambiguous_reach(tracks, 5000, 1800, 1500, exclude=set()), [])  # poza oknem
+
+
 class TestRecording(unittest.TestCase):
     """Pozycje AIS z surowego nagrania (sceny poza snapshotem) na syntetycznych plikach godzinnych."""
 

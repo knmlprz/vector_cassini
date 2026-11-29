@@ -1,6 +1,6 @@
 {
  "_comment": "Sceny Sentinel-1 do detekcji ech (maks. 10). Generuje scripts/sar/select_scenes.py; subset_bbox można poprawić ręcznie (zostanie nadpisany przy ponownym uruchomieniu).",
- "generated_utc": "2026-11-29T07:36:16Z",
+ "generated_utc": "2026-11-29T08:11:19Z",
  "catalogue": "Microsoft Planetary Computer STAC, collection sentinel-1-grd (same product names as CDSE)",
  "max_scenes": 10,
  "max_offset_h": 6.0,
@@ -11,6 +11,84 @@
   "2026-11-29T06:59:57Z"
  ],
  "scenes": [
+  {
+   "id": "demo_gulf_finland_20261129T045746",
+   "item_id": "S1C_IW_GRDH_1SDV_20261129T045746_20261129T045811_010547_015166",
+   "window_id": "demo_gulf_finland",
+   "kind": "demo",
+   "t_utc": "2026-11-29T04:57:58Z",
+   "ais_coverage": "snapshot",
+   "subset_bbox": [
+    22.0,
+    59.1121,
+    23.1541,
+    59.7415
+   ],
+   "reference": null,
+   "reason": "Demo area pass inside the AIS snapshot recording, AOI cover 18%. Subset capped at 70 km around the footprint/AOI overlap (sea part). Echoes are matched to the snapshot AIS at acquisition time; matches set the vessel evidence tier."
+  },
+  {
+   "id": "demo_gulf_gdansk_20261129T045926",
+   "item_id": "S1C_IW_GRDH_1SDV_20261129T045926_20261129T045951_010547_015166",
+   "window_id": "demo_gulf_gdansk",
+   "kind": "demo",
+   "t_utc": "2026-11-29T04:59:38Z",
+   "ais_coverage": "snapshot",
+   "subset_bbox": [
+    18.3,
+    54.35,
+    19.05,
+    54.85
+   ],
+   "reference": null,
+   "reason": "Demo area pass inside the AIS snapshot recording, AOI cover 44%. Subset on the Gdansk/Gdynia anchorages and port approaches: dense, partly anchored traffic and a long coastline, a stress test for coastal clutter. The frame covers 72% of the subset. Echoes are matched to the snapshot AIS at acquisition time; matches set the vessel evidence tier."
+  },
+  {
+   "id": "demo_gulf_gdansk_20261129T045901",
+   "item_id": "S1C_IW_GRDH_1SDV_20261129T045901_20261129T045926_010547_015166",
+   "window_id": "demo_gulf_gdansk",
+   "kind": "demo",
+   "t_utc": "2026-11-29T04:59:13Z",
+   "ais_coverage": "snapshot",
+   "subset_bbox": [
+    18.3,
+    54.35,
+    19.05,
+    54.85
+   ],
+   "reference": null,
+   "reason": "Demo area pass inside the AIS snapshot recording, AOI cover 42%. Adjacent frame of the same pass as demo_gulf_gdansk_20261129T045926: same subset, the part already covered by that frame is masked so each echo is counted once. Echoes are matched to the snapshot AIS at acquisition time; matches set the vessel evidence tier.",
+   "primary_scene_id": "demo_gulf_gdansk_20261129T045926",
+   "exclude_footprints": [
+    {
+     "type": "Polygon",
+     "coordinates": [
+      [
+       [
+        20.543385999999998,
+        52.971306
+       ],
+       [
+        21.074265999999994,
+        54.461571
+       ],
+       [
+        17.01201599999999,
+        54.882023
+       ],
+       [
+        16.622473000000014,
+        53.388245
+       ],
+       [
+        20.543385999999998,
+        52.971306
+       ]
+      ]
+     ]
+    }
+   ]
+  },
   {
    "id": "yi_peng_3_20241117T163720",
    "item_id": "S1A_IW_GRDH_1SDV_20241117T163720_20241117T163745_056597_06F0F0",
@@ -285,8 +363,10 @@
   {
    "window_id": "demo_gulf_finland",
    "kind": "demo",
-   "selected": [],
-   "note": "No pass covers the demo AOI with recorded AIS at acquisition time, or within 24 h of the AIS snapshot recording.",
+   "selected": [
+    "demo_gulf_finland_20261129T045746"
+   ],
+   "note": null,
    "considered": [
     {
      "item_id": "S1D_IW_GRDH_1SDV_20261127T042457_20261127T042522_005648_00AD6F",
@@ -327,28 +407,41 @@
      "subset_cover": null,
      "hours_from_ais_window": 9.7,
      "ais_coverage": "recording"
-    }
-   ],
-   "pending": [
+    },
     {
      "item_id": "S1C_IW_GRDH_1SDV_20261129T045721_20261129T045746_010547_015166",
-     "t_utc": "2026-11-29T04:57:21Z",
+     "t_utc": "2026-11-29T04:57:33Z",
      "aoi_cover": 0.053,
+     "subset_cover": null,
+     "hours_from_ais_window": 0.0,
      "ais_coverage": "snapshot"
     },
     {
      "item_id": "S1C_IW_GRDH_1SDV_20261129T045746_20261129T045811_010547_015166",
-     "t_utc": "2026-11-29T04:57:46Z",
+     "t_utc": "2026-11-29T04:57:58Z",
      "aoi_cover": 0.18,
+     "subset_cover": null,
+     "hours_from_ais_window": 0.0,
+     "ais_coverage": "snapshot"
+    },
+    {
+     "item_id": "S1C_IW_GRDH_1SDV_20261129T045811_20261129T045836_010547_015166",
+     "t_utc": "2026-11-29T04:58:23Z",
+     "aoi_cover": 0.0,
+     "subset_cover": null,
+     "hours_from_ais_window": 0.0,
      "ais_coverage": "snapshot"
     }
    ],
+   "pending": [],
    "pending_note": "Passes already in the CDSE catalogue but not yet on Planetary Computer (ingestion lag of hours). Re-run select_scenes.py to pick them up."
   },
   {
    "window_id": "demo_gulf_gdansk",
    "kind": "demo",
    "selected": [
+    "demo_gulf_gdansk_20261129T045926",
+    "demo_gulf_gdansk_20261129T045901",
     "demo_gulf_gdansk_20261128T161920",
     "demo_gulf_gdansk_20261128T050749"
    ],
@@ -417,22 +510,25 @@
      "subset_cover": 0.0,
      "hours_from_ais_window": 9.7,
      "ais_coverage": "recording"
-    }
-   ],
-   "pending": [
+    },
     {
      "item_id": "S1C_IW_GRDH_1SDV_20261129T045901_20261129T045926_010547_015166",
-     "t_utc": "2026-11-29T04:59:01Z",
+     "t_utc": "2026-11-29T04:59:13Z",
      "aoi_cover": 0.419,
+     "subset_cover": 0.28,
+     "hours_from_ais_window": 0.0,
      "ais_coverage": "snapshot"
     },
     {
      "item_id": "S1C_IW_GRDH_1SDV_20261129T045926_20261129T045951_010547_015166",
-     "t_utc": "2026-11-29T04:59:26Z",
+     "t_utc": "2026-11-29T04:59:38Z",
      "aoi_cover": 0.436,
+     "subset_cover": 0.72,
+     "hours_from_ais_window": 0.0,
      "ais_coverage": "snapshot"
     }
    ],
+   "pending": [],
    "pending_note": "Passes already in the CDSE catalogue but not yet on Planetary Computer (ingestion lag of hours). Re-run select_scenes.py to pick them up."
   }
  ]

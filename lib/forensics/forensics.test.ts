@@ -96,7 +96,7 @@ function vessel(id: string, track: TrackLike[], episodes: ScoredEpisode[]): Vess
     id, name: id, mmsi: id, imo: "—", callsign: "—", flag: "FI", type: "tanker", length: 200, beam: 30, draught: 10, destination: "—",
     eta: null, built: null, navStatus: "—", evidence: "AIS_ONLY", blindSpots: [], incidents: [], track: tp,
     risk: { score: 0.5, dims: { proximity: 1, anchor: 1, behavior: 0.5, trap: 1 }, category: "anomaly", reasons: [], features: { speed_drop: "real", heading_divergence: "missing", slow_distance: "real", speed_jitter: "missing" } },
-    evidenceTier: "ais_only", episodes, featureValues: { slow_distance: { value: 3.2, null_reason: null } }, density: "dense", benchmark: null,
+    evidenceTier: "ais_only", episodes, featureValues: { slow_distance: { value: 3.2, null_reason: null } }, density: "dense", benchmark: null, sar: null,
   };
 }
 

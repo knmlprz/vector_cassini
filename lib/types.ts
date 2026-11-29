@@ -127,6 +127,8 @@ export interface Vessel extends Ship {
   density: WireDensity | null;
   /** Benchmark z trasą odtworzoną z raportów; null = statek z snapshotu. */
   benchmark: { windowId: string; reconstructed: boolean; sources: string[] } | null;
+  /** Dopasowanie echa Sentinel-1 z pipeline'u (null = brak dopasowania w pliku). */
+  sar: import("./data/sar").VesselSar | null;
 }
 
 /** Epizod z pipeline'u (scoring_detail.episodes albo validation_report.json → damaged_assets). */

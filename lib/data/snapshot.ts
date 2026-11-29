@@ -7,11 +7,12 @@ import { decodeTrack } from "../track";
 import type { Asset, Incident, OpticalContext, SarPass, ScoredEpisode, Ship, Vessel } from "../types";
 import { HIGH_SEA_STATE_HS_M, buildSarCatalog, buildTraps, windowFrom, type SarCatalog, type Trap, type Window } from "./context";
 import { loadSeabed, type Seabed } from "./seabed";
+import { sarDataFrom, vesselSarFrom, type SarData } from "./sar";
 import {
-  parseOptional, validateBenchmarkTracks, validateOpticalContext, validateSarCatalog, validateSeaState, validateTraps, validateValidationReport,
+  parseOptional, validateBenchmarkTracks, validateOpticalContext, validateSarCatalog, validateSarDetections, validateSeaState, validateTraps, validateValidationReport,
 } from "./validate";
 import {
-  SCHEMA_VERSION, type AlertsDeckFile, type OpticalContextFile, type BenchmarkTracksFile, type ManifestFile, type SarCatalogFile, type ScoringConfigFile,
+  SCHEMA_VERSION, type AlertsDeckFile, type OpticalContextFile, type BenchmarkTracksFile, type ManifestFile, type SarCatalogFile, type SarDetectionsFile, type ScoringConfigFile,
   type SeaStateFile, type TracksFile, type ValidationReportFile, type WireBenchmarkCard, type WireBenchmarkMeta, type WireIncident,
   type WireScoringDetail, type WireVessel,
 } from "./contract";
@@ -66,6 +67,8 @@ export interface Snapshot {
   validation: ValidationReportFile | null;
   /** Kontekst Sentinel-2 po incydencie (optical_context.json), klucz = window_id benchmarku. Nie zmienia wyniku. */
   optical: Record<string, OpticalContext[]>;
+  /** Echa Sentinel-1 z chwili snapshotu i karty dark vessel (sar_detections.json); null = plik niewczytany. */
+  sar: SarData | null;
 }
 
 const ms = (iso: string) => {
@@ -127,10 +130,11 @@ function episodesFrom(d: WireScoringDetail | undefined): ScoredEpisode[] {
   }));
 }
 
-function shipFrom(v: WireVessel, tracks: TracksFile["vessels"]): Vessel {
+function shipFrom(v: WireVessel, tracks: TracksFile["vessels"], base: string): Vessel {
   const rows = tracks[v.id];
   if (!rows?.length) throw new Error(`tracks/snapshot.json: no track for ${v.id}`);
   return {
+    sar: vesselSarFrom(v.sar, base),
     evidenceTier: v.evidence_tier ?? null,
     episodes: episodesFrom(v.scoring_detail),
     featureValues: v.features ?? null,
@@ -181,6 +185,7 @@ function benchmarkFrom(c: WireBenchmarkCard, bt: BenchmarkTracksFile | null, val
     incidents: c.incidents.map((i) => incidentFrom(i, c.id)),
     track: decodeTrack(rows),
     evidenceTier: c.evidence_tier ?? null,
+    sar: null,
     episodes,
     featureValues: c.features ?? null,
     density: c.scoring_detail?.density ?? "reconstructed",
@@ -214,7 +219,7 @@ function opticalFrom(f: OpticalContextFile | null, base: string): Record<string,
 
 export async function loadSnapshot(base = "/data", opts: LoadOptions = {}): Promise<Snapshot> {
   const strict = opts.strict ?? process.env.NODE_ENV !== "production";
-  const [deck, tracks, config, manifest, seabed, trapsRaw, sarRaw, seaRaw, benchRaw, valRaw, optRaw] = await Promise.all([
+  const [deck, tracks, config, manifest, seabed, trapsRaw, sarRaw, seaRaw, benchRaw, valRaw, optRaw, detRaw] = await Promise.all([
     getJson<AlertsDeckFile>(`${base}/alerts_deck.json`),
     getJson<TracksFile>(`${base}/tracks/snapshot.json`),
     getJson<ScoringConfigFile>(`${base}/scoring_config.json`),
@@ -226,6 +231,7 @@ export async function loadSnapshot(base = "/data", opts: LoadOptions = {}): Prom
     getOptionalRaw(`${base}/tracks/benchmarks.json`),
     getOptionalRaw(`${base}/validation_report.json`),
     getOptionalRaw(`${base}/optical_context.json`),
+    getOptionalRaw(`${base}/sar_detections.json`),
   ]);
   const traps = parseOptional("traps.geojson", trapsRaw, validateTraps, { strict, missingHint: "run `python3 scripts/fetch_traps.py`" });
   const sar = parseOptional<SarCatalogFile>("sar_passes.json", sarRaw, validateSarCatalog, { strict, missingHint: "run `python3 scripts/sentinel1_search.py`" });
@@ -252,11 +258,14 @@ export async function loadSnapshot(base = "/data", opts: LoadOptions = {}): Prom
   const opt = parseOptional<OpticalContextFile>("optical_context.json", optRaw, validateOpticalContext, {
     strict, missingHint: "run `python3 -P scripts/sentinel2/find_yi_peng_3.py`",
   });
-  for (const r of [traps, sar, sea, bench, val, opt]) if (r.warning) warnings.push(r.warning);
+  const det = parseOptional<SarDetectionsFile>("sar_detections.json", detRaw, validateSarDetections, {
+    strict, missingHint: "run `python3 -P scripts/sar/match_ais.py`",
+  });
+  for (const r of [traps, sar, sea, bench, val, opt, det]) if (r.warning) warnings.push(r.warning);
   if (seaState && seaState.assumptions.hs_sar_small_boat_m !== HIGH_SEA_STATE_HS_M)
     warnings.push(`HIGH_SEA_STATE_HS_M = ${HIGH_SEA_STATE_HS_M} m differs from sea_state.json assumptions.hs_sar_small_boat_m = ${seaState.assumptions.hs_sar_small_boat_m} m.`);
 
-  const ships = deck.vessels.map((v) => shipFrom(v, tracks.vessels));
+  const ships = deck.vessels.map((v) => shipFrom(v, tracks.vessels, base));
   const unknown = [...new Set(ships.flatMap((s) => s.incidents.flatMap((i) => i.assetIds)))].filter((id) => !seabed.assetById[id]);
   if (unknown.length) warnings.push(`Incidents reference assets missing from assets.json: ${unknown.join(", ")}.`);
   const benchmarks = (deck.benchmark_cards ?? []).map((c) => benchmarkFrom(c, bench.data, val.data)).filter((b): b is Vessel => !!b);
@@ -284,6 +293,7 @@ export async function loadSnapshot(base = "/data", opts: LoadOptions = {}): Prom
     windows: sarFileWindows?.windows ?? seaState?.windows.map(windowFrom) ?? [],
     validation: val.data,
     optical: opticalFrom(opt.data, base),
+    sar: det.data ? sarDataFrom(det.data, deck.sar_dark_cards, base) : null,
   };
 }
 

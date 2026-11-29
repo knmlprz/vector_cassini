@@ -433,7 +433,7 @@
      "speed_jitter": "missing"
     }
    },
-   "evidence": "AIS_ONLY",
+   "evidence": "RADAR_CONFIRMED",
    "blind_spots": [],
    "incidents": [],
    "score": 0.2659,
@@ -471,7 +471,7 @@
     }
    },
    "category": "routine",
-   "evidence_tier": "ais_only",
+   "evidence_tier": "sar_confirmed",
    "asset_id": null,
    "episode": null,
    "explanation": "No cable or pipeline within the 2.0 km buffer during the snapshot window (nearest 2.7 km). Behaviour features were not computed, so the score reflects distance only.",
@@ -508,6 +508,34 @@
      "No cable or pipeline within the 2.0 km buffer during the snapshot window (nearest 2.7 km).",
      "Behaviour features were not computed, so the score reflects distance only."
     ]
+   },
+   "sar": {
+    "evidence_tier": "sar_confirmed",
+    "det_id": "demo_gulf_gdansk_20261129T045926#019",
+    "offset_m": 56,
+    "review_required": false,
+    "echo": {
+     "lat": 54.45489,
+     "lon": 18.84594,
+     "length_m_rough": 299,
+     "peak_db": 9.4
+    },
+    "ais_at_acquisition": {
+     "lat": 54.45539,
+     "lon": 18.84583,
+     "dt_to_report_s": 100
+    },
+    "chip": {
+     "path": "sar_chips/demo_gulf_gdansk_20261129T045926/019.png",
+     "size_px": 96,
+     "pixel_m": 20.1,
+     "echo_px": [48.5,48.5],
+     "ais_px": [49.3,45.8],
+     "north_deg": 10.4
+    },
+    "platform": "sentinel-1c",
+    "scene_id": "demo_gulf_gdansk_20261129T045926",
+    "t_utc": "2026-11-29T04:59:38Z"
    }
   },
   {
@@ -1897,7 +1925,7 @@
      "speed_jitter": "missing"
     }
    },
-   "evidence": "AIS_ONLY",
+   "evidence": "RADAR_CONFIRMED",
    "blind_spots": [],
    "incidents": [],
    "score": 0.0,
@@ -1935,7 +1963,7 @@
     }
    },
    "category": "routine",
-   "evidence_tier": "ais_only",
+   "evidence_tier": "sar_confirmed",
    "asset_id": null,
    "episode": null,
    "explanation": "No cable or pipeline within the 2.0 km buffer during the snapshot window (nearest 8.5 km). The vessel was inside a port approach, where slow movement is normal, so the score is zeroed.",
@@ -1972,6 +2000,34 @@
      "No cable or pipeline within the 2.0 km buffer during the snapshot window (nearest 8.5 km).",
      "The vessel was inside a port approach, where slow movement is normal, so the score is zeroed."
     ]
+   },
+   "sar": {
+    "evidence_tier": "sar_confirmed",
+    "det_id": "demo_gulf_gdansk_20261129T045926#011",
+    "offset_m": 25,
+    "review_required": false,
+    "echo": {
+     "lat": 54.5281,
+     "lon": 18.60787,
+     "length_m_rough": 105,
+     "peak_db": 3.0
+    },
+    "ais_at_acquisition": {
+     "lat": 54.52832,
+     "lon": 18.60792,
+     "dt_to_report_s": 193
+    },
+    "chip": {
+     "path": "sar_chips/demo_gulf_gdansk_20261129T045926/011.png",
+     "size_px": 96,
+     "pixel_m": 20.1,
+     "echo_px": [48.0,48.1],
+     "ais_px": [48.1,46.9],
+     "north_deg": 10.3
+    },
+    "platform": "sentinel-1c",
+    "scene_id": "demo_gulf_gdansk_20261129T045926",
+    "t_utc": "2026-11-29T04:59:38Z"
    }
   },
   {
@@ -3485,7 +3541,7 @@
      "speed_jitter": "missing"
     }
    },
-   "evidence": "AIS_ONLY",
+   "evidence": "RADAR_CONFIRMED",
    "blind_spots": [],
    "incidents": [],
    "score": 0.2011,
@@ -3523,7 +3579,7 @@
     }
    },
    "category": "routine",
-   "evidence_tier": "ais_only",
+   "evidence_tier": "sar_confirmed",
    "asset_id": null,
    "episode": null,
    "explanation": "No cable or pipeline within the 2.0 km buffer during the snapshot window (nearest 4.0 km). Behaviour features were not computed, so the score reflects distance only.",
@@ -3560,6 +3616,34 @@
      "No cable or pipeline within the 2.0 km buffer during the snapshot window (nearest 4.0 km).",
      "Behaviour features were not computed, so the score reflects distance only."
     ]
+   },
+   "sar": {
+    "evidence_tier": "sar_confirmed",
+    "det_id": "demo_gulf_gdansk_20261129T045926#040",
+    "offset_m": 46,
+    "review_required": false,
+    "echo": {
+     "lat": 54.44112,
+     "lon": 18.64922,
+     "length_m_rough": 108,
+     "peak_db": -1.0
+    },
+    "ais_at_acquisition": {
+     "lat": 54.44132,
+     "lon": 18.64984,
+     "dt_to_report_s": 208
+    },
+    "chip": {
+     "path": "sar_chips/demo_gulf_gdansk_20261129T045926/040.png",
+     "size_px": 96,
+     "pixel_m": 20.1,
+     "echo_px": [47.9,47.7],
+     "ais_px": [46.1,46.2],
+     "north_deg": 10.3
+    },
+    "platform": "sentinel-1c",
+    "scene_id": "demo_gulf_gdansk_20261129T045926",
+    "t_utc": "2026-11-29T04:59:38Z"
    }
   },
   {
@@ -138471,7 +138555,7 @@
      "speed_jitter": "missing"
     }
    },
-   "evidence": "AIS_ONLY",
+   "evidence": "RADAR_CONFIRMED",
    "blind_spots": [],
    "incidents": [],
    "score": 0.1833,
@@ -138509,7 +138593,7 @@
     }
    },
    "category": "routine",
-   "evidence_tier": "ais_only",
+   "evidence_tier": "sar_confirmed",
    "asset_id": null,
    "episode": null,
    "explanation": "No cable or pipeline within the 2.0 km buffer during the snapshot window (nearest 3.9 km). Behaviour features were not computed, so the score reflects distance only.",
@@ -138546,6 +138630,34 @@
      "No cable or pipeline within the 2.0 km buffer during the snapshot window (nearest 3.9 km).",
      "Behaviour features were not computed, so the score reflects distance only."
     ]
+   },
+   "sar": {
+    "evidence_tier": "sar_confirmed",
+    "det_id": "demo_gulf_gdansk_20261129T045926#038",
+    "offset_m": 68,
+    "review_required": false,
+    "echo": {
+     "lat": 54.45034,
+     "lon": 18.64376,
+     "length_m_rough": 142,
+     "peak_db": 8.3
+    },
+    "ais_at_acquisition": {
+     "lat": 54.45028,
+     "lon": 18.64481,
+     "dt_to_report_s": 59
+    },
+    "chip": {
+     "path": "sar_chips/demo_gulf_gdansk_20261129T045926/038.png",
+     "size_px": 96,
+     "pixel_m": 20.1,
+     "echo_px": [48.4,47.8],
+     "ais_px": [45.0,47.5],
+     "north_deg": 10.3
+    },
+    "platform": "sentinel-1c",
+    "scene_id": "demo_gulf_gdansk_20261129T045926",
+    "t_utc": "2026-11-29T04:59:38Z"
    }
   },
   {
@@ -138715,7 +138827,7 @@
      "speed_jitter": "missing"
     }
    },
-   "evidence": "AIS_ONLY",
+   "evidence": "RADAR_CONFIRMED",
    "blind_spots": [],
    "incidents": [],
    "score": 0.1315,
@@ -138753,7 +138865,7 @@
     }
    },
    "category": "routine",
-   "evidence_tier": "ais_only",
+   "evidence_tier": "sar_confirmed",
    "asset_id": "helcom-pl-gazoci-g-psg",
    "episode": {
     "start_utc": "2026-11-29T02:04:14Z",
@@ -138815,6 +138927,34 @@
      "Seabed depth of about 16 m is within the assumed anchor reach of 100 m for a medium vessel.",
      "Not computed: heading/COG divergence (AIS reports too sparse), speed jitter (AIS reports too sparse)."
     ]
+   },
+   "sar": {
+    "evidence_tier": "sar_confirmed",
+    "det_id": "demo_gulf_gdansk_20261129T045926#026",
+    "offset_m": 30,
+    "review_required": false,
+    "echo": {
+     "lat": 54.45418,
+     "lon": 18.77239,
+     "length_m_rough": 127,
+     "peak_db": 2.1
+    },
+    "ais_at_acquisition": {
+     "lat": 54.45404,
+     "lon": 18.77279,
+     "dt_to_report_s": 93
+    },
+    "chip": {
+     "path": "sar_chips/demo_gulf_gdansk_20261129T045926/026.png",
+     "size_px": 96,
+     "pixel_m": 20.1,
+     "echo_px": [48.1,48.1],
+     "ais_px": [46.7,48.7],
+     "north_deg": 10.4
+    },
+    "platform": "sentinel-1c",
+    "scene_id": "demo_gulf_gdansk_20261129T045926",
+    "t_utc": "2026-11-29T04:59:38Z"
    }
   },
   {
@@ -141478,7 +141618,7 @@
      "speed_jitter": "missing"
     }
    },
-   "evidence": "AIS_ONLY",
+   "evidence": "RADAR_CONFIRMED",
    "blind_spots": [],
    "incidents": [],
    "score": 0.2659,
@@ -141516,7 +141656,7 @@
     }
    },
    "category": "routine",
-   "evidence_tier": "ais_only",
+   "evidence_tier": "sar_confirmed",
    "asset_id": null,
    "episode": null,
    "explanation": "No cable or pipeline within the 2.0 km buffer during the snapshot window (nearest 4.2 km). Behaviour features were not computed, so the score reflects distance only.",
@@ -141553,6 +141693,34 @@
      "No cable or pipeline within the 2.0 km buffer during the snapshot window (nearest 4.2 km).",
      "Behaviour features were not computed, so the score reflects distance only."
     ]
+   },
+   "sar": {
+    "evidence_tier": "sar_confirmed",
+    "det_id": "demo_gulf_gdansk_20261129T045926#028",
+    "offset_m": 24,
+    "review_required": false,
+    "echo": {
+     "lat": 54.4433,
+     "lon": 18.86658,
+     "length_m_rough": 304,
+     "peak_db": 12.8
+    },
+    "ais_at_acquisition": {
+     "lat": 54.4435,
+     "lon": 18.86644,
+     "dt_to_report_s": 108
+    },
+    "chip": {
+     "path": "sar_chips/demo_gulf_gdansk_20261129T045926/028.png",
+     "size_px": 96,
+     "pixel_m": 20.1,
+     "echo_px": [48.1,47.7],
+     "ais_px": [48.8,46.7],
+     "north_deg": 10.4
+    },
+    "platform": "sentinel-1c",
+    "scene_id": "demo_gulf_gdansk_20261129T045926",
+    "t_utc": "2026-11-29T04:59:38Z"
    }
   },
   {
@@ -155856,7 +156024,7 @@
      "speed_jitter": "missing"
     }
    },
-   "evidence": "AIS_ONLY",
+   "evidence": "RADAR_CONFIRMED",
    "blind_spots": [],
    "incidents": [],
    "score": 0.0,
@@ -155894,7 +156062,7 @@
     }
    },
    "category": "routine",
-   "evidence_tier": "ais_only",
+   "evidence_tier": "sar_confirmed",
    "asset_id": null,
    "episode": null,
    "explanation": "No cable or pipeline within the 2.0 km buffer during the snapshot window (nearest 5.1 km). The vessel was inside an anchorage, where slow movement is normal, so the score is zeroed.",
@@ -155931,6 +156099,34 @@
      "No cable or pipeline within the 2.0 km buffer during the snapshot window (nearest 5.1 km).",
      "The vessel was inside an anchorage, where slow movement is normal, so the score is zeroed."
     ]
+   },
+   "sar": {
+    "evidence_tier": "sar_confirmed",
+    "det_id": "demo_gulf_gdansk_20261129T045926#031",
+    "offset_m": 130,
+    "review_required": false,
+    "echo": {
+     "lat": 54.45962,
+     "lon": 18.65661,
+     "length_m_rough": 206,
+     "peak_db": 17.0
+    },
+    "ais_at_acquisition": {
+     "lat": 54.45871,
+     "lon": 18.65786,
+     "dt_to_report_s": 13
+    },
+    "chip": {
+     "path": "sar_chips/demo_gulf_gdansk_20261129T045926/031.png",
+     "size_px": 96,
+     "pixel_m": 20.1,
+     "echo_px": [47.5,48.4],
+     "ais_px": [42.6,52.7],
+     "north_deg": 10.3
+    },
+    "platform": "sentinel-1c",
+    "scene_id": "demo_gulf_gdansk_20261129T045926",
+    "t_utc": "2026-11-29T04:59:38Z"
    }
   },
   {
@@ -160786,7 +160982,7 @@
      "speed_jitter": "missing"
     }
    },
-   "evidence": "AIS_ONLY",
+   "evidence": "RADAR_CONFIRMED",
    "blind_spots": [],
    "incidents": [],
    "score": 0.2659,
@@ -160824,7 +161020,7 @@
     }
    },
    "category": "routine",
-   "evidence_tier": "ais_only",
+   "evidence_tier": "sar_confirmed",
    "asset_id": null,
    "episode": null,
    "explanation": "No cable or pipeline within the 2.0 km buffer during the snapshot window (nearest 3.1 km). Behaviour features were not computed, so the score reflects distance only.",
@@ -160861,6 +161057,34 @@
      "No cable or pipeline within the 2.0 km buffer during the snapshot window (nearest 3.1 km).",
      "Behaviour features were not computed, so the score reflects distance only."
     ]
+   },
+   "sar": {
+    "evidence_tier": "sar_confirmed",
+    "det_id": "demo_gulf_gdansk_20261129T045926#035",
+    "offset_m": 13,
+    "review_required": false,
+    "echo": {
+     "lat": 54.43829,
+     "lon": 18.84777,
+     "length_m_rough": 201,
+     "peak_db": 5.5
+    },
+    "ais_at_acquisition": {
+     "lat": 54.43841,
+     "lon": 18.84781,
+     "dt_to_report_s": 119
+    },
+    "chip": {
+     "path": "sar_chips/demo_gulf_gdansk_20261129T045926/035.png",
+     "size_px": 96,
+     "pixel_m": 20.1,
+     "echo_px": [48.1,48.3],
+     "ais_px": [48.1,47.6],
+     "north_deg": 10.4
+    },
+    "platform": "sentinel-1c",
+    "scene_id": "demo_gulf_gdansk_20261129T045926",
+    "t_utc": "2026-11-29T04:59:38Z"
    }
   },
   {
@@ -164111,7 +164335,7 @@
      "speed_jitter": "missing"
     }
    },
-   "evidence": "AIS_ONLY",
+   "evidence": "RADAR_CONFIRMED",
    "blind_spots": [],
    "incidents": [],
    "score": 0.2659,
@@ -164149,7 +164373,7 @@
     }
    },
    "category": "routine",
-   "evidence_tier": "ais_only",
+   "evidence_tier": "sar_confirmed",
    "asset_id": null,
    "episode": null,
    "explanation": "No cable or pipeline within the 2.0 km buffer during the snapshot window (nearest 3.7 km). Behaviour features were not computed, so the score reflects distance only.",
@@ -164186,6 +164410,34 @@
      "No cable or pipeline within the 2.0 km buffer during the snapshot window (nearest 3.7 km).",
      "Behaviour features were not computed, so the score reflects distance only."
     ]
+   },
+   "sar": {
+    "evidence_tier": "sar_confirmed",
+    "det_id": "demo_gulf_gdansk_20261129T045926#020",
+    "offset_m": 9,
+    "review_required": false,
+    "echo": {
+     "lat": 54.45248,
+     "lon": 18.86064,
+     "length_m_rough": 147,
+     "peak_db": 5.2
+    },
+    "ais_at_acquisition": {
+     "lat": 54.45256,
+     "lon": 18.86068,
+     "dt_to_report_s": 30
+    },
+    "chip": {
+     "path": "sar_chips/demo_gulf_gdansk_20261129T045926/020.png",
+     "size_px": 96,
+     "pixel_m": 20.1,
+     "echo_px": [48.2,48.3],
+     "ais_px": [48.2,47.9],
+     "north_deg": 10.4
+    },
+    "platform": "sentinel-1c",
+    "scene_id": "demo_gulf_gdansk_20261129T045926",
+    "t_utc": "2026-11-29T04:59:38Z"
    }
   },
   {
@@ -164837,7 +165089,7 @@
      "speed_jitter": "missing"
     }
    },
-   "evidence": "AIS_ONLY",
+   "evidence": "RADAR_CONFIRMED",
    "blind_spots": [],
    "incidents": [],
    "score": 0.2659,
@@ -164875,7 +165127,7 @@
     }
    },
    "category": "routine",
-   "evidence_tier": "ais_only",
+   "evidence_tier": "sar_confirmed",
    "asset_id": null,
    "episode": null,
    "explanation": "No cable or pipeline within the 2.0 km buffer during the snapshot window (nearest 2.7 km). Behaviour features were not computed, so the score reflects distance only.",
@@ -164912,6 +165164,34 @@
      "No cable or pipeline within the 2.0 km buffer during the snapshot window (nearest 2.7 km).",
      "Behaviour features were not computed, so the score reflects distance only."
     ]
+   },
+   "sar": {
+    "evidence_tier": "sar_confirmed",
+    "det_id": "demo_gulf_gdansk_20261129T045926#024",
+    "offset_m": 64,
+    "review_required": false,
+    "echo": {
+     "lat": 54.44807,
+     "lon": 18.84367,
+     "length_m_rough": 307,
+     "peak_db": 8.9
+    },
+    "ais_at_acquisition": {
+     "lat": 54.44865,
+     "lon": 18.84368,
+     "dt_to_report_s": 722
+    },
+    "chip": {
+     "path": "sar_chips/demo_gulf_gdansk_20261129T045926/024.png",
+     "size_px": 96,
+     "pixel_m": 20.1,
+     "echo_px": [47.9,47.6],
+     "ais_px": [48.4,44.5],
+     "north_deg": 10.4
+    },
+    "platform": "sentinel-1c",
+    "scene_id": "demo_gulf_gdansk_20261129T045926",
+    "t_utc": "2026-11-29T04:59:38Z"
    }
   },
   {
@@ -166550,7 +166830,7 @@
      "speed_jitter": "missing"
     }
    },
-   "evidence": "AIS_ONLY",
+   "evidence": "RADAR_CONFIRMED",
    "blind_spots": [],
    "incidents": [],
    "score": 0.2532,
@@ -166588,7 +166868,7 @@
     }
    },
    "category": "routine",
-   "evidence_tier": "ais_only",
+   "evidence_tier": "sar_confirmed",
    "asset_id": "helcom-pl-gazoci-g-psg",
    "episode": {
     "start_utc": "2026-11-29T04:10:50Z",
@@ -166650,6 +166930,34 @@
      "Seabed depth of about 37 m is within the assumed anchor reach of 100 m for a medium vessel.",
      "Not computed: heading/COG divergence (AIS reports too sparse), speed jitter (AIS reports too sparse)."
     ]
+   },
+   "sar": {
+    "evidence_tier": "sar_confirmed",
+    "det_id": "demo_gulf_gdansk_20261129T045901#001",
+    "offset_m": 138,
+    "review_required": false,
+    "echo": {
+     "lat": 54.70345,
+     "lon": 18.97475,
+     "length_m_rough": 362,
+     "peak_db": 20.2
+    },
+    "ais_at_acquisition": {
+     "lat": 54.70246,
+     "lon": 18.97345,
+     "dt_to_report_s": 19
+    },
+    "chip": {
+     "path": "sar_chips/demo_gulf_gdansk_20261129T045901/001.png",
+     "size_px": 96,
+     "pixel_m": 20.1,
+     "echo_px": [47.8,47.8],
+     "ais_px": [50.9,53.9],
+     "north_deg": 10.4
+    },
+    "platform": "sentinel-1c",
+    "scene_id": "demo_gulf_gdansk_20261129T045901",
+    "t_utc": "2026-11-29T04:59:13Z"
    }
   },
   {
@@ -170647,7 +170955,7 @@
      "speed_jitter": "missing"
     }
    },
-   "evidence": "AIS_ONLY",
+   "evidence": "RADAR_CONFIRMED",
    "blind_spots": [],
    "incidents": [],
    "score": 0.2659,
@@ -170685,7 +170993,7 @@
     }
    },
    "category": "routine",
-   "evidence_tier": "ais_only",
+   "evidence_tier": "sar_confirmed",
    "asset_id": null,
    "episode": null,
    "explanation": "No cable or pipeline within the 2.0 km buffer during the snapshot window (nearest 5.5 km). Behaviour features were not computed, so the score reflects distance only.",
@@ -170722,6 +171030,34 @@
      "No cable or pipeline within the 2.0 km buffer during the snapshot window (nearest 5.5 km).",
      "Behaviour features were not computed, so the score reflects distance only."
     ]
+   },
+   "sar": {
+    "evidence_tier": "sar_confirmed",
+    "det_id": "demo_gulf_gdansk_20261129T045926#023",
+    "offset_m": 16,
+    "review_required": false,
+    "echo": {
+     "lat": 54.445,
+     "lon": 18.88706,
+     "length_m_rough": 120,
+     "peak_db": 5.0
+    },
+    "ais_at_acquisition": {
+     "lat": 54.44514,
+     "lon": 18.88702,
+     "dt_to_report_s": 433
+    },
+    "chip": {
+     "path": "sar_chips/demo_gulf_gdansk_20261129T045926/023.png",
+     "size_px": 96,
+     "pixel_m": 20.1,
+     "echo_px": [47.5,48.0],
+     "ais_px": [47.8,47.3],
+     "north_deg": 10.5
+    },
+    "platform": "sentinel-1c",
+    "scene_id": "demo_gulf_gdansk_20261129T045926",
+    "t_utc": "2026-11-29T04:59:38Z"
    }
   },
   {
@@ -173682,7 +174018,7 @@
      "speed_jitter": "missing"
     }
    },
-   "evidence": "AIS_ONLY",
+   "evidence": "RADAR_CONFIRMED",
    "blind_spots": [],
    "incidents": [],
    "score": 0.0,
@@ -173720,7 +174056,7 @@
     }
    },
    "category": "routine",
-   "evidence_tier": "ais_only",
+   "evidence_tier": "sar_confirmed",
    "asset_id": null,
    "episode": null,
    "explanation": "No cable or pipeline within the 2.0 km buffer during the snapshot window (nearest 6.9 km). The vessel was inside an anchorage, where slow movement is normal, so the score is zeroed.",
@@ -173757,6 +174093,34 @@
      "No cable or pipeline within the 2.0 km buffer during the snapshot window (nearest 6.9 km).",
      "The vessel was inside an anchorage, where slow movement is normal, so the score is zeroed."
     ]
+   },
+   "sar": {
+    "evidence_tier": "sar_confirmed",
+    "det_id": "demo_gulf_gdansk_20261129T045926#033",
+    "offset_m": 8,
+    "review_required": false,
+    "echo": {
+     "lat": 54.45542,
+     "lon": 18.69538,
+     "length_m_rough": 122,
+     "peak_db": 5.4
+    },
+    "ais_at_acquisition": {
+     "lat": 54.45549,
+     "lon": 18.69543,
+     "dt_to_report_s": 266
+    },
+    "chip": {
+     "path": "sar_chips/demo_gulf_gdansk_20261129T045926/033.png",
+     "size_px": 96,
+     "pixel_m": 20.1,
+     "echo_px": [47.8,47.9],
+     "ais_px": [47.7,47.5],
+     "north_deg": 10.3
+    },
+    "platform": "sentinel-1c",
+    "scene_id": "demo_gulf_gdansk_20261129T045926",
+    "t_utc": "2026-11-29T04:59:38Z"
    }
   },
   {
@@ -173944,7 +174308,7 @@
      "speed_jitter": "missing"
     }
    },
-   "evidence": "AIS_ONLY",
+   "evidence": "RADAR_CONFIRMED",
    "blind_spots": [],
    "incidents": [],
    "score": 0.0,
@@ -173982,7 +174346,7 @@
     }
    },
    "category": "routine",
-   "evidence_tier": "ais_only",
+   "evidence_tier": "sar_confirmed",
    "asset_id": null,
    "episode": null,
    "explanation": "No cable or pipeline within the 2.0 km buffer during the snapshot window (nearest 7.9 km). The vessel was inside a port approach, where slow movement is normal, so the score is zeroed.",
@@ -174019,6 +174383,34 @@
      "No cable or pipeline within the 2.0 km buffer during the snapshot window (nearest 7.9 km).",
      "The vessel was inside a port approach, where slow movement is normal, so the score is zeroed."
     ]
+   },
+   "sar": {
+    "evidence_tier": "sar_confirmed",
+    "det_id": "demo_gulf_gdansk_20261129T045926#014",
+    "offset_m": 30,
+    "review_required": false,
+    "echo": {
+     "lat": 54.52295,
+     "lon": 18.59919,
+     "length_m_rough": 149,
+     "peak_db": 7.0
+    },
+    "ais_at_acquisition": {
+     "lat": 54.52319,
+     "lon": 18.59941,
+     "dt_to_report_s": 21
+    },
+    "chip": {
+     "path": "sar_chips/demo_gulf_gdansk_20261129T045926/014.png",
+     "size_px": 96,
+     "pixel_m": 20.1,
+     "echo_px": [47.6,47.8],
+     "ais_px": [47.1,46.3],
+     "north_deg": 10.3
+    },
+    "platform": "sentinel-1c",
+    "scene_id": "demo_gulf_gdansk_20261129T045926",
+    "t_utc": "2026-11-29T04:59:38Z"
    }
   },
   {
@@ -195796,7 +196188,7 @@
      "speed_jitter": "missing"
     }
    },
-   "evidence": "AIS_ONLY",
+   "evidence": "RADAR_CONFIRMED",
    "blind_spots": [],
    "incidents": [],
    "score": 0.1914,
@@ -195834,7 +196226,7 @@
     }
    },
    "category": "routine",
-   "evidence_tier": "ais_only",
+   "evidence_tier": "sar_confirmed",
    "asset_id": null,
    "episode": null,
    "explanation": "No cable or pipeline within the 2.0 km buffer during the snapshot window (nearest 4.1 km). Behaviour features were not computed, so the score reflects distance only.",
@@ -195871,6 +196263,34 @@
      "No cable or pipeline within the 2.0 km buffer during the snapshot window (nearest 4.1 km).",
      "Behaviour features were not computed, so the score reflects distance only."
     ]
+   },
+   "sar": {
+    "evidence_tier": "sar_confirmed",
+    "det_id": "demo_gulf_gdansk_20261129T045926#039",
+    "offset_m": 53,
+    "review_required": false,
+    "echo": {
+     "lat": 54.44537,
+     "lon": 18.64928,
+     "length_m_rough": 142,
+     "peak_db": 1.1
+    },
+    "ais_at_acquisition": {
+     "lat": 54.44492,
+     "lon": 18.64953,
+     "dt_to_report_s": 71
+    },
+    "chip": {
+     "path": "sar_chips/demo_gulf_gdansk_20261129T045926/039.png",
+     "size_px": 96,
+     "pixel_m": 20.1,
+     "echo_px": [47.9,47.6],
+     "ais_px": [46.6,50.0],
+     "north_deg": 10.3
+    },
+    "platform": "sentinel-1c",
+    "scene_id": "demo_gulf_gdansk_20261129T045926",
+    "t_utc": "2026-11-29T04:59:38Z"
    }
   },
   {
@@ -199076,7 +199496,7 @@
      "speed_jitter": "missing"
     }
    },
-   "evidence": "AIS_ONLY",
+   "evidence": "RADAR_CONFIRMED",
    "blind_spots": [],
    "incidents": [],
    "score": 0.2659,
@@ -199114,7 +199534,7 @@
     }
    },
    "category": "routine",
-   "evidence_tier": "ais_only",
+   "evidence_tier": "sar_confirmed",
    "asset_id": null,
    "episode": null,
    "explanation": "No cable or pipeline within the 2.0 km buffer during the snapshot window (nearest 2.6 km). Behaviour features were not computed, so the score reflects distance only.",
@@ -199151,6 +199571,34 @@
      "No cable or pipeline within the 2.0 km buffer during the snapshot window (nearest 2.6 km).",
      "Behaviour features were not computed, so the score reflects distance only."
     ]
+   },
+   "sar": {
+    "evidence_tier": "sar_confirmed",
+    "det_id": "demo_gulf_gdansk_20261129T045926#017",
+    "offset_m": 61,
+    "review_required": false,
+    "echo": {
+     "lat": 54.46452,
+     "lon": 18.84829,
+     "length_m_rough": 311,
+     "peak_db": 10.9
+    },
+    "ais_at_acquisition": {
+     "lat": 54.46507,
+     "lon": 18.84821,
+     "dt_to_report_s": 89
+    },
+    "chip": {
+     "path": "sar_chips/demo_gulf_gdansk_20261129T045926/017.png",
+     "size_px": 96,
+     "pixel_m": 20.1,
+     "echo_px": [47.6,48.0],
+     "ais_px": [48.3,45.1],
+     "north_deg": 10.4
+    },
+    "platform": "sentinel-1c",
+    "scene_id": "demo_gulf_gdansk_20261129T045926",
+    "t_utc": "2026-11-29T04:59:38Z"
    }
   },
   {
@@ -218137,7 +218585,7 @@
      "speed_jitter": "missing"
     }
    },
-   "evidence": "AIS_ONLY",
+   "evidence": "RADAR_CONFIRMED",
    "blind_spots": [],
    "incidents": [],
    "score": 0.2391,
@@ -218175,7 +218623,7 @@
     }
    },
    "category": "routine",
-   "evidence_tier": "ais_only",
+   "evidence_tier": "sar_confirmed",
    "asset_id": null,
    "episode": null,
    "explanation": "No cable or pipeline within the 2.0 km buffer during the snapshot window (nearest 3.0 km). Behaviour features were not computed, so the score reflects distance only.",
@@ -218212,6 +218660,34 @@
      "No cable or pipeline within the 2.0 km buffer during the snapshot window (nearest 3.0 km).",
      "Behaviour features were not computed, so the score reflects distance only."
     ]
+   },
+   "sar": {
+    "evidence_tier": "sar_confirmed",
+    "det_id": "demo_gulf_gdansk_20261129T045926#005",
+    "offset_m": 261,
+    "review_required": false,
+    "echo": {
+     "lat": 54.54436,
+     "lon": 18.61112,
+     "length_m_rough": 120,
+     "peak_db": 4.1
+    },
+    "ais_at_acquisition": {
+     "lat": 54.54206,
+     "lon": 18.61033,
+     "dt_to_report_s": 173
+    },
+    "chip": {
+     "path": "sar_chips/demo_gulf_gdansk_20261129T045926/005.png",
+     "size_px": 96,
+     "pixel_m": 20.1,
+     "echo_px": [47.6,48.3],
+     "ais_px": [47.9,61.2],
+     "north_deg": 10.3
+    },
+    "platform": "sentinel-1c",
+    "scene_id": "demo_gulf_gdansk_20261129T045926",
+    "t_utc": "2026-11-29T04:59:38Z"
    }
   },
   {
@@ -281668,7 +282144,7 @@
      "speed_jitter": "missing"
     }
    },
-   "evidence": "AIS_ONLY",
+   "evidence": "RADAR_CONFIRMED",
    "blind_spots": [],
    "incidents": [],
    "score": 0.3162,
@@ -281706,7 +282182,7 @@
     }
    },
    "category": "routine",
-   "evidence_tier": "ais_only",
+   "evidence_tier": "sar_confirmed",
    "asset_id": "tg-baltic-sea-submarine-cable-0",
    "episode": {
     "start_utc": "2026-11-29T02:12:39Z",
@@ -281768,6 +282244,34 @@
      "Seabed depth of about 63 m is within the assumed anchor reach of 100 m for a medium vessel.",
      "Not computed: heading/COG divergence (AIS reports too sparse), speed jitter (AIS reports too sparse)."
     ]
+   },
+   "sar": {
+    "evidence_tier": "sar_confirmed",
+    "det_id": "demo_gulf_finland_20261129T045746#002",
+    "offset_m": 318,
+    "review_required": false,
+    "echo": {
+     "lat": 59.52515,
+     "lon": 22.72341,
+     "length_m_rough": 192,
+     "peak_db": 16.8
+    },
+    "ais_at_acquisition": {
+     "lat": 59.5224,
+     "lon": 22.72182,
+     "dt_to_report_s": 40
+    },
+    "chip": {
+     "path": "sar_chips/demo_gulf_finland_20261129T045746/002.png",
+     "size_px": 96,
+     "pixel_m": 20.1,
+     "echo_px": [47.8,48.3],
+     "ais_px": [48.9,64.0],
+     "north_deg": 12.6
+    },
+    "platform": "sentinel-1c",
+    "scene_id": "demo_gulf_finland_20261129T045746",
+    "t_utc": "2026-11-29T04:57:58Z"
    }
   },
   {
@@ -294795,7 +295299,7 @@
      "speed_jitter": "missing"
     }
    },
-   "evidence": "AIS_ONLY",
+   "evidence": "RADAR_CONFIRMED",
    "blind_spots": [],
    "incidents": [],
    "score": 0.0,
@@ -294833,7 +295337,7 @@
     }
    },
    "category": "routine",
-   "evidence_tier": "ais_only",
+   "evidence_tier": "sar_confirmed",
    "asset_id": null,
    "episode": null,
    "explanation": "No cable or pipeline within the 2.0 km buffer during the snapshot window (nearest 6.6 km). The vessel was inside an anchorage, where slow movement is normal, so the score is zeroed.",
@@ -294870,6 +295374,34 @@
      "No cable or pipeline within the 2.0 km buffer during the snapshot window (nearest 6.6 km).",
      "The vessel was inside an anchorage, where slow movement is normal, so the score is zeroed."
     ]
+   },
+   "sar": {
+    "evidence_tier": "sar_confirmed",
+    "det_id": "demo_gulf_gdansk_20261129T045926#025",
+    "offset_m": 29,
+    "review_required": false,
+    "echo": {
+     "lat": 54.46334,
+     "lon": 18.67977,
+     "length_m_rough": 209,
+     "peak_db": 4.7
+    },
+    "ais_at_acquisition": {
+     "lat": 54.46352,
+     "lon": 18.6801,
+     "dt_to_report_s": 333
+    },
+    "chip": {
+     "path": "sar_chips/demo_gulf_gdansk_20261129T045926/025.png",
+     "size_px": 96,
+     "pixel_m": 20.1,
+     "echo_px": [48.4,47.6],
+     "ais_px": [47.5,46.5],
+     "north_deg": 10.3
+    },
+    "platform": "sentinel-1c",
+    "scene_id": "demo_gulf_gdansk_20261129T045926",
+    "t_utc": "2026-11-29T04:59:38Z"
    }
   },
   {
@@ -295712,7 +296244,7 @@
      "speed_jitter": "missing"
     }
    },
-   "evidence": "AIS_ONLY",
+   "evidence": "RADAR_CONFIRMED",
    "blind_spots": [],
    "incidents": [],
    "score": 0.0,
@@ -295750,7 +296282,7 @@
     }
    },
    "category": "routine",
-   "evidence_tier": "ais_only",
+   "evidence_tier": "sar_confirmed",
    "asset_id": null,
    "episode": null,
    "explanation": "No cable or pipeline within the 2.0 km buffer during the snapshot window (nearest 5.7 km). The vessel was inside an anchorage, where slow movement is normal, so the score is zeroed.",
@@ -295787,6 +296319,34 @@
      "No cable or pipeline within the 2.0 km buffer during the snapshot window (nearest 5.7 km).",
      "The vessel was inside an anchorage, where slow movement is normal, so the score is zeroed."
     ]
+   },
+   "sar": {
+    "evidence_tier": "sar_confirmed",
+    "det_id": "demo_gulf_gdansk_20261129T045926#029",
+    "offset_m": 84,
+    "review_required": false,
+    "echo": {
+     "lat": 54.46265,
+     "lon": 18.66496,
+     "length_m_rough": 169,
+     "peak_db": 8.4
+    },
+    "ais_at_acquisition": {
+     "lat": 54.46206,
+     "lon": 18.66579,
+     "dt_to_report_s": 841
+    },
+    "chip": {
+     "path": "sar_chips/demo_gulf_gdansk_20261129T045926/029.png",
+     "size_px": 96,
+     "pixel_m": 20.1,
+     "echo_px": [47.9,48.5],
+     "ais_px": [44.7,51.2],
+     "north_deg": 10.3
+    },
+    "platform": "sentinel-1c",
+    "scene_id": "demo_gulf_gdansk_20261129T045926",
+    "t_utc": "2026-11-29T04:59:38Z"
    }
   },
   {
@@ -297015,7 +297575,7 @@
      "speed_jitter": "missing"
     }
    },
-   "evidence": "AIS_ONLY",
+   "evidence": "RADAR_CONFIRMED",
    "blind_spots": [],
    "incidents": [],
    "score": 0.0,
@@ -297053,7 +297613,7 @@
     }
    },
    "category": "routine",
-   "evidence_tier": "ais_only",
+   "evidence_tier": "sar_confirmed",
    "asset_id": null,
    "episode": null,
    "explanation": "No cable or pipeline within the 2.0 km buffer during the snapshot window (nearest 6.2 km). The vessel was inside an anchorage, where slow movement is normal, so the score is zeroed.",
@@ -297090,6 +297650,34 @@
      "No cable or pipeline within the 2.0 km buffer during the snapshot window (nearest 6.2 km).",
      "The vessel was inside an anchorage, where slow movement is normal, so the score is zeroed."
     ]
+   },
+   "sar": {
+    "evidence_tier": "sar_confirmed",
+    "det_id": "demo_gulf_gdansk_20261129T045926#034",
+    "offset_m": 41,
+    "review_required": false,
+    "echo": {
+     "lat": 54.45671,
+     "lon": 18.67699,
+     "length_m_rough": 161,
+     "peak_db": 3.5
+    },
+    "ais_at_acquisition": {
+     "lat": 54.45697,
+     "lon": 18.67745,
+     "dt_to_report_s": 234
+    },
+    "chip": {
+     "path": "sar_chips/demo_gulf_gdansk_20261129T045926/034.png",
+     "size_px": 96,
+     "pixel_m": 20.1,
+     "echo_px": [47.7,48.0],
+     "ais_px": [46.5,46.4],
+     "north_deg": 10.3
+    },
+    "platform": "sentinel-1c",
+    "scene_id": "demo_gulf_gdansk_20261129T045926",
+    "t_utc": "2026-11-29T04:59:38Z"
    }
   },
   {
@@ -299240,7 +299828,7 @@
      "speed_jitter": "missing"
     }
    },
-   "evidence": "AIS_ONLY",
+   "evidence": "RADAR_CONFIRMED",
    "blind_spots": [],
    "incidents": [],
    "score": 0.2285,
@@ -299278,7 +299866,7 @@
     }
    },
    "category": "routine",
-   "evidence_tier": "ais_only",
+   "evidence_tier": "sar_confirmed",
    "asset_id": "helcom-pl-gazoci-g-psg",
    "episode": {
     "start_utc": "2026-11-29T04:42:31Z",
@@ -299340,6 +299928,34 @@
      "Seabed depth of about 43 m is within the assumed anchor reach of 100 m for a medium vessel.",
      "Not computed: heading/COG divergence (AIS reports too sparse), speed jitter (AIS reports too sparse)."
     ]
+   },
+   "sar": {
+    "evidence_tier": "sar_confirmed",
+    "det_id": "demo_gulf_gdansk_20261129T045926#003",
+    "offset_m": 135,
+    "review_required": false,
+    "echo": {
+     "lat": 54.55776,
+     "lon": 18.85122,
+     "length_m_rough": 259,
+     "peak_db": 11.4
+    },
+    "ais_at_acquisition": {
+     "lat": 54.55896,
+     "lon": 18.85098,
+     "dt_to_report_s": 165
+    },
+    "chip": {
+     "path": "sar_chips/demo_gulf_gdansk_20261129T045926/003.png",
+     "size_px": 96,
+     "pixel_m": 20.1,
+     "echo_px": [48.3,47.8],
+     "ais_px": [50.2,41.4],
+     "north_deg": 10.5
+    },
+    "platform": "sentinel-1c",
+    "scene_id": "demo_gulf_gdansk_20261129T045926",
+    "t_utc": "2026-11-29T04:59:38Z"
    }
   },
   {
@@ -302376,7 +302992,7 @@
      "speed_jitter": "missing"
     }
    },
-   "evidence": "AIS_ONLY",
+   "evidence": "RADAR_CONFIRMED",
    "blind_spots": [],
    "incidents": [],
    "score": 0.0,
@@ -302414,7 +303030,7 @@
     }
    },
    "category": "routine",
-   "evidence_tier": "ais_only",
+   "evidence_tier": "sar_confirmed",
    "asset_id": null,
    "episode": null,
    "explanation": "No cable or pipeline within the 2.0 km buffer during the snapshot window (nearest 8.3 km). The vessel was inside a port approach, where slow movement is normal, so the score is zeroed.",
@@ -302451,6 +303067,34 @@
      "No cable or pipeline within the 2.0 km buffer during the snapshot window (nearest 8.3 km).",
      "The vessel was inside a port approach, where slow movement is normal, so the score is zeroed."
     ]
+   },
+   "sar": {
+    "evidence_tier": "sar_confirmed",
+    "det_id": "demo_gulf_gdansk_20261129T045926#013",
+    "offset_m": 53,
+    "review_required": false,
+    "echo": {
+     "lat": 54.52212,
+     "lon": 18.63421,
+     "length_m_rough": 288,
+     "peak_db": 10.1
+    },
+    "ais_at_acquisition": {
+     "lat": 54.5226,
+     "lon": 18.63413,
+     "dt_to_report_s": 371
+    },
+    "chip": {
+     "path": "sar_chips/demo_gulf_gdansk_20261129T045926/013.png",
+     "size_px": 96,
+     "pixel_m": 20.1,
+     "echo_px": [48.3,48.2],
+     "ais_px": [49.0,45.6],
+     "north_deg": 10.3
+    },
+    "platform": "sentinel-1c",
+    "scene_id": "demo_gulf_gdansk_20261129T045926",
+    "t_utc": "2026-11-29T04:59:38Z"
    }
   },
   {
@@ -303530,7 +304174,7 @@
      "speed_jitter": "missing"
     }
    },
-   "evidence": "AIS_ONLY",
+   "evidence": "RADAR_CONFIRMED",
    "blind_spots": [],
    "incidents": [],
    "score": 0.2659,
@@ -303568,7 +304212,7 @@
     }
    },
    "category": "routine",
-   "evidence_tier": "ais_only",
+   "evidence_tier": "sar_confirmed",
    "asset_id": null,
    "episode": null,
    "explanation": "No cable or pipeline within the 2.0 km buffer during the snapshot window (nearest 5.1 km). Behaviour features were not computed, so the score reflects distance only.",
@@ -303605,6 +304249,34 @@
      "No cable or pipeline within the 2.0 km buffer during the snapshot window (nearest 5.1 km).",
      "Behaviour features were not computed, so the score reflects distance only."
     ]
+   },
+   "sar": {
+    "evidence_tier": "sar_confirmed",
+    "det_id": "demo_gulf_gdansk_20261129T045926#016",
+    "offset_m": 57,
+    "review_required": false,
+    "echo": {
+     "lat": 54.46179,
+     "lon": 18.88564,
+     "length_m_rough": 442,
+     "peak_db": 8.8
+    },
+    "ais_at_acquisition": {
+     "lat": 54.4623,
+     "lon": 18.88553,
+     "dt_to_report_s": 415
+    },
+    "chip": {
+     "path": "sar_chips/demo_gulf_gdansk_20261129T045926/016.png",
+     "size_px": 96,
+     "pixel_m": 20.1,
+     "echo_px": [47.8,48.0],
+     "ais_px": [48.7,45.3],
+     "north_deg": 10.5
+    },
+    "platform": "sentinel-1c",
+    "scene_id": "demo_gulf_gdansk_20261129T045926",
+    "t_utc": "2026-11-29T04:59:38Z"
    }
   },
   {
@@ -314189,7 +314861,7 @@
      "speed_jitter": "missing"
     }
    },
-   "evidence": "AIS_ONLY",
+   "evidence": "RADAR_CONFIRMED",
    "blind_spots": [],
    "incidents": [],
    "score": 0.0,
@@ -314227,7 +314899,7 @@
     }
    },
    "category": "routine",
-   "evidence_tier": "ais_only",
+   "evidence_tier": "sar_confirmed",
    "asset_id": null,
    "episode": null,
    "explanation": "No cable or pipeline within the 2.0 km buffer during the snapshot window (nearest 5.8 km). The vessel was inside an anchorage, where slow movement is normal, so the score is zeroed.",
@@ -314264,6 +314936,34 @@
      "No cable or pipeline within the 2.0 km buffer during the snapshot window (nearest 5.8 km).",
      "The vessel was inside an anchorage, where slow movement is normal, so the score is zeroed."
     ]
+   },
+   "sar": {
+    "evidence_tier": "sar_confirmed",
+    "det_id": "demo_gulf_gdansk_20261129T045926#030",
+    "offset_m": 57,
+    "review_required": false,
+    "echo": {
+     "lat": 54.45836,
+     "lon": 18.66957,
+     "length_m_rough": 208,
+     "peak_db": 9.4
+    },
+    "ais_at_acquisition": {
+     "lat": 54.45886,
+     "lon": 18.66968,
+     "dt_to_report_s": 80
+    },
+    "chip": {
+     "path": "sar_chips/demo_gulf_gdansk_20261129T045926/030.png",
+     "size_px": 96,
+     "pixel_m": 20.1,
+     "echo_px": [48.0,48.2],
+     "ais_px": [48.1,45.4],
+     "north_deg": 10.3
+    },
+    "platform": "sentinel-1c",
+    "scene_id": "demo_gulf_gdansk_20261129T045926",
+    "t_utc": "2026-11-29T04:59:38Z"
    }
   },
   {
@@ -314552,7 +315252,7 @@
      "speed_jitter": "missing"
     }
    },
-   "evidence": "AIS_ONLY",
+   "evidence": "RADAR_CONFIRMED",
    "blind_spots": [],
    "incidents": [],
    "score": 0.0,
@@ -314590,7 +315290,7 @@
     }
    },
    "category": "routine",
-   "evidence_tier": "ais_only",
+   "evidence_tier": "sar_confirmed",
    "asset_id": null,
    "episode": null,
    "explanation": "No cable or pipeline within the 2.0 km buffer during the snapshot window (nearest 7.8 km). The vessel was inside a port approach, where slow movement is normal, so the score is zeroed.",
@@ -314627,6 +315327,34 @@
      "No cable or pipeline within the 2.0 km buffer during the snapshot window (nearest 7.8 km).",
      "The vessel was inside a port approach, where slow movement is normal, so the score is zeroed."
     ]
+   },
+   "sar": {
+    "evidence_tier": "sar_confirmed",
+    "det_id": "demo_gulf_gdansk_20261129T045926#009",
+    "offset_m": 65,
+    "review_required": false,
+    "echo": {
+     "lat": 54.52921,
+     "lon": 18.62941,
+     "length_m_rough": 271,
+     "peak_db": 10.5
+    },
+    "ais_at_acquisition": {
+     "lat": 54.52977,
+     "lon": 18.62913,
+     "dt_to_report_s": 754
+    },
+    "chip": {
+     "path": "sar_chips/demo_gulf_gdansk_20261129T045926/009.png",
+     "size_px": 96,
+     "pixel_m": 20.1,
+     "echo_px": [47.6,48.4],
+     "ais_px": [49.0,45.5],
+     "north_deg": 10.3
+    },
+    "platform": "sentinel-1c",
+    "scene_id": "demo_gulf_gdansk_20261129T045926",
+    "t_utc": "2026-11-29T04:59:38Z"
    }
   },
   {
@@ -315771,7 +316499,7 @@
      "speed_jitter": "missing"
     }
    },
-   "evidence": "AIS_ONLY",
+   "evidence": "RADAR_CONFIRMED",
    "blind_spots": [],
    "incidents": [],
    "score": 0.2064,
@@ -315809,7 +316537,7 @@
     }
    },
    "category": "routine",
-   "evidence_tier": "ais_only",
+   "evidence_tier": "sar_confirmed",
    "asset_id": null,
    "episode": null,
    "explanation": "No cable or pipeline within the 2.0 km buffer during the snapshot window (nearest 7.4 km). Behaviour features were not computed, so the score reflects distance only.",
@@ -315846,6 +316574,34 @@
      "No cable or pipeline within the 2.0 km buffer during the snapshot window (nearest 7.4 km).",
      "Behaviour features were not computed, so the score reflects distance only."
     ]
+   },
+   "sar": {
+    "evidence_tier": "sar_confirmed",
+    "det_id": "demo_gulf_gdansk_20261129T045926#012",
+    "offset_m": 87,
+    "review_required": false,
+    "echo": {
+     "lat": 54.51922,
+     "lon": 18.66462,
+     "length_m_rough": 363,
+     "peak_db": 8.6
+    },
+    "ais_at_acquisition": {
+     "lat": 54.52,
+     "lon": 18.66451,
+     "dt_to_report_s": 264
+    },
+    "chip": {
+     "path": "sar_chips/demo_gulf_gdansk_20261129T045926/012.png",
+     "size_px": 96,
+     "pixel_m": 20.1,
+     "echo_px": [47.7,48.3],
+     "ais_px": [48.8,44.1],
+     "north_deg": 10.3
+    },
+    "platform": "sentinel-1c",
+    "scene_id": "demo_gulf_gdansk_20261129T045926",
+    "t_utc": "2026-11-29T04:59:38Z"
    }
   },
   {
@@ -319483,7 +320239,7 @@
      "speed_jitter": "missing"
     }
    },
-   "evidence": "AIS_ONLY",
+   "evidence": "RADAR_CONFIRMED",
    "blind_spots": [],
    "incidents": [],
    "score": 0.2593,
@@ -319521,7 +320277,7 @@
     }
    },
    "category": "routine",
-   "evidence_tier": "ais_only",
+   "evidence_tier": "sar_confirmed",
    "asset_id": "helcom-pl-gazoci-g-psg",
    "episode": {
     "start_utc": "2026-11-29T05:01:12Z",
@@ -319583,6 +320339,34 @@
      "Seabed depth of about 38 m is within the assumed anchor reach of 100 m for a medium vessel.",
      "Not computed: heading/COG divergence (AIS reports too sparse), speed jitter (AIS reports too sparse)."
     ]
+   },
+   "sar": {
+    "evidence_tier": "sar_confirmed",
+    "det_id": "demo_gulf_gdansk_20261129T045926#004",
+    "offset_m": 176,
+    "review_required": false,
+    "echo": {
+     "lat": 54.54706,
+     "lon": 18.80945,
+     "length_m_rough": 134,
+     "peak_db": 4.4
+    },
+    "ais_at_acquisition": {
+     "lat": 54.54553,
+     "lon": 18.80878,
+     "dt_to_report_s": 94
+    },
+    "chip": {
+     "path": "sar_chips/demo_gulf_gdansk_20261129T045926/004.png",
+     "size_px": 96,
+     "pixel_m": 20.1,
+     "echo_px": [48.4,47.8],
+     "ais_px": [49.0,56.5],
+     "north_deg": 10.4
+    },
+    "platform": "sentinel-1c",
+    "scene_id": "demo_gulf_gdansk_20261129T045926",
+    "t_utc": "2026-11-29T04:59:38Z"
    }
   },
   {
@@ -319629,7 +320413,7 @@
      "speed_jitter": "missing"
     }
    },
-   "evidence": "AIS_ONLY",
+   "evidence": "RADAR_CONFIRMED",
    "blind_spots": [],
    "incidents": [],
    "score": 0.0956,
@@ -319667,7 +320451,7 @@
     }
    },
    "category": "routine",
-   "evidence_tier": "ais_only",
+   "evidence_tier": "sar_confirmed",
    "asset_id": null,
    "episode": null,
    "explanation": "No cable or pipeline within the 2.0 km buffer during the snapshot window (nearest 5.4 km). Behaviour features were not computed, so the score reflects distance only.",
@@ -319704,6 +320488,34 @@
      "No cable or pipeline within the 2.0 km buffer during the snapshot window (nearest 5.4 km).",
      "Behaviour features were not computed, so the score reflects distance only."
     ]
+   },
+   "sar": {
+    "evidence_tier": "sar_confirmed",
+    "det_id": "demo_gulf_gdansk_20261129T045926#027",
+    "offset_m": 66,
+    "review_required": false,
+    "echo": {
+     "lat": 54.46533,
+     "lon": 18.65604,
+     "length_m_rough": 226,
+     "peak_db": 8.8
+    },
+    "ais_at_acquisition": {
+     "lat": 54.46591,
+     "lon": 18.65623,
+     "dt_to_report_s": 459
+    },
+    "chip": {
+     "path": "sar_chips/demo_gulf_gdansk_20261129T045926/027.png",
+     "size_px": 96,
+     "pixel_m": 20.1,
+     "echo_px": [47.9,47.8],
+     "ais_px": [47.9,44.6],
+     "north_deg": 10.3
+    },
+    "platform": "sentinel-1c",
+    "scene_id": "demo_gulf_gdansk_20261129T045926",
+    "t_utc": "2026-11-29T04:59:38Z"
    }
   },
   {
@@ -319873,7 +320685,7 @@
      "speed_jitter": "missing"
     }
    },
-   "evidence": "AIS_ONLY",
+   "evidence": "RADAR_CONFIRMED",
    "blind_spots": [],
    "incidents": [],
    "score": 0.3001,
@@ -319911,7 +320723,7 @@
     }
    },
    "category": "routine",
-   "evidence_tier": "ais_only",
+   "evidence_tier": "sar_confirmed",
    "asset_id": "helcom-pl-gazoci-g-psg",
    "episode": {
     "start_utc": "2026-11-29T03:02:46Z",
@@ -319997,6 +320809,34 @@
      "Seabed depth of about 26 m is within the assumed anchor reach of 150 m for a large vessel.",
      "Not computed: heading/COG divergence (AIS reports too sparse), speed jitter (AIS reports too sparse)."
     ]
+   },
+   "sar": {
+    "evidence_tier": "sar_confirmed",
+    "det_id": "demo_gulf_gdansk_20261129T045926#022",
+    "offset_m": 46,
+    "review_required": false,
+    "echo": {
+     "lat": 54.45485,
+     "lon": 18.81293,
+     "length_m_rough": 289,
+     "peak_db": 10.9
+    },
+    "ais_at_acquisition": {
+     "lat": 54.45526,
+     "lon": 18.81282,
+     "dt_to_report_s": 140
+    },
+    "chip": {
+     "path": "sar_chips/demo_gulf_gdansk_20261129T045926/022.png",
+     "size_px": 96,
+     "pixel_m": 20.1,
+     "echo_px": [47.6,48.0],
+     "ais_px": [48.4,45.9],
+     "north_deg": 10.4
+    },
+    "platform": "sentinel-1c",
+    "scene_id": "demo_gulf_gdansk_20261129T045926",
+    "t_utc": "2026-11-29T04:59:38Z"
    }
   },
   {
@@ -320045,7 +320885,7 @@
      "speed_jitter": "missing"
     }
    },
-   "evidence": "AIS_ONLY",
+   "evidence": "RADAR_CONFIRMED",
    "blind_spots": [],
    "incidents": [],
    "score": 0.2208,
@@ -320083,7 +320923,7 @@
     }
    },
    "category": "routine",
-   "evidence_tier": "ais_only",
+   "evidence_tier": "sar_confirmed",
    "asset_id": "helcom-pl-gazoci-g-psg",
    "episode": {
     "start_utc": "2026-11-29T02:06:33Z",
@@ -320145,6 +320985,34 @@
      "Seabed depth of about 19 m is within the assumed anchor reach of 150 m for a large vessel.",
      "Not computed: heading/COG divergence (AIS reports too sparse), speed jitter (AIS reports too sparse)."
     ]
+   },
+   "sar": {
+    "evidence_tier": "sar_confirmed",
+    "det_id": "demo_gulf_gdansk_20261129T045926#037",
+    "offset_m": 31,
+    "review_required": false,
+    "echo": {
+     "lat": 54.43491,
+     "lon": 18.82275,
+     "length_m_rough": 308,
+     "peak_db": 10.4
+    },
+    "ais_at_acquisition": {
+     "lat": 54.43518,
+     "lon": 18.82262,
+     "dt_to_report_s": 4
+    },
+    "chip": {
+     "path": "sar_chips/demo_gulf_gdansk_20261129T045926/037.png",
+     "size_px": 96,
+     "pixel_m": 20.1,
+     "echo_px": [48.5,48.5],
+     "ais_px": [49.2,47.1],
+     "north_deg": 10.4
+    },
+    "platform": "sentinel-1c",
+    "scene_id": "demo_gulf_gdansk_20261129T045926",
+    "t_utc": "2026-11-29T04:59:38Z"
    }
   },
   {
@@ -324336,7 +325204,7 @@
      "speed_jitter": "missing"
     }
    },
-   "evidence": "AIS_ONLY",
+   "evidence": "RADAR_CONFIRMED",
    "blind_spots": [],
    "incidents": [],
    "score": 0.3162,
@@ -324374,7 +325242,7 @@
     }
    },
    "category": "routine",
-   "evidence_tier": "ais_only",
+   "evidence_tier": "sar_confirmed",
    "asset_id": "helcom-pl-gazoci-g-psg",
    "episode": {
     "start_utc": "2026-11-29T02:14:55Z",
@@ -324452,6 +325320,34 @@
      "Seabed depth of about 26 m is within the assumed anchor reach of 150 m for a large vessel.",
      "Not computed: heading/COG divergence (AIS reports too sparse), speed jitter (AIS reports too sparse)."
     ]
+   },
+   "sar": {
+    "evidence_tier": "sar_confirmed",
+    "det_id": "demo_gulf_gdansk_20261129T045926#018",
+    "offset_m": 56,
+    "review_required": false,
+    "echo": {
+     "lat": 54.46441,
+     "lon": 18.80907,
+     "length_m_rough": 254,
+     "peak_db": 13.5
+    },
+    "ais_at_acquisition": {
+     "lat": 54.46491,
+     "lon": 18.80893,
+     "dt_to_report_s": 125
+    },
+    "chip": {
+     "path": "sar_chips/demo_gulf_gdansk_20261129T045926/018.png",
+     "size_px": 96,
+     "pixel_m": 20.1,
+     "echo_px": [48.4,48.4],
+     "ais_px": [49.4,45.8],
+     "north_deg": 10.4
+    },
+    "platform": "sentinel-1c",
+    "scene_id": "demo_gulf_gdansk_20261129T045926",
+    "t_utc": "2026-11-29T04:59:38Z"
    }
   },
   {
@@ -326904,7 +327800,7 @@
      "speed_jitter": "missing"
     }
    },
-   "evidence": "AIS_ONLY",
+   "evidence": "RADAR_CONFIRMED",
    "blind_spots": [],
    "incidents": [],
    "score": 0.1758,
@@ -326942,7 +327838,7 @@
     }
    },
    "category": "routine",
-   "evidence_tier": "ais_only",
+   "evidence_tier": "sar_confirmed",
    "asset_id": null,
    "episode": null,
    "explanation": "No cable or pipeline within the 2.0 km buffer during the snapshot window (nearest 7.3 km). Behaviour features were not computed, so the score reflects distance only.",
@@ -326979,6 +327875,34 @@
      "No cable or pipeline within the 2.0 km buffer during the snapshot window (nearest 7.3 km).",
      "Behaviour features were not computed, so the score reflects distance only."
     ]
+   },
+   "sar": {
+    "evidence_tier": "sar_confirmed",
+    "det_id": "demo_gulf_gdansk_20261129T045926#010",
+    "offset_m": 53,
+    "review_required": false,
+    "echo": {
+     "lat": 54.52489,
+     "lon": 18.65324,
+     "length_m_rough": 266,
+     "peak_db": 8.8
+    },
+    "ais_at_acquisition": {
+     "lat": 54.52535,
+     "lon": 18.65302,
+     "dt_to_report_s": 264
+    },
+    "chip": {
+     "path": "sar_chips/demo_gulf_gdansk_20261129T045926/010.png",
+     "size_px": 96,
+     "pixel_m": 20.1,
+     "echo_px": [48.5,47.8],
+     "ais_px": [49.6,45.4],
+     "north_deg": 10.3
+    },
+    "platform": "sentinel-1c",
+    "scene_id": "demo_gulf_gdansk_20261129T045926",
+    "t_utc": "2026-11-29T04:59:38Z"
    }
   },
   {
@@ -330736,7 +331660,7 @@
      "speed_jitter": "missing"
     }
    },
-   "evidence": "AIS_ONLY",
+   "evidence": "RADAR_CONFIRMED",
    "blind_spots": [],
    "incidents": [],
    "score": 0.134,
@@ -330774,7 +331698,7 @@
     }
    },
    "category": "routine",
-   "evidence_tier": "ais_only",
+   "evidence_tier": "sar_confirmed",
    "asset_id": "helcom-pl-gazoci-g-psg",
    "episode": {
     "start_utc": "2026-11-29T04:09:48Z",
@@ -330852,6 +331776,34 @@
      "Seabed depth of about 28 m is within the assumed anchor reach of 150 m for a large vessel.",
      "Not computed: heading/COG divergence (AIS reports too sparse), speed jitter (AIS reports too sparse)."
     ]
+   },
+   "sar": {
+    "evidence_tier": "sar_confirmed",
+    "det_id": "demo_gulf_gdansk_20261129T045926#032",
+    "offset_m": 67,
+    "review_required": false,
+    "echo": {
+     "lat": 54.44137,
+     "lon": 18.83017,
+     "length_m_rough": 272,
+     "peak_db": 11.4
+    },
+    "ais_at_acquisition": {
+     "lat": 54.44197,
+     "lon": 18.83006,
+     "dt_to_report_s": 70
+    },
+    "chip": {
+     "path": "sar_chips/demo_gulf_gdansk_20261129T045926/032.png",
+     "size_px": 96,
+     "pixel_m": 20.1,
+     "echo_px": [48.3,48.4],
+     "ais_px": [49.2,45.2],
+     "north_deg": 10.4
+    },
+    "platform": "sentinel-1c",
+    "scene_id": "demo_gulf_gdansk_20261129T045926",
+    "t_utc": "2026-11-29T04:59:38Z"
    }
   },
   {
@@ -331498,7 +332450,7 @@
      "speed_jitter": "missing"
     }
    },
-   "evidence": "AIS_ONLY",
+   "evidence": "RADAR_CONFIRMED",
    "blind_spots": [],
    "incidents": [],
    "score": 0.2659,
@@ -331536,7 +332488,7 @@
     }
    },
    "category": "routine",
-   "evidence_tier": "ais_only",
+   "evidence_tier": "sar_confirmed",
    "asset_id": null,
    "episode": null,
    "explanation": "No cable or pipeline within the 2.0 km buffer during the snapshot window (nearest 3.7 km). Behaviour features were not computed, so the score reflects distance only.",
@@ -331573,6 +332525,34 @@
      "No cable or pipeline within the 2.0 km buffer during the snapshot window (nearest 3.7 km).",
      "Behaviour features were not computed, so the score reflects distance only."
     ]
+   },
+   "sar": {
+    "evidence_tier": "sar_confirmed",
+    "det_id": "demo_gulf_gdansk_20261129T045926#015",
+    "offset_m": 56,
+    "review_required": false,
+    "echo": {
+     "lat": 54.46544,
+     "lon": 18.86496,
+     "length_m_rough": 335,
+     "peak_db": 10.4
+    },
+    "ais_at_acquisition": {
+     "lat": 54.46592,
+     "lon": 18.8647,
+     "dt_to_report_s": 359
+    },
+    "chip": {
+     "path": "sar_chips/demo_gulf_gdansk_20261129T045926/015.png",
+     "size_px": 96,
+     "pixel_m": 20.1,
+     "echo_px": [48.4,47.8],
+     "ais_px": [49.7,45.3],
+     "north_deg": 10.4
+    },
+    "platform": "sentinel-1c",
+    "scene_id": "demo_gulf_gdansk_20261129T045926",
+    "t_utc": "2026-11-29T04:59:38Z"
    }
   },
   {
@@ -334494,7 +335474,7 @@
      "speed_jitter": "missing"
     }
    },
-   "evidence": "AIS_ONLY",
+   "evidence": "RADAR_CONFIRMED",
    "blind_spots": [],
    "incidents": [],
    "score": 0.2052,
@@ -334532,7 +335512,7 @@
     }
    },
    "category": "routine",
-   "evidence_tier": "ais_only",
+   "evidence_tier": "sar_confirmed",
    "asset_id": "helcom-pl-gazoci-g-psg",
    "episode": {
     "start_utc": "2026-11-29T03:07:28Z",
@@ -334618,6 +335598,34 @@
      "Seabed depth of about 29 m is within the assumed anchor reach of 150 m for a large vessel.",
      "Not computed: heading/COG divergence (AIS reports too sparse), speed jitter (AIS reports too sparse)."
     ]
+   },
+   "sar": {
+    "evidence_tier": "sar_confirmed",
+    "det_id": "demo_gulf_gdansk_20261129T045926#021",
+    "offset_m": 57,
+    "review_required": false,
+    "echo": {
+     "lat": 54.45383,
+     "lon": 18.83021,
+     "length_m_rough": 299,
+     "peak_db": 8.3
+    },
+    "ais_at_acquisition": {
+     "lat": 54.45433,
+     "lon": 18.83001,
+     "dt_to_report_s": 71
+    },
+    "chip": {
+     "path": "sar_chips/demo_gulf_gdansk_20261129T045926/021.png",
+     "size_px": 96,
+     "pixel_m": 20.1,
+     "echo_px": [47.5,47.9],
+     "ais_px": [48.7,45.3],
+     "north_deg": 10.4
+    },
+    "platform": "sentinel-1c",
+    "scene_id": "demo_gulf_gdansk_20261129T045926",
+    "t_utc": "2026-11-29T04:59:38Z"
    }
   },
   {
@@ -339110,5 +340118,54 @@
    }
   }
  ],
- "sar_dark_cards": []
+ "sar_dark_cards": [
+  {
+   "id": "dark-demo_gulf_gdansk_20261129T045926#002",
+   "evidence_tier": "dark_vessel",
+   "scene_id": "demo_gulf_gdansk_20261129T045926",
+   "t_utc": "2026-11-29T04:59:38Z",
+   "det_id": "demo_gulf_gdansk_20261129T045926#002",
+   "lat": 54.61982,
+   "lon": 18.54818,
+   "asset_id": "emodnet-pipe-f079f382aa",
+   "asset_distance_m": 56,
+   "length_m_rough": 108,
+   "peak_db": -5.6,
+   "nearest_ais_m": 8704,
+   "note": "SAR echo with no AIS position within the matching tolerance near a seabed asset, and no AIS vessel with an unknown position that could have reached it. Could also be a vessel without AIS obligation, a fixed object missing from the masks, or clutter: verify.",
+   "chip": {
+    "path": "sar_chips/demo_gulf_gdansk_20261129T045926/002.png",
+    "size_px": 96,
+    "pixel_m": 20.1,
+    "echo_px": [47.7,47.5],
+    "ais_px": null,
+    "north_deg": 10.2
+   },
+   "ais_source": "snapshot"
+  },
+  {
+   "id": "dark-demo_gulf_gdansk_20261129T045926#043",
+   "evidence_tier": "dark_vessel",
+   "scene_id": "demo_gulf_gdansk_20261129T045926",
+   "t_utc": "2026-11-29T04:59:38Z",
+   "det_id": "demo_gulf_gdansk_20261129T045926#043",
+   "lat": 54.41499,
+   "lon": 18.79939,
+   "asset_id": "helcom-pl-gazoci-g-psg-2",
+   "asset_distance_m": 512,
+   "length_m_rough": 60,
+   "peak_db": -5.0,
+   "nearest_ais_m": 2702,
+   "note": "SAR echo with no AIS position within the matching tolerance near a seabed asset, and no AIS vessel with an unknown position that could have reached it. Could also be a vessel without AIS obligation, a fixed object missing from the masks, or clutter: verify.",
+   "chip": {
+    "path": "sar_chips/demo_gulf_gdansk_20261129T045926/043.png",
+    "size_px": 96,
+    "pixel_m": 20.1,
+    "echo_px": [48.2,48.3],
+    "ais_px": null,
+    "north_deg": 10.4
+   },
+   "ais_source": "snapshot"
+  }
+ ]
 }

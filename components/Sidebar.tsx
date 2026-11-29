@@ -2,8 +2,8 @@
 
 import { useMemo, useState } from "react";
 import { isAlert } from "@/lib/data/snapshot";
-import { ASSET_COLOR, BEHAVIOUR_BASIS, HS_LEGEND, SHIP_COLOR, riskLevel } from "@/lib/labels";
-import { f2 } from "@/lib/time";
+import { ASSET_COLOR, BEHAVIOUR_BASIS, DARK_CAVEAT, DARK_SECTION_LABEL, HS_LEGEND, SAR_ECHO_COLOR, SAR_ECHO_LABEL, SHIP_COLOR, riskLevel, satLabel } from "@/lib/labels";
+import { f2, fmtUTC } from "@/lib/time";
 import { BASEMAPS, BATHY_LEGEND, type BasemapId } from "@/lib/basemap";
 import { TRAP_COLOR, TRAP_LABEL, groupPasses, passesInWindows, windowLabel, windowsAt } from "@/lib/data/context";
 import type { TrapType } from "@/lib/data/contract";
@@ -13,6 +13,7 @@ import { episodeOnAsset } from "@/lib/forensics/rank";
 import { alertInfo, riskColor, type InfraKind } from "@/lib/alerts";
 import type { Vessel } from "@/lib/types";
 import { useSnapshot } from "./SnapshotContext";
+import { assetLabel } from "./SarEvidence";
 
 interface Props {
   layers: Layers;
@@ -25,6 +26,9 @@ interface Props {
   mission: Mission;
   /** Zmiana chronionego obiektu z nagłówka listy ("all" = cały Bałtyk). */
   onAsset: (id: string) => void;
+  /** Wybrana karta dark vessel (echo Sentinel-1 bez AIS). */
+  darkId: string | null;
+  onSelectDark: (id: string) => void;
 }
 
 /** Czy statek dotyczy obiektu: epizod z pipeline'u na obiekcie (albo jego linii) lub incydent na nim. */
@@ -47,7 +51,7 @@ const KIND_FILTERS: [KindFilter, string][] = [
 
 const LS_LAYERS_OPEN = "vector.layersOpen";
 
-export default function Sidebar({ layers, onLayers, basemap, onBasemap, selectedId, onSelect, onHover, mission, onAsset }: Props) {
+export default function Sidebar({ layers, onLayers, basemap, onBasemap, selectedId, onSelect, onHover, mission, onAsset, darkId, onSelectDark }: Props) {
   const snap = useSnapshot();
   const th = snap.config.thresholds;
   const asset = mission.asset === "all" ? null : snap.assetById[mission.asset] ?? null;
@@ -83,6 +87,12 @@ export default function Sidebar({ layers, onLayers, basemap, onBasemap, selected
       return b.s.risk.score - a.s.risk.score || dist(a.info.minDistM) - dist(b.info.minDistM);
     });
   }, [all, sort, riskF, kindF, basisF, th.high, asset]);
+  // echa bez AIS przy obiekcie (karty dark vessel z pipeline'u): przy jednym obiekcie tylko jego linie
+  const darkCards = useMemo(
+    () => (snap.sar?.darkCards ?? []).filter((c) => !asset || c.assetId === asset.id || asset.lineIds.includes(c.assetId)).sort((a, b) => b.peakDb - a.peakDb),
+    [snap, asset],
+  );
+  const darkAll = snap.sar?.darkCards.length ?? 0;
   const backedCount = useMemo(() => all.filter(({ info }) => !info.behaviourMissing).length, [all]);
   const highCount = useMemo(() => all.filter(({ s }) => s.risk.score >= th.high).length, [all, th.high]);
 
@@ -142,6 +152,15 @@ export default function Sidebar({ layers, onLayers, basemap, onBasemap, selected
       count: snap.sarCatalog ? sarCount : "—",
       swatch: sarSwatch,
     },
+    ...(snap.sar
+      ? [{
+          k: "sarEchoes" as const,
+          label: "Sentinel-1 echoes (snapshot)",
+          title: `Ship echoes detected on Sentinel-1 scenes taken inside the AIS snapshot, matched to AIS interpolated to the acquisition time (sar_detections.json). ${snap.sar.license}`,
+          count: snap.sar.scenes.reduce((n, s) => n + s.echoes.length, 0),
+          swatch: <span className="h-2.5 w-2.5 rounded-full border-[1.5px]" style={{ borderColor: SAR_ECHO_COLOR.matched, background: SAR_ECHO_COLOR.matched + "22" }} />,
+        }]
+      : []),
     ...(snap.seaState
       ? [{ k: "waves" as const, label: "Wave height Hs (model)", title: `Copernicus Marine Baltic wave model (sea_state.json), one grid time per window. ${snap.seaState.license}`, count: "m", swatch: waveSwatch }]
       : []),
@@ -257,6 +276,17 @@ export default function Sidebar({ layers, onLayers, basemap, onBasemap, selected
             <span className="flex items-center gap-1.5"><span className="h-2 w-2" style={{ background: ASSET_COLOR.telecom }} />Telecom cable</span>
             <span className="flex items-center gap-1.5"><span className="h-2 w-2" style={{ background: ASSET_COLOR.gas }} />Pipeline</span>
             <span className="flex items-center gap-1.5"><span className="h-2 w-3 border border-dashed border-cyan-300 bg-cyan-300/10" />Sentinel-1 footprint</span>
+            {snap.sar && (
+              <>
+                <span className="section-title col-span-2 mt-1">Sentinel-1 echoes</span>
+                {(Object.keys(SAR_ECHO_COLOR) as (keyof typeof SAR_ECHO_COLOR)[]).map((k) => (
+                  <span key={k} className="col-span-2 flex items-center gap-1.5">
+                    <span className="h-2.5 w-2.5 shrink-0 rounded-full border-[1.5px]" style={{ borderColor: SAR_ECHO_COLOR[k], background: SAR_ECHO_COLOR[k] + "33" }} />
+                    {SAR_ECHO_LABEL[k]}
+                  </span>
+                ))}
+              </>
+            )}
             {(Object.keys(TRAP_COLOR) as TrapType[]).map((k) => (
               <span key={k} className="flex items-center gap-1.5">
                 <span className="h-2.5 w-2.5 rounded-sm border" style={{ borderColor: TRAP_COLOR[k], background: `${TRAP_COLOR[k]}33` }} />
@@ -327,6 +357,46 @@ export default function Sidebar({ layers, onLayers, basemap, onBasemap, selected
             wide
           />
         </div>
+
+        {snap.sar && (
+          <div className="border-b border-white/[0.06] px-2 py-2">
+            <div className="flex items-center justify-between px-2 pb-1">
+              <span className="section-title" title={DARK_CAVEAT}>{DARK_SECTION_LABEL}</span>
+              <span className="font-mono text-[11px] text-slate-400" title="Dark vessel candidates for this asset · in the whole snapshot">
+                <span className={darkCards.length ? "text-red-300" : ""}>{darkCards.length}</span> · {darkAll}
+              </span>
+            </div>
+            {darkCards.length === 0 ? (
+              <div className="px-2 text-[11.5px] leading-snug text-slate-400">
+                {asset
+                  ? `No Sentinel-1 echo without AIS near ${asset.name} in the ${snap.sar.scenes.length ? "snapshot passes" : "snapshot"}.${darkAll ? ` ${darkAll} elsewhere: pick “All Baltic”.` : ""}`
+                  : "No Sentinel-1 echo without AIS near an asset in the snapshot passes."}
+              </div>
+            ) : (
+              <ul className="space-y-0.5">
+                {darkCards.map((c) => {
+                  const name = assetLabel(snap, c.assetId);
+                  return (
+                    <li key={c.id}>
+                      <button
+                        onClick={() => onSelectDark(c.id)}
+                        className={`flex w-full items-center gap-3 rounded-xl px-2 py-1.5 text-left transition ${darkId === c.id ? "bg-white/10" : "hover:bg-white/[0.05]"}`}
+                      >
+                        <span className="grid h-8 w-11 shrink-0 place-items-center rounded-lg border text-[9.5px] font-semibold uppercase leading-tight tracking-wide" style={{ borderColor: SAR_ECHO_COLOR.dark + "66", color: SAR_ECHO_COLOR.dark, background: SAR_ECHO_COLOR.dark + "1a" }}>
+                          no<br />AIS
+                        </span>
+                        <span className="min-w-0 flex-1">
+                          <span className="block truncate text-[12.5px] font-medium text-slate-100">Echo ~{c.lengthM} m · {c.assetDistanceM} m from {name}</span>
+                          <span className="block truncate text-[11px] text-slate-400">{satLabel(snap.sar?.scenes.find((s) => s.id === c.sceneId)?.platform)} · {fmtUTC(c.t, false)} UTC · {c.peakDb.toFixed(1)} dB · review</span>
+                        </span>
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+          </div>
+        )}
 
         <div className="flex gap-3 px-4 pb-1 pt-2 text-center text-[10px] uppercase tracking-wider text-slate-400">
           <span className="w-11">score</span>

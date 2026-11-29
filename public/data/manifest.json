@@ -1,11 +1,11 @@
 {
  "schema_version": 1,
- "generated_utc": "2026-11-29T08:05:47Z",
+ "generated_utc": "2026-11-29T08:27:41Z",
  "snapshot_utc": "2026-11-29T06:59:59Z",
  "synthetic": false,
  "git": {
-  "commit": "dd61cab933b50e338db105e8ad9d60e32e660f04",
-  "dirty": false,
+  "commit": "b0f144ffd4892d022382247dd2e452cc4e2a640b",
+  "dirty": true,
   "branch": "docs-english"
  },
  "scoring_config": {
@@ -23,8 +23,8 @@
   },
   {
    "path": "alerts_deck.json",
-   "bytes": 9309078,
-   "sha256": "7d4bf7d09a4fcb81be1ac66f5b699e11f279b6292c591972388f40ec50f240d3"
+   "bytes": 9336821,
+   "sha256": "7175ec9242d2007fe726ba5405371070cb16d40c53187304062cf0e8d1f92369"
   },
   {
    "path": "assets.json",
@@ -52,9 +52,219 @@
    "sha256": "74c141b73efa091053d932d7066dfe38249473f8fc1738d747f403cc45ecfc11"
   },
   {
+   "path": "optical_chips/yi_peng_3/20241127T1043_context.png",
+   "bytes": 247940,
+   "sha256": "5e4acab4ae8df4a0cd02e86e284bd6e47ede9b051ddc233df65093901f4e3893"
+  },
+  {
+   "path": "optical_chips/yi_peng_3/20241127T1043_zoom.png",
+   "bytes": 48524,
+   "sha256": "541123c629cab1a4a8fc8185e94baaafb7927e2318f0e503e6c3639e4b1236bc"
+  },
+  {
+   "path": "optical_chips/yi_peng_3/20241217T1043_zoom.png",
+   "bytes": 38727,
+   "sha256": "6a28e255aa9f2513bd1711f5846af3a85e2e7ce18ffdb35667f52bdbb5bbbef4"
+  },
+  {
+   "path": "optical_context.json",
+   "bytes": 6386,
+   "sha256": "60ba55b0b63ead309d2b6ef46c4c5c0661cc4fd60ff6ca00edd81a9ab91bc6c3"
+  },
+  {
+   "path": "sar_chips/demo_gulf_finland_20261129T045746/002.png",
+   "bytes": 6459,
+   "sha256": "213cc116db7ce4607b9e029137d01a2e4adace03d4ea0962a0f2c4c4e409e3b2"
+  },
+  {
+   "path": "sar_chips/demo_gulf_gdansk_20261129T045901/001.png",
+   "bytes": 5542,
+   "sha256": "eedca218ca5120bf95cb882a2e80b11090223abf7c364b2b635c6543982f3698"
+  },
+  {
+   "path": "sar_chips/demo_gulf_gdansk_20261129T045926/002.png",
+   "bytes": 6329,
+   "sha256": "06b834a0ae08260df075866eb446acfd2a4c1ba75c3658d24aba4c0acfabbc44"
+  },
+  {
+   "path": "sar_chips/demo_gulf_gdansk_20261129T045926/003.png",
+   "bytes": 6346,
+   "sha256": "e82061874b6b0132d0603fefa1ba1d3b5cac0990a1e430d83890f4742ab74e44"
+  },
+  {
+   "path": "sar_chips/demo_gulf_gdansk_20261129T045926/004.png",
+   "bytes": 6369,
+   "sha256": "195cbcb5a0cd5366fad1d4db5676f4cfa4d871eb304bd7d18817d5c9fe40531a"
+  },
+  {
+   "path": "sar_chips/demo_gulf_gdansk_20261129T045926/005.png",
+   "bytes": 6354,
+   "sha256": "03a56baa84d38ba25bdaaf4faae55ef404d9383c06d58056bf64a4b594636b3e"
+  },
+  {
+   "path": "sar_chips/demo_gulf_gdansk_20261129T045926/009.png",
+   "bytes": 6447,
+   "sha256": "17a565995ed02277fbceeafc14a7a568c43ba6efe7daff94a71f7f664732a70a"
+  },
+  {
+   "path": "sar_chips/demo_gulf_gdansk_20261129T045926/010.png",
+   "bytes": 6412,
+   "sha256": "733bbe45a1b80250b4ec77f6131cd99f3c52f73603e6b29f98e24ad841eb60d6"
+  },
+  {
+   "path": "sar_chips/demo_gulf_gdansk_20261129T045926/011.png",
+   "bytes": 6365,
+   "sha256": "017c135fc341b920395d65a33bd825cef7a136332c69fb7ffc2ff4824220c3ee"
+  },
+  {
+   "path": "sar_chips/demo_gulf_gdansk_20261129T045926/012.png",
+   "bytes": 6438,
+   "sha256": "96968dbf02512cfab41fcaae8be99b23ef0eea49cfc79d848b3ddb6082ef0a10"
+  },
+  {
+   "path": "sar_chips/demo_gulf_gdansk_20261129T045926/013.png",
+   "bytes": 6423,
+   "sha256": "647cddb901eb22a35e21835a173aff8e62393c35a399250d8231458b66ce5765"
+  },
+  {
+   "path": "sar_chips/demo_gulf_gdansk_20261129T045926/014.png",
+   "bytes": 6358,
+   "sha256": "3bb3c0e78f99ef5b517f74af54983a21e6d7e5ae36a3de5ec44efc6d7a95c7fa"
+  },
+  {
+   "path": "sar_chips/demo_gulf_gdansk_20261129T045926/015.png",
+   "bytes": 6396,
+   "sha256": "999f88ac99bccd7bf577404ad0239ccf0f090450f31cb83ad7892791676cc61e"
+  },
+  {
+   "path": "sar_chips/demo_gulf_gdansk_20261129T045926/016.png",
+   "bytes": 6390,
+   "sha256": "03cce73bde303d1605c57aecb79de9a650f49599dc7ed6a609051b97dc337b85"
+  },
+  {
+   "path": "sar_chips/demo_gulf_gdansk_20261129T045926/017.png",
+   "bytes": 6390,
+   "sha256": "552065ebb82e40adb4191c8f34b4478c95e7bb9a33fdc993dc8afa9c29546126"
+  },
+  {
+   "path": "sar_chips/demo_gulf_gdansk_20261129T045926/018.png",
+   "bytes": 6377,
+   "sha256": "b63bb21de4b050094c372e6b7413c116643ab34b8e719bd1a458622bb81196a4"
+  },
+  {
+   "path": "sar_chips/demo_gulf_gdansk_20261129T045926/019.png",
+   "bytes": 6481,
+   "sha256": "1fc2e2381931b491dc467a7153b7ae1ed498b02eacf6619c4efeead314c0ce07"
+  },
+  {
+   "path": "sar_chips/demo_gulf_gdansk_20261129T045926/020.png",
+   "bytes": 6421,
+   "sha256": "1659ff0f99ce7f7f1ae311f4218a2516d7210aa1d0b3f93cb0a8331035bc7a24"
+  },
+  {
+   "path": "sar_chips/demo_gulf_gdansk_20261129T045926/021.png",
+   "bytes": 6408,
+   "sha256": "9a383ae35b04a30aa7c01deec5fb8fdee613beb614941bf0d9ffcd56f7ff51fc"
+  },
+  {
+   "path": "sar_chips/demo_gulf_gdansk_20261129T045926/022.png",
+   "bytes": 6400,
+   "sha256": "6b70659973d19a8b0ca0336e216f1fe1583d3cead660eb875f042825a3d68451"
+  },
+  {
+   "path": "sar_chips/demo_gulf_gdansk_20261129T045926/023.png",
+   "bytes": 6352,
+   "sha256": "4c882a02f6deb1a48c1f709d8e705be272f94ccee86fb516bcb4600e3fea3f7b"
+  },
+  {
+   "path": "sar_chips/demo_gulf_gdansk_20261129T045926/024.png",
+   "bytes": 6496,
+   "sha256": "06a09ac71338f7e17b45134a95dccd9d64c69d175a4ac84eae40b36b628b1143"
+  },
+  {
+   "path": "sar_chips/demo_gulf_gdansk_20261129T045926/025.png",
+   "bytes": 6461,
+   "sha256": "cd80dc0f1f22cec879210e7b7a3aa38a837daba31db49b808d60c1a9d6db050d"
+  },
+  {
+   "path": "sar_chips/demo_gulf_gdansk_20261129T045926/026.png",
+   "bytes": 6375,
+   "sha256": "8a3ac667efdd1fb4c8f06bc7b62bc0f2b2c7dfbfc296107fa1b6c9dd31f10188"
+  },
+  {
+   "path": "sar_chips/demo_gulf_gdansk_20261129T045926/027.png",
+   "bytes": 6453,
+   "sha256": "bd17d9bff9c2172c3c91904b7f406ed5e99c7675af6f5bc4069cbe86047da3a1"
+  },
+  {
+   "path": "sar_chips/demo_gulf_gdansk_20261129T045926/028.png",
+   "bytes": 6438,
+   "sha256": "7f48339a98050b38818431f263836acf99ad73356d93f41128f0d2b225298038"
+  },
+  {
+   "path": "sar_chips/demo_gulf_gdansk_20261129T045926/029.png",
+   "bytes": 6509,
+   "sha256": "fb6e1dbcb21f2a164fcfeef33c6642856202ec8bfd020739aabf3047e88aec2d"
+  },
+  {
+   "path": "sar_chips/demo_gulf_gdansk_20261129T045926/030.png",
+   "bytes": 6505,
+   "sha256": "907bc0974d1545b635314e9fe9d0145b138bee273f81c9009ddf899e6f964f7a"
+  },
+  {
+   "path": "sar_chips/demo_gulf_gdansk_20261129T045926/031.png",
+   "bytes": 6460,
+   "sha256": "1d1f380b182cf45e7aa0c52725a3214dadc45d79a4a4d79648ac0e8c34a98006"
+  },
+  {
+   "path": "sar_chips/demo_gulf_gdansk_20261129T045926/032.png",
+   "bytes": 6458,
+   "sha256": "5be7280776cd57a78781336a6daa7d0ff823f256529ea5d82f4eb3f1ce6e6e53"
+  },
+  {
+   "path": "sar_chips/demo_gulf_gdansk_20261129T045926/033.png",
+   "bytes": 6363,
+   "sha256": "ed3139f3f0ff91f00b438ede212a4ae5adacdea1a9e79f849e796ca35671d52e"
+  },
+  {
+   "path": "sar_chips/demo_gulf_gdansk_20261129T045926/034.png",
+   "bytes": 6483,
+   "sha256": "5dc92a8178c149405c66a947722e47776c51989f803a8fa25ef2e76e437b6f38"
+  },
+  {
+   "path": "sar_chips/demo_gulf_gdansk_20261129T045926/035.png",
+   "bytes": 6377,
+   "sha256": "e6e0e734ba9b6b52703aeaf583fa54b8c2705db5c88a6c5b1baba252a0a2d39a"
+  },
+  {
+   "path": "sar_chips/demo_gulf_gdansk_20261129T045926/037.png",
+   "bytes": 6408,
+   "sha256": "1baf68b5b2e8cc3f9d0fb13655f122adf6f546cf510a3a260bc6f27ff00decdb"
+  },
+  {
+   "path": "sar_chips/demo_gulf_gdansk_20261129T045926/038.png",
+   "bytes": 6348,
+   "sha256": "e63e4bb8de0e8772d2686f848034ae714a52e3670109dd9bea3780d585b1c208"
+  },
+  {
+   "path": "sar_chips/demo_gulf_gdansk_20261129T045926/039.png",
+   "bytes": 6341,
+   "sha256": "9a6f3a217504248a4407c2cb33ae363f384bde2edf56a693431381f8c46407cb"
+  },
+  {
+   "path": "sar_chips/demo_gulf_gdansk_20261129T045926/040.png",
+   "bytes": 6349,
+   "sha256": "5bdb0d3b323b86173e43c903efcc9616a5609d7df54ed0cf687f7f0e6b0d7499"
+  },
+  {
+   "path": "sar_chips/demo_gulf_gdansk_20261129T045926/043.png",
+   "bytes": 6361,
+   "sha256": "7ab296fd01e9469056ff83be5619c7fab0ba30760a114532504ee33cee054444"
+  },
+  {
    "path": "sar_detections.json",
-   "bytes": 33178,
-   "sha256": "80590584ab46f0840afc32601ba8bbc871122e68a78a9c54de342e425b11d6ba"
+   "bytes": 86618,
+   "sha256": "15f3c71c0a50e831eeb2d212f9354e9e6bfbb5bec27bde26a4f57d12761ae10c"
   },
   {
    "path": "sar_passes.json",
@@ -425,7 +635,7 @@
    "license": "Copernicus Sentinel data, free and open (cite: contains modified Copernicus Sentinel data [year])"
   },
   "sar_detections": {
-   "generated_utc": "2026-11-29T07:37:30Z",
+   "generated_utc": "2026-11-29T08:26:59Z",
    "source": "Copernicus Sentinel-1 IW GRDH via Microsoft Planetary Computer (STAC 'sentinel-1-grd', COG)",
    "license": "Copernicus Sentinel data, free and open: contains modified Copernicus Sentinel data [2024, 2026]",
    "note": "Evidence tier never changes the Cable Risk Score. Sentinel-1C/1D on-board AIS is restricted and not used. Scenes without recorded AIS at acquisition time are detection-only.",
@@ -437,6 +647,14 @@
    "source": "Copernicus Marine Service, Baltic Sea wave model",
    "license": "Copernicus Marine Service: free, cite 'E.U. Copernicus Marine Service Information'",
    "note": "Model data for the area, not a measurement at the vessel."
+  },
+  "optical_context": {
+   "generated_utc": "2026-11-29T08:18:27Z",
+   "source": "Copernicus Sentinel-2 L2A via Microsoft Planetary Computer (STAC 'sentinel-2-l2a', COG)",
+   "license": "Copernicus Sentinel data, free and open: contains modified Copernicus Sentinel data [2024]",
+   "note": "Post-incident context only. An optical image locates a vessel-sized target at the reported position; it does not identify the vessel and says nothing about anchor dragging. Does not change the Cable Risk Score.",
+   "script": "scripts/sentinel2/find_yi_peng_3.py",
+   "method": "NIR (B08) residual over a 150 m median background > 8.0 robust SD, largest component within 1000 m of the reported position; length/width = PCA pixel extent + 10 m; length measured only when at least 95% of SCL pixels within 1000 m are water, position only when at least 85%."
   }
  },
  "snapshot_time": "2026-11-29T06:59:59Z",
