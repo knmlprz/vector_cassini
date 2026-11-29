@@ -1,11 +1,11 @@
 {
  "schema_version": 1,
- "generated_utc": "2026-11-29T08:27:41Z",
+ "generated_utc": "2026-11-29T08:28:59Z",
  "snapshot_utc": "2026-11-29T06:59:59Z",
  "synthetic": false,
  "git": {
-  "commit": "b0f144ffd4892d022382247dd2e452cc4e2a640b",
-  "dirty": true,
+  "commit": "2131138d75c00cfb43de1da00790933973be5391",
+  "dirty": false,
   "branch": "docs-english"
  },
  "scoring_config": {
