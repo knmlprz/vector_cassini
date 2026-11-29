@@ -668,7 +668,7 @@ export default function App() {
           </div>
         ) : (
           <div className={`absolute bottom-[104px] left-4 ${colTop} w-[300px] ${selected ? "max-lg:hidden" : ""} ${preview ? "hidden" : ""}`}>
-            <Sidebar layers={layers} onLayers={setLayers} basemap={basemap} onBasemap={setBasemap} selectedId={selectedId} onSelect={selectShip} mission={mission} />
+            <Sidebar layers={layers} onLayers={setLayers} basemap={basemap} onBasemap={setBasemap} selectedId={selectedId} onSelect={selectShip} onHover={(id) => mapApi.current?.hoverShip(id)} mission={mission} />
           </div>
         )}
 
@@ -830,14 +830,21 @@ export default function App() {
                     SNAPSHOT
                   </button>
                   <div className="flex flex-col max-sm:hidden">
-                    <span className="text-[10px] uppercase tracking-wider text-slate-500">Replay — before snapshot</span>
-                    <div className="mt-0.5 flex rounded-lg border border-white/10 p-0.5">
+                    <span className="text-[11px] uppercase tracking-wider text-slate-400">Replay — before snapshot</span>
+                    <div role="radiogroup" aria-label="Replay range" className="mt-0.5 flex rounded-lg border border-white/10 p-0.5">
                       {RANGES.map((h) => (
                         <button
                           key={h}
+                          role="radio"
+                          aria-checked={rangeH === h}
+                          title={pinned ? `Start a ${h} h replay before the snapshot` : `Replaying ${h} h before the snapshot`}
                           onClick={() => (closeUp ? closeUpReplay(h) : startReplay(h))}
                           className={`rounded-md px-2.5 py-0.5 text-[12px] font-medium transition ${
-                            !pinned && rangeH === h ? "bg-cyan-400/20 text-cyan-100" : "text-slate-400 hover:text-white"
+                            rangeH === h
+                              ? pinned
+                                ? "text-cyan-100 ring-1 ring-inset ring-cyan-300/50"
+                                : "bg-cyan-400/25 text-cyan-50 ring-1 ring-inset ring-cyan-300/50"
+                              : "text-slate-300 hover:bg-white/5 hover:text-white"
                           }`}
                         >
                           {h} h

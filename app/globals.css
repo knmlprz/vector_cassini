@@ -79,13 +79,50 @@ body {
   color: #fff !important;
 }
 .leaflet-control-attribution {
-  background: rgba(7, 11, 17, 0.6) !important;
-  color: #475569 !important;
-  font-size: 9.5px !important;
-  border-radius: 6px 0 0 0;
+  background: rgba(10, 16, 24, 0.94) !important;
+  color: #cbd5e1 !important;
+  font-size: 11px !important;
+  line-height: 1.45;
+  max-width: 340px;
+  padding: 6px 9px !important;
+  margin: 0 0 6px 0 !important;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 10px;
 }
 .leaflet-control-attribution a {
-  color: #64748b !important;
+  color: #e2e8f0 !important;
+}
+/* atrybucja schowana pod przyciskiem ⓘ (MapView), żeby nie nachodziła na panele */
+.leaflet-container:not(.attr-open) .leaflet-control-attribution {
+  display: none;
+}
+.attr-toggle {
+  width: 34px;
+  height: 34px;
+  margin-bottom: 6px !important;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(10, 16, 24, 0.9);
+  color: #cbd5e1;
+  font-size: 16px;
+  cursor: pointer;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+}
+.attr-toggle:hover,
+.attr-open .attr-toggle {
+  color: #fff;
+  background: rgba(30, 41, 59, 0.95);
+}
+
+/* jeden styl nagłówków sekcji w panelach */
+.section-title {
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: #94a3b8;
 }
 
 /* tooltipy */
@@ -196,8 +233,29 @@ body {
   width: 17px;
   height: 17px;
 }
-.risk-med .ship-ring {
-  border-color: rgba(245, 158, 11, 0.7);
+/* średnie ryzyko: mała kropka zamiast pierścienia, żeby pełny pierścień wyróżniał tylko wysokie */
+.risk-med::before {
+  content: "";
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #fbbf24;
+  border: 1px solid #0a1018;
+  pointer-events: none;
+}
+/* podświetlenie statku, nad którym jest kursor na liście Triage */
+.ship-mk.is-hover .ship-ring {
+  border-color: #67e8f9 !important;
+  border-width: 2px;
+  inset: -5px;
+  box-shadow: 0 0 0 3px rgba(103, 232, 249, 0.2), 0 0 16px rgba(103, 232, 249, 0.6) !important;
+  animation: none;
+}
+.ship-icon:has(.is-hover) {
+  z-index: 100000 !important;
 }
 .ship-mk.is-sel .ship-ring {
   border-color: #fff !important;
@@ -308,14 +366,19 @@ body {
 }
 .dist-label {
   display: inline-block;
-  transform: translate(-50%, -50%);
+  /* zaczepiona w statku i odsunięta w bok (strona przeciwna do kabla), poza okrąg zaznaczenia */
+  transform: translate(26px, -50%);
   white-space: nowrap;
-  font: 600 10.5px/1 var(--font-mono);
-  color: #e2e8f0;
-  background: rgba(10, 16, 24, 0.9);
-  border: 1px solid rgba(255, 255, 255, 0.18);
+  font: 600 11.5px/1 var(--font-mono);
+  color: #f1f5f9;
+  background: rgba(10, 16, 24, 0.96);
+  border: 1px solid rgba(255, 255, 255, 0.25);
   border-radius: 999px;
-  padding: 4px 8px;
+  padding: 5px 9px;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.6);
+}
+.dist-label.left {
+  transform: translate(calc(-100% - 26px), -50%);
 }
 .dist-label.near {
   color: #fecaca;
@@ -335,15 +398,16 @@ body {
   position: absolute;
   transform: translate(-50%, -50%);
   white-space: nowrap;
-  font-size: 10.5px;
+  font-size: 11px;
   letter-spacing: 0.02em;
-  color: rgba(203, 213, 225, 0.55);
-  text-shadow: 0 0 3px #070b11, 0 0 2px #070b11;
+  color: rgba(203, 213, 225, 0.8);
+  /* halo: etykieta leży nad statkami i pozostaje czytelna */
+  text-shadow: 0 0 3px #070b11, 0 0 3px #070b11, 0 0 6px #070b11;
   pointer-events: none;
 }
 .place-label.major {
   font-size: 12px;
-  color: rgba(226, 232, 240, 0.7);
+  color: rgba(226, 232, 240, 0.9);
 }
 
 /* popupy (pułapki, przeloty Sentinel-1) w stylu tooltipów */

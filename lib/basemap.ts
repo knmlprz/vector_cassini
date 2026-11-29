@@ -223,14 +223,14 @@ function placesLayer(): L.Layer {
   });
 }
 
-/** Zwraca warstwy podkładu (pierwsza = podkład właściwy) i etykiet (nad podkładem, pod danymi). */
+/** Zwraca warstwy podkładu (pierwsza = podkład właściwy) i etykiet (panel „labels”, nad statkami, z halo). */
 export function makeBasemap(id: BasemapId): L.Layer[] {
   const labels =
     OFFLINE || id === "vector"
       ? placesLayer()
       : L.tileLayer(
           "https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}",
-          { ...COMMON, maxZoom: 16, maxNativeZoom: 16, pane: "labels", opacity: id === "satellite" ? 0.8 : 0.55 },
+          { ...COMMON, maxZoom: 16, maxNativeZoom: 16, pane: "labels", opacity: id === "satellite" ? 0.9 : 0.85 },
         );
   // build offline nie ma Sentinel-2 (tylko online): zamiast niego podkład wektorowy
   if (id === "vector" || (OFFLINE && id === "satellite")) return [landLayer(), labels];

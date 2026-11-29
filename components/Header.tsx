@@ -3,9 +3,6 @@
 import { useState } from "react";
 import { fmtDayMonth, fmtUTC } from "@/lib/time";
 import type { Mission } from "@/lib/mission";
-import { withRole } from "@/lib/mission";
-import { RESPONSE, ROLE_IDS, UNIT_IDS, type RoleId, type UnitId } from "@/lib/response/units";
-import { UNIT_SHORT } from "@/lib/labels";
 import { useSnapshot } from "./SnapshotContext";
 
 interface Props {
@@ -119,71 +116,15 @@ export default function Header({ mission, onMission, reconstructed, onSources }:
   );
 }
 
-function unitTitle(id: UnitId) {
-  const u = RESPONSE.units[id];
-  const lim = u.hs_limit_m.value;
-  return [
-    `${u.label} — all values assumed (config/response_units.json):`,
-    `speed ${u.speed_kn.value} kn · range ${u.range_km.value} km · mobilisation ${u.mobilisation_min.value} min`,
-    `Hs limit ${lim == null ? "not limiting" : `${lim} m`} · ${u.night_capable.value ? "night-capable" : "daylight only"}`,
-  ].join("\n");
-}
-
 function MissionControls({ mission, onMission, layout }: { mission: Mission; onMission: (m: Mission) => void; layout: "row" | "sheet" }) {
   const snap = useSnapshot();
   const row = layout === "row";
-  const toggleUnit = (u: UnitId) => {
-    const has = mission.units.includes(u);
-    const next = has ? mission.units.filter((x) => x !== u) : UNIT_IDS.filter((x) => x === u || mission.units.includes(x));
-    if (next.length) onMission({ ...mission, units: next });
-  };
   const assets = snap.assets.filter((a) => a.parts.length > 0);
   const label = (s: string) => <span className={`text-[10px] font-semibold uppercase tracking-[0.12em] text-slate-500 ${row ? "sr-only" : "mb-1 block"}`}>{s}</span>;
   const select = "rounded-lg border border-white/10 bg-[#0d1520] px-2 py-1.5 text-[12px] text-slate-100 outline-none focus:border-cyan-300/50";
 
   return (
     <div className={row ? "flex items-center gap-2" : "grid gap-3"}>
-      <label className={row ? "" : "block"}>
-        {label("Role")}
-        <select
-          aria-label="Role"
-          value={mission.role}
-          onChange={(e) => onMission(withRole(mission, e.target.value as RoleId))}
-          className={`${select} ${row ? "w-[172px]" : "w-full"}`}
-        >
-          {ROLE_IDS.map((r) => (
-            <option key={r} value={r}>
-              {RESPONSE.roles[r].label}
-            </option>
-          ))}
-        </select>
-      </label>
-
-      <div>
-        {label("Response unit")}
-        <div className="flex items-center gap-1" role="group" aria-label="Response units">
-          {UNIT_IDS.map((u) => {
-            const on = mission.units.includes(u);
-            return (
-              <button
-                key={u}
-                title={unitTitle(u)}
-                aria-pressed={on}
-                onClick={() => toggleUnit(u)}
-                className={`rounded-lg border px-2 py-1.5 text-[12px] font-medium transition ${
-                  on ? "border-cyan-300/40 bg-cyan-400/15 text-cyan-100" : "border-white/10 text-slate-500 hover:text-slate-200"
-                }`}
-              >
-                {row ? UNIT_SHORT[u] : RESPONSE.units[u].label}
-              </button>
-            );
-          })}
-          <span className="ml-0.5 text-[9.5px] uppercase tracking-wider text-amber-200/70" title="Unit speeds, ranges and sea-state limits are assumptions (config/response_units.json).">
-            assumed
-          </span>
-        </div>
-      </div>
-
       <label className={row ? "" : "block"}>
         {label("Protected asset")}
         <select

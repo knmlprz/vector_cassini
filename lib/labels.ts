@@ -1,6 +1,5 @@
 import type { RouteQuality, SeabedKind, SeabedState } from "./data/seabed";
 import type { FeatureBasis, FeatureId, WireDensity, WireEvidenceTier } from "./data/contract";
-import type { UnitId } from "./response/units";
 import type { AssetKind, Evidence, IncidentType, RiskCategory, Severity, ShipType } from "./types";
 
 export const SHIP_TYPE_LABEL: Record<ShipType, string> = {
@@ -96,6 +95,16 @@ export const FEATURE_BASIS_LABEL: Record<FeatureBasis, string> = {
   synthetic: "sample data",
   missing: "no data",
 };
+
+/** Na czym opiera się alert: na policzonym zachowaniu statku czy wyłącznie na położeniu (zachowanie = neutralne 0.5). */
+export const BEHAVIOUR_BASIS = {
+  backed: { short: "Behaviour", label: "Behaviour-backed", hint: "At least one AIS behaviour feature was computed and feeds the score." },
+  position: {
+    short: "Position only",
+    label: "Behaviour: not computable (sparse AIS)",
+    hint: "No AIS behaviour feature could be computed, so behaviour counts as neutral 0.50. The alert rests on proximity, anchor reach and zone clearance only.",
+  },
+} as const;
 
 // ── infrastruktura z danych źródłowych (lib/data/seabed.ts) ─────
 
@@ -194,8 +203,3 @@ export const NULL_REASON_LABEL: Record<string, string> = {
 };
 export const nullReason = (r: string | null | undefined) => (r ? NULL_REASON_LABEL[r] ?? r.replace(/_/g, " ") : "—");
 
-export const UNIT_SHORT: Record<UnitId, string> = {
-  patrol_vessel: "Patrol",
-  helicopter: "Helo",
-  usv: "USV",
-};

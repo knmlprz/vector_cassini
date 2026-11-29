@@ -63,6 +63,8 @@ export interface MapApi {
   /** Kadr na linie (odcinek kabla w trybie śledczym). */
   flyToLines(lines: LL[][]): void;
   zoom(): number;
+  /** Podświetla statek (kursor nad wierszem Triage); null zdejmuje podświetlenie. */
+  hoverShip(id: string | null): void;
 }
 
 interface Props {
@@ -78,6 +80,17 @@ interface Props {
   /** Kafle podkładu się nie ładują (brak sieci albo brak kafli lokalnych). */
   onBasemapFail: (id: BasemapId) => void;
 }
+
+// Canvas Leafleta planuje przerysowanie w requestAnimationFrame. Gdy mapa zostanie usunięta (map.remove()
+// przy ponownym montowaniu w React StrictMode), zaplanowana klatka potrafi trafić na renderer bez kontekstu 2D
+// (_destroyContainer kasuje _ctx) i rzuca „Cannot read properties of undefined (reading 'save')”.
+// Renderer bez kontekstu nie ma czego rysować, więc takie przerysowanie pomijamy.
+const SafeCanvas = L.Canvas.extend({
+  _redraw(this: L.Canvas & { _ctx?: CanvasRenderingContext2D }) {
+    if (this._ctx) (L.Canvas.prototype as unknown as { _redraw: () => void })._redraw.call(this);
+  },
+});
+const safeCanvas = (opts: L.RendererOptions): L.Canvas => new (SafeCanvas as unknown as new (o: L.RendererOptions) => L.Canvas)(opts);
 
 const BOUNDS = L.latLngBounds([53.0, 9.0], [66.0, 30.8]);
 const INITIAL = L.latLngBounds([53.9, 10.0], [60.6, 29.0]);
@@ -220,17 +233,35 @@ export default function MapView({ snapshot, layers, basemap, apiRef, onShipClick
     map.on("resize", fitMin);
     L.control.zoom({ position: "bottomright" }).addTo(map);
     map.attributionControl.setPrefix(false);
+    // atrybucja źródeł zwinięta pod „ⓘ” (CSS chowa .leaflet-control-attribution bez klasy attr-open)
+    const AttrToggle = L.Control.extend({
+      onAdd() {
+        const b = L.DomUtil.create("button", "attr-toggle");
+        b.type = "button";
+        b.textContent = "ⓘ";
+        b.title = "Map data sources and attribution";
+        b.setAttribute("aria-label", b.title);
+        L.DomEvent.disableClickPropagation(b);
+        L.DomEvent.on(b, "click", () => {
+          const open = el.classList.toggle("attr-open");
+          b.setAttribute("aria-expanded", String(open));
+        });
+        return b;
+      },
+    });
+    new AttrToggle({ position: "bottomright" }).addTo(map);
 
     // Kolejność (zIndex): podkład + batymetria (tilePane 200) → fale 380 → infrastruktura 385 (jeden canvas:
-    // pułapki, kable tła, chronione kable) → podpisy 390 → odcinek trybu śledczego 396 → obrysy SAR 398
-    // → ślady statków 399 (canvas) → fokus i podgląd (overlayPane 400) → statki (markerPane 600).
+    // pułapki, kable tła, chronione kable) → odcinek trybu śledczego 396 → obrysy SAR 398
+    // → ślady statków 399 (canvas) → fokus i podgląd (overlayPane 400) → statki (markerPane 600)
+    // → etykiety miejscowości 620 (z halo, nad statkami, bez zdarzeń myszy) → tooltipy (650).
     const wavesPane = map.createPane("waves");
     wavesPane.style.zIndex = "380";
     wavesPane.style.pointerEvents = "none";
     const infraPane = map.createPane("infra");
     infraPane.style.zIndex = "385";
     const labelsPane = map.createPane("labels");
-    labelsPane.style.zIndex = "390";
+    labelsPane.style.zIndex = "620";
     labelsPane.style.pointerEvents = "none";
     const assetsPane = map.createPane("assets");
     assetsPane.style.zIndex = "396";
@@ -247,8 +278,8 @@ export default function MapView({ snapshot, layers, basemap, apiRef, onShipClick
     // i jeden odbiorca zdarzeń myszy (canvasy nałożone na siebie zasłaniałyby sobie kliknięcia).
     // padding 0.5: canvas sięga pół ekranu poza widok, więc przy przesuwaniu nie widać pustych krawędzi przed moveend.
     // tolerance: klikalność cienkich linii bez osobnych, niewidocznych linii „hit”.
-    const infraRenderer = L.canvas({ pane: "infra", padding: 0.5, tolerance: 5 });
-    const trailsRenderer = L.canvas({ pane: "trails", padding: 0.3 });
+    const infraRenderer = safeCanvas({ pane: "infra", padding: 0.5, tolerance: 5 });
+    const trailsRenderer = safeCanvas({ pane: "trails", padding: 0.3 });
 
     const groups = {
       cables: L.layerGroup(),
@@ -354,7 +385,7 @@ export default function MapView({ snapshot, layers, basemap, apiRef, onShipClick
     // ── stan morza (sea_state.json): siatka Hs okna, opcjonalnie ──
     const wavesByWindow = new Map<string, L.LayerGroup>();
     if (snapshot.seaState) {
-      const renderer = L.canvas({ pane: "waves", padding: 0.2 });
+      const renderer = safeCanvas({ pane: "waves", padding: 0.2 });
       for (const w of snapshot.seaState.windows) {
         const g = L.layerGroup();
         for (const c of seaStateCells(snapshot.seaState, w.id)) {
@@ -670,7 +701,14 @@ export default function MapView({ snapshot, layers, basemap, apiRef, onShipClick
       viewDirty = true;
     });
     let lastPanel = false;
-    const panelOffset = (): [number, number] => (lastPanel && el.clientWidth > 900 ? [215, 45] : [0, 45]);
+    // Środek widocznego obszaru między panelami: lewy 16 + 300 px (od 1024 px szerokości), prawy 16 + 400 px,
+    // u góry nagłówek (80 px), na dole oś czasu (104 px). Dodatnie przesunięcie = statek w lewo od środka mapy.
+    const panelOffset = (): [number, number] => {
+      if (!lastPanel || el.clientWidth <= 900) return [0, 12];
+      const left = el.clientWidth >= 1024 ? 316 : 0;
+      const right = 416;
+      return [(right - left) / 2, 12];
+    };
     const centerFor = (pos: LL, zoom: number) => {
       const [ox, oy] = panelOffset();
       return map.unproject(map.project(pos, zoom).add([ox, oy]), zoom);
@@ -690,7 +728,9 @@ export default function MapView({ snapshot, layers, basemap, apiRef, onShipClick
 
     let lastFocusKey = "";
 
+    let hovered: string | null = null;
     const api: MapApi = {
+      hoverShip: () => {},
       zoom: () => map.getZoom(),
       async flyToShip(id, t, zoom, duration = 1.6) {
         const s = shipById[id];
@@ -786,6 +826,7 @@ export default function MapView({ snapshot, layers, basemap, apiRef, onShipClick
             e.rot!.style.transform = `rotate(${st.cog}deg)`;
             e.inner!.classList.toggle("is-off", off);
             e.inner!.classList.toggle("is-sel", e.ship.id === s.selectedId);
+            e.inner!.classList.toggle("is-hover", e.ship.id === hovered);
           }
           if (e.ship.id === s.followId) followPos = pos;
           if (e.ship.id === s.selectedId) {
@@ -844,12 +885,14 @@ export default function MapView({ snapshot, layers, basemap, apiRef, onShipClick
             }
             if (best.km < 25) {
               focusLink.setLatLngs([selPos, best.at]);
-              focusLabel.setLatLng([selPos[0] + (best.at[0] - selPos[0]) * 0.68, selPos[1] + (best.at[1] - selPos[1]) * 0.68]);
+              // plakietka przy statku, po stronie przeciwnej do kabla: nie zasłania statku, jego okręgu ani linii
+              focusLabel.setLatLng(selPos);
+              const side = map.latLngToLayerPoint(best.at).x >= map.latLngToLayerPoint(selPos).x ? "left" : "right";
               const txt = `${best.km < 1 ? `${Math.round(best.km * 1000)} m` : `${f1(best.km)} km`} · ${best.a.name}`;
-              if (txt !== labelText) {
-                labelText = txt;
+              if (txt + side !== labelText) {
+                labelText = txt + side;
                 focusLabel.setIcon(
-                  L.divIcon({ className: "", html: `<div class="dist-label ${best.km < 1 ? "near" : ""}">${txt}</div>`, iconSize: [0, 0] }),
+                  L.divIcon({ className: "", html: `<div class="dist-label ${side} ${best.km < 1 ? "near" : ""}">${esc(txt)}</div>`, iconSize: [0, 0] }),
                 );
               }
               if (!focusG.hasLayer(focusLabel)) focusG.addLayer(focusLabel);
@@ -885,6 +928,16 @@ export default function MapView({ snapshot, layers, basemap, apiRef, onShipClick
           }
         }
       },
+    };
+    api.hoverShip = (id) => {
+      if (id === hovered) return;
+      const set = (sid: string | null, on: boolean) => {
+        const e = sid ? markers.find((m) => m.ship.id === sid) : null;
+        e?.m.getElement()?.querySelector(".ship-mk")?.classList.toggle("is-hover", on);
+      };
+      set(hovered, false);
+      hovered = id;
+      set(id, true);
     };
     apiRef.current = api;
 

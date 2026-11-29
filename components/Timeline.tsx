@@ -93,16 +93,22 @@ export default function Timeline(p: Props) {
             <svg width="14" height="14" viewBox="0 0 14 14" fill="currentColor"><path d="M3 1.5v11l9.5-5.5z" /></svg>
           )}
         </button>
-        <div className="hidden flex-col md:flex">
-          <span className="text-[10px] uppercase tracking-wider text-slate-500">Speed</span>
+        <div className="hidden flex-col md:flex" title={p.pinned ? "Speed applies to replay. Pick a replay range (1 h / 3 h / 5 h) or press play." : undefined}>
+          <span className="text-[11px] uppercase tracking-wider text-slate-400">
+            Speed{p.pinned && <span className="ml-1 normal-case tracking-normal text-slate-400">· in replay</span>}
+          </span>
           <div className="flex gap-0.5">
             {p.speeds.map((s) => (
               <button
                 key={s}
                 disabled={p.pinned}
                 onClick={() => p.onSpeed(s)}
-                className={`rounded px-1.5 py-0.5 font-mono text-[11px] transition disabled:opacity-30 ${
-                  Math.abs(s - p.speed) < 0.01 && !p.pinned ? "bg-white/15 text-white" : "text-slate-400 hover:bg-white/5 hover:text-slate-200"
+                className={`rounded px-1.5 py-0.5 font-mono text-[11.5px] transition disabled:cursor-not-allowed disabled:text-slate-500 ${
+                  Math.abs(s - p.speed) < 0.01
+                    ? p.pinned
+                      ? "ring-1 ring-inset ring-white/20"
+                      : "bg-white/15 text-white"
+                    : "text-slate-300 hover:bg-white/5 hover:text-white"
                 }`}
               >
                 ×{s >= 10 || Number.isInteger(s) ? Math.round(s) : s.toFixed(1)}
@@ -149,7 +155,7 @@ export default function Timeline(p: Props) {
                 style={{ left: `${pct(m.t)}%`, background: MARK_COLOR[m.kind], boxShadow: `0 0 6px ${MARK_COLOR[m.kind]}` }}
               >
                 {m.kind === "sar" && (
-                  <span className="absolute -top-[9px] left-1/2 -translate-x-1/2 font-mono text-[8px] font-semibold text-cyan-300">S1</span>
+                  <span className="absolute -top-[9px] left-1/2 -translate-x-1/2 font-mono text-[9px] font-semibold text-cyan-300">S1</span>
                 )}
                 {m.caption && (
                   <span
@@ -166,7 +172,7 @@ export default function Timeline(p: Props) {
           )}
           {/* podziałka */}
           {ticks.map((t) => (
-            <div key={t} className="absolute top-[24px] -translate-x-1/2 font-mono text-[9.5px] text-slate-500" style={{ left: `${pct(t)}%` }}>
+            <div key={t} className="absolute top-[23px] -translate-x-1/2 font-mono text-[11px] text-slate-300" style={{ left: `${pct(t)}%` }}>
               {fmtUTC(t, false)}
             </div>
           ))}
@@ -181,12 +187,12 @@ export default function Timeline(p: Props) {
       {/* zegar */}
       <div className="hidden shrink-0 flex-col items-end justify-center sm:flex">
         <div className="font-mono text-lg leading-none tabular-nums text-white">{fmtUTC(p.t)}</div>
-        <div className="mt-1 font-mono text-[10px] text-slate-500">
+        <div className="mt-1 font-mono text-[11px] text-slate-400">
           {fmtDateUTC(p.t)} UTC
           {!p.pinned && !p.hideBehind && behind > 30_000 && <span className="ml-1.5 text-amber-300/80">−{fmtDur(behind)}</span>}
         </div>
         {p.snapshotLabel && (
-          <div className="mt-0.5 hidden font-mono text-[10px] text-cyan-300/80 max-[1100px]:block">SNAPSHOT {p.snapshotLabel}</div>
+          <div className="mt-0.5 hidden font-mono text-[11px] text-cyan-300 max-[1100px]:block">SNAPSHOT {p.snapshotLabel}</div>
         )}
       </div>
     </div>
