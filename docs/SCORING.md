@@ -31,7 +31,7 @@ Kafle wzdłuż wszystkich tras z rejestru: `fetch_seabed_data.py --stage bathy -
   - `speed_drop.window`: spadek prędkości w oknach kroczących 15 min (tylko wstecz, min. 3 raporty); bierzemy okno o najwyższej funkcji pożądania. Bez okna z 3 raportami zostaje mediana epizodu z v1.0.
   - `behavior.all_null_score_cap = "below_high"`: epizod bez żadnej policzonej cechy zachowania ma wynik co najwyżej `thresholds.high − 10^−decimals`, czyli może być alertem, ale nie alertem wysokim.
   - `input.ais_classes = ["A", "B"]`: oceniamy też statki z raportami klasy B (pole `ais_class` na karcie; v1.0 bez tego klucza = tylko A).
-- Karty UI: `run_scoring.py --tracks data/derived/ais_tracks_full.json` → `benchmark_cards.py` → `python3 -P scripts/sar/match_ais.py` (przywraca `evidence_tier`) → `build_grid.py` → `build_manifest.py`. Snapshot UI ma tylko statki klasy A (klasa B jest w nagraniu walidacyjnym).
+- Karty UI: `run_scoring.py --tracks data/derived/ais_tracks_full.json` → `benchmark_cards.py` → `python3 -P scripts/sar/match_ais.py` (przywraca `evidence_tier`) → `build_grid.py` → `build_manifest.py`. Snapshot UI ma statki klasy A i B (pole `ais_class` na karcie, w UI „AIS class” w karcie statku).
 - Walidacja: `run_validation.py` (v1.1 → `validation_report.json`, [VALIDATION_REPORT.md](VALIDATION_REPORT.md)) i `run_validation.py --config config/scoring_config.json` (v1.0 → `validation_report_v1.0.json`, [VALIDATION_REPORT_v1.0.md](VALIDATION_REPORT_v1.0.md)); porównanie: `compare_versions.py` → [VALIDATION_V1_0_VS_V1_1.md](VALIDATION_V1_0_VS_V1_1.md).
 
 ## Model

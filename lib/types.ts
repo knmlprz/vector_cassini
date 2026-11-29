@@ -104,6 +104,8 @@ export interface Ship {
   eta: number | null;
   built: number | null;
   navStatus: string;
+  /** Klasa transpondera AIS; undefined = nieznana (benchmark, mock). */
+  aisClass?: "A" | "B";
   risk: Risk;
   evidence: Evidence;
   blindSpots: string[];

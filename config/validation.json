@@ -16,7 +16,10 @@
     "coord_decimals": 5,
     "message_types": [
       "PositionReport",
-      "ShipStaticData"
+      "StandardClassBPositionReport",
+      "ExtendedClassBPositionReport",
+      "ShipStaticData",
+      "StaticDataReport"
     ]
   },
   "normal_traffic": {

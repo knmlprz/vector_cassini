@@ -3,7 +3,8 @@
 V.E.C.T.O.R. Maritime: prawdziwy snapshot AIS z nagrań rejestratora (scripts/ais/record_ais.py).
 
 Czyta godzinne pliki <raw_dir>/<dzień>/ais_<YYYYMMDDTHH>.jsonl.gz strumieniowo (linia po linii,
-nigdy wszystkie godziny naraz), zostawia PositionReport (klasa A) i ShipStaticData, łączy dane
+nigdy wszystkie godziny naraz), zostawia typy wiadomości z config/validation.json (od v1.1 klasa A i B:
+PositionReport, StandardClassBPositionReport, ExtendedClassBPositionReport, ShipStaticData, StaticDataReport), łączy dane
 statyczne po MMSI i zapisuje:
   public/data/tracks/snapshot.json       ślady w formacie mocka (TracksFile, lib/data/contract.ts)
   data/derived/ais_tracks_full.json      te same ślady + kurs dziobu (heading_deg) dla silnika wyniku;
@@ -21,7 +22,7 @@ Tryb --normal-traffic (walidacja, nie UI): całe nagranie z config/validation.js
 raporty klasy A i B (StandardClassBPositionReport, ExtendedClassBPositionReport, StaticDataReport).
 Zapisuje tylko data/derived/normal_traffic_tracks.json i normal_traffic_deck.json (niecommitowane,
 pochodzą z nagrań AIS) oraz public/data/normal_traffic_summary.json; snapshotu UI nie rusza.
-Karta statku ma pole ais_class („A” albo „B”, większość raportów pozycji).
+Karta statku (w obu trybach) ma pole ais_class („A” albo „B”, większość raportów pozycji).
 
 Użycie (z katalogu repo):
     python3 scripts/ais/build_snapshot.py
@@ -351,8 +352,7 @@ def main(argv: list[str] | None = None) -> int:
             "blind_spots": [],
             "incidents": [],
         })
-        if a.normal_traffic:
-            vessels[-1]["ais_class"] = cls_count[mmsi].most_common(1)[0][0]
+        vessels[-1]["ais_class"] = cls_count[mmsi].most_common(1)[0][0]
     summary["dropped"] = dict(dropped)
     summary["vessels_kept"] = len(vessels)
     summary["track_points_ui"] = n_points
@@ -373,8 +373,8 @@ def main(argv: list[str] | None = None) -> int:
     if a.dry_run:
         print(json.dumps(summary, indent=1)[:3000])
         return 0
+    summary["vessels_by_ais_class"] = dict(Counter(v["ais_class"] for v in vessels))
     if a.normal_traffic:
-        summary["vessels_by_ais_class"] = dict(Counter(v["ais_class"] for v in vessels))
         summary["purpose"] = "Normal-traffic recording for validation only (not the UI snapshot)."
         NT_TRACKS.parent.mkdir(parents=True, exist_ok=True)
         NT_TRACKS.write_text(json.dumps(tracks_full, separators=(",", ":")) + "\n", encoding="utf-8")

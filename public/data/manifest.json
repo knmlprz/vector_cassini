@@ -1,10 +1,10 @@
 {
  "schema_version": 1,
- "generated_utc": "2026-11-29T09:27:12Z",
+ "generated_utc": "2026-11-29T09:32:24Z",
  "snapshot_utc": "2026-11-29T06:59:59Z",
  "synthetic": false,
  "git": {
-  "commit": "d7fbc667a11dbe0e106fcceec2ad63c902f04373",
+  "commit": "e10a86c00380136775ad8fe8713461287ed349ca",
   "dirty": true,
   "branch": "validation-v1.1"
  },
@@ -19,13 +19,13 @@
  "files": [
   {
    "path": "ais_snapshot_summary.json",
-   "bytes": 1127,
-   "sha256": "c9a460f93fc27581032caf171f4403ea3c3d881cb41060ae7ab5900bc6b30fad"
+   "bytes": 1274,
+   "sha256": "bd1b51ff14a18a39406ab22a6de922161554d7a661bd414a370da479a6950675"
   },
   {
    "path": "alerts_deck.json",
-   "bytes": 9364986,
-   "sha256": "bda358e203fab553bdd88afa3650880f5c3711b730584e53396ed761bfde91b5"
+   "bytes": 11501766,
+   "sha256": "8edeb467686e6522c12a921af80b8104c9da21d45b470585154236755f78a0e5"
   },
   {
    "path": "assets.json",
@@ -263,14 +263,14 @@
    "sha256": "5bdb0d3b323b86173e43c903efcc9616a5609d7df54ed0cf687f7f0e6b0d7499"
   },
   {
-   "path": "sar_chips/demo_gulf_gdansk_20261129T045926/043.png",
-   "bytes": 6361,
-   "sha256": "7ab296fd01e9469056ff83be5619c7fab0ba30760a114532504ee33cee054444"
+   "path": "sar_chips/demo_gulf_gdansk_20261129T045926/046.png",
+   "bytes": 6438,
+   "sha256": "49913ab0d337a65b7396acf1d57759fbed4449c70661e165151b621c60ce2bcd"
   },
   {
    "path": "sar_detections.json",
-   "bytes": 86618,
-   "sha256": "f6829084251cf8b27060031ff2c3efd9415e317ada783ebdb67d579de22a5f67"
+   "bytes": 88389,
+   "sha256": "e33dd7d825878754db9a38b21626111129013fbe9acdc6cc901da56ad52f02f2"
   },
   {
    "path": "sar_passes.json",
@@ -309,8 +309,8 @@
   },
   {
    "path": "tracks/snapshot.json",
-   "bytes": 3867883,
-   "sha256": "be2226833ce920274542cf322017f502499f6246ae08c6a12bcbc2da79e48948"
+   "bytes": 4272128,
+   "sha256": "6433b203974f9256c8ef900fdb49d844a3d4d720c96232171afdd22103b17ea7"
   },
   {
    "path": "traps.geojson",
@@ -657,7 +657,7 @@
    "license": "Copernicus Sentinel data, free and open (cite: contains modified Copernicus Sentinel data [year])"
   },
   "sar_detections": {
-   "generated_utc": "2026-11-29T09:25:14Z",
+   "generated_utc": "2026-11-29T09:30:39Z",
    "source": "Copernicus Sentinel-1 IW GRDH via Microsoft Planetary Computer (STAC 'sentinel-1-grd', COG)",
    "license": "Copernicus Sentinel data, free and open: contains modified Copernicus Sentinel data [2024, 2026]",
    "note": "Evidence tier never changes the Cable Risk Score. Sentinel-1C/1D on-board AIS is restricted and not used. Scenes without recorded AIS at acquisition time are detection-only.",
@@ -688,8 +688,8 @@
   "hours_covered": 5.0,
   "gaps": [],
   "messages_total": 252019,
-  "unique_mmsi_position": 2960,
-  "vessels_kept": 2533
+  "unique_mmsi_position": 4029,
+  "vessels_kept": 3114
  },
  "notes": []
 }

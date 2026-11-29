@@ -1,6 +1,6 @@
 {
  "schema_version": 1,
- "generated_utc": "2026-11-29T07:23:37Z",
+ "generated_utc": "2026-11-29T09:30:09Z",
  "source": "aisstream.io via scripts/ais/record_ais.py",
  "files": [
   "2026-11-29/ais_20261129T02.jsonl.gz",
@@ -25,14 +25,17 @@
  },
  "lines_unparsable": 0,
  "message_types_kept": [
+  "ExtendedClassBPositionReport",
   "PositionReport",
-  "ShipStaticData"
+  "ShipStaticData",
+  "StandardClassBPositionReport",
+  "StaticDataReport"
  ],
- "unique_mmsi_position": 2960,
- "unique_mmsi_static": 2577,
+ "unique_mmsi_position": 4029,
+ "unique_mmsi_static": 3632,
  "dropped": {
-  "invalid_mmsi": 83,
-  "too_few_reports": 427
+  "invalid_mmsi": 328,
+  "too_few_reports": 915
  },
  "coverage_bbox_lon_lat": [
   9.0005,
@@ -40,8 +43,12 @@
   30.8582,
   65.8
  ],
- "vessels_kept": 2533,
- "track_points_ui": 94690,
+ "vessels_kept": 3114,
+ "track_points_ui": 104605,
  "status": "ok",
- "snapshot_utc": "2026-11-29T06:59:59Z"
+ "snapshot_utc": "2026-11-29T06:59:59Z",
+ "vessels_by_ais_class": {
+  "A": 2533,
+  "B": 581
+ }
 }

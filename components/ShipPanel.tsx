@@ -266,6 +266,7 @@ export default function ShipPanel(p: Props) {
             <Field label="SOG" mono>{off ? "—" : `${f1(st.sog)} kn`}</Field>
             <Field label="COG" mono>{off ? "—" : `${Math.round(st.cog).toString().padStart(3, "0")}°`}</Field>
             <Field label="Nav status">{ship.navStatus}</Field>
+            <Field label="AIS class">{ship.aisClass ? `Class ${ship.aisClass}` : "—"}</Field>
             <Field label="Last message" mono>
               <span className={off ? "text-red-300" : ""}>{off ? `${fmtDur(t - st.kT)} ago` : "< 1 min"}</span>
             </Field>
