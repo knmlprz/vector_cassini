@@ -23,7 +23,7 @@ npm run typecheck        # tsc --noEmit
 npm test                 # Vitest: data contract validation (lib/data/validate.ts)
 npm run build            # static export to out/
 npm run build:offline    # NEXT_PUBLIC_OFFLINE=1, zero requests to the internet (run npm run data:basemap first)
-npm run data:mock        # synthetic vessels + manifest.json
+npm run data:mock        # synthetic vessels for tests/UI dev only (overwrites alerts_deck.json, tracks/snapshot.json) + manifest.json
 npm run data:manifest    # recomputes public/data/manifest.json (sha256 checksums)
 ```
 
@@ -47,7 +47,7 @@ Before handing off a TS/TSX change: `npm run typecheck` and `npm test`; for UI c
 - **App language: English, 100%.** UI labels, text written to `public/data/` (rationales, blind spots, incident descriptions), warnings, number formats (decimal point) and dates. Traps (`traps`) are called "Normal-traffic zones" in the UI. Keep labels in [lib/labels.ts](lib/labels.ts).
 - **README.md, AGENTS.md and CLAUDE.md: in English.** Code comments and documentation in `docs/`: in Polish, with proper Polish diacritics.
 - **Every new source** (data, API, basemap, font, library) must be added in the same change to the "Sources" section of README.md: link, what it is used for, which script, license. Mark non-commercial licenses (TeleGeography, EOX) explicitly.
-- **Data honesty.** Vessel data is currently synthetic (`synthetic: true` in the manifest, `scripts/mock/build_mock.ts`). Do not present it as real. Features carry provenance (`FeatureBasis`: `real` / `reconstructed` / `synthetic` / `missing`); missing data is `missing`, not zero.
+- **Data honesty.** Vessels in `public/data/` are real: an aisstream.io AIS snapshot of 29.11.2026, 02:00–06:59 UTC, built by `scripts/ais/build_snapshot.py` (`synthetic: false` in the manifest). Benchmark tracks (Eagle S, Yi Peng 3, NewNew Polar Bear) are reconstructed from public reporting (`reconstructed: true`), not recorded. The mock (`scripts/mock/build_mock.ts`, `npm run data:mock`) is for tests and UI development only; do not commit its output over the real snapshot, and never present synthetic or reconstructed data as recorded. Features carry provenance (`FeatureBasis`: `real` / `reconstructed` / `synthetic` / `missing`); missing data is `missing`, not zero.
 - **`scoring_config.json` is pre-registered.** When it has `frozen: true`, do not change thresholds; a change requires a new version and re-validation.
 - **Do not commit** AIS recordings (`data/ais/`), caches (`data/cache/`, `data/derived/`), offline tiles (`public/basemap/tiles/`) or keys (`.env*.local`).
 
@@ -56,7 +56,7 @@ Before handing off a TS/TSX change: `npm run typecheck` and `npm test`; for UI c
 | Path | Contents |
 | --- | --- |
 | `app/` | layout, page, `globals.css` (Tailwind 4) |
-| `components/` | `MapView` (Leaflet), `Header` (snapshot + mission menu: protected asset, mode), `Sidebar` (triage), `ShipPanel`, `ForensicsPanel`, `IncidentPanel`, `Timeline`, `Limitations` (`/limitations`), `SnapshotContext` |
+| `components/` | `MapView` (Leaflet), `Header` (snapshot + Triage/Forensics toggle), `Sidebar` (triage + protected-asset picker; the demo starts on `DEFAULT_ASSET` in `lib/mission.ts`), `ShipPanel`, `ForensicsPanel`, `IncidentPanel`, `Timeline`, `Limitations` (`/limitations`), `SnapshotContext` |
 | `lib/data/` | contract, snapshot loading, seabed infrastructure (`seabed.ts`), context (normal-traffic zones, SAR passes) |
 | `lib/` | app types, labels, geometry, time, track decoding, flags, basemaps |
 | `config/` | cable registry and time windows (input for scripts); `response_units.json` = assumed Response Fit unit parameters (imported by the UI at build time) |
