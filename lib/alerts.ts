@@ -23,6 +23,19 @@ export interface AlertInfo {
   behaviourMissing: boolean;
   /** Ile cech zachowania (z 4) ma dane; 0 = alert wyłącznie z położenia. */
   behaviourCount: number;
+  /**
+   * Wynik stoi na suficie all_null_score_cap (zamrożony config v1.1): bez zachowania sama geometria
+   * nie może dać „high”, więc wiele statków ma identyczne high − 10^-decimals (np. 0.6999).
+   * Tylko opis: wynik się nie zmienia.
+   */
+  capped: boolean;
+}
+
+/** Sufit wyniku dla alertów bez policzonego zachowania; null = config go nie przewiduje (np. v1.0). */
+export function behaviourCap(cfg: { thresholds: { high: number }; behavior?: { all_null_score_cap?: string }; output?: { decimals?: number } }): number | null {
+  if (cfg.behavior?.all_null_score_cap !== "below_high") return null;
+  const dec = cfg.output?.decimals ?? 4;
+  return +(cfg.thresholds.high - 10 ** -dec).toFixed(dec);
 }
 
 type SeabedLookup = Pick<Seabed, "assets" | "assetById" | "lines">;
@@ -43,7 +56,7 @@ const fmtDist = (m: number) => (m < 1000 ? `${Math.round(m)} m` : `${(m / 1000).
  * `focus`: wybrany chroniony obiekt. Podpis opisuje wtedy epizod lub incydent na nim,
  * a nie najmocniejszy epizod statku gdziekolwiek indziej.
  */
-export function alertInfo(s: Vessel, sb: SeabedLookup, snapT: number, focus?: Pick<Asset, "id" | "lineIds"> | null): AlertInfo {
+export function alertInfo(s: Vessel, sb: SeabedLookup, snapT: number, focus?: Pick<Asset, "id" | "lineIds"> | null, cap: number | null = null): AlertInfo {
   const onFocus = (id: string) => !focus || id === focus.id || focus.lineIds.includes(id);
   const ep: ScoredEpisode | undefined = s.episodes.find((e) => onFocus(e.assetId)) ?? s.episodes[0];
   const inc = s.incidents.find((i) => i.assetIds.some(onFocus)) ?? s.incidents[0];
@@ -72,6 +85,8 @@ export function alertInfo(s: Vessel, sb: SeabedLookup, snapT: number, focus?: Pi
     lastT: inc ? (inc.ongoing ? snapT : inc.end) : ep ? ep.end : null,
     behaviourMissing,
     behaviourCount,
+    // dokładna równość z wartością z pliku (ta sama liczba miejsc po przecinku); 1e-9 tylko na błąd zmiennoprzecinkowy
+    capped: behaviourMissing && cap != null && Math.abs(s.risk.score - cap) < 1e-9,
   };
 }
 

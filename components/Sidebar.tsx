@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { isAlert } from "@/lib/data/snapshot";
-import { ASSET_COLOR, BEHAVIOUR_BASIS, DARK_CAVEAT, DARK_SECTION_LABEL, HS_LEGEND, SAR_ECHO_COLOR, SAR_ECHO_LABEL, SHIP_COLOR, riskLevel, satLabel } from "@/lib/labels";
+import { ASSET_COLOR, BEHAVIOUR_BASIS, SCORE_CAP, DARK_CAVEAT, DARK_SECTION_LABEL, HS_LEGEND, SAR_ECHO_COLOR, SAR_ECHO_LABEL, SHIP_COLOR, riskLevel, satLabel } from "@/lib/labels";
 import { f2, fmtUTC } from "@/lib/time";
 import { BASEMAPS, BATHY_LEGEND, type BasemapId } from "@/lib/basemap";
 import { TRAP_COLOR, TRAP_LABEL, groupPasses, passesInWindows, windowLabel, windowsAt } from "@/lib/data/context";
@@ -10,7 +10,7 @@ import type { TrapType } from "@/lib/data/contract";
 import type { Layers } from "./MapView";
 import type { Mission } from "@/lib/mission";
 import { episodeOnAsset } from "@/lib/forensics/rank";
-import { alertInfo, riskColor, type InfraKind } from "@/lib/alerts";
+import { alertInfo, behaviourCap, riskColor, type InfraKind } from "@/lib/alerts";
 import type { Vessel } from "@/lib/types";
 import { isClientWorkspace } from "@/lib/workspace";
 import { useSnapshot, useWorkspace } from "./SnapshotContext";
@@ -71,7 +71,7 @@ export default function Sidebar({ layers, onLayers, basemap, onBasemap, selected
   const [legend, setLegend] = useState(false);
 
   const all = useMemo(
-    () => snap.ships.filter((s) => isAlert(s, snap) && (asset ? relatesToAsset(s, asset) : !clientWs || snap.assets.some((a) => relatesToAsset(s, a)))).map((s) => ({ s, info: alertInfo(s, snap.seabed, snap.t, asset) })),
+    () => snap.ships.filter((s) => isAlert(s, snap) && (asset ? relatesToAsset(s, asset) : !clientWs || snap.assets.some((a) => relatesToAsset(s, a)))).map((s) => ({ s, info: alertInfo(s, snap.seabed, snap.t, asset, behaviourCap(snap.config)) })),
     [snap, asset, clientWs],
   );
   // Domyślnie wyłącznie po Cable Risk Score (remisy: bliżej obiektu wyżej); inne sortowanie wybiera operator.
@@ -98,6 +98,8 @@ export default function Sidebar({ layers, onLayers, basemap, onBasemap, selected
   );
   const darkAll = snap.sar?.darkCards.length ?? 0;
   const backedCount = useMemo(() => all.filter(({ info }) => !info.behaviourMissing).length, [all]);
+  const cappedCount = useMemo(() => all.filter(({ info }) => info.capped).length, [all]);
+  const cap = behaviourCap(snap.config);
   const highCount = useMemo(() => all.filter(({ s }) => s.risk.score >= th.high).length, [all, th.high]);
 
   const cables = snap.assets.filter((a) => a.kind !== "gas").length;
@@ -405,7 +407,7 @@ export default function Sidebar({ layers, onLayers, basemap, onBasemap, selected
         )}
 
         <div className="flex gap-3 px-4 pb-1 pt-2 text-center text-[10px] uppercase tracking-wider text-slate-400">
-          <span className="w-11">score</span>
+          <span className="w-11" title={cap != null ? SCORE_CAP.hint(f2(cap), f2(th.high)) : undefined}>score</span>
           <span className="flex-1 text-left">vessel · reason</span>
         </div>
         <ul className="scroll-thin min-h-0 overflow-y-auto px-2 pb-2" onMouseLeave={() => onHover(null)}>
@@ -427,11 +429,21 @@ export default function Sidebar({ layers, onLayers, basemap, onBasemap, selected
                   }`}
                 >
                   <span
-                    title={`Cable Risk Score ${f2(s.risk.score)} · ${lvl.label} risk${info.behaviourMissing ? ". Behaviour features not computed: they count as neutral 0.50, which caps the score near 0.84." : ""}`}
-                    className="relative grid h-9 w-11 shrink-0 place-items-center rounded-lg font-mono text-[13px] font-semibold tabular-nums"
-                    style={lvl.label === "high" ? { background: c, color: "#0a1018" } : { background: c + "22", color: c, border: `1px solid ${c}66` }}
+                    title={`Cable Risk Score ${f2(s.risk.score)} · ${lvl.label} risk${
+                      info.capped && cap != null
+                        ? `. ${SCORE_CAP.hint(f2(cap), f2(th.high))}`
+                        : info.behaviourMissing
+                          ? ". Behaviour features not computed: they count as neutral 0.50."
+                          : ""
+                    }`}
+                    className={`relative grid h-9 w-11 shrink-0 place-items-center rounded-lg font-mono font-semibold tabular-nums ${info.capped ? "text-[12px]" : "text-[13px]"}`}
+                    style={
+                      lvl.label === "high"
+                        ? { background: c, color: "#0a1018" }
+                        : { background: c + "22", color: c, border: `1px ${info.capped ? "dashed" : "solid"} ${c}${info.capped ? "99" : "66"}` }
+                    }
                   >
-                    {f2(s.risk.score)}
+                    {info.capped ? `≤${f2(s.risk.score)}` : f2(s.risk.score)}
                   </span>
                   <span className="min-w-0 flex-1">
                     <span className="flex items-center gap-1.5">
@@ -448,6 +460,12 @@ export default function Sidebar({ layers, onLayers, basemap, onBasemap, selected
         {all.length > 0 && (
           <div className="border-t border-white/[0.06] px-4 py-2 text-[11px] leading-snug text-slate-400">
             {backedCount} of {all.length} alerts rest on computed AIS behaviour. The rest are position only: behaviour not computable from sparse AIS, counted as neutral {f2(0.5)}.
+            {cappedCount > 0 && cap != null && (
+              <>
+                {" "}
+                <span className="text-slate-300">{cappedCount}</span> {cappedCount === 1 ? "score sits" : "scores sit"} at the cap ≤{f2(cap)} (position alone may not reach High); ties are ordered by closest approach.
+              </>
+            )}
           </div>
         )}
       </div>

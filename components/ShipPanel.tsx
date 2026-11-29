@@ -12,8 +12,9 @@ import { FLAGS } from "@/lib/flags";
 import { fmtLat, fmtLon, nearestOnParts, type LL } from "@/lib/geo";
 import {
   BEHAVIOUR_BASIS, CATEGORY_COLOR, CATEGORY_LABEL, EVIDENCE_HINT, EVIDENCE_LABEL, EVIDENCE_TIER_COLOR, EVIDENCE_TIER_HINT, EVIDENCE_TIER_LABEL,
-  CABLE_ROUTE_CONTEXT, FEATURE_BASIS_LABEL, FEATURE_LABEL, INCIDENT_LABEL, SEVERITY_COLOR, SHIP_COLOR, SHIP_TYPE_LABEL, nullReason, riskLevel,
+  CABLE_ROUTE_CONTEXT, FEATURE_BASIS_LABEL, FEATURE_LABEL, INCIDENT_LABEL, SCORE_CAP, SEVERITY_COLOR, SHIP_COLOR, SHIP_TYPE_LABEL, nullReason, riskLevel,
 } from "@/lib/labels";
+import { behaviourCap } from "@/lib/alerts";
 import { MIN, f1, f2, fmtAgo, fmtDayMonth, fmtDur, fmtUTC } from "@/lib/time";
 import { stateAt } from "@/lib/track";
 import type { Incident, Ship, Vessel } from "@/lib/types";
@@ -104,6 +105,9 @@ export default function ShipPanel(p: Props) {
   const role = RESPONSE.roles[p.mission.role];
   const zeroing = new Set(snap.config.traps.zeroing_types);
   const behaviourMissing = FEATURES.every((f) => ship.risk.features[f] === "missing");
+  const cap = behaviourCap(snap.config);
+  // wynik na suficie all_null_score_cap: tylko opis, wartość z pliku bez zmian
+  const capped = behaviourMissing && cap != null && Math.abs(ship.risk.score - cap) < 1e-9;
   // czynniki wyniku od najmocniejszego; średnia geometryczna, więc najniższy czynnik najmocniej ciągnie w dół
   const drivers = [...DIMS]
     .sort((a, b) => ship.risk.dims[b[0]] - ship.risk.dims[a[0]])
@@ -153,7 +157,7 @@ export default function ShipPanel(p: Props) {
         <Section title="Cable Risk Score" aside={configProvenance(snap)}>
           <div className="flex items-end gap-4">
             <div className="font-mono text-[40px] font-semibold leading-none tabular-nums" style={{ color: lvl.color }}>
-              {f2(ship.risk.score)}
+              {capped ? `≤${f2(ship.risk.score)}` : f2(ship.risk.score)}
             </div>
             <div className="pb-1 text-[12px] leading-tight text-slate-400">
               Evidence tier
@@ -165,6 +169,11 @@ export default function ShipPanel(p: Props) {
           <div className="mt-1 text-[11.5px] text-slate-500">
             {tier ? EVIDENCE_TIER_HINT[tier] : EVIDENCE_HINT[ship.evidence]} Computed in the pipeline with the frozen config; the browser does not change it.
           </div>
+          {capped && cap != null && (
+            <div className="mt-1.5 rounded-md border border-dashed border-slate-500/50 px-2 py-1 text-[11.5px] leading-snug text-slate-300">
+              {SCORE_CAP.hint(f2(cap), f2(snap.config.thresholds.high))}
+            </div>
+          )}
         </Section>
 
         {/* echo Sentinel-1 dopasowane do AIS: „to jest ten statek z satelity” */}

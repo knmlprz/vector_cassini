@@ -209,6 +209,10 @@ export interface ScoringConfigFile {
   thresholds: { alert: number; high: number };
   /** Epizod = ciągły pobyt w buforze obiektu; tryb śledczy używa tego samego bufora i tej samej maks. przerwy. */
   episode?: { buffer_m: number; max_gap_s: number; min_points: number };
+  /** v1.1: all_null_score_cap = "below_high" → bez żadnej policzonej cechy zachowania wynik ≤ high − 10^-decimals. */
+  behavior?: { all_null_value?: number; all_null_score_cap?: string };
+  /** Liczba miejsc po przecinku wyniku w plikach (sufit = jedna jednostka wyjścia poniżej progu high). */
+  output?: { decimals?: number };
   dimensions: Record<string, string>;
   features: Record<FeatureId, string>;
 }
