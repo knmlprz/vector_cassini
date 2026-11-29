@@ -1,12 +1,12 @@
 {
  "schema_version": 1,
- "generated_utc": "2026-11-28T15:19:58Z",
- "snapshot_utc": "2026-11-28T14:59:59Z",
+ "generated_utc": "2026-11-29T08:28:59Z",
+ "snapshot_utc": "2026-11-29T06:59:59Z",
  "synthetic": false,
  "git": {
-  "commit": "13c1ab7a433047ff89ce11b94a6b7a0f1cd70180",
+  "commit": "2131138d75c00cfb43de1da00790933973be5391",
   "dirty": false,
-  "branch": "snapshot-kontrakt-offline"
+  "branch": "docs-english"
  },
  "scoring_config": {
   "version": "1.0.0",
@@ -18,13 +18,13 @@
  "files": [
   {
    "path": "ais_snapshot_summary.json",
-   "bytes": 1259,
-   "sha256": "07e5133eab28d231892caa7810f1bd3e8cfa8a46b00264ad9cec0548229343f4"
+   "bytes": 1127,
+   "sha256": "c9a460f93fc27581032caf171f4403ea3c3d881cb41060ae7ab5900bc6b30fad"
   },
   {
    "path": "alerts_deck.json",
-   "bytes": 9356114,
-   "sha256": "d70e16796fc09c73a2221276c87c8607256febe916f07f5b35c19a44d3eb4878"
+   "bytes": 9336821,
+   "sha256": "7175ec9242d2007fe726ba5405371070cb16d40c53187304062cf0e8d1f92369"
   },
   {
    "path": "assets.json",
@@ -33,8 +33,8 @@
   },
   {
    "path": "cables.geojson",
-   "bytes": 441630,
-   "sha256": "60e267b5897cdc4c007c8ac8e19881f1c758a73572020e2d3fda0908dd70846c"
+   "bytes": 441472,
+   "sha256": "a900d7d23d29ec98d3836c803dbaf22359127982a09ec647e9751d0c464cbb00"
   },
   {
    "path": "manifest_benchmarks.json",
@@ -43,28 +43,243 @@
   },
   {
    "path": "manifest_seabed.json",
-   "bytes": 4458,
-   "sha256": "b051c478d4223fa68efe9294de2799099d2f73b4d77817567421b19b7f618914"
+   "bytes": 5347,
+   "sha256": "c23820dde25225d6640e51de5ad73c238b75b6dea939a136c7a2ef851fd5426b"
   },
   {
    "path": "manifest_traps.json",
-   "bytes": 2721,
-   "sha256": "33a4e76b564ca77c43063715104662dc2cea7d5ec91c5eca90f4c05bd9a65a04"
+   "bytes": 2726,
+   "sha256": "74c141b73efa091053d932d7066dfe38249473f8fc1738d747f403cc45ecfc11"
+  },
+  {
+   "path": "optical_chips/yi_peng_3/20241127T1043_context.png",
+   "bytes": 247940,
+   "sha256": "5e4acab4ae8df4a0cd02e86e284bd6e47ede9b051ddc233df65093901f4e3893"
+  },
+  {
+   "path": "optical_chips/yi_peng_3/20241127T1043_zoom.png",
+   "bytes": 48524,
+   "sha256": "541123c629cab1a4a8fc8185e94baaafb7927e2318f0e503e6c3639e4b1236bc"
+  },
+  {
+   "path": "optical_chips/yi_peng_3/20241217T1043_zoom.png",
+   "bytes": 38727,
+   "sha256": "6a28e255aa9f2513bd1711f5846af3a85e2e7ce18ffdb35667f52bdbb5bbbef4"
+  },
+  {
+   "path": "optical_context.json",
+   "bytes": 6386,
+   "sha256": "60ba55b0b63ead309d2b6ef46c4c5c0661cc4fd60ff6ca00edd81a9ab91bc6c3"
+  },
+  {
+   "path": "sar_chips/demo_gulf_finland_20261129T045746/002.png",
+   "bytes": 6459,
+   "sha256": "213cc116db7ce4607b9e029137d01a2e4adace03d4ea0962a0f2c4c4e409e3b2"
+  },
+  {
+   "path": "sar_chips/demo_gulf_gdansk_20261129T045901/001.png",
+   "bytes": 5542,
+   "sha256": "eedca218ca5120bf95cb882a2e80b11090223abf7c364b2b635c6543982f3698"
+  },
+  {
+   "path": "sar_chips/demo_gulf_gdansk_20261129T045926/002.png",
+   "bytes": 6329,
+   "sha256": "06b834a0ae08260df075866eb446acfd2a4c1ba75c3658d24aba4c0acfabbc44"
+  },
+  {
+   "path": "sar_chips/demo_gulf_gdansk_20261129T045926/003.png",
+   "bytes": 6346,
+   "sha256": "e82061874b6b0132d0603fefa1ba1d3b5cac0990a1e430d83890f4742ab74e44"
+  },
+  {
+   "path": "sar_chips/demo_gulf_gdansk_20261129T045926/004.png",
+   "bytes": 6369,
+   "sha256": "195cbcb5a0cd5366fad1d4db5676f4cfa4d871eb304bd7d18817d5c9fe40531a"
+  },
+  {
+   "path": "sar_chips/demo_gulf_gdansk_20261129T045926/005.png",
+   "bytes": 6354,
+   "sha256": "03a56baa84d38ba25bdaaf4faae55ef404d9383c06d58056bf64a4b594636b3e"
+  },
+  {
+   "path": "sar_chips/demo_gulf_gdansk_20261129T045926/009.png",
+   "bytes": 6447,
+   "sha256": "17a565995ed02277fbceeafc14a7a568c43ba6efe7daff94a71f7f664732a70a"
+  },
+  {
+   "path": "sar_chips/demo_gulf_gdansk_20261129T045926/010.png",
+   "bytes": 6412,
+   "sha256": "733bbe45a1b80250b4ec77f6131cd99f3c52f73603e6b29f98e24ad841eb60d6"
+  },
+  {
+   "path": "sar_chips/demo_gulf_gdansk_20261129T045926/011.png",
+   "bytes": 6365,
+   "sha256": "017c135fc341b920395d65a33bd825cef7a136332c69fb7ffc2ff4824220c3ee"
+  },
+  {
+   "path": "sar_chips/demo_gulf_gdansk_20261129T045926/012.png",
+   "bytes": 6438,
+   "sha256": "96968dbf02512cfab41fcaae8be99b23ef0eea49cfc79d848b3ddb6082ef0a10"
+  },
+  {
+   "path": "sar_chips/demo_gulf_gdansk_20261129T045926/013.png",
+   "bytes": 6423,
+   "sha256": "647cddb901eb22a35e21835a173aff8e62393c35a399250d8231458b66ce5765"
+  },
+  {
+   "path": "sar_chips/demo_gulf_gdansk_20261129T045926/014.png",
+   "bytes": 6358,
+   "sha256": "3bb3c0e78f99ef5b517f74af54983a21e6d7e5ae36a3de5ec44efc6d7a95c7fa"
+  },
+  {
+   "path": "sar_chips/demo_gulf_gdansk_20261129T045926/015.png",
+   "bytes": 6396,
+   "sha256": "999f88ac99bccd7bf577404ad0239ccf0f090450f31cb83ad7892791676cc61e"
+  },
+  {
+   "path": "sar_chips/demo_gulf_gdansk_20261129T045926/016.png",
+   "bytes": 6390,
+   "sha256": "03cce73bde303d1605c57aecb79de9a650f49599dc7ed6a609051b97dc337b85"
+  },
+  {
+   "path": "sar_chips/demo_gulf_gdansk_20261129T045926/017.png",
+   "bytes": 6390,
+   "sha256": "552065ebb82e40adb4191c8f34b4478c95e7bb9a33fdc993dc8afa9c29546126"
+  },
+  {
+   "path": "sar_chips/demo_gulf_gdansk_20261129T045926/018.png",
+   "bytes": 6377,
+   "sha256": "b63bb21de4b050094c372e6b7413c116643ab34b8e719bd1a458622bb81196a4"
+  },
+  {
+   "path": "sar_chips/demo_gulf_gdansk_20261129T045926/019.png",
+   "bytes": 6481,
+   "sha256": "1fc2e2381931b491dc467a7153b7ae1ed498b02eacf6619c4efeead314c0ce07"
+  },
+  {
+   "path": "sar_chips/demo_gulf_gdansk_20261129T045926/020.png",
+   "bytes": 6421,
+   "sha256": "1659ff0f99ce7f7f1ae311f4218a2516d7210aa1d0b3f93cb0a8331035bc7a24"
+  },
+  {
+   "path": "sar_chips/demo_gulf_gdansk_20261129T045926/021.png",
+   "bytes": 6408,
+   "sha256": "9a383ae35b04a30aa7c01deec5fb8fdee613beb614941bf0d9ffcd56f7ff51fc"
+  },
+  {
+   "path": "sar_chips/demo_gulf_gdansk_20261129T045926/022.png",
+   "bytes": 6400,
+   "sha256": "6b70659973d19a8b0ca0336e216f1fe1583d3cead660eb875f042825a3d68451"
+  },
+  {
+   "path": "sar_chips/demo_gulf_gdansk_20261129T045926/023.png",
+   "bytes": 6352,
+   "sha256": "4c882a02f6deb1a48c1f709d8e705be272f94ccee86fb516bcb4600e3fea3f7b"
+  },
+  {
+   "path": "sar_chips/demo_gulf_gdansk_20261129T045926/024.png",
+   "bytes": 6496,
+   "sha256": "06a09ac71338f7e17b45134a95dccd9d64c69d175a4ac84eae40b36b628b1143"
+  },
+  {
+   "path": "sar_chips/demo_gulf_gdansk_20261129T045926/025.png",
+   "bytes": 6461,
+   "sha256": "cd80dc0f1f22cec879210e7b7a3aa38a837daba31db49b808d60c1a9d6db050d"
+  },
+  {
+   "path": "sar_chips/demo_gulf_gdansk_20261129T045926/026.png",
+   "bytes": 6375,
+   "sha256": "8a3ac667efdd1fb4c8f06bc7b62bc0f2b2c7dfbfc296107fa1b6c9dd31f10188"
+  },
+  {
+   "path": "sar_chips/demo_gulf_gdansk_20261129T045926/027.png",
+   "bytes": 6453,
+   "sha256": "bd17d9bff9c2172c3c91904b7f406ed5e99c7675af6f5bc4069cbe86047da3a1"
+  },
+  {
+   "path": "sar_chips/demo_gulf_gdansk_20261129T045926/028.png",
+   "bytes": 6438,
+   "sha256": "7f48339a98050b38818431f263836acf99ad73356d93f41128f0d2b225298038"
+  },
+  {
+   "path": "sar_chips/demo_gulf_gdansk_20261129T045926/029.png",
+   "bytes": 6509,
+   "sha256": "fb6e1dbcb21f2a164fcfeef33c6642856202ec8bfd020739aabf3047e88aec2d"
+  },
+  {
+   "path": "sar_chips/demo_gulf_gdansk_20261129T045926/030.png",
+   "bytes": 6505,
+   "sha256": "907bc0974d1545b635314e9fe9d0145b138bee273f81c9009ddf899e6f964f7a"
+  },
+  {
+   "path": "sar_chips/demo_gulf_gdansk_20261129T045926/031.png",
+   "bytes": 6460,
+   "sha256": "1d1f380b182cf45e7aa0c52725a3214dadc45d79a4a4d79648ac0e8c34a98006"
+  },
+  {
+   "path": "sar_chips/demo_gulf_gdansk_20261129T045926/032.png",
+   "bytes": 6458,
+   "sha256": "5be7280776cd57a78781336a6daa7d0ff823f256529ea5d82f4eb3f1ce6e6e53"
+  },
+  {
+   "path": "sar_chips/demo_gulf_gdansk_20261129T045926/033.png",
+   "bytes": 6363,
+   "sha256": "ed3139f3f0ff91f00b438ede212a4ae5adacdea1a9e79f849e796ca35671d52e"
+  },
+  {
+   "path": "sar_chips/demo_gulf_gdansk_20261129T045926/034.png",
+   "bytes": 6483,
+   "sha256": "5dc92a8178c149405c66a947722e47776c51989f803a8fa25ef2e76e437b6f38"
+  },
+  {
+   "path": "sar_chips/demo_gulf_gdansk_20261129T045926/035.png",
+   "bytes": 6377,
+   "sha256": "e6e0e734ba9b6b52703aeaf583fa54b8c2705db5c88a6c5b1baba252a0a2d39a"
+  },
+  {
+   "path": "sar_chips/demo_gulf_gdansk_20261129T045926/037.png",
+   "bytes": 6408,
+   "sha256": "1baf68b5b2e8cc3f9d0fb13655f122adf6f546cf510a3a260bc6f27ff00decdb"
+  },
+  {
+   "path": "sar_chips/demo_gulf_gdansk_20261129T045926/038.png",
+   "bytes": 6348,
+   "sha256": "e63e4bb8de0e8772d2686f848034ae714a52e3670109dd9bea3780d585b1c208"
+  },
+  {
+   "path": "sar_chips/demo_gulf_gdansk_20261129T045926/039.png",
+   "bytes": 6341,
+   "sha256": "9a6f3a217504248a4407c2cb33ae363f384bde2edf56a693431381f8c46407cb"
+  },
+  {
+   "path": "sar_chips/demo_gulf_gdansk_20261129T045926/040.png",
+   "bytes": 6349,
+   "sha256": "5bdb0d3b323b86173e43c903efcc9616a5609d7df54ed0cf687f7f0e6b0d7499"
+  },
+  {
+   "path": "sar_chips/demo_gulf_gdansk_20261129T045926/043.png",
+   "bytes": 6361,
+   "sha256": "7ab296fd01e9469056ff83be5619c7fab0ba30760a114532504ee33cee054444"
+  },
+  {
+   "path": "sar_detections.json",
+   "bytes": 86618,
+   "sha256": "15f3c71c0a50e831eeb2d212f9354e9e6bfbb5bec27bde26a4f57d12761ae10c"
   },
   {
    "path": "sar_passes.json",
-   "bytes": 35034,
-   "sha256": "e9a1d10ff38c06fab976779fd9b7a4c33cf61d7ceaee7a28164716edf094b13e"
+   "bytes": 35047,
+   "sha256": "5326c224ccf01f5cbb13fe14c37b07c3786fa1addf3723463273015ff73b240c"
   },
   {
    "path": "scan_grid.bin",
    "bytes": 343200,
-   "sha256": "1015d0863e441884afe3c543470578595f29b962f82a66d81d165545402b4508"
+   "sha256": "3e507e508c5771a91bfb2ae5ab004992ddb5448b2d4242936614e9228cc4e2b5"
   },
   {
    "path": "scan_grid.meta.json",
    "bytes": 1530,
-   "sha256": "a6c1eec90eba19fa46f06390cf9e87e80a60c9b5e7c28754158229a19739d926"
+   "sha256": "fe0a27e174a74d348e79c36824a0e1c31f325d1530a7f6f3fec3d4a02defffcb"
   },
   {
    "path": "scoring_config.json",
@@ -73,13 +288,13 @@
   },
   {
    "path": "sea_state.json",
-   "bytes": 56703,
-   "sha256": "e5b4641d8519319cd38cc5758ac2fa36c63763c919828875ab0ce8fa78d615f7"
+   "bytes": 56723,
+   "sha256": "69cf13c18761fe9a90ea9a524bcf31734cab4fd54ce7d1242a8d989196f32683"
   },
   {
    "path": "seabed_coverage.json",
-   "bytes": 3554,
-   "sha256": "56724a0fae0a2ad388771674e7902da917a0012243778ace836ebb409b131f3c"
+   "bytes": 3557,
+   "sha256": "2b25ab3d9581a644f102626a98c2e9a52116c6feb67839c08c742dad4fc9b04e"
   },
   {
    "path": "tracks/benchmarks.json",
@@ -88,8 +303,8 @@
   },
   {
    "path": "tracks/snapshot.json",
-   "bytes": 2580720,
-   "sha256": "c481d767ddaff1c74ffe70822ad1a39656efc1563bebf1f92359d4535aea9176"
+   "bytes": 3867883,
+   "sha256": "be2226833ce920274542cf322017f502499f6246ae08c6a12bcbc2da79e48948"
   },
   {
    "path": "traps.geojson",
@@ -98,8 +313,8 @@
   },
   {
    "path": "validation_report.json",
-   "bytes": 11253,
-   "sha256": "7948d72cfc055a701342ed3b27da400e354d85a39f8950c54f2e1e93554086b9"
+   "bytes": 12841,
+   "sha256": "3b44c85121354890769689fa9af28a3d79deddbe9b9e27591b7c45f2731e5397"
   }
  ],
  "sources": {
@@ -235,15 +450,17 @@
       "status": "ok"
      }
     ],
-    "warning": "Zawiera dane TeleGeography na licencji NC: nie do produktu komercyjnego."
+    "warning": "Contains TeleGeography data under a non-commercial (NC) license: not for a commercial product."
    },
    "bathymetry": {
     "source": "EMODnet Bathymetry DTM",
     "method": "WCS (API)",
     "url": "https://ows.emodnet-bathymetry.eu/wcs",
     "coverage": "emodnet__mean",
+    "release": "DTM 2024",
+    "metadata_url": "https://sextant.ifremer.fr/geonetwork/srv/eng/csw?request=GetRecordById&elementSetName=full&service=CSW&version=2.0.2&OutputSchema=http://www.isotc211.org/2005/gmd&id=cf51df64-56f9-4a99-b1aa-36b8d7b743a1",
     "license": "EMODnet: free reuse, cite source",
-    "vertical_datum": "LAT (EMODnet DTM); wartości ujemne = głębokość pod wodą",
+    "vertical_datum": "LAT (EMODnet DTM); negative values = depth below the surface",
     "regions": {
      "gulf_finland": {
       "region": "gulf_finland",
@@ -262,7 +479,7 @@
       "resolution_deg": 0.0010416666666666667,
       "tiles_ok": 12,
       "tiles_missing": [],
-      "vertical_datum": "LAT (EMODnet DTM); wartości ujemne = głębokość pod wodą"
+      "vertical_datum": "LAT (EMODnet DTM); negative values = depth below the surface"
      },
      "central_baltic": {
       "region": "central_baltic",
@@ -281,7 +498,7 @@
       "resolution_deg": 0.0010416666666666667,
       "tiles_ok": 30,
       "tiles_missing": [],
-      "vertical_datum": "LAT (EMODnet DTM); wartości ujemne = głębokość pod wodą"
+      "vertical_datum": "LAT (EMODnet DTM); negative values = depth below the surface"
      },
      "gulf_gdansk": {
       "region": "gulf_gdansk",
@@ -300,9 +517,15 @@
       "resolution_deg": 0.0010416666666666667,
       "tiles_ok": 8,
       "tiles_missing": [],
-      "vertical_datum": "LAT (EMODnet DTM); wartości ujemne = głębokość pod wodą"
+      "vertical_datum": "LAT (EMODnet DTM); negative values = depth below the surface"
      }
     }
+   },
+   "verified": {
+    "checked_utc": "2026-11-29T08:05:00Z",
+    "emodnet_bathymetry_coverage": "WCS GetCapabilities lists 'emodnet__mean' next to the dated releases 2016-2022; its metadata record is 'EMODnet Digital Bathymetry (DTM 2024)', published 2024-12-31.",
+    "emodnet_bathymetry_axes": "All 50 WCS tiles for the three regions downloaded on 2026-11-28 with no missing tile.",
+    "telegeography_url": "Unofficial public endpoint of submarinecablemap.com, not a contracted API: HTTP 200, GeoJSON about 0.75 MB. It can change without notice; the cached copy in data/cache/wfs/ keeps the build reproducible."
    }
   },
   "traps": {
@@ -402,8 +625,8 @@
     }
    ],
    "notes": [
-    "Kotwicowiska i tory z OpenSeaMap: kompletność zależy od społeczności; brakujące dorysuj w data/raw/traps/.",
-    "Kutry rybackie nie są tu poligonami: rozpoznajemy je po typie statku w AIS (kategoria 'ryzyko przypadkowe')."
+    "Anchorages and fairways come from OpenSeaMap: completeness depends on the community; add missing ones in data/raw/traps/.",
+    "Fishing vessels are not polygons here: they are recognised by AIS ship type (category 'accidental_risk')."
    ]
   },
   "sar_passes": {
@@ -411,31 +634,40 @@
    "source": "Copernicus Data Space Ecosystem, Sentinel-1 IW GRDH (OData catalogue)",
    "license": "Copernicus Sentinel data, free and open (cite: contains modified Copernicus Sentinel data [year])"
   },
+  "sar_detections": {
+   "generated_utc": "2026-11-29T08:26:59Z",
+   "source": "Copernicus Sentinel-1 IW GRDH via Microsoft Planetary Computer (STAC 'sentinel-1-grd', COG)",
+   "license": "Copernicus Sentinel data, free and open: contains modified Copernicus Sentinel data [2024, 2026]",
+   "note": "Evidence tier never changes the Cable Risk Score. Sentinel-1C/1D on-board AIS is restricted and not used. Scenes without recorded AIS at acquisition time are detection-only.",
+   "script": "scripts/sar/detect_ships.py, scripts/sar/match_ais.py",
+   "method": "Calibrated sigma0 VV subset (~20 m), land mask (Natural Earth + EMODnet DTM above -2 m) with a 500 m coastal buffer, fixed-structure mask (traps.geojson), CA-CFAR, connected components; one-to-one nearest-first matching to AIS interpolated to acquisition time. Lengths are rough pixel extents."
+  },
   "sea_state": {
    "generated_utc": "2026-11-28T12:07:38+00:00",
    "source": "Copernicus Marine Service, Baltic Sea wave model",
    "license": "Copernicus Marine Service: free, cite 'E.U. Copernicus Marine Service Information'",
-   "note": "Dane modelowe dla obszaru, nie pomiar przy statku."
+   "note": "Model data for the area, not a measurement at the vessel."
+  },
+  "optical_context": {
+   "generated_utc": "2026-11-29T08:18:27Z",
+   "source": "Copernicus Sentinel-2 L2A via Microsoft Planetary Computer (STAC 'sentinel-2-l2a', COG)",
+   "license": "Copernicus Sentinel data, free and open: contains modified Copernicus Sentinel data [2024]",
+   "note": "Post-incident context only. An optical image locates a vessel-sized target at the reported position; it does not identify the vessel and says nothing about anchor dragging. Does not change the Cable Risk Score.",
+   "script": "scripts/sentinel2/find_yi_peng_3.py",
+   "method": "NIR (B08) residual over a 150 m median background > 8.0 robust SD, largest component within 1000 m of the reported position; length/width = PCA pixel extent + 10 m; length measured only when at least 95% of SCL pixels within 1000 m are water, position only when at least 85%."
   }
  },
- "snapshot_time": "2026-11-28T14:59:59Z",
+ "snapshot_time": "2026-11-29T06:59:59Z",
  "config_commit": "27a15732dcfc6a6c5db38245886d60d57ddb33ce",
  "ais_recording": {
   "status": "ok",
-  "recorded_start_utc": "2026-11-28T11:53:06Z",
-  "recorded_end_utc": "2026-11-28T14:59:59Z",
-  "hours_covered": 3.115,
-  "gaps": [
-   {
-    "start_utc": "2026-11-28T12:49:29Z",
-    "end_utc": "2026-11-28T12:49:44Z",
-    "duration_s": 15.8,
-    "kind": "reconnect"
-   }
-  ],
-  "messages_total": 158127,
-  "unique_mmsi_position": 3039,
-  "vessels_kept": 2587
+  "recorded_start_utc": "2026-11-29T02:00:00Z",
+  "recorded_end_utc": "2026-11-29T06:59:59Z",
+  "hours_covered": 5.0,
+  "gaps": [],
+  "messages_total": 252019,
+  "unique_mmsi_position": 2960,
+  "vessels_kept": 2533
  },
  "notes": []
 }

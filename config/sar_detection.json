@@ -1,0 +1,55 @@
+{
+  "_comment": "Parametry detekcji ech statków na Sentinel-1 IW GRD (scripts/sar/detect_ships.py) i dopasowania do AIS (scripts/sar/match_ais.py). Nie wpływają na wynik (Cable Risk Score); ustawiają tylko poziom dowodu (evidence_tier). Piksele liczone na siatce po decymacji (pixel_m).",
+  "version": "0.3.0",
+  "read": {
+    "polarisation": "vv",
+    "decimation": 2,
+    "_decimation": "GRDH ma piksel 10 m; czytamy co 2. (overview COG, uśrednianie) = ok. 20 m, bliżej rzeczywistej rozdzielczości IW (ok. 20 x 22 m) i 4 razy mniej danych.",
+    "max_subset_km": 70
+  },
+  "mask": {
+    "coast_buffer_m": 500,
+    "dtm_land_above_m": -2.0,
+    "_dtm": "Natural Earth 1:10m mija się z brzegiem o 0,3–1 km (np. Półwysep Helski). Dlatego ląd = Natural Earth LUB EMODnet DTM (data/derived/dtm_*.tif, ok. 100 m) powyżej -2 m; płycizna < 2 m nie mieści statku, który da echo.",
+    "structure_buffer_m": 200,
+    "structure_trap_types": ["wind_farm", "platform"],
+    "_structures": "Turbiny i platformy z traps.geojson. Farmy wiatrowe są poligonami całej farmy (brak pozycji pojedynczych turbin), więc maskujemy cały obszar farmy: statek wewnątrz farmy też zostanie pominięty."
+  },
+  "cfar": {
+    "guard_radius_px": 12,
+    "background_radius_px": 40,
+    "pfa": 1e-7,
+    "enl": 4.4,
+    "_enl": "Equivalent number of looks dla IW GRDH (ESA Sentinel-1 product definition: ok. 4.4). Próg CA-CFAR z rozkładu gamma o tym ENL.",
+    "min_background_fraction": 0.5,
+    "min_peak_db": -12.0,
+    "_min_peak_db": "Dodatkowy próg bezwzględny: słabe piksele nad bardzo ciemnym morzem (cisza, plamy) przekraczają próg względny, ale nie są kadłubami.",
+    "min_area_px": 3,
+    "max_area_px": 4000,
+    "cluster_dilate_px": 1
+  },
+  "match": {
+    "tolerance_m": 1500,
+    "_tolerance_m": "Ruchomy cel jest w obrazie SAR przesunięty w azymucie (efekt Dopplera), nawet o kilkaset metrów; 1500 m pokrywa to z zapasem na interpolację AIS.",
+    "max_interp_gap_s": 600,
+    "max_extrapolation_s": 180,
+    "integrity_max_offset_m": 5000,
+    "integrity_length_ratio": [0.5, 2.0],
+    "_integrity": "Echo bez AIS w tolerancji, ale z jednym statkiem AIS (bez własnego echa) w promieniu integrity_max_offset_m i długością zgodną w tych granicach = kandydat position_integrity_anomaly, zawsze z flagą ręcznej weryfikacji.",
+    "near_asset_m": 2000,
+    "_near_asset_m": "Bufor obiektu dla kart dark_vessel; ten sam co episode.buffer_m w scoring_config 1.0.0.",
+    "recording_half_window_s": 900,
+    "recording_gap_s": 30,
+    "_recording": "Scena poza oknem snapshotu, ale w ciągłym nagraniu rejestratora (data/ais/raw): pozycje AIS z surowych plików w oknie t ± recording_half_window_s (więcej niż max_interp_gap_s). Pokrycie jest pełne, gdy żadna przerwa między wiadomościami w tym oknie nie przekracza recording_gap_s (strumień ma ok. 14 wiadomości/s); inaczej scena nie nazywa nikogo ciemnym. Dopasowania z takiej sceny nie zmieniają evidence_tier statków w snapshocie (inna chwila).",
+    "stationary_sog_kn": 1.0,
+    "max_stationary_gap_s": 3600,
+    "stationary_max_drift_m": 500,
+    "_stationary": "Statek stojący (SOG < stationary_sog_kn w raporcie, np. na kotwicy) zachowuje pozycję do max_stationary_gap_s, a między dwoma takimi raportami interpolujemy, jeśli przesunięcie <= stationary_max_drift_m. Strumień aisstream.io podaje statki na kotwicy rzadko (często 10–50 min przerwy); bez tej reguły echo kotwiczącego statku wyglądało na echo bez AIS (29.11, Zatoka Gdańska: echa 5–130 m od ostatniego raportu).",
+    "ambiguity_window_s": 1800,
+    "_ambiguity": "Echo bez dopasowania, ale w zasięgu statku AIS bez pozycji w chwili zdjęcia (raport w t ± ambiguity_window_s, zasięg = tolerance_m + SOG·|Δt|, SOG min. 0,5 kn) = unmatched_ais_ambiguous: mógł to być ten statek, więc bez karty dark_vessel.",
+    "min_explained_fraction": 0.5,
+    "_min_explained_fraction": "Scena, w której AIS wyjaśnia mniej niż tę część ech (dopasowane + kandydaci integralności; niejednoznaczne się nie liczą), ma niepełny odbiór AIS: echa = unmatched_low_reception, bez kart dark_vessel. Ciągły strumień nie znaczy, że naziemne odbiorniki widzą każdy fragment morza (29.11, wejście do Zatoki Fińskiej: AIS wyjaśnia 1 z 16 ech, w tym silne echa na torze wodnym).",
+    "reconstructed_requires_uncertainty_below_tolerance": true,
+    "_reconstructed": "Trasa odtworzona z raportów ma niepewność rzędu km. Dopasowanie liczy się jako sar_confirmed tylko, gdy niepewność pozycji jest mniejsza niż tolerancja; inaczej echa w promieniu niepewności są tylko kandydatami (bez zmiany poziomu dowodu)."
+  }
+}

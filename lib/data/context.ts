@@ -251,12 +251,8 @@ export const SAR_AUDIT_WINDOW_H = 3;
  */
 export const HIGH_SEA_STATE_HS_M = 2.0;
 
-/** Etykiety okien w danych są częściowo po polsku (config/windows.json); UI pokazuje angielskie. */
-const WINDOW_LABEL_EN: Record<string, string> = {
-  demo_gulf_finland: "Snapshot demo: Gulf of Finland",
-  demo_gulf_gdansk: "Snapshot demo: Gulf of Gdańsk (normal-traffic zones)",
-};
-export const windowLabel = (w: { id: string; label: string }) => WINDOW_LABEL_EN[w.id] ?? w.label;
+/** Etykieta okna do UI (config/windows.json, po angielsku). */
+export const windowLabel = (w: { id: string; label: string }) => w.label;
 
 /** Okna z config/windows.json, w których leży chwila t (i punkt p, jeśli podany). */
 export function windowsAt(windows: Window[], t: number, p?: LL): Window[] {

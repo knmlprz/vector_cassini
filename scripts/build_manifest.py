@@ -10,7 +10,7 @@ Scala w jeden plik to, co aplikacja pokazuje jako pochodzenie danych:
     (pre-rejestracja progów, zarys sekcja 3 i 6); ostrzeżenie, gdy kopia w public/data/ się różni,
   - snapshot_time, config_commit i zakres nagrania AIS (ais_snapshot_summary.json) albo notatka ais_recording_insufficient,
   - lista plików danych z rozmiarem i SHA-256 (odtwarzalność),
-  - źródła i licencje z manifestów cząstkowych (manifest_*.json, sar_passes.json, sea_state.json).
+  - źródła i licencje z manifestów cząstkowych (manifest_*.json, sar_passes.json, sar_detections.json, sea_state.json).
 
 Tylko biblioteka standardowa. Uruchom po każdym kroku, który zmienia public/data/:
     python3 scripts/build_manifest.py
@@ -101,7 +101,7 @@ def sources() -> dict:
         m = load_json(p)
         if m is not None:
             out[p.stem.removeprefix("manifest_")] = m
-    for name in ("sar_passes.json", "sea_state.json"):
+    for name in ("sar_passes.json", "sar_detections.json", "sea_state.json", "optical_context.json"):
         p = DATA / name
         if p.exists():
             m = load_json(p)

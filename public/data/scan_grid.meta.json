@@ -1,10 +1,10 @@
 {
  "schema_version": 1,
- "generated_utc": "2026-11-28T15:11:03Z",
+ "generated_utc": "2026-11-29T07:23:56Z",
  "generator": "scripts/grid/build_grid.py",
  "file": "scan_grid.bin",
  "bytes": 343200,
- "snapshot_utc": "2026-11-28T14:59:59Z",
+ "snapshot_utc": "2026-11-29T06:59:59Z",
  "synthetic": false,
  "scoring_config_version": "1.0.0",
  "config_commit": "27a15732dcfc6a6c5db38245886d60d57ddb33ce",
@@ -42,11 +42,11 @@
  ],
  "stats": {
   "cells": 114400,
-  "cells_with_episode": 710,
-  "cells_score_above_alert": 220,
+  "cells_with_episode": 875,
+  "cells_score_above_alert": 179,
   "cells_with_asset": 4637,
   "cells_with_asset_depth_known": 2273,
   "cells_with_asset_in_trap": 214,
-  "episodes": 3219
+  "episodes": 4191
  }
 }

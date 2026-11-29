@@ -100,6 +100,13 @@ Miejsce awarii C-Lion1 (do kontroli, nie waypoint): Nord Stream 1 na szerokości
 
 Kattegat i Wielki Bełt nie weszły do śladu: odcinek ortodromy z Olandii do Bełtu przeciąłby Skanię, a punktów pośrednich ze źródłem nie ma.
 
+**Kontekst po incydencie: Sentinel-2.** Statek stał na kotwicy w Kattegacie od ok. 20.11 (kotwicowisko 56.41165 N, 11.653553 E, [Wikipedia](https://en.wikipedia.org/wiki/2024_Baltic_Sea_submarine_cable_disruptions)) do ok. 21.12.2024 ([Bloomberg](https://www.bloomberg.com/news/articles/2024-12-21/chinese-vessel-linked-to-broken-baltic-sea-data-cables-sails-off), [Lloyd's List](https://www.lloydslist.com/LL1151916/Yi-Peng-3-sails-from-Danish-strait-amid-Swedish-claims-China-stifled-investigation)). `scripts/sentinel2/find_yi_peng_3.py` przejrzał 13 scen Sentinel-2 L2A z tego okresu:
+- 27.11.2024 10:43 UTC (bezchmurnie przy kotwicowisku): wydłużony obiekt ok. 234 × 54 m (zasięg pikseli 10 m, zgrubnie), 300 m od podanej pozycji; długość zgodna z 225 m statku;
+- 17.12.2024 10:43 UTC (mgiełka): obiekt w tym samym miejscu (418 m od pozycji), długości nie mierzymy;
+- 9.12 chmury nad kotwicowiskiem; 4.12 katalog podaje 0% chmur, ale kafel nie ma danych w tym miejscu (krawędź pasa); pozostałe sceny ≥ 85% chmur.
+
+Zdjęcie optyczne nie identyfikuje statku i nie mówi nic o ciągnięciu kotwicy: pokazuje obiekt o rozmiarze Yi Peng 3 tam, gdzie według źródeł stał. Nie wchodzi do śladu ani do wyniku. Liczby: `public/data/optical_context.json` (pokazuje je tryb Forensics po wybraniu Yi Peng 3), wycinki: `public/data/optical_chips/yi_peng_3/`, rysunek do pitchu: `docs/img/s2_yi_peng_3_kattegat.png`.
+
 ---
 
 ## 3. NewNew Polar Bear: Balticconnector i kable (07–08.10.2023)

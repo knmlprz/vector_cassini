@@ -17,10 +17,15 @@ import {
   SEABED_COLOR,
   SEABED_KIND_LABEL,
   SEABED_STATE_LABEL,
+  SAR_ECHO_COLOR,
+  SAR_ECHO_LABEL,
+  SAR_RESULT_LABEL,
   SHIP_COLOR,
   hsColor,
   riskLevel,
+  satLabel,
 } from "@/lib/labels";
+import { echoClass } from "@/lib/data/sar";
 import { H, MIN, f1, fmtDayMonth, fmtUTC } from "@/lib/time";
 import { stateAt } from "@/lib/track";
 import type { Asset, Incident, Ship, ShipState, TrackPoint } from "@/lib/types";
@@ -37,6 +42,8 @@ export interface Layers {
   sar: boolean;
   /** Siatka Hs z Copernicus Marine — public/data/sea_state.json (domyślnie wyłączona) */
   waves: boolean;
+  /** Echa Sentinel-1 z chwili snapshotu dopasowane do AIS — public/data/sar_detections.json */
+  sarEchoes: boolean;
 }
 
 export interface RenderState {
@@ -47,13 +54,26 @@ export interface RenderState {
   panelOpen: boolean;
   /** Okna z config/windows.json, których przeloty SAR i siatkę Hs pokazuje mapa (oś czasu albo podgląd incydentu). */
   windowIds: string[];
+  /** Statki widoczne na mapie (filtr chronionego obiektu / wyniki trybu śledczego); null = wszystkie. Zmiana = nowy obiekt. */
+  visibleIds: Set<string> | null;
+  /** Obiekty podświetlone poza podglądem (wybrany chroniony obiekt). */
+  highlight: string[] | null;
+  /** Odcinek w trybie śledczym (linie [lat, lon]) i pierwszy punkt wyboru dwoma kliknięciami. */
+  segment: LL[][] | null;
+  segmentPick: LL | null;
 }
 
 export interface MapApi {
   render(t: number, s: RenderState): void;
   flyToShip(id: string, t: number, zoom: number, duration?: number): Promise<void>;
   flyToIncident(inc: Incident): Promise<void>;
+  /** Kadr na linie (odcinek kabla w trybie śledczym). */
+  flyToLines(lines: LL[][]): void;
   zoom(): number;
+  /** Podświetla statek (kursor nad wierszem Triage); null zdejmuje podświetlenie. */
+  hoverShip(id: string | null): void;
+  /** Kadr na punkt (echo Sentinel-1 z karty dark vessel), z miejscem na panel po prawej. */
+  flyToPoint(ll: LL, zoom: number): Promise<void>;
 }
 
 interface Props {
@@ -62,11 +82,26 @@ interface Props {
   basemap: BasemapId;
   apiRef: MutableRefObject<MapApi | null>;
   onShipClick: (id: string) => void;
-  onMapClick: () => void;
+  /** Kliknięcie w echo Sentinel-1 bez AIS (id karty dark vessel). */
+  onDarkClick: (id: string) => void;
+  onMapClick: (ll: LL) => void;
+  /** Kliknięcie w chroniony obiekt (wybór kabla w trybie śledczym). */
+  onAssetClick: (id: string, ll: LL) => void;
   onUserPan: () => void;
   /** Kafle podkładu się nie ładują (brak sieci albo brak kafli lokalnych). */
   onBasemapFail: (id: BasemapId) => void;
 }
+
+// Canvas Leafleta planuje przerysowanie w requestAnimationFrame. Gdy mapa zostanie usunięta (map.remove()
+// przy ponownym montowaniu w React StrictMode), zaplanowana klatka potrafi trafić na renderer bez kontekstu 2D
+// (_destroyContainer kasuje _ctx) i rzuca „Cannot read properties of undefined (reading 'save')”.
+// Renderer bez kontekstu nie ma czego rysować, więc takie przerysowanie pomijamy.
+const SafeCanvas = L.Canvas.extend({
+  _redraw(this: L.Canvas & { _ctx?: CanvasRenderingContext2D }) {
+    if (this._ctx) (L.Canvas.prototype as unknown as { _redraw: () => void })._redraw.call(this);
+  },
+});
+const safeCanvas = (opts: L.RendererOptions): L.Canvas => new (SafeCanvas as unknown as new (o: L.RendererOptions) => L.Canvas)(opts);
 
 const BOUNDS = L.latLngBounds([53.0, 9.0], [66.0, 30.8]);
 const INITIAL = L.latLngBounds([53.9, 10.0], [60.6, 29.0]);
@@ -111,8 +146,6 @@ function seabedStyle(l: SeabedLine): L.PolylineOptions {
     opacity: base,
     dashArray: dash,
     lineCap: dash ? "butt" : "round",
-    interactive: false,
-    pane: "seabed",
   };
 }
 
@@ -130,8 +163,8 @@ function trapTip(t: Trap, zeroing: boolean) {
 function trapStyle(t: Trap, zeroing: boolean): L.PathOptions {
   const c = TRAP_COLOR[t.type];
   return zeroing
-    ? { color: c, weight: 1, opacity: 0.7, fillColor: c, fillOpacity: 0.12, pane: "traps" }
-    : { color: c, weight: 0.6, opacity: 0.3, fillColor: c, fillOpacity: 0.03, dashArray: "3 4", pane: "traps" };
+    ? { color: c, weight: 1, opacity: 0.7, fillColor: c, fillOpacity: 0.12 }
+    : { color: c, weight: 0.6, opacity: 0.3, fillColor: c, fillOpacity: 0.03, dashArray: "3 4" };
 }
 
 
@@ -176,12 +209,12 @@ function trackIndex(tr: TrackPoint[], t: number) {
   return lo;
 }
 
-export default function MapView({ snapshot, layers, basemap, apiRef, onShipClick, onMapClick, onUserPan, onBasemapFail }: Props) {
+export default function MapView({ snapshot, layers, basemap, apiRef, onShipClick, onDarkClick, onMapClick, onAssetClick, onUserPan, onBasemapFail }: Props) {
   const elRef = useRef<HTMLDivElement>(null);
-  const groupsRef = useRef<Record<"ships" | "trails" | "cables" | "pipes" | "seabed" | "traps" | "sarCat" | "waves", L.LayerGroup> | null>(null);
+  const groupsRef = useRef<Record<"ships" | "trails" | "cables" | "pipes" | "seabed" | "traps" | "sarCat" | "sarEchoes" | "waves", L.LayerGroup> | null>(null);
   const mapRef = useRef<L.Map | null>(null);
-  const cb = useRef({ onShipClick, onMapClick, onUserPan, onBasemapFail });
-  cb.current = { onShipClick, onMapClick, onUserPan, onBasemapFail };
+  const cb = useRef({ onShipClick, onDarkClick, onMapClick, onAssetClick, onUserPan, onBasemapFail });
+  cb.current = { onShipClick, onDarkClick, onMapClick, onAssetClick, onUserPan, onBasemapFail };
 
   useEffect(() => {
     // snapshot jest stały przez całe życie komponentu (Root montuje mapę dopiero po wczytaniu danych)
@@ -211,24 +244,56 @@ export default function MapView({ snapshot, layers, basemap, apiRef, onShipClick
     map.on("resize", fitMin);
     L.control.zoom({ position: "bottomright" }).addTo(map);
     map.attributionControl.setPrefix(false);
+    // atrybucja źródeł zwinięta pod „ⓘ” (CSS chowa .leaflet-control-attribution bez klasy attr-open)
+    const AttrToggle = L.Control.extend({
+      onAdd() {
+        const b = L.DomUtil.create("button", "attr-toggle");
+        b.type = "button";
+        b.textContent = "ⓘ";
+        b.title = "Map data sources and attribution";
+        b.setAttribute("aria-label", b.title);
+        L.DomEvent.disableClickPropagation(b);
+        L.DomEvent.on(b, "click", () => {
+          const open = el.classList.toggle("attr-open");
+          b.setAttribute("aria-expanded", String(open));
+        });
+        return b;
+      },
+    });
+    new AttrToggle({ position: "bottomright" }).addTo(map);
 
-    // Kolejność (zIndex): podkład + batymetria (tilePane 200) → fale 380 → pułapki 385 → podpisy 390
-    // → kable tła 395 → chronione kable 396 → obrysy SAR 398 → ślady statków (overlayPane 400) → statki (markerPane 600).
+    // Kolejność (zIndex): podkład + batymetria (tilePane 200) → fale 380 → infrastruktura 385 (jeden canvas:
+    // pułapki, kable tła, chronione kable) → odcinek trybu śledczego 396 → obrysy SAR 398
+    // → ślady statków 399 (canvas) → fokus i podgląd (overlayPane 400) → statki (markerPane 600)
+    // → etykiety miejscowości 620 (z halo, nad statkami, bez zdarzeń myszy) → tooltipy (650).
     const wavesPane = map.createPane("waves");
     wavesPane.style.zIndex = "380";
     wavesPane.style.pointerEvents = "none";
-    const trapsPane = map.createPane("traps");
-    trapsPane.style.zIndex = "385";
+    const infraPane = map.createPane("infra");
+    infraPane.style.zIndex = "385";
     const labelsPane = map.createPane("labels");
-    labelsPane.style.zIndex = "390";
+    labelsPane.style.zIndex = "620";
     labelsPane.style.pointerEvents = "none";
-    const seabedPane = map.createPane("seabed");
-    seabedPane.style.zIndex = "395";
     const assetsPane = map.createPane("assets");
     assetsPane.style.zIndex = "396";
+    // nic tu nie jest klikalne, a canvas infrastruktury pod spodem musi dostawać zdarzenia myszy
+    assetsPane.style.pointerEvents = "none";
     const sarCatPane = map.createPane("sarcat");
     sarCatPane.style.zIndex = "398";
     sarCatPane.style.pointerEvents = "none";
+    // echa Sentinel-1: pod statkami (markerPane 600), nad śladami; klikalne
+    const sarEchoPane = map.createPane("sarecho");
+    sarEchoPane.style.zIndex = "590";
+    const trailsPane = map.createPane("trails");
+    trailsPane.style.zIndex = "399";
+    trailsPane.style.pointerEvents = "none";
+
+    // Jeden canvas na całą statyczną infrastrukturę (zamiast ~1300 ścieżek SVG): mniej DOM, jedno przerysowanie
+    // i jeden odbiorca zdarzeń myszy (canvasy nałożone na siebie zasłaniałyby sobie kliknięcia).
+    // padding 0.5: canvas sięga pół ekranu poza widok, więc przy przesuwaniu nie widać pustych krawędzi przed moveend.
+    // tolerance: klikalność cienkich linii bez osobnych, niewidocznych linii „hit”.
+    const infraRenderer = safeCanvas({ pane: "infra", padding: 0.5, tolerance: 5 });
+    const trailsRenderer = safeCanvas({ pane: "trails", padding: 0.3 });
 
     const groups = {
       cables: L.layerGroup(),
@@ -236,6 +301,7 @@ export default function MapView({ snapshot, layers, basemap, apiRef, onShipClick
       seabed: L.layerGroup(),
       traps: L.layerGroup(),
       sarCat: L.layerGroup(),
+      sarEchoes: L.layerGroup(),
       waves: L.layerGroup(),
       trails: L.layerGroup(),
       ships: L.layerGroup(),
@@ -255,29 +321,30 @@ export default function MapView({ snapshot, layers, basemap, apiRef, onShipClick
     });
     for (const a of ASSETS) {
       const s = baseStyle(a);
-      const glow = L.polyline(a.parts, { ...s.glow, interactive: false, pane: "assets" });
-      const line = L.polyline(a.parts, { ...s.line, interactive: false, pane: "assets" });
-      const hit = L.polyline(a.parts, { color: "#000", opacity: 0, weight: 14, pane: "assets" });
-      hit.bindTooltip(assetTip(a), { sticky: true, className: "vt-tip", direction: "top", offset: [0, -8] });
+      const glow = L.polyline(a.parts, { ...s.glow, interactive: false, renderer: infraRenderer });
+      const line = L.polyline(a.parts, { ...s.line, renderer: infraRenderer });
+      line.bindTooltip(assetTip(a), { sticky: true, className: "vt-tip", direction: "top", offset: [0, -8] });
+      line.on("click", (e: L.LeafletMouseEvent) => {
+        L.DomEvent.stopPropagation(e);
+        cb.current.onAssetClick(a.id, [e.latlng.lat, e.latlng.lng]);
+      });
       const g = a.kind === "gas" ? groups.pipes : groups.cables;
-      g.addLayer(glow).addLayer(line).addLayer(hit);
+      g.addLayer(glow).addLayer(line);
       assetLayers.set(a.id, { glow, line, a });
     }
     // ── pozostała infrastruktura ze źródeł (tło, bez przypisanego obiektu) ──
     const seabedLines: { line: L.Polyline; l: SeabedLine }[] = [];
     map.attributionControl.addAttribution("Routes: EMODnet · HELCOM · © OpenStreetMap · TeleGeography (CC BY-NC-SA)");
     for (const l of snapshot.seabed.lines) {
-      const st = seabedStyle(l);
-      const line = L.polyline(l.parts, st);
-      const hit = L.polyline(l.parts, { color: "#000", opacity: 0, weight: 12, pane: "seabed" });
-      hit.bindTooltip(seabedTip(l), { sticky: true, className: "vt-tip", direction: "top", offset: [0, -8] });
-      groups.seabed.addLayer(line).addLayer(hit);
+      const line = L.polyline(l.parts, { ...seabedStyle(l), renderer: infraRenderer });
+      line.bindTooltip(seabedTip(l), { sticky: true, className: "vt-tip", direction: "top", offset: [0, -8] });
+      groups.seabed.addLayer(line);
       seabedLines.push({ line, l });
     }
 
     // ── pułapki (traps.geojson): canvas, bo poligonów jest ponad tysiąc ──
     if (snapshot.traps.length) {
-      const renderer = L.canvas({ pane: "traps", padding: 0.3 });
+      const renderer = infraRenderer;
       const zeroing = new Set(snapshot.config.traps.zeroing_types);
       map.attributionControl.addAttribution("Normal-traffic zones: EMODnet HA · OpenSeaMap (ODbL)");
       // najpierw duże obszary kontekstu, na wierzchu pułapki zerujące
@@ -330,10 +397,67 @@ export default function MapView({ snapshot, layers, basemap, apiRef, onShipClick
       }
     }
 
+    // ── echa Sentinel-1 z chwili snapshotu (sar_detections.json): echo ↔ pozycja AIS w chwili zdjęcia ──
+    if (snapshot.sar && snapshot.sar.scenes.length) {
+      const sd = snapshot.sar;
+      const darkIds = new Set(sd.darkCards.map((c) => c.id));
+      const seenBox = new Set<string>();
+      for (const sc of sd.scenes) {
+        const when = `${fmtDayMonth(sc.t)} ${fmtUTC(sc.t, false)} UTC`;
+        const sat = satLabel(sc.platform);
+        const key = sc.bbox.join(",");
+        if (!seenBox.has(key)) {
+          seenBox.add(key);
+          const [x0, y0, x1, y1] = sc.bbox;
+          const partial = sc.reception === "partial";
+          const r = L.rectangle([[y0, x0], [y1, x1]], {
+            pane: "sarcat", interactive: false, color: partial ? "#f59e0b" : "#e2e8f0", weight: 1, opacity: 0.55, dashArray: "6 6", fill: false,
+          });
+          groups.sarEchoes.addLayer(r);
+          groups.sarEchoes.addLayer(
+            L.marker([y1, x0], {
+              pane: "sarcat", keyboard: false, interactive: false,
+              icon: L.divIcon({
+                className: "",
+                html: `<div class="sar-label sar-label-real">${sat} radar subset · ${when}${partial ? " · AIS reception partial" : ""}</div>`,
+                iconSize: [0, 0],
+              }),
+            }),
+          );
+        }
+        for (const e of sc.echoes) {
+          const k = echoClass(e.result);
+          const col = SAR_ECHO_COLOR[k];
+          const ship = e.vesselId ? shipById[e.vesselId] : undefined;
+          if (k === "matched" && e.aisAt) {
+            groups.sarEchoes.addLayer(L.polyline([[e.lat, e.lon], e.aisAt], { pane: "sarecho", interactive: false, color: col, weight: 1.5, opacity: 0.9, dashArray: "2 3" }));
+            groups.sarEchoes.addLayer(L.circleMarker(e.aisAt, { pane: "sarecho", interactive: false, radius: 2, stroke: false, fillColor: col, fillOpacity: 1 }));
+          }
+          const cm = L.circleMarker([e.lat, e.lon], {
+            pane: "sarecho", radius: k === "dark" ? 7 : k === "matched" ? 6 : 4, color: col, weight: k === "dark" ? 2.5 : 1.5,
+            fillColor: col, fillOpacity: k === "dark" ? 0.25 : 0.08, dashArray: k === "unexplained" ? "2 2" : undefined,
+          });
+          const head = k === "matched" && ship ? esc(ship.name) : SAR_ECHO_LABEL[k];
+          cm.bindTooltip(
+            `<div class="tip-title">${head}</div>
+            <div class="tip-row" style="color:#e2e8f0">${sat} · ${when}</div>
+            <div class="tip-row">Echo ~${e.lengthM} m (rough) · peak ${e.peakDb.toFixed(1)} dB</div>
+            <div class="tip-row">${esc(SAR_RESULT_LABEL[e.result] ?? e.result)}${e.offsetM != null && k === "matched" ? ` · ${e.offsetM} m from AIS` : ""}</div>
+            ${k === "dark" ? `<div class="tip-note">Candidate for review: click for the radar image.</div>` : ""}
+            ${k === "matched" && ship ? `<div class="tip-note">Click to open the vessel card.</div>` : ""}`,
+            { className: "vt-tip", direction: "top", offset: [0, -6] },
+          );
+          if (k === "matched" && ship) cm.on("click", () => cb.current.onShipClick(ship.id));
+          else if (k === "dark" && darkIds.has(`dark-${e.id}`)) cm.on("click", () => cb.current.onDarkClick(`dark-${e.id}`));
+          groups.sarEchoes.addLayer(cm);
+        }
+      }
+    }
+
     // ── stan morza (sea_state.json): siatka Hs okna, opcjonalnie ──
     const wavesByWindow = new Map<string, L.LayerGroup>();
     if (snapshot.seaState) {
-      const renderer = L.canvas({ pane: "waves", padding: 0.2 });
+      const renderer = safeCanvas({ pane: "waves", padding: 0.2 });
       for (const w of snapshot.seaState.windows) {
         const g = L.layerGroup();
         for (const c of seaStateCells(snapshot.seaState, w.id)) {
@@ -383,6 +507,8 @@ export default function MapView({ snapshot, layers, basemap, apiRef, onShipClick
       ship: Ship;
       m: L.Marker;
       trail: L.Polyline;
+      /** Ślad ma punkty (statek poza widokiem dostaje pusty ślad zamiast przeliczania). */
+      trailOn: boolean;
       el: HTMLElement | null;
       inner: HTMLElement | null;
       rot: HTMLElement | null;
@@ -399,11 +525,11 @@ export default function MapView({ snapshot, layers, basemap, apiRef, onShipClick
         weight: 1.5,
         opacity: 0.32,
         interactive: false,
-        className: "trail",
+        renderer: trailsRenderer,
       });
       groups.ships.addLayer(m);
       groups.trails.addLayer(trail);
-      markers.push({ ship: s, m, trail, el: null, inner: null, rot: null });
+      markers.push({ ship: s, m, trail, trailOn: false, el: null, inner: null, rot: null });
     }
 
     // ── fokus (wybrany statek) ──────────────────────────────────
@@ -588,10 +714,53 @@ export default function MapView({ snapshot, layers, basemap, apiRef, onShipClick
       }
     };
 
+    // ── tryb śledczy: wybrany odcinek ──────────────────────────
+    const segG = L.layerGroup().addTo(map);
+    const segGlow = L.polyline([], { color: "#fb923c", weight: 16, opacity: 0.22, interactive: false, pane: "assets" }).addTo(segG);
+    const segLine = L.polyline([], { color: "#fdba74", weight: 4, opacity: 1, interactive: false, pane: "assets" }).addTo(segG);
+    const segPick = L.circleMarker([0, 0], { radius: 6, color: "#0b1119", weight: 2, fillColor: "#fdba74", fillOpacity: 1, interactive: false });
+    let curSegment: LL[][] | null = null;
+    let curPick: LL | null = null;
+    const showSegment = (seg: LL[][] | null, pick: LL | null) => {
+      if (seg !== curSegment) {
+        curSegment = seg;
+        segGlow.setLatLngs(seg ?? []);
+        segLine.setLatLngs(seg ?? []);
+      }
+      if (pick !== curPick) {
+        curPick = pick;
+        if (pick) segPick.setLatLng(pick).addTo(segG);
+        else segG.removeLayer(segPick);
+      }
+    };
+
+    // ── filtr statków i podświetlenie obiektu ──────────────────
+    let curVisible: Set<string> | null = null;
+    const applyVisible = (v: Set<string> | null) => {
+      if (v === curVisible) return;
+      curVisible = v;
+      for (const e of markers) {
+        const on = !v || v.has(e.ship.id);
+        if (on && !groups.ships.hasLayer(e.m)) {
+          groups.ships.addLayer(e.m);
+          groups.trails.addLayer(e.trail);
+        } else if (!on && groups.ships.hasLayer(e.m)) {
+          groups.ships.removeLayer(e.m);
+          groups.trails.removeLayer(e.trail);
+        }
+      }
+    };
+    let curHighlight = "";
+
     // ── kamera ──────────────────────────────────────────────────
     let flying = false;
     let lastTrail = 0;
     let animZoom = false;
+    // render() jest wołane w każdej klatce; przeliczamy tylko wtedy, gdy zmienił się czas, stan z App albo widok mapy.
+    let lastT = NaN;
+    let lastS: RenderState | null = null;
+    let viewDirty = true;
+    let trailsPending = true;
     map.on("zoomanim", () => {
       animZoom = true;
     });
@@ -599,8 +768,19 @@ export default function MapView({ snapshot, layers, basemap, apiRef, onShipClick
       animZoom = false;
       lastTrail = 0;
     });
+    // po przesunięciu widać statki, których dotąd nie aktualizowaliśmy; dodane od nowa markery mają świeży DOM bez obrotu i klas
+    map.on("moveend zoomend layeradd", () => {
+      viewDirty = true;
+    });
     let lastPanel = false;
-    const panelOffset = (): [number, number] => (lastPanel && el.clientWidth > 900 ? [215, 45] : [0, 45]);
+    // Środek widocznego obszaru między panelami: lewy 16 + 300 px (od 1024 px szerokości), prawy 16 + 400 px,
+    // u góry nagłówek (80 px), na dole oś czasu (104 px). Dodatnie przesunięcie = statek w lewo od środka mapy.
+    const panelOffset = (): [number, number] => {
+      if (!lastPanel || el.clientWidth <= 900) return [0, 12];
+      const left = el.clientWidth >= 1024 ? 316 : 0;
+      const right = 416;
+      return [(right - left) / 2, 12];
+    };
     const centerFor = (pos: LL, zoom: number) => {
       const [ox, oy] = panelOffset();
       return map.unproject(map.project(pos, zoom).add([ox, oy]), zoom);
@@ -620,8 +800,18 @@ export default function MapView({ snapshot, layers, basemap, apiRef, onShipClick
 
     let lastFocusKey = "";
 
+    let hovered: string | null = null;
     const api: MapApi = {
+      hoverShip: () => {},
       zoom: () => map.getZoom(),
+      async flyToPoint(ll, zoom) {
+        lastPanel = true;
+        map.stop();
+        flying = true;
+        const p = waitMoveEnd(1600);
+        map.flyTo(centerFor(ll, zoom), zoom, { duration: 1.5, easeLinearity: 0.2 });
+        await p;
+      },
       async flyToShip(id, t, zoom, duration = 1.6) {
         const s = shipById[id];
         if (!s) return;
@@ -648,17 +838,41 @@ export default function MapView({ snapshot, layers, basemap, apiRef, onShipClick
         });
         await p;
       },
+      flyToLines(lines) {
+        const pts = lines.flat();
+        if (!pts.length) return;
+        const wide = el.clientWidth > 900;
+        map.stop();
+        map.flyToBounds(L.latLngBounds(pts), { paddingTopLeft: [wide ? 500 : 30, 90], paddingBottomRight: [wide ? 60 : 30, 150], duration: 1.2, maxZoom: 10 });
+      },
       render(t, s) {
         lastPanel = s.panelOpen;
         // W trakcie animowanego zoomu Leaflet sam skaluje warstwy — nie ruszamy DOM, żeby nie było szarpania i artefaktów.
         if (animZoom) return;
+        const changed = viewDirty || t !== lastT || s !== lastS;
+        if (changed) trailsPending = true;
+        if (!changed && !trailsPending) return;
+        const now = performance.now();
+        if (!changed && now - lastTrail <= 110) return;
+        lastT = t;
+        lastS = s;
+        viewDirty = false;
         showWindows(s.windowIds);
+        showSegment(s.segment, s.segmentPick);
+        applyVisible(s.visibleIds);
         if (s.preview !== curPreview) {
           curPreview = s.preview;
           buildPreview(s.preview);
           lastFocusKey = "";
+          curHighlight = "";
+        }
+        const hk = s.preview ? "pv" : (s.highlight ?? []).join("|");
+        if (hk !== curHighlight) {
+          curHighlight = hk;
+          if (!s.preview) highlightAssets(s.highlight?.length ? s.highlight : null);
         }
         if (s.preview) {
+          trailsPending = false;
           updatePreview(t);
           focusNorm.setLatLngs([]);
           focusInc.setLatLngs([]);
@@ -671,10 +885,16 @@ export default function MapView({ snapshot, layers, basemap, apiRef, onShipClick
         let followPos: LL | null = null;
         let selPos: LL | null = null;
         let selShip: Ship | null = null;
+        // Statki poza widokiem (z zapasem) nie dostają zmian DOM; po przesunięciu mapy moveend wymusza przeliczenie.
+        // Aktualizujemy też te, których marker wciąż stoi w widoku (statek właśnie z niego wypłynął).
+        const vb = map.getBounds().pad(0.25);
         for (const e of markers) {
+          if (curVisible && !curVisible.has(e.ship.id)) continue;
           const st = stateAt(e.ship, t);
           const off = st.ais === "off";
           const pos = displayPos(st);
+          const key = e.ship.id === s.selectedId || e.ship.id === s.followId;
+          if (!key && !vb.contains(pos) && !vb.contains(e.m.getLatLng())) continue;
           e.m.setLatLng(pos);
           const el2 = e.m.getElement();
           if (el2) {
@@ -686,6 +906,7 @@ export default function MapView({ snapshot, layers, basemap, apiRef, onShipClick
             e.rot!.style.transform = `rotate(${st.cog}deg)`;
             e.inner!.classList.toggle("is-off", off);
             e.inner!.classList.toggle("is-sel", e.ship.id === s.selectedId);
+            e.inner!.classList.toggle("is-hover", e.ship.id === hovered);
           }
           if (e.ship.id === s.followId) followPos = pos;
           if (e.ship.id === s.selectedId) {
@@ -699,11 +920,20 @@ export default function MapView({ snapshot, layers, basemap, apiRef, onShipClick
           if (target.distanceTo(cur) > 1.5) map.panTo(map.unproject(target, map.getZoom()), { animate: false });
         }
 
-        const now = performance.now();
         if (now - lastTrail > 110) {
           lastTrail = now;
-          // krótkie ślady wszystkich statków (30 min)
+          trailsPending = false;
+          // krótkie ślady statków w widoku (30 min); poza widokiem ślad jest czyszczony raz
           for (const e of markers) {
+            if (curVisible && !curVisible.has(e.ship.id)) continue;
+            if (!vb.contains(e.m.getLatLng())) {
+              if (e.trailOn) {
+                e.trail.setLatLngs([]);
+                e.trailOn = false;
+              }
+              continue;
+            }
+            e.trailOn = true;
             const pts: LL[] = [];
             for (let k = 0; k <= 15; k++) {
               const st = stateAt(e.ship, t - k * 2 * MIN);
@@ -735,12 +965,14 @@ export default function MapView({ snapshot, layers, basemap, apiRef, onShipClick
             }
             if (best.km < 25) {
               focusLink.setLatLngs([selPos, best.at]);
-              focusLabel.setLatLng([selPos[0] + (best.at[0] - selPos[0]) * 0.68, selPos[1] + (best.at[1] - selPos[1]) * 0.68]);
+              // plakietka przy statku, po stronie przeciwnej do kabla: nie zasłania statku, jego okręgu ani linii
+              focusLabel.setLatLng(selPos);
+              const side = map.latLngToLayerPoint(best.at).x >= map.latLngToLayerPoint(selPos).x ? "left" : "right";
               const txt = `${best.km < 1 ? `${Math.round(best.km * 1000)} m` : `${f1(best.km)} km`} · ${best.a.name}`;
-              if (txt !== labelText) {
-                labelText = txt;
+              if (txt + side !== labelText) {
+                labelText = txt + side;
                 focusLabel.setIcon(
-                  L.divIcon({ className: "", html: `<div class="dist-label ${best.km < 1 ? "near" : ""}">${txt}</div>`, iconSize: [0, 0] }),
+                  L.divIcon({ className: "", html: `<div class="dist-label ${side} ${best.km < 1 ? "near" : ""}">${esc(txt)}</div>`, iconSize: [0, 0] }),
                 );
               }
               if (!focusG.hasLayer(focusLabel)) focusG.addLayer(focusLabel);
@@ -777,13 +1009,25 @@ export default function MapView({ snapshot, layers, basemap, apiRef, onShipClick
         }
       },
     };
+    api.hoverShip = (id) => {
+      if (id === hovered) return;
+      const set = (sid: string | null, on: boolean) => {
+        const e = sid ? markers.find((m) => m.ship.id === sid) : null;
+        e?.m.getElement()?.querySelector(".ship-mk")?.classList.toggle("is-hover", on);
+      };
+      set(hovered, false);
+      hovered = id;
+      set(id, true);
+    };
     apiRef.current = api;
 
     map.on("dragstart", () => cb.current.onUserPan());
-    map.on("click", () => cb.current.onMapClick());
+    map.on("click", (e: L.LeafletMouseEvent) => cb.current.onMapClick([e.latlng.lat, e.latlng.lng]));
 
     return () => {
       apiRef.current = null;
+      // przerwany lot kamery na usuniętej mapie wywołuje redraw canvasu bez kontekstu (StrictMode w dev)
+      map.stop();
       map.remove();
       mapRef.current = null;
     };
@@ -824,12 +1068,18 @@ export default function MapView({ snapshot, layers, basemap, apiRef, onShipClick
     };
     set(g.traps, layers.traps);
     set(g.sarCat, layers.sar);
+    set(g.sarEchoes, layers.sarEchoes);
     set(g.waves, layers.waves);
     set(g.seabed, layers.seabed);
     set(g.cables, layers.cables);
     set(g.pipes, layers.pipes);
     set(g.trails, layers.ships);
     set(g.ships, layers.ships);
+    // Pułapki i linie dzielą jeden canvas, w którym kolejność rysowania = kolejność dodania:
+    // po włączeniu pułapek albo kabli tła przywracamy linie nad pułapkami, a chronione kable na sam wierzch.
+    for (const lg of [g.seabed, g.cables, g.pipes]) {
+      if (map.hasLayer(lg)) lg.eachLayer((l) => (l as L.Path).bringToFront());
+    }
   }, [layers]);
 
   return <div ref={elRef} className="absolute inset-0" />;

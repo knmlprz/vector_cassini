@@ -2,7 +2,10 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { loadSnapshot } from "./snapshot";
-import { ContractError, parseOptional, validateSarCatalog, validateSeaState, validateTraps } from "./validate";
+import { existsSync } from "node:fs";
+import {
+  ContractError, parseOptional, validateOpticalContext, validateSarCatalog, validateSarDetections, validateSeaState, validateTraps,
+} from "./validate";
 
 const DATA = join(__dirname, "../../public/data");
 const read = (f: string) => JSON.parse(readFileSync(join(DATA, f), "utf8"));
@@ -34,6 +37,16 @@ describe("context file validators: valid samples", () => {
   it("accepts the real traps.geojson (every record)", () => {
     const f = validateTraps(read("traps.geojson"));
     expect(f.features.length).toBeGreaterThan(0);
+  });
+  it("accepts the real sar_detections.json, and every chip it names exists", () => {
+    const f = validateSarDetections(read("sar_detections.json"));
+    const chips = [...f.scenes.flatMap((s) => s.detections.map((d) => (d as { chip?: { path: string } }).chip)), ...f.dark_vessel_cards.map((d) => d.chip)];
+    for (const c of chips) if (c) expect(existsSync(join(DATA, c.path)), c.path).toBe(true);
+  });
+  it("rejects a SAR echo with an unknown result", () => {
+    const f = read("sar_detections.json");
+    f.scenes[0].detections[0].result = "dark";
+    expect(() => validateSarDetections(f)).toThrow(/sar_detections\.json: scenes\[0\]\.detections\[0\]\.result/);
   });
   it("accepts the real sar_passes.json", () => {
     expect(validateSarCatalog(read("sar_passes.json")).windows.length).toBeGreaterThan(0);
@@ -81,6 +94,33 @@ describe("context file validators: malformed records", () => {
     const f = read("sea_state.json");
     f.windows[1].grid.hs[0].pop();
     expect(() => validateSeaState(f)).toThrow(/windows\[1\]\.grid\.hs\[0\]/);
+  });
+});
+
+describe("optical_context.json", () => {
+  it("accepts the real file and every chip it names exists", () => {
+    const f = validateOpticalContext(read("optical_context.json"));
+    expect(f.items.length).toBeGreaterThan(0);
+    for (const s of f.items.flatMap((i) => i.scenes))
+      for (const chip of [s.chip_zoom, s.chip_context]) if (chip) expect(() => readFileSync(join(DATA, chip))).not.toThrow();
+  });
+  it("rejects a measured scene without a length", () => {
+    const f = read("optical_context.json");
+    const j = f.items[0].scenes.findIndex((s: { status: string }) => s.status === "measured");
+    delete f.items[0].scenes[j].detection.length_m;
+    expect(() => validateOpticalContext(f)).toThrow(`items[0].scenes[${j}].detection`);
+  });
+  it("rejects a chip path that leaves public/data", () => {
+    const f = read("optical_context.json");
+    f.items[0].scenes.find((s: { chip_zoom?: string }) => s.chip_zoom).chip_zoom = "../secret.png";
+    expect(() => validateOpticalContext(f)).toThrow(/chip paths/);
+  });
+  it("loadSnapshot groups it by benchmark window with full chip URLs", async () => {
+    stubFetch();
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+    const s = await loadSnapshot("/data", { strict: true });
+    const yp = s.optical.yi_peng_3?.[0];
+    expect(yp?.scenes.some((x) => x.status === "measured" && x.chipZoom?.startsWith("/data/optical_chips/"))).toBe(true);
   });
 });
 

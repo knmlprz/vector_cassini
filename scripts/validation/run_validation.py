@@ -36,6 +36,7 @@ from common import (  # noqa: E402
     DATA, ROOT, Prepared, closest_time, episode_scores, iso_ts, load_config, load_context, load_validation_cfg,
     prepare_benchmarks, prepare_snapshot, vessel_result,
 )
+from lead_time import lead_times  # noqa: E402
 
 CONFIG_REL = "config/scoring_config.json"
 OUT_JSON = DATA / "validation_report.json"
@@ -278,6 +279,27 @@ def markdown(rep: dict) -> str:
         f"Na śladach odtworzonych da się policzyć tylko cechy, które nie wymagają gęstego AIS ani kursu dziobu: "
         f"`heading_divergence` i `speed_jitter` mają zawsze `null_reason = reconstructed_track`. Wynik {n_pass}/3 powyżej progu.",
         "",
+        "## Wyprzedzenie alertu (lead time)",
+        "",
+        "Odtwarzanie przyczynowe: ślad obcinamy do każdej chwili t ≤ chwila awarii i liczymy wynik tym samym silnikiem "
+        "(bez danych z przyszłości, także bez bazy prędkości „po epizodzie”). Lead time = awaria minus pierwsza chwila, "
+        "w której trwający epizod nad uszkodzonym obiektem ma wynik ≥ progu alertu. Skrypt: `scripts/validation/lead_time.py`.",
+        "",
+        "| Benchmark | Obiekt | Awaria (UTC) | Wynik | Lead time | Cechy zachowania w chwili alertu |",
+        "| --- | --- | --- | --- | --- | --- |",
+    ]
+    for x in rep.get("lead_time", []):
+        if x["status"] == "alert_before_failure":
+            feats = ", ".join(x["behaviour_features_at_alert"]) or "brak (tylko geometria)"
+            L.append(f"| {x['name']} | {x['asset']} | {x['failure_utc']} | alert {x['alert_t']} ({x['score_at_alert']}) | {x['lead_min']:.0f} min | {feats} |")
+        elif x["status"] == "no_alert_before_failure":
+            L.append(f"| {x['name']} | {x['asset']} | {x['failure_utc']} | maks. przed awarią {x['max_score_before_failure']} | brak alertu | — |")
+        else:
+            L.append(f"| {x['name']} | {x['asset']} | {x['failure_utc']} | ślad poza buforem | — | — |")
+    L += [
+        "",
+        "Ślady benchmarków są odtworzone (punkt w chwili i miejscu awarii z konstrukcji), więc lead time jest orientacyjny.",
+        "",
         "## Strefy normalnego ruchu (pułapki)",
         "",
         "Statek liczy się do strefy, gdy którykolwiek jego punkt leży w jej obrysie. Wynik = wynik statku (najlepszy epizod).",
@@ -342,6 +364,8 @@ def main(argv=None) -> int:
 
     bench = prepare_benchmarks(cfg, ctx, DATA / "tracks" / "benchmarks.json")
     benchmarks = score_benchmarks(cfg, ctx, bench)
+    leads = [{k: (utc(v) if k.endswith("_t") else r(v, 1) if k == "lead_min" else r(v) if isinstance(v, float) else v)
+              for k, v in x.items()} for x in lead_times(cfg, ctx, bench)]
 
     summary_path = DATA / "ais_snapshot_summary.json"
     ais = json.loads(summary_path.read_text(encoding="utf-8")) if summary_path.exists() else None
@@ -408,6 +432,15 @@ def main(argv=None) -> int:
             f"{', '.join(neutral_pass)} passes only through the neutral behaviour value (no feature computable: no speed baseline on the "
             "reconstructed track), i.e. on proximity and anchor reach alone."
         )
+    in_buffer = [x for x in leads if x["status"] != "never_in_buffer"]
+    early = [x for x in in_buffer if x["status"] == "alert_before_failure"]
+    if len(early) < len(in_buffer) or any(not x["behaviour_features_at_alert"] for x in early):
+        concerns.append(
+            f"Lead time: only {len(early)} of {len(in_buffer)} damaged-asset episodes reach the alert threshold before the failure time "
+            "when the track is cut at each moment (causal replay). speed_drop uses the median SOG of the whole episode, so a sudden slow-down "
+            "counts only once slow points are the majority of the episode (Eagle S over C-Lion1: slows at 16:32, failure 16:44, alert at ~17:02). "
+            "As frozen, the score suits post-incident forensics better than early warning; a windowed speed feature needs a new config version and re-validation."
+        )
     concerns.append("Benchmark tracks are reconstructed from public reporting with an uncertainty of up to tens of km, so proximity and timing are approximate.")
 
     rep = {
@@ -430,6 +463,7 @@ def main(argv=None) -> int:
             "note": None if real else "ais_recording_insufficient",
         },
         "benchmarks": benchmarks,
+        "lead_time": leads,
         "traps": traps,
         "fishing": {"n": len(fishing), "with_episode": len(fish_ep), "accidental_risk": fish_acc,
                     "share_accidental_risk_of_with_episode": r(fish_acc / len(fish_ep), 3) if fish_ep else None},

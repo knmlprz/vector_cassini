@@ -45,6 +45,10 @@ export interface AlertsDeckFile {
   scoring_config_version: string;
   vessels: WireVessel[];
   sar_passes: WireSarPass[];
+  /** Benchmarki (Eagle S, Yi Peng 3, NewNew Polar Bear) policzone tym samym zamrożonym configiem. */
+  benchmark_cards?: WireBenchmarkCard[];
+  /** Echa Sentinel-1 bez AIS przy obiekcie (scripts/sar/match_ais.py); zawsze do weryfikacji. */
+  sar_dark_cards?: WireDarkCard[];
 }
 
 export interface WireVessel {
@@ -74,6 +78,72 @@ export interface WireVessel {
   evidence: WireEvidence;
   blind_spots: string[];
   incidents: WireIncident[];
+  // ── pola dodane przez scripts/scoring/run_scoring.py i scripts/sar/ (opcjonalne: mock ich nie ma) ──
+  /** Poziom dowodu z dopasowania SAR↔AIS; nigdy nie zmienia wyniku. */
+  evidence_tier?: WireEvidenceTier;
+  /** Wartości cech kotwicy dla epizodu z najwyższym wynikiem (null = nie policzono, powód w null_reason). */
+  features?: Partial<Record<FeatureId, WireFeatureValue>>;
+  /** Jednozdaniowe uzasadnienie wyniku (to samo co risk.reasons sklejone). */
+  explanation?: string | null;
+  /** Obiekt epizodu z najwyższym wynikiem. */
+  asset_id?: string | null;
+  scoring_detail?: WireScoringDetail;
+  /** Dopasowanie echa Sentinel-1 (tylko statki z evidence_tier ≠ ais_only). */
+  sar?: WireVesselSar;
+}
+
+export type WireEvidenceTier = "ais_only" | "sar_confirmed" | "dark_vessel" | "position_integrity_anomaly";
+export type WireDensity = "dense" | "sparse" | "reconstructed";
+
+export interface WireFeatureValue {
+  value: number | null;
+  desirability?: number | null;
+  /** Np. „no_baseline”, „sparse_ais”, „reconstructed_track”, „no_episode”. */
+  null_reason: string | null;
+  basis?: FeatureBasis;
+}
+
+/** Epizod = ciągły pobyt w buforze obiektu (scoring_config.episode.buffer_m), wynik liczony w Pythonie. */
+export interface WireEpisode {
+  /** Id obiektu z rejestru albo id linii z cables.geojson. */
+  asset_id: string;
+  start_utc: string;
+  end_utc: string;
+  distance_km: number;
+  min_dist_m: number;
+  score: number;
+}
+
+export interface WireScoringDetail {
+  /** Najwyżej punktowane epizody (do scoring_config.output.max_episodes), malejąco po wyniku. */
+  episodes?: WireEpisode[];
+  n_episodes?: number;
+  density?: WireDensity;
+  median_interval_s?: number | null;
+}
+
+/** Karta benchmarku (trasa odtworzona z raportów) w alerts_deck.json → benchmark_cards. */
+export interface WireBenchmarkCard {
+  id: string;
+  benchmark: true;
+  reconstructed: boolean;
+  window_id: string;
+  name: string;
+  mmsi: string;
+  imo: string | null;
+  flag: string;
+  ship_type: WireShipType;
+  length_m: number;
+  score: number;
+  risk: WireVessel["risk"];
+  evidence: WireEvidence;
+  evidence_tier?: WireEvidenceTier;
+  features?: Partial<Record<FeatureId, WireFeatureValue>>;
+  explanation?: string | null;
+  asset_id?: string | null;
+  scoring_detail?: WireScoringDetail;
+  incidents: WireIncident[];
+  sources?: string[];
 }
 
 export interface WireIncident {
@@ -135,6 +205,8 @@ export interface ScoringConfigFile {
     distance_scale_km: number;
   };
   thresholds: { alert: number; high: number };
+  /** Epizod = ciągły pobyt w buforze obiektu; tryb śledczy używa tego samego bufora i tej samej maks. przerwy. */
+  episode?: { buffer_m: number; max_gap_s: number; min_points: number };
   dimensions: Record<string, string>;
   features: Record<FeatureId, string>;
 }
@@ -284,4 +356,238 @@ export interface AssetsFile {
   generated_utc: string;
   registry: string;
   assets: WireAsset[];
+}
+
+// ── tracks/benchmarks.json (generuje scripts/benchmarks/build_tracks.py) ──
+export interface WireBenchmarkWaypoint {
+  t: string;
+  lat: number;
+  lon: number;
+  uncertainty_m: number;
+  source: string;
+  sources?: string[];
+  note: string;
+}
+
+export interface WireBenchmarkMeta {
+  name: string;
+  imo: string | null;
+  mmsi: string | null;
+  flag: string;
+  ship_type: WireShipType;
+  length_m: number;
+  window_id: string;
+  reconstructed: boolean;
+  waypoints: WireBenchmarkWaypoint[];
+  /** Obiekty uszkodzone w incydencie: czas awarii ze źródłem. */
+  damaged: { asset_id: string | null; line_id: string | null; failure_utc: string; failure_source: string; note: string }[];
+  todo_verify?: string[];
+  sources?: string[];
+}
+
+export interface BenchmarkTracksFile {
+  schema_version: number;
+  reconstructed: boolean;
+  note: string;
+  columns: string[];
+  /** Klucz = window_id benchmarku. */
+  vessels: Record<string, TrackRow[]>;
+  meta: Record<string, WireBenchmarkMeta>;
+}
+
+// ── validation_report.json (generuje scripts/validation/run_validation.py) ──
+export interface ValidationReportFile {
+  schema_version: number;
+  generated_utc: string;
+  frozen_config: { version: string; commit: string | null; alert: number; high: number };
+  summary: { benchmarks: string; false_alerts: string };
+  snapshot?: { source: string; hours: number; vessels: number; episodes: number };
+  false_alert_rate?: { n_alert_episodes: number; n_episodes: number; vessels_with_alert?: number; hours: number };
+  benchmarks: {
+    id: string;
+    name: string;
+    reconstructed: boolean;
+    pass: boolean;
+    max_episode: { asset: string; score: number } | null;
+    damaged_assets: {
+      asset: string;
+      failure_utc: string;
+      episode_score?: number;
+      episode_start_utc?: string;
+      episode_end_utc?: string;
+      closest_approach_utc?: string;
+      note?: string;
+    }[];
+  }[];
+  concerns?: string[];
+}
+
+// ── sar_detections.json i pola SAR w alerts_deck.json (generuje scripts/sar/match_ais.py) ──
+
+/** Wycinek obrazu radarowego (public/data/sar_chips/…), geometria radaru: północ nie jest u góry. */
+export interface WireSarChip {
+  /** Ścieżka względem public/data/. */
+  path: string;
+  size_px: number;
+  pixel_m: number;
+  /** [x, y] w pikselach wycinka. */
+  echo_px: [number, number];
+  /** Pozycja AIS w chwili zdjęcia, [x, y]; null = brak (echo bez AIS) albo poza kadrem nie liczona. */
+  ais_px: [number, number] | null;
+  /** Kierunek północy w kadrze, stopnie zgodnie z ruchem wskazówek od góry. */
+  north_deg: number;
+}
+
+export interface WireSarAisAt {
+  lat: number;
+  lon: number;
+  /** Odstęp od najbliższego raportu AIS użytego do interpolacji. */
+  dt_to_report_s: number;
+}
+
+export interface WireVesselSar {
+  evidence_tier: WireEvidenceTier;
+  det_id: string;
+  offset_m: number;
+  review_required: boolean;
+  scene_id: string;
+  t_utc: string;
+  platform?: string | null;
+  echo?: { lat: number; lon: number; length_m_rough: number; peak_db: number };
+  ais_at_acquisition?: WireSarAisAt | null;
+  chip?: WireSarChip | null;
+}
+
+export interface WireDarkCard {
+  id: string;
+  evidence_tier: "dark_vessel";
+  scene_id: string;
+  t_utc: string;
+  det_id: string;
+  lat: number;
+  lon: number;
+  /** Id obiektu z rejestru albo id linii z cables.geojson. */
+  asset_id: string;
+  asset_distance_m: number;
+  length_m_rough: number;
+  peak_db: number;
+  /** Odległość do najbliższej pozycji AIS w chwili zdjęcia (null = brak pozycji AIS w scenie). */
+  nearest_ais_m: number | null;
+  note: string;
+  /** snapshot = AIS snapshotu, recording = ciągłe nagranie poza snapshotem (inna chwila). */
+  ais_source: "snapshot" | "recording" | "none";
+  chip: WireSarChip | null;
+}
+
+export type WireSarResult =
+  | "matched"
+  | "position_integrity_candidate"
+  | "unmatched"
+  | "unmatched_near_asset"
+  | "unmatched_no_ais"
+  | "unmatched_ais_ambiguous"
+  | "unmatched_low_reception";
+
+export interface WireSarDetection {
+  id: string;
+  lat: number;
+  lon: number;
+  peak_db: number;
+  length_m_rough: number;
+  result: WireSarResult;
+  /** Statek dopasowany albo (dla unmatched_ais_ambiguous) statek, który mógł dać to echo. */
+  vessel_id: string | null;
+  offset_m: number | null;
+  nearest_asset: { asset_id: string; distance_m: number } | null;
+  ais_at_acquisition?: WireSarAisAt;
+}
+
+export type WireSarCoverage = "recorded_ais" | "recorded_ais_outside_snapshot" | "no_reception_in_subset" | "none";
+
+export interface WireSarScene {
+  id: string;
+  item_id: string;
+  window_id: string;
+  kind: "benchmark" | "demo";
+  t_utc: string;
+  platform: string | null;
+  footprint: { type: "Polygon" | "MultiPolygon"; coordinates: unknown };
+  subset_bbox: [number, number, number, number];
+  pixel_m: number;
+  valid_fraction: number;
+  ais_coverage: WireSarCoverage;
+  /** adequate / partial (AIS wyjaśnia < min_explained_fraction ech) / none. */
+  ais_reception?: "adequate" | "partial" | "none";
+  ais_reception_note?: string | null;
+  ais_explained_fraction?: number | null;
+  primary_scene_id?: string | null;
+  counts: Record<string, number>;
+  detections: WireSarDetection[];
+}
+
+export interface SarDetectionsFile {
+  schema_version: number;
+  generated_utc: string;
+  source: string;
+  license: string;
+  method: string;
+  match_config: Record<string, unknown>;
+  evidence_tiers: Record<string, number>;
+  dark_vessel_cards: WireDarkCard[];
+  scenes: WireSarScene[];
+}
+
+// ── optical_context.json (generuje scripts/sentinel2/find_yi_peng_3.py) ──
+// Kontekst po incydencie z Copernicus Sentinel-2: gdzie według źródeł stał statek i co widać na zdjęciach.
+// Nie identyfikuje statku i nie zmienia Cable Risk Score.
+
+export type WireOpticalSceneStatus = "measured" | "position_only" | "cloud_over_anchorage" | "cloudy_in_catalogue" | "no_data_at_anchorage" | "no_target";
+
+export interface WireOpticalScene {
+  item_id: string;
+  datetime_utc: string;
+  catalogue_cloud_cover_pct: number;
+  catalogue_nodata_pct: number;
+  sun_elevation_deg: number;
+  status: WireOpticalSceneStatus;
+  /** Udział czystej wody (SCL = 6) w promieniu 1 km; brak, gdy wycinka nie czytano. */
+  clear_water_fraction_1km?: number;
+  /** measured: pełny pomiar; position_only: tylko pozycja; inaczej null albo brak. */
+  detection?: {
+    lat: number;
+    lon: number;
+    distance_from_reported_anchorage_m: number;
+    length_m?: number;
+    width_m?: number;
+    axis_azimuth_deg?: number;
+  } | null;
+  /** Ścieżki względem public/data/. */
+  chip_zoom?: string;
+  chip_context?: string;
+}
+
+export interface WireOpticalItem {
+  id: string;
+  /** Okno benchmarku z config/windows.json. */
+  window_id: string;
+  vessel_name: string;
+  kind: "post_incident_location";
+  title: string;
+  reported_position: { lat: number; lon: number; source: string };
+  reported_stay: { from_utc: string; to_utc: string; sources: string[] };
+  vessel_length_m: number;
+  search_window_utc: [string, string];
+  summary: string;
+  scenes: WireOpticalScene[];
+}
+
+export interface OpticalContextFile {
+  schema_version: number;
+  generated_utc: string;
+  script: string;
+  source: string;
+  license: string;
+  method: string;
+  note: string;
+  items: WireOpticalItem[];
 }

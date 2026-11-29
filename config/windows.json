@@ -128,7 +128,7 @@
     {
       "id": "demo_gulf_finland",
       "kind": "demo",
-      "label": "Snapshot demo: Zatoka Fińska",
+      "label": "Snapshot demo: Gulf of Finland",
       "start_utc": "2026-11-27T00:00:00Z",
       "end_utc": "2026-11-29T23:59:59Z",
       "aoi": [
@@ -142,7 +142,7 @@
     {
       "id": "demo_gulf_gdansk",
       "kind": "demo",
-      "label": "Snapshot demo: Zatoka Gdańska (pułapki)",
+      "label": "Snapshot demo: Gulf of Gdańsk (normal-traffic zones)",
       "start_utc": "2026-11-27T00:00:00Z",
       "end_utc": "2026-11-29T23:59:59Z",
       "aoi": [

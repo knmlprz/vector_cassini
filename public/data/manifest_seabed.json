@@ -76,15 +76,17 @@
         "status": "ok"
       }
     ],
-    "warning": "Zawiera dane TeleGeography na licencji NC: nie do produktu komercyjnego."
+    "warning": "Contains TeleGeography data under a non-commercial (NC) license: not for a commercial product."
   },
   "bathymetry": {
     "source": "EMODnet Bathymetry DTM",
     "method": "WCS (API)",
     "url": "https://ows.emodnet-bathymetry.eu/wcs",
     "coverage": "emodnet__mean",
+    "release": "DTM 2024",
+    "metadata_url": "https://sextant.ifremer.fr/geonetwork/srv/eng/csw?request=GetRecordById&elementSetName=full&service=CSW&version=2.0.2&OutputSchema=http://www.isotc211.org/2005/gmd&id=cf51df64-56f9-4a99-b1aa-36b8d7b743a1",
     "license": "EMODnet: free reuse, cite source",
-    "vertical_datum": "LAT (EMODnet DTM); wartości ujemne = głębokość pod wodą",
+    "vertical_datum": "LAT (EMODnet DTM); negative values = depth below the surface",
     "regions": {
       "gulf_finland": {
         "region": "gulf_finland",
@@ -103,7 +105,7 @@
         "resolution_deg": 0.0010416666666666667,
         "tiles_ok": 12,
         "tiles_missing": [],
-        "vertical_datum": "LAT (EMODnet DTM); wartości ujemne = głębokość pod wodą"
+        "vertical_datum": "LAT (EMODnet DTM); negative values = depth below the surface"
       },
       "central_baltic": {
         "region": "central_baltic",
@@ -122,7 +124,7 @@
         "resolution_deg": 0.0010416666666666667,
         "tiles_ok": 30,
         "tiles_missing": [],
-        "vertical_datum": "LAT (EMODnet DTM); wartości ujemne = głębokość pod wodą"
+        "vertical_datum": "LAT (EMODnet DTM); negative values = depth below the surface"
       },
       "gulf_gdansk": {
         "region": "gulf_gdansk",
@@ -141,8 +143,14 @@
         "resolution_deg": 0.0010416666666666667,
         "tiles_ok": 8,
         "tiles_missing": [],
-        "vertical_datum": "LAT (EMODnet DTM); wartości ujemne = głębokość pod wodą"
+        "vertical_datum": "LAT (EMODnet DTM); negative values = depth below the surface"
       }
     }
+  },
+  "verified": {
+    "checked_utc": "2026-11-29T08:05:00Z",
+    "emodnet_bathymetry_coverage": "WCS GetCapabilities lists 'emodnet__mean' next to the dated releases 2016-2022; its metadata record is 'EMODnet Digital Bathymetry (DTM 2024)', published 2024-12-31.",
+    "emodnet_bathymetry_axes": "All 50 WCS tiles for the three regions downloaded on 2026-11-28 with no missing tile.",
+    "telegeography_url": "Unofficial public endpoint of submarinecablemap.com, not a contracted API: HTTP 200, GeoJSON about 0.75 MB. It can change without notice; the cached copy in data/cache/wfs/ keeps the build reproducible."
   }
 }
