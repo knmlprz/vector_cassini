@@ -4,10 +4,14 @@ Faza 1: wybór scen Sentinel-1 (maks. 6) -> config/sar_scenes.json.
 
 Benchmarki: przelot najbliższy zdarzeniu, w którym pozycja statku z odtworzonej trasy leży w obrysie sceny
 w chwili zdjęcia albo najwyżej max_offset_h od niej. Brak takiego przelotu = benchmark zostaje ais_only.
-Demo: per obszar demo przelot najbliższy w czasie oknu nagrania AIS snapshotu (z pokryciem AOI >= 5%).
+Demo: per obszar demo kilka przelotów (pokrycie AOI >= 5%, z każdego przelotu klatka najlepiej pokrywająca wycinek):
+  1. przeloty z AIS w chwili zdjęcia, najpierw z okna snapshotu („snapshot”), potem z ciągłego nagrania
+     rejestratora poza snapshotem („recording”, data/ais/raw); najwyżej MAX_DEMO_PASSES_WITH_AIS;
+  2. najwyżej jeden przelot bez AIS (tylko detekcja), najbliższy snapshotowi, do MAX_DEMO_OFFSET_H.
+Przeloty, które są już w katalogu CDSE, a jeszcze nie w Planetary Computer (opóźnienie rzędu godzin),
+trafiają do windows[].pending: wystarczy ponownie uruchomić skrypt.
 
-Katalog: Planetary Computer STAC (te same produkty co CDSE; pliki sar_passes.json z CDSE do porównania).
-Wymaga sieci (bez konta). Użycie:
+Katalog: Planetary Computer STAC (te same produkty co CDSE). Wymaga sieci (bez konta). Użycie:
     python3 -P scripts/sar/select_scenes.py
 """
 from __future__ import annotations
@@ -22,18 +26,20 @@ from shapely.geometry import Point, box, shape
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from sar.common import CONFIG_DET, CONFIG_SCENES, ROOT, load_json, log, stac_search, write_json  # noqa: E402
-from sar.tracks import benchmark_positions, parse_utc, snapshot_span  # noqa: E402
+from sar.tracks import benchmark_positions, parse_utc, recording_covers, recording_hours, snapshot_span  # noqa: E402
 
-MAX_SCENES = 6
+MAX_SCENES = 10
 MAX_OFFSET_H = 6.0
 MIN_DEMO_COVER = 0.05
 # ręcznie wybrane wycinki demo (zamiast środka części wspólnej obrysu i AOI) z uzasadnieniem
 DEMO_SUBSET = {
     "demo_gulf_gdansk": ([18.3, 54.35, 19.05, 54.85],
                          "Subset on the Gdansk/Gdynia anchorages and port approaches: dense, partly anchored traffic "
-                         "and a long coastline, a stress test for coastal clutter (the scene edge cuts the north-east corner)."),
+                         "and a long coastline, a stress test for coastal clutter."),
 }
-MAX_DEMO_OFFSET_H = 12.0  # dalej od nagrania AIS scena nie mówi nic o stanie ze snapshotu
+MIN_SUBSET_COVER = 0.5  # ręczny wycinek tylko, gdy klatka pokrywa co najmniej połowę; inaczej wycinek automatyczny
+MAX_DEMO_PASSES_WITH_AIS = 3
+MAX_DEMO_OFFSET_H = 24.0  # scena bez AIS: tylko detekcja (test clutteru), najwyżej tyle od nagrania snapshotu
 KM_PER_DEG_LAT = 111.2
 
 
@@ -110,79 +116,176 @@ def _land(bbox: list[float]):
     return unary_union([shape(g) for g in clip_geoms(feats, bbox)])
 
 
-def demo_choice(win: dict, items: list[dict], span: tuple[float, float], max_km: float) -> tuple[dict | None, list[dict]]:
+def pass_key(item_id: str) -> str:
+    """Przelot = platforma + identyfikator datatake (ostatnie pole nazwy produktu); klatki przelotu mają ten sam."""
+    parts = item_id.split("_")
+    return f"{parts[0]}_{parts[-1]}"
+
+
+def ais_coverage(t: float, span: tuple[float, float], extra_s: float, rec_hours: set[int], half_s: float) -> str:
+    if span[0] - extra_s <= t <= span[1] + extra_s:
+        return "snapshot"
+    if recording_covers(t, half_s, rec_hours):
+        return "recording"
+    return "none"
+
+
+def demo_scene(win: dict, c: dict, max_km: float) -> dict:
     aoi = box(*win["aoi"])
-    considered = []
-    for it in items:
-        t = item_time(it)
-        fp = shape(it["geometry"])
-        cover = fp.intersection(aoi).area / aoi.area
-        h = 0.0 if span[0] <= t <= span[1] else min(abs(t - span[0]), abs(t - span[1])) / 3600
-        considered.append({"item_id": it["id"], "t_utc": iso(t), "aoi_cover": round(cover, 3),
-                           "hours_from_ais_window": round(h, 1), "_fp": fp})
-    ok = [c for c in considered if c["aoi_cover"] >= MIN_DEMO_COVER and c["hours_from_ais_window"] <= MAX_DEMO_OFFSET_H]
-    ok.sort(key=lambda c: (c["hours_from_ais_window"], -c["aoi_cover"]))
-    chosen = None
-    if ok:
-        c = ok[0]
+    sub = DEMO_SUBSET.get(win["id"])
+    if sub and (c["subset_cover"] or 0) >= MIN_SUBSET_COVER:
+        b, sub_note = sub[0], sub[1] + f" The frame covers {c['subset_cover']:.0%} of the subset."
+    else:
         # środek wycinka na części morskiej (ląd i tak jest maskowany)
         inter = c["_fp"].intersection(aoi).difference(_land(win["aoi"]))
         ctr = inter.representative_point()
         b = cap_bbox(list(inter.bounds), max_km, (ctr.y, ctr.x))
-        sub_note = f"Subset capped at {max_km:.0f} km around the footprint/AOI overlap."
-        if win["id"] in DEMO_SUBSET:
-            b, sub_note = DEMO_SUBSET[win["id"]]
-        has_ais = c["hours_from_ais_window"] == 0.0
-        chosen = {
-            "id": f"{win['id']}_{c['item_id'][17:32]}",
-            "item_id": c["item_id"], "window_id": win["id"], "kind": "demo", "t_utc": c["t_utc"],
-            "subset_bbox": b, "reference": None,
-            "reason": (
-                f"Demo area pass closest to the AIS snapshot recording ({c['hours_from_ais_window']:.1f} h outside it), "
-                f"AOI cover {c['aoi_cover']:.0%}. " + sub_note
-                + ("" if has_ais else " No AIS is recorded at acquisition time, so this scene is detection-only: "
-                   "echoes cannot be matched, and no vessel can be called dark from it.")
-            ),
-        }
+        sub_note = f"Subset capped at {max_km:.0f} km around the footprint/AOI overlap (sea part)."
+    cov, h = c["ais_coverage"], c["hours_from_ais_window"]
+    if cov == "snapshot":
+        head = "Demo area pass inside the AIS snapshot recording"
+        tail = " Echoes are matched to the snapshot AIS at acquisition time; matches set the vessel evidence tier."
+    elif cov == "recording":
+        head = f"Demo area pass {h:.1f} h outside the AIS snapshot, inside the continuous AIS recording"
+        tail = (" Echoes are matched to the recorded AIS at acquisition time (scene report and dark-vessel cards). "
+                "Vessel evidence tiers in the snapshot are not changed: the scene shows a different moment.")
+    else:
+        head = f"Demo area pass {h:.1f} h outside the AIS snapshot, with no AIS recorded at acquisition time"
+        tail = (" Detection-only scene (coastal clutter test): echoes cannot be matched, "
+                "and no vessel can be called dark from it.")
+    return {
+        "id": f"{win['id']}_{c['item_id'][17:32]}",
+        "item_id": c["item_id"], "window_id": win["id"], "kind": "demo", "t_utc": c["t_utc"],
+        "ais_coverage": cov, "subset_bbox": b, "reference": None,
+        "reason": f"{head}, AOI cover {c['aoi_cover']:.0%}. {sub_note}{tail}",
+    }
+
+
+def demo_choice(win: dict, items: list[dict], span: tuple[float, float], max_km: float,
+                extra_s: float, rec_hours: set[int], half_s: float) -> tuple[list[dict], list[dict]]:
+    aoi = box(*win["aoi"])
+    sub = box(*DEMO_SUBSET[win["id"]][0]) if win["id"] in DEMO_SUBSET else None
+    considered = []
+    for it in items:
+        t = item_time(it)
+        fp = shape(it["geometry"])
+        h = 0.0 if span[0] <= t <= span[1] else min(abs(t - span[0]), abs(t - span[1])) / 3600
+        considered.append({
+            "item_id": it["id"], "t_utc": iso(t), "aoi_cover": round(fp.intersection(aoi).area / aoi.area, 3),
+            "subset_cover": round(fp.intersection(sub).area / sub.area, 3) if sub is not None else None,
+            "hours_from_ais_window": round(h, 1), "ais_coverage": ais_coverage(t, span, extra_s, rec_hours, half_s),
+            "_fp": fp,
+        })
+    # z każdego przelotu jedna klatka: najlepsze pokrycie wycinka, potem AOI
+    best: dict[str, dict] = {}
+    for c in considered:
+        if c["aoi_cover"] < MIN_DEMO_COVER:
+            continue
+        k = pass_key(c["item_id"])
+        if k not in best or ((c["subset_cover"] or 0), c["aoi_cover"]) > ((best[k]["subset_cover"] or 0), best[k]["aoi_cover"]):
+            best[k] = c
+    passes = list(best.values())
+    with_ais = sorted((c for c in passes if c["ais_coverage"] != "none"),
+                      key=lambda c: (c["ais_coverage"] != "snapshot", c["hours_from_ais_window"]))[:MAX_DEMO_PASSES_WITH_AIS]
+    det_only = sorted((c for c in passes if c["ais_coverage"] == "none" and c["hours_from_ais_window"] <= MAX_DEMO_OFFSET_H),
+                      key=lambda c: (c["hours_from_ais_window"], -c["aoi_cover"]))[:1]
+    chosen = [demo_scene(win, c, max_km) for c in with_ais + det_only]
     for c in considered:
         c.pop("_fp")
     return chosen, considered
 
 
+def cdse_pending(win: dict, pc_ids: set[str], span: tuple[float, float], extra_s: float,
+                 rec_hours: set[int], half_s: float) -> list[dict] | None:
+    """Przeloty z AIS w chwili zdjęcia, które CDSE już ma, a Planetary Computer jeszcze nie. None = katalog niedostępny."""
+    try:
+        from sentinel1_search import search
+        from shapely import wkt
+
+        products = search(win)
+    except Exception as e:  # noqa: BLE001 (sieć: brak katalogu nie blokuje wyboru)
+        log(f"{win['id']}: CDSE catalogue not checked ({e.__class__.__name__})")
+        return None
+    aoi = box(*win["aoi"])
+    out, seen = [], set()
+    for p in products:
+        name = p["Name"]
+        if "_COG" in name or "_IW_GRDH_1SDV_" not in name:
+            continue
+        item_id = name.rsplit("_", 1)[0]  # bez sumy kontrolnej i .SAFE = id w Planetary Computer
+        if item_id in pc_ids or item_id in seen:
+            continue
+        fp = wkt.loads(p["Footprint"].split(";", 1)[1].rstrip("'"))
+        cover = fp.intersection(aoi).area / aoi.area
+        t = parse_utc(p["ContentDate"]["Start"])
+        cov = ais_coverage(t, span, extra_s, rec_hours, half_s)
+        if cover < MIN_DEMO_COVER or cov == "none":
+            continue
+        seen.add(item_id)
+        out.append({"item_id": item_id, "t_utc": iso(t), "aoi_cover": round(cover, 3), "ais_coverage": cov})
+    return out
+
+
 def main() -> int:
     windows = load_json(ROOT / "config" / "windows.json")["windows"]
-    max_km = load_json(CONFIG_DET)["read"]["max_subset_km"]
+    det_cfg = load_json(CONFIG_DET)
+    max_km = det_cfg["read"]["max_subset_km"]
+    extra_s = det_cfg["match"]["max_extrapolation_s"]
+    half_s = det_cfg["match"]["recording_half_window_s"]
     span = snapshot_span()
+    rec_hours = recording_hours()
+    log(f"AIS recording: {len(rec_hours)} closed hour files in data/ais/raw")
     scenes, windows_out = [], []
     for w in windows:
         items = [it for it in stac_search(w["aoi"], w["start_utc"], w["end_utc"])
                  if "_IW_GRDH_" in it["id"] and "1SDV" in it["id"]]
         items.sort(key=item_time)
         log(f"{w['id']}: {len(items)} IW GRDH scenes in the catalogue")
+        pending = None
         if w["kind"] == "benchmark":
-            chosen, considered = benchmark_choice(w, items, max_km)
+            one, considered = benchmark_choice(w, items, max_km)
+            chosen = [one] if one else []
             note = None if chosen else (
                 f"No pass within +/-{MAX_OFFSET_H:.0f} h of the reconstructed vessel position "
                 "(the reconstructed track only covers the hours around the event). Benchmark keeps evidence tier ais_only."
             )
         else:
-            chosen, considered = demo_choice(w, items, span, max_km)
+            chosen, considered = demo_choice(w, items, span, max_km, extra_s, rec_hours, half_s)
+            pending = cdse_pending(w, {it["id"] for it in items}, span, extra_s, rec_hours, half_s)
             note = None if chosen else (
-                f"No pass covers the demo AOI within {MAX_DEMO_OFFSET_H:.0f} h of the AIS snapshot recording."
+                "No pass covers the demo AOI with recorded AIS at acquisition time, "
+                f"or within {MAX_DEMO_OFFSET_H:.0f} h of the AIS snapshot recording."
             )
-        if chosen:
-            scenes.append(chosen)
-        windows_out.append({"window_id": w["id"], "kind": w["kind"], "selected": chosen["id"] if chosen else None,
-                            "note": note, "considered": considered})
-    if len(scenes) > MAX_SCENES:
-        scenes = scenes[:MAX_SCENES]
+            if pending:
+                log(f"{w['id']}: {len(pending)} pass(es) with AIS coverage in CDSE, not yet on Planetary Computer: "
+                    + ", ".join(p["item_id"][17:32] for p in pending))
+        scenes += chosen
+        win_out = {"window_id": w["id"], "kind": w["kind"], "selected": [c["id"] for c in chosen],
+                   "note": note, "considered": considered}
+        if pending is not None:
+            win_out["pending"] = pending
+            win_out["pending_note"] = ("Passes already in the CDSE catalogue but not yet on Planetary Computer "
+                                       "(ingestion lag of hours). Re-run select_scenes.py to pick them up.")
+        windows_out.append(win_out)
+    # priorytet przy limicie: snapshot, benchmark, nagranie, tylko detekcja
+    prio = {"snapshot": 0, "benchmark": 1, "recording": 2, "none": 3}
+    scenes.sort(key=lambda s: prio[s.get("ais_coverage") or s["kind"]])
+    dropped = scenes[MAX_SCENES:]
+    scenes = scenes[:MAX_SCENES]
+    for d in dropped:
+        log(f"{d['id']}: dropped, over the {MAX_SCENES}-scene limit")
+        for w in windows_out:
+            if d["id"] in w["selected"]:
+                w["selected"].remove(d["id"])
     doc = {
-        "_comment": "Sceny Sentinel-1 do detekcji ech (maks. 6). Generuje scripts/sar/select_scenes.py; "
+        "_comment": f"Sceny Sentinel-1 do detekcji ech (maks. {MAX_SCENES}). Generuje scripts/sar/select_scenes.py; "
                     "subset_bbox można poprawić ręcznie (zostanie nadpisany przy ponownym uruchomieniu).",
         "generated_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "catalogue": "Microsoft Planetary Computer STAC, collection sentinel-1-grd (same product names as CDSE)",
         "max_scenes": MAX_SCENES,
         "max_offset_h": MAX_OFFSET_H,
+        "max_demo_passes_with_ais": MAX_DEMO_PASSES_WITH_AIS,
+        "ais_recording_hours": len(rec_hours),
         "ais_snapshot_span_utc": [iso(span[0]), iso(span[1])],
         "scenes": scenes,
         "windows": windows_out,

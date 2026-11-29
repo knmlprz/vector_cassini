@@ -1,6 +1,6 @@
 {
   "_comment": "Parametry detekcji ech statków na Sentinel-1 IW GRD (scripts/sar/detect_ships.py) i dopasowania do AIS (scripts/sar/match_ais.py). Nie wpływają na wynik (Cable Risk Score); ustawiają tylko poziom dowodu (evidence_tier). Piksele liczone na siatce po decymacji (pixel_m).",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "read": {
     "polarisation": "vv",
     "decimation": 2,
@@ -38,6 +38,9 @@
     "_integrity": "Echo bez AIS w tolerancji, ale z jednym statkiem AIS (bez własnego echa) w promieniu integrity_max_offset_m i długością zgodną w tych granicach = kandydat position_integrity_anomaly, zawsze z flagą ręcznej weryfikacji.",
     "near_asset_m": 2000,
     "_near_asset_m": "Bufor obiektu dla kart dark_vessel; ten sam co episode.buffer_m w scoring_config 1.0.0.",
+    "recording_half_window_s": 900,
+    "recording_gap_s": 30,
+    "_recording": "Scena poza oknem snapshotu, ale w ciągłym nagraniu rejestratora (data/ais/raw): pozycje AIS z surowych plików w oknie t ± recording_half_window_s (więcej niż max_interp_gap_s). Pokrycie jest pełne, gdy żadna przerwa między wiadomościami w tym oknie nie przekracza recording_gap_s (strumień ma ok. 14 wiadomości/s); inaczej scena nie nazywa nikogo ciemnym. Dopasowania z takiej sceny nie zmieniają evidence_tier statków w snapshocie (inna chwila).",
     "reconstructed_requires_uncertainty_below_tolerance": true,
     "_reconstructed": "Trasa odtworzona z raportów ma niepewność rzędu km. Dopasowanie liczy się jako sar_confirmed tylko, gdy niepewność pozycji jest mniejsza niż tolerancja; inaczej echa w promieniu niepewności są tylko kandydatami (bez zmiany poziomu dowodu)."
   }

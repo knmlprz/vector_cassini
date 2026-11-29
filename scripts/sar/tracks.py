@@ -89,6 +89,99 @@ def snapshot_positions(t: float, mcfg: dict, lengths: dict[str, float | None], p
     return out
 
 
+RAW_AIS = ROOT / "data" / "ais" / "raw"
+
+
+def recording_hours(raw: Path | None = None) -> set[int]:
+    """Początki godzin (epoch s), dla których jest zamknięty plik nagrania AIS (scripts/ais/record_ais.py)."""
+    from ais.build_snapshot import hour_files
+
+    return {int(h) for h, _ in hour_files(raw or RAW_AIS, None, None)}
+
+
+def recording_covers(t: float, half_s: float, hours: set[int]) -> bool:
+    """Czy pliki nagrania obejmują cały przedział t ± half_s (luki wewnątrz godzin sprawdza recording_rows)."""
+    h0, h1 = int((t - half_s) // 3600 * 3600), int((t + half_s) // 3600 * 3600)
+    return all(h in hours for h in range(h0, h1 + 1, 3600))
+
+
+def recording_rows(t: float, half_s: float, gap_s: float, raw: Path | None = None) -> tuple[dict, dict, dict]:
+    """
+    Ślady AIS z surowego nagrania w oknie t ± half_s, w formacie snapshotu: {mmsi: [[t, lat, lon, sog, cog, 1], ...]}.
+
+    Te same reguły co scripts/ais/build_snapshot.py: tylko PositionReport (klasa A), poprawny MMSI, bez wierszy
+    z SOG/COG „niedostępne” (ITU-R M.1371). Zwraca też długości z ShipStaticData i opis pokrycia:
+    największa przerwa między wiadomościami w oknie (z krańcami okna) musi być <= gap_s, inaczej
+    pokrycie jest niepełne i scena nie może nikogo nazwać „ciemnym”.
+    """
+    import gzip
+    import json
+
+    from ais.build_snapshot import hour_files, msg_time, parse_iso, valid_mmsi
+
+    scfg = load_json(ROOT / "config" / "scoring_config.json")["trajectory"]
+    sog_na, cog_na = scfg["sog_not_available_kn"], scfg["cog_not_available_deg"]
+    t0, t1 = t - half_s, t + half_s
+    rows: dict[str, list[list]] = {}
+    lengths: dict[str, float | None] = {}
+    rx_all: list[float] = []
+    for _, path in hour_files(raw or RAW_AIS, t0, t1):
+        with gzip.open(path, "rt", encoding="utf-8") as fh:
+            for line in fh:
+                try:
+                    rec = json.loads(line)
+                    rx = parse_iso(rec["rx"])
+                    msg = rec["msg"]
+                except (ValueError, KeyError, TypeError):
+                    continue
+                if not (t0 <= rx <= t1):
+                    continue
+                rx_all.append(rx)
+                mt = msg.get("MessageType")
+                if mt not in ("PositionReport", "ShipStaticData"):
+                    continue
+                body = msg.get("Message", {}).get(mt, {})
+                meta = msg.get("MetaData", {})
+                mmsi = body.get("UserID") or meta.get("MMSI")
+                if not isinstance(mmsi, int) or not valid_mmsi(mmsi) or not body.get("Valid", True):
+                    continue
+                vid = str(mmsi)
+                if mt == "ShipStaticData":
+                    dim = body.get("Dimension") or {}
+                    ln = (dim.get("A", 0) or 0) + (dim.get("B", 0) or 0)
+                    lengths[vid] = ln or None
+                    continue
+                lat, lon, sog, cog = body.get("Latitude"), body.get("Longitude"), body.get("Sog"), body.get("Cog")
+                if lat is None or lon is None or sog is None or cog is None or sog >= sog_na or cog >= cog_na:
+                    continue
+                rows.setdefault(vid, []).append([int(round(msg_time(meta, rx))), lat, lon, sog, cog, 1])
+    for vid in rows:
+        rows[vid].sort(key=lambda r: r[0])
+    rx_all.sort()
+    edges = [t0] + rx_all + [t1]
+    max_gap = max((b - a for a, b in zip(edges, edges[1:])), default=t1 - t0)
+    coverage = {"window_s": [round(t0), round(t1)], "messages": len(rx_all), "max_gap_s": round(max_gap, 1),
+                "complete": bool(rx_all) and max_gap <= gap_s}
+    return rows, lengths, coverage
+
+
+def reports_in_bbox(tracks: dict, bbox: list[float], t: float, half_s: float) -> int:
+    """Liczba statków z co najmniej jednym raportem AIS w wycinku w oknie t ± half_s (miara zasięgu odbiorników)."""
+    x0, y0, x1, y1 = bbox
+    return sum(1 for rows in tracks.values()
+               if any(abs(r[0] - t) <= half_s and x0 <= r[2] <= x1 and y0 <= r[1] <= y1 for r in rows))
+
+
+def recording_positions(t: float, mcfg: dict, rows: dict, lengths: dict) -> list[VesselAt]:
+    out = []
+    for vid, r in rows.items():
+        p = interp_track(r, t, mcfg["max_interp_gap_s"], mcfg["max_extrapolation_s"], only_ais=True)
+        if p is None:
+            continue
+        out.append(VesselAt(vid, p[0], p[1], "ais", p[2], 0.0, p[3], lengths.get(vid)))
+    return out
+
+
 def _waypoint_uncertainty(meta_id: str) -> list[tuple[float, float]]:
     p = ROOT / "config" / "benchmarks" / f"{meta_id}.waypoints.json"
     if not p.exists():

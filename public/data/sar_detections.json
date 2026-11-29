@@ -1,12 +1,12 @@
 {
  "schema_version": 1,
- "generated_utc": "2026-11-28T15:34:31Z",
+ "generated_utc": "2026-11-29T07:37:30Z",
  "source": "Copernicus Sentinel-1 IW GRDH via Microsoft Planetary Computer (STAC 'sentinel-1-grd', COG)",
  "license": "Copernicus Sentinel data, free and open: contains modified Copernicus Sentinel data [2024, 2026]",
  "script": "scripts/sar/detect_ships.py, scripts/sar/match_ais.py",
  "method": "Calibrated sigma0 VV subset (~20 m), land mask (Natural Earth + EMODnet DTM above -2 m) with a 500 m coastal buffer, fixed-structure mask (traps.geojson), CA-CFAR, connected components; one-to-one nearest-first matching to AIS interpolated to acquisition time. Lengths are rough pixel extents.",
  "note": "Evidence tier never changes the Cable Risk Score. Sentinel-1C/1D on-board AIS is restricted and not used. Scenes without recorded AIS at acquisition time are detection-only.",
- "detection_config_version": "0.1.0",
+ "detection_config_version": "0.2.0",
  "match_config": {
   "tolerance_m": 1500,
   "max_interp_gap_s": 600,
@@ -14,6 +14,8 @@
   "integrity_max_offset_m": 5000,
   "integrity_length_ratio": [0.5,2.0],
   "near_asset_m": 2000,
+  "recording_half_window_s": 900,
+  "recording_gap_s": 30,
   "reconstructed_requires_uncertainty_below_tolerance": true
  },
  "windows_without_scene": [
@@ -27,11 +29,41 @@
   },
   {
    "window_id": "demo_gulf_finland",
-   "note": "No pass covers the demo AOI within 12 h of the AIS snapshot recording."
+   "note": "No pass covers the demo AOI with recorded AIS at acquisition time, or within 24 h of the AIS snapshot recording."
+  }
+ ],
+ "pending_scenes": [
+  {
+   "item_id": "S1C_IW_GRDH_1SDV_20261129T045721_20261129T045746_010547_015166",
+   "t_utc": "2026-11-29T04:57:21Z",
+   "aoi_cover": 0.053,
+   "ais_coverage": "snapshot",
+   "window_id": "demo_gulf_finland"
+  },
+  {
+   "item_id": "S1C_IW_GRDH_1SDV_20261129T045746_20261129T045811_010547_015166",
+   "t_utc": "2026-11-29T04:57:46Z",
+   "aoi_cover": 0.18,
+   "ais_coverage": "snapshot",
+   "window_id": "demo_gulf_finland"
+  },
+  {
+   "item_id": "S1C_IW_GRDH_1SDV_20261129T045901_20261129T045926_010547_015166",
+   "t_utc": "2026-11-29T04:59:01Z",
+   "aoi_cover": 0.419,
+   "ais_coverage": "snapshot",
+   "window_id": "demo_gulf_gdansk"
+  },
+  {
+   "item_id": "S1C_IW_GRDH_1SDV_20261129T045926_20261129T045951_010547_015166",
+   "t_utc": "2026-11-29T04:59:26Z",
+   "aoi_cover": 0.436,
+   "ais_coverage": "snapshot",
+   "window_id": "demo_gulf_gdansk"
   }
  ],
  "evidence_tiers": {
-  "ais_only": 2587
+  "ais_only": 2533
  },
  "dark_vessel_cards": [],
  "scenes": [
@@ -62,7 +94,9 @@
    "sea_median_db": -12.5,
    "geolocation_fit_rms_m": 12.3,
    "ais_coverage": "none",
+   "ais_vessels_reporting_in_subset": null,
    "ais_coverage_note": "No recorded AIS at acquisition time: detection-only scene. Echoes are not matched and nobody is called dark.",
+   "ais_recording_check": null,
    "quicklook": "docs/img/sar_yi_peng_3_20241117T163720.png",
    "counts": {
     "detections": 6,
@@ -202,6 +236,189 @@
    ]
   },
   {
+   "id": "demo_gulf_gdansk_20261128T161920",
+   "item_id": "S1D_IW_GRDH_1SDV_20261128T161920_20261128T161945_005670_00AE2B",
+   "window_id": "demo_gulf_gdansk",
+   "kind": "demo",
+   "t_utc": "2026-11-28T16:19:32Z",
+   "platform": "sentinel-1d",
+   "orbit_state": "ascending",
+   "reason": "Demo area pass 9.7 h outside the AIS snapshot, inside the continuous AIS recording, AOI cover 13%. Subset capped at 70 km around the footprint/AOI overlap (sea part). Echoes are matched to the recorded AIS at acquisition time (scene report and dark-vessel cards). Vessel evidence tiers in the snapshot are not changed: the scene shows a different moment.",
+   "footprint": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [19.076482999999996,55.197094],
+      [19.621827999999994,53.707714],
+      [23.612841000000003,54.12653],
+      [23.21529000000001,55.619896],
+      [19.076482999999996,55.197094]
+     ]
+    ]
+   },
+   "subset_bbox": [19.0765,54.571,19.8,55.2005],
+   "pixel_m": 20.1,
+   "valid_fraction": 0.631,
+   "sea_median_db": -14.5,
+   "geolocation_fit_rms_m": 31.0,
+   "ais_coverage": "no_reception_in_subset",
+   "ais_vessels_reporting_in_subset": 0,
+   "ais_coverage_note": "AIS was recorded at acquisition time, but no vessel reported inside this subset within +/-15 min: the shore receivers feeding the stream do not cover it. Detection-only scene: echoes here show what terrestrial AIS cannot see, and nobody is called dark.",
+   "ais_recording_check": {
+    "window_s": [1795881872,1795883672],
+    "messages": 25168,
+    "max_gap_s": 2.3,
+    "complete": true
+   },
+   "quicklook": "docs/img/sar_demo_gulf_gdansk_20261128T161920.png",
+   "counts": {
+    "detections": 8,
+    "matched": 0,
+    "position_integrity_candidates": 0,
+    "unmatched": 0,
+    "unmatched_near_asset": 0,
+    "unmatched_no_ais": 8,
+    "near_asset_any": 0,
+    "ais_in_observed_area": 0,
+    "ais_without_detection": 0,
+    "ais_not_observable": 0,
+    "dark_vessel_cards": 0
+   },
+   "detections": [
+    {
+     "id": "demo_gulf_gdansk_20261128T161920#001",
+     "lat": 54.63355,
+     "lon": 19.79957,
+     "peak_db": 14.0,
+     "area_px": 17,
+     "length_m_rough": 137,
+     "length_flag": "rough",
+     "nearest_asset": {
+      "asset_id": "tg-kingisepp-kaliningrad-system-baltika-0",
+      "distance_m": 63045
+     },
+     "result": "unmatched_no_ais",
+     "vessel_id": null,
+     "offset_m": null
+    },
+    {
+     "id": "demo_gulf_gdansk_20261128T161920#002",
+     "lat": 54.64109,
+     "lon": 19.78618,
+     "peak_db": 16.2,
+     "area_px": 47,
+     "length_m_rough": 258,
+     "length_flag": "rough",
+     "nearest_asset": {
+      "asset_id": "helcom-pl-gazoci-g-psg-2",
+      "distance_m": 63013
+     },
+     "result": "unmatched_no_ais",
+     "vessel_id": null,
+     "offset_m": null
+    },
+    {
+     "id": "demo_gulf_gdansk_20261128T161920#003",
+     "lat": 54.6591,
+     "lon": 19.79015,
+     "peak_db": 11.2,
+     "area_px": 41,
+     "length_m_rough": 242,
+     "length_flag": "rough",
+     "nearest_asset": {
+      "asset_id": "tg-kingisepp-kaliningrad-system-baltika-0",
+      "distance_m": 61482
+     },
+     "result": "unmatched_no_ais",
+     "vessel_id": null,
+     "offset_m": null
+    },
+    {
+     "id": "demo_gulf_gdansk_20261128T161920#004",
+     "lat": 54.74045,
+     "lon": 19.77474,
+     "peak_db": -0.6,
+     "area_px": 20,
+     "length_m_rough": 181,
+     "length_flag": "rough",
+     "nearest_asset": {
+      "asset_id": "tg-kingisepp-kaliningrad-system-baltika-0",
+      "distance_m": 55832
+     },
+     "result": "unmatched_no_ais",
+     "vessel_id": null,
+     "offset_m": null
+    },
+    {
+     "id": "demo_gulf_gdansk_20261128T161920#005",
+     "lat": 55.01001,
+     "lon": 19.75038,
+     "peak_db": -2.5,
+     "area_px": 8,
+     "length_m_rough": 80,
+     "length_flag": "rough",
+     "nearest_asset": {
+      "asset_id": "tg-kingisepp-kaliningrad-system-baltika-0",
+      "distance_m": 35881
+     },
+     "result": "unmatched_no_ais",
+     "vessel_id": null,
+     "offset_m": null
+    },
+    {
+     "id": "demo_gulf_gdansk_20261128T161920#006",
+     "lat": 55.0627,
+     "lon": 19.73291,
+     "peak_db": -3.8,
+     "area_px": 4,
+     "length_m_rough": 40,
+     "length_flag": "rough",
+     "nearest_asset": {
+      "asset_id": "tg-kingisepp-kaliningrad-system-baltika-0",
+      "distance_m": 32607
+     },
+     "result": "unmatched_no_ais",
+     "vessel_id": null,
+     "offset_m": null
+    },
+    {
+     "id": "demo_gulf_gdansk_20261128T161920#007",
+     "lat": 55.15868,
+     "lon": 19.74436,
+     "peak_db": 5.4,
+     "area_px": 13,
+     "length_m_rough": 141,
+     "length_flag": "rough",
+     "nearest_asset": {
+      "asset_id": "tg-kingisepp-kaliningrad-system-baltika-0",
+      "distance_m": 26110
+     },
+     "result": "unmatched_no_ais",
+     "vessel_id": null,
+     "offset_m": null
+    },
+    {
+     "id": "demo_gulf_gdansk_20261128T161920#008",
+     "lat": 55.17149,
+     "lon": 19.72692,
+     "peak_db": 0.3,
+     "area_px": 10,
+     "length_m_rough": 121,
+     "length_flag": "rough",
+     "nearest_asset": {
+      "asset_id": "tg-kingisepp-kaliningrad-system-baltika-0",
+      "distance_m": 26583
+     },
+     "result": "unmatched_no_ais",
+     "vessel_id": null,
+     "offset_m": null
+    }
+   ],
+   "ais_without_detection": [],
+   "ais_not_observable": [],
+   "benchmark_checks": []
+  },
+  {
    "id": "demo_gulf_gdansk_20261128T050749",
    "item_id": "S1D_IW_GRDH_1SDV_20261128T050749_20261128T050814_005663_00ADEC",
    "window_id": "demo_gulf_gdansk",
@@ -209,7 +426,7 @@
    "t_utc": "2026-11-28T05:08:01Z",
    "platform": "sentinel-1d",
    "orbit_state": "descending",
-   "reason": "Demo area pass closest to the AIS snapshot recording (6.8 h outside it), AOI cover 41%. Subset on the Gdansk/Gdynia anchorages and port approaches: dense, partly anchored traffic and a long coastline, a stress test for coastal clutter (the scene edge cuts the north-east corner). No AIS is recorded at acquisition time, so this scene is detection-only: echoes cannot be matched, and no vessel can be called dark from it.",
+   "reason": "Demo area pass 20.9 h outside the AIS snapshot, with no AIS recorded at acquisition time, AOI cover 41%. Subset on the Gdansk/Gdynia anchorages and port approaches: dense, partly anchored traffic and a long coastline, a stress test for coastal clutter. The frame covers 74% of the subset. Detection-only scene (coastal clutter test): echoes cannot be matched, and no vessel can be called dark from it.",
    "footprint": {
     "type": "Polygon",
     "coordinates": [
@@ -228,7 +445,9 @@
    "sea_median_db": -14.2,
    "geolocation_fit_rms_m": 52.8,
    "ais_coverage": "none",
+   "ais_vessels_reporting_in_subset": null,
    "ais_coverage_note": "No recorded AIS at acquisition time: detection-only scene. Echoes are not matched and nobody is called dark.",
+   "ais_recording_check": null,
    "quicklook": "docs/img/sar_demo_gulf_gdansk_20261128T050749.png",
    "counts": {
     "detections": 47,

@@ -5,7 +5,7 @@ Zarys: [VECTOR_MARITIME_zarys.md](VECTOR_MARITIME_zarys.md), sekcje 4.5 i 5. Poz
 ## Pipeline
 
 ```bash
-python3 -P scripts/sar/select_scenes.py   # faza 1: config/sar_scenes.json (maks. 6 scen)
+python3 -P scripts/sar/select_scenes.py   # faza 1: config/sar_scenes.json (maks. 10 scen)
 python3 -P scripts/sar/detect_ships.py    # faza 2: detekcja, data/derived/sar/*, docs/img/sar_<scena>.png
 python3 -P scripts/sar/match_ais.py       # faza 3: public/data/sar_detections.json, evidence_tier w alerts_deck.json
 npm run data:manifest
@@ -42,20 +42,39 @@ Licencja: dane Copernicus Sentinel, wolne i otwarte (cytować „contains modifi
 
    Trasa odtworzona z niepewnością ≥ tolerancji nie daje `sar_confirmed`: echa w jej promieniu są tylko kandydatami. Scena bez nagranego AIS w chwili zdjęcia jest „detection-only”: echa dostają `unmatched_no_ais` i nikt nie jest nazwany „dark”.
 
-## Wybrane sceny i wynik (28.11.2026)
+## Wybór scen: pokrycie AIS
+
+`select_scenes.py` przypisuje każdej scenie demo `ais_coverage`:
+
+| `ais_coverage` | Kiedy | Co daje |
+| --- | --- | --- |
+| `snapshot` | chwila zdjęcia w oknie snapshotu (± ekstrapolacja) | pełne dopasowanie; `sar_confirmed` i integralność pozycji trafiają do `evidence_tier` statków |
+| `recording` | poza snapshotem, ale w ciągłym nagraniu rejestratora (`data/ais/raw`, godziny t ± 15 min) | dopasowanie do AIS z surowych plików; wyniki i karty `dark_vessel` tylko w raporcie sceny, **bez** zmiany `evidence_tier` (inna chwila niż snapshot) |
+| `none` | brak AIS w chwili zdjęcia | detection-only (test clutteru), najwyżej jedna na okno, do 24 h od snapshotu |
+
+Na okno demo: do 3 przelotów z AIS (najpierw `snapshot`), plus najwyżej jeden `none`. Z przelotu bierzemy jedną klatkę, tę, która najlepiej pokrywa wycinek. Przeloty obecne już w katalogu CDSE, ale jeszcze nie w Planetary Computer (opóźnienie rzędu kilku godzin), trafiają do `windows[].pending`; wystarczy ponownie uruchomić skrypt.
+
+`match_ais.py` sprawdza dwa warunki, zanim uzna AIS za pokrycie:
+- **ciągłość strumienia:** dla `recording` żadna przerwa między wiadomościami w t ± 15 min nie może przekraczać 30 s (`recording_gap_s`);
+- **zasięg odbiorników:** co najmniej jeden statek musi nadać raport z wnętrza wycinka w t ± 15 min. Bez tego scena dostaje `no_reception_in_subset` i jest detection-only. Ciągły strumień nie znaczy, że naziemne odbiorniki widzą ten fragment morza (np. wody przy Kaliningradzie).
+
+## Wybrane sceny i wynik (29.11.2026)
 
 | Scena | Czas (UTC) | Dlaczego | Echa | Wynik |
 | --- | --- | --- | --- | --- |
 | `yi_peng_3_20241117T163720` (S1A) | 2024-11-17 16:37 | Jedyny przelot z odtworzoną pozycją Yi Peng 3 w obrysie (+8,6 h od awarii BCS). AIS statku był wtedy wyłączony (luka 15:11–22:41). | 6 | 1 echo w promieniu 25 km od pozycji odtworzonej (4,1 km, ok. 100 m długości). Nie da się go przypisać, bo brak archiwum AIS innych statków. Benchmark zostaje `ais_only`. |
-| `demo_gulf_gdansk_20261128T050749` (S1D) | 2026-11-28 05:08 | Przelot nad AOI demo najbliższy nagraniu AIS (6,8 h przed nim), wycinek na redzie Gdańska i Gdyni. | 47 | Detection-only: nagranie AIS zaczyna się o 11:53. 13 ech leży w 2 km od kabla lub rurociągu, ale bez AIS nie są „dark”. |
+| `demo_gulf_gdansk_20261128T161920` (S1D) | 2026-11-28 16:19 | `recording`: 9,7 h przed snapshotem, w ciągłym nagraniu (25 168 wiadomości w ± 15 min, największa przerwa 2,3 s). Klatka pokrywa tylko wschodni skraj AOI, więc wycinek automatyczny: 19,08–19,80°E, 54,57–55,20°N. | 8 | `no_reception_in_subset`: w wycinku żaden statek nie nadał raportu w ± 15 min (wody przy Kaliningradzie, poza zasięgiem odbiorników strumienia). 8 ech (40–258 m) to to, czego naziemny AIS tu nie widzi; bez odbioru nikt nie jest „dark”. |
+| `demo_gulf_gdansk_20261128T050749` (S1D) | 2026-11-28 05:08 | `none`: 20,9 h przed snapshotem, przed startem rejestratora; wycinek na redzie Gdańska i Gdyni (klatka pokrywa 74% wycinka). | 47 | Detection-only (test clutteru przy brzegu). 13 ech leży w 2 km od kabla lub rurociągu, ale bez AIS nie są „dark”. |
 
 Bez sceny:
 - **Eagle S** i **NewNew Polar Bear**: żaden przelot nie wypada w ±6 h od odtworzonej trasy (najbliższe −30 h i +54 h), więc zostają `ais_only`.
-- **Zatoka Fińska (demo)**: jedyne przeloty są 20–31 h od nagrania AIS i pokrywają ≤ 8% AOI.
+- **Zatoka Fińska (demo)**: w Planetary Computer jest tylko przelot z 28.11 16:20, który pokrywa 1% AOI.
 
-Wszystkie 2587 statków snapshotu mają `evidence_tier = ais_only`. Popołudniowe przeloty z 28.11 (ok. 16:00 UTC) nie były jeszcze w katalogu, a rejestrator AIS skończył nagranie o 14:59.
+Oczekujące (są w CDSE, jeszcze nie w Planetary Computer): przelot S1C z **29.11 04:57–04:59 UTC**, czyli w oknie snapshotu (02:00–06:59). Klatka `20261129T045926` pokrywa 72% wycinka Gdańsk/Gdynia, a `20261129T045746` obejmuje zachodnie wejście do Zatoki Fińskiej (22,0–23,5°E). To będą pierwsze sceny z `ais_coverage = snapshot`, czyli pierwsze prawdziwe `sar_confirmed`. Po ich udostępnieniu wystarczy ponowić pipeline (`select_scenes.py` → `detect_ships.py` → `match_ais.py` → `npm run data:manifest`).
 
-Podglądy: [sar_yi_peng_3_20241117T163720.png](img/sar_yi_peng_3_20241117T163720.png), [sar_demo_gulf_gdansk_20261128T050749.png](img/sar_demo_gulf_gdansk_20261128T050749.png).
+Na razie wszystkie 2533 statki snapshotu mają `evidence_tier = ais_only`.
+
+Podglądy: [sar_yi_peng_3_20241117T163720.png](img/sar_yi_peng_3_20241117T163720.png), [sar_demo_gulf_gdansk_20261128T161920.png](img/sar_demo_gulf_gdansk_20261128T161920.png), [sar_demo_gulf_gdansk_20261128T050749.png](img/sar_demo_gulf_gdansk_20261128T050749.png).
 
 ## Znane fałszywe detekcje
 
@@ -66,6 +85,6 @@ Podglądy: [sar_yi_peng_3_20241117T163720.png](img/sar_yi_peng_3_20241117T163720
 
 ## Ograniczenia
 
-- Brak AIS z chwili zdjęcia w obu scenach, więc reguły `sar_confirmed`, `dark_vessel` i integralności pozycji są sprawdzone tylko testami (`tests/sar/`), nie na danych.
-- Do realnego potwierdzenia trzeba nagrywać AIS w czasie przelotu: przeloty nad Bałtykiem są ok. 04:15–05:55 i 15:40–16:40 UTC.
+- Żadna z obecnych scen nie ma AIS w wycinku w chwili zdjęcia, więc reguły `sar_confirmed`, `dark_vessel` i integralności pozycji są na razie sprawdzone tylko testami (`tests/sar/`). Zmienią to sceny z 29.11 około 04:58 (oczekujące).
+- Przeloty nad Bałtykiem są ok. 04:15–05:55 i 15:40–16:40 UTC. Rejestrator nagrywa bez przerwy od 28.11 12:49 UTC, więc każdy kolejny przelot ma AIS (o ile odbiorniki widzą dany wycinek).
 - Echo bez AIS to także jednostki bez obowiązku AIS, obiekty spoza masek albo clutter, więc karta `dark_vessel` zawsze wymaga weryfikacji.

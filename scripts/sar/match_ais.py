@@ -13,7 +13,10 @@ Reguły (zarys sekcja 4.5; poziom dowodu NIGDY nie zmienia wyniku):
   - echo + statek AIS bez echa w odległości tolerancja..integrity_max_offset_m o zgodnej długości
     -> kandydat position_integrity_anomaly z flagą review_required;
   - trasa odtworzona z niepewnością >= tolerancji nie daje sar_confirmed: echa w jej promieniu
-    to tylko kandydaci (benchmark zostaje ais_only).
+    to tylko kandydaci (benchmark zostaje ais_only);
+  - scena poza snapshotem, ale w ciągłym nagraniu AIS (ais_coverage = "recording"): pozycje z surowych plików
+    data/ais/raw; dopasowania i karty dark_vessel trafiają do raportu sceny, ale NIE zmieniają evidence_tier
+    statków w snapshocie (inna chwila). Przy luce w nagraniu wokół chwili zdjęcia scena jest tylko detekcją.
 
 Kolejność w pipeline: run_scoring.py / benchmark_cards.py -> detect_ships.py -> match_ais.py -> build_manifest.py
 (scoring nadpisuje evidence_tier na ais_only, więc dopasowanie trzeba wtedy powtórzyć).
@@ -33,7 +36,10 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from sar.common import CONFIG_DET, CONFIG_SCENES, DERIVED, LICENSE, PUBLIC, ROOT, SOURCE, Poly2Geo, load_json, log  # noqa: E402
 from sar.matching import Det, Ves, match  # noqa: E402
-from sar.tracks import benchmark_positions, parse_utc, snapshot_positions, snapshot_span  # noqa: E402
+from sar.tracks import (  # noqa: E402
+    benchmark_positions, parse_utc, recording_positions, recording_rows, reports_in_bbox, snapshot_positions,
+    snapshot_span,
+)
 
 DECK = PUBLIC / "alerts_deck.json"
 OUT = PUBLIC / "sar_detections.json"
@@ -84,8 +90,30 @@ def process_scene(scene: dict, mcfg: dict, deck_lengths: dict, ctx, span) -> dic
     obs = Observed(det_doc, DERIVED / f"{scene['id']}.mask.npz")
     t = parse_utc(det_doc["t_utc"])
     tol = mcfg["tolerance_m"]
-    ais_coverage = span[0] - mcfg["max_extrapolation_s"] <= t <= span[1] + mcfg["max_extrapolation_s"]
-    ais = snapshot_positions(t, mcfg, deck_lengths) if ais_coverage else []
+    in_snapshot = span[0] - mcfg["max_extrapolation_s"] <= t <= span[1] + mcfg["max_extrapolation_s"]
+    source = "snapshot" if in_snapshot else ("recording" if scene.get("ais_coverage") == "recording" else "none")
+    rec_cov = None
+    half = mcfg["recording_half_window_s"]
+    reception = None
+    if source == "snapshot":
+        ais = snapshot_positions(t, mcfg, deck_lengths)
+        reception = reports_in_bbox(load_json(PUBLIC / "tracks" / "snapshot.json")["vessels"], det_doc["subset_bbox"], t, half)
+    elif source == "recording":
+        rows, rec_len, rec_cov = recording_rows(t, half, mcfg["recording_gap_s"])
+        if rec_cov["complete"]:
+            ais = recording_positions(t, mcfg, rows, rec_len | {k: v for k, v in deck_lengths.items() if v})
+            reception = reports_in_bbox(rows, det_doc["subset_bbox"], t, half)
+        else:
+            log(f"{scene['id']}: AIS recording incomplete around acquisition time "
+                f"({rec_cov['messages']} messages, max gap {rec_cov['max_gap_s']} s): detection-only")
+            source, ais = "none", []
+    else:
+        ais = []
+    # ciągły strumień nie znaczy, że odbiorniki widzą ten wycinek: bez raportów w wycinku = brak odbioru, nie „ciemne” statki
+    no_reception = source != "none" and reception == 0
+    if no_reception:
+        log(f"{scene['id']}: no AIS report inside the subset within +/-{half / 60:.0f} min: no receiver coverage, detection-only")
+    ais_coverage = source != "none" and not no_reception
     bench = benchmark_positions(t)
 
     vessels_obs = []
@@ -197,14 +225,27 @@ def process_scene(scene: dict, mcfg: dict, deck_lengths: dict, ctx, span) -> dic
             "reason": scene["reason"], "footprint": det_doc["footprint"], "subset_bbox": det_doc["subset_bbox"],
             "pixel_m": det_doc["pixel_m"], "valid_fraction": det_doc["valid_fraction"],
             "sea_median_db": det_doc["sea_median_db"], "geolocation_fit_rms_m": round(det_doc["geo"]["rms_m"], 1),
-            "ais_coverage": "recorded_ais" if ais_coverage else "none",
-            "ais_coverage_note": None if ais_coverage else (
-                "No recorded AIS at acquisition time: detection-only scene. Echoes are not matched and nobody is called dark."),
+            "ais_coverage": "no_reception_in_subset" if no_reception else
+                            {"snapshot": "recorded_ais", "recording": "recorded_ais_outside_snapshot", "none": "none"}[source],
+            "ais_vessels_reporting_in_subset": reception,
+            "ais_coverage_note": (
+                "AIS was recorded at acquisition time, but no vessel reported inside this subset within "
+                f"+/-{half / 60:.0f} min: the shore receivers feeding the stream do not cover it. Detection-only scene: "
+                "echoes here show what terrestrial AIS cannot see, and nobody is called dark."
+            ) if no_reception else {
+                "snapshot": None,
+                "recording": ("AIS from the continuous recording at acquisition time, outside the snapshot window. "
+                              "Matches and dark-vessel cards are reported for this scene only; vessel evidence tiers "
+                              "in the snapshot are not changed."),
+                "none": ("No recorded AIS at acquisition time: detection-only scene. "
+                         "Echoes are not matched and nobody is called dark."),
+            }[source],
+            "ais_recording_check": rec_cov,
             "quicklook": det_doc["quicklook"], "counts": counts, "detections": out_dets,
             "ais_without_detection": ais_wo, "ais_not_observable": not_observable, "benchmark_checks": bench_checks,
         },
-        "tiers": tiers,
-        "dark_cards": dark_cards,
+        "tiers": tiers if source == "snapshot" and not no_reception else {},
+        "dark_cards": [c | {"ais_source": source} for c in dark_cards],
     }
 
 
@@ -230,7 +271,12 @@ def main() -> int:
         r = process_scene(s, mcfg, lengths, ctx, span)
         scenes_out.append(r["scene"])
         for vid, tr in r["tiers"].items():
-            all_tiers[vid] = tr | {"scene_id": s["id"], "t_utc": r["scene"]["t_utc"]}
+            cand = tr | {"scene_id": s["id"], "t_utc": r["scene"]["t_utc"]}
+            prev = all_tiers.get(vid)
+            # kilka scen w snapshocie: potwierdzenie wygrywa z kandydatem integralności, potem scena późniejsza
+            if prev is None or (cand["evidence_tier"] == "sar_confirmed", cand["t_utc"]) > (
+                    prev["evidence_tier"] == "sar_confirmed", prev["t_utc"]):
+                all_tiers[vid] = cand
         dark_cards += r["dark_cards"]
         c = r["scene"]["counts"]
         log(f"{s['id']}: {c['detections']} det, matched {c['matched']}, unmatched near asset {c['unmatched_near_asset']}, "
@@ -284,6 +330,7 @@ def main() -> int:
         "detection_config_version": cfg["version"],
         "match_config": {k: v for k, v in mcfg.items() if not k.startswith("_")},
         "windows_without_scene": [{"window_id": w["window_id"], "note": w["note"]} for w in sc["windows"] if not w["selected"]],
+        "pending_scenes": [p | {"window_id": w["window_id"]} for w in sc["windows"] for p in w.get("pending") or []],
         "evidence_tiers": tiers_count,
         "dark_vessel_cards": dark_cards,
         "scenes": scenes_out,

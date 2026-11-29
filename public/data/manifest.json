@@ -1,10 +1,10 @@
 {
  "schema_version": 1,
- "generated_utc": "2026-11-28T15:35:32Z",
- "snapshot_utc": "2026-11-28T14:59:59Z",
+ "generated_utc": "2026-11-29T07:56:06Z",
+ "snapshot_utc": "2026-11-29T06:59:59Z",
  "synthetic": false,
  "git": {
-  "commit": "033477f33a38fe754a3b0c606a97674a0c6d1c0b",
+  "commit": "39d94eb472211439e2483df5c0e94501826894f9",
   "dirty": true,
   "branch": "docs-english"
  },
@@ -18,13 +18,13 @@
  "files": [
   {
    "path": "ais_snapshot_summary.json",
-   "bytes": 1259,
-   "sha256": "07e5133eab28d231892caa7810f1bd3e8cfa8a46b00264ad9cec0548229343f4"
+   "bytes": 1127,
+   "sha256": "c9a460f93fc27581032caf171f4403ea3c3d881cb41060ae7ab5900bc6b30fad"
   },
   {
    "path": "alerts_deck.json",
-   "bytes": 9357217,
-   "sha256": "ab0299dcffa175c7f8e670120a4edeaaec6daf98b88b834e2ee067e265f3593e"
+   "bytes": 9309027,
+   "sha256": "039d485af15e409b726bfbd6837e85c76bec37a8bbcbe4359f995a5cf731a18e"
   },
   {
    "path": "assets.json",
@@ -53,8 +53,8 @@
   },
   {
    "path": "sar_detections.json",
-   "bytes": 26717,
-   "sha256": "1c29cf908ea83a147d79ae3b7df5850ecad2cdca8d1a340eda57f779c20d5035"
+   "bytes": 33178,
+   "sha256": "80590584ab46f0840afc32601ba8bbc871122e68a78a9c54de342e425b11d6ba"
   },
   {
    "path": "sar_passes.json",
@@ -64,12 +64,12 @@
   {
    "path": "scan_grid.bin",
    "bytes": 343200,
-   "sha256": "1015d0863e441884afe3c543470578595f29b962f82a66d81d165545402b4508"
+   "sha256": "3e507e508c5771a91bfb2ae5ab004992ddb5448b2d4242936614e9228cc4e2b5"
   },
   {
    "path": "scan_grid.meta.json",
    "bytes": 1530,
-   "sha256": "a6c1eec90eba19fa46f06390cf9e87e80a60c9b5e7c28754158229a19739d926"
+   "sha256": "fe0a27e174a74d348e79c36824a0e1c31f325d1530a7f6f3fec3d4a02defffcb"
   },
   {
    "path": "scoring_config.json",
@@ -93,8 +93,8 @@
   },
   {
    "path": "tracks/snapshot.json",
-   "bytes": 2580720,
-   "sha256": "c481d767ddaff1c74ffe70822ad1a39656efc1563bebf1f92359d4535aea9176"
+   "bytes": 3867883,
+   "sha256": "be2226833ce920274542cf322017f502499f6246ae08c6a12bcbc2da79e48948"
   },
   {
    "path": "traps.geojson",
@@ -103,8 +103,8 @@
   },
   {
    "path": "validation_report.json",
-   "bytes": 11253,
-   "sha256": "7948d72cfc055a701342ed3b27da400e354d85a39f8950c54f2e1e93554086b9"
+   "bytes": 12841,
+   "sha256": "3b44c85121354890769689fa9af28a3d79deddbe9b9e27591b7c45f2731e5397"
   }
  ],
  "sources": {
@@ -417,7 +417,7 @@
    "license": "Copernicus Sentinel data, free and open (cite: contains modified Copernicus Sentinel data [year])"
   },
   "sar_detections": {
-   "generated_utc": "2026-11-28T15:34:31Z",
+   "generated_utc": "2026-11-29T07:37:30Z",
    "source": "Copernicus Sentinel-1 IW GRDH via Microsoft Planetary Computer (STAC 'sentinel-1-grd', COG)",
    "license": "Copernicus Sentinel data, free and open: contains modified Copernicus Sentinel data [2024, 2026]",
    "note": "Evidence tier never changes the Cable Risk Score. Sentinel-1C/1D on-board AIS is restricted and not used. Scenes without recorded AIS at acquisition time are detection-only.",
@@ -431,24 +431,17 @@
    "note": "Dane modelowe dla obszaru, nie pomiar przy statku."
   }
  },
- "snapshot_time": "2026-11-28T14:59:59Z",
+ "snapshot_time": "2026-11-29T06:59:59Z",
  "config_commit": "27a15732dcfc6a6c5db38245886d60d57ddb33ce",
  "ais_recording": {
   "status": "ok",
-  "recorded_start_utc": "2026-11-28T11:53:06Z",
-  "recorded_end_utc": "2026-11-28T14:59:59Z",
-  "hours_covered": 3.115,
-  "gaps": [
-   {
-    "start_utc": "2026-11-28T12:49:29Z",
-    "end_utc": "2026-11-28T12:49:44Z",
-    "duration_s": 15.8,
-    "kind": "reconnect"
-   }
-  ],
-  "messages_total": 158127,
-  "unique_mmsi_position": 3039,
-  "vessels_kept": 2587
+  "recorded_start_utc": "2026-11-29T02:00:00Z",
+  "recorded_end_utc": "2026-11-29T06:59:59Z",
+  "hours_covered": 5.0,
+  "gaps": [],
+  "messages_total": 252019,
+  "unique_mmsi_position": 2960,
+  "vessels_kept": 2533
  },
  "notes": []
 }
