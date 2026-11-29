@@ -8,7 +8,9 @@ Moduły:
   score.py         funkcje pożądania, Cable Risk Score, kategoria, poziom dowodu, uzasadnienie
   run_scoring.py   CLI: ślady -> alerts_deck.json z wynikami
 
-Wszystkie progi, wagi i stałe pochodzą z config/scoring_config.json (każdy z wpisem w „rationale”).
+Wszystkie progi, wagi i stałe pochodzą z aktywnego configu (CONFIG_PATH; każdy parametr z wpisem w „rationale”).
+Aktywny = config/scoring_config_v1.1.json (od 29.11.2026, po walidacji v1.1). config/scoring_config.json to v1.0,
+pre-rejestracja, bez zmian (PRE_REGISTERED_PATH); ocenia się nim przez --config.
 W kodzie nie ma liczb magicznych poza jednostkami (węzeł = 1852 m/h, sekundy w godzinie).
 """
 from __future__ import annotations
@@ -18,7 +20,8 @@ from pathlib import Path
 from typing import Any
 
 ROOT = Path(__file__).resolve().parents[2]
-CONFIG_PATH = ROOT / "config" / "scoring_config.json"
+PRE_REGISTERED_PATH = ROOT / "config" / "scoring_config.json"   # v1.0.0, bez zmian
+CONFIG_PATH = ROOT / "config" / "scoring_config_v1.1.json"       # aktywny: wynik w aplikacji
 
 # klucze configu, które nie są parametrami (metadane i opisy dla UI)
 META_KEYS = {"version", "frozen", "frozen_note", "aggregation", "dimensions", "features", "rationale", "supersedes", "changes_from_previous"}

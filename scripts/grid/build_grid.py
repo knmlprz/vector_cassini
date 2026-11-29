@@ -29,6 +29,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "validation"))
 
 from common import DATA, ROOT, episode_scores, load_config, load_context, load_validation_cfg, prepare_snapshot  # noqa: E402
 from scoring.context import _project, project_points  # noqa: E402
+from scoring import CONFIG_PATH  # noqa: E402
 from scoring.score import anchor_reach_dim  # noqa: E402
 
 OUT_BIN = DATA / "scan_grid.bin"
@@ -103,7 +104,7 @@ def main(argv=None) -> int:
 
     data = np.concatenate([score_layer, exp_layer, flags])
     OUT_BIN.write_bytes(data.tobytes())
-    commit = subprocess.run(["git", "log", "-1", "--format=%H", "--", "config/scoring_config.json"], cwd=ROOT,
+    commit = subprocess.run(["git", "log", "-1", "--format=%H", "--", CONFIG_PATH.relative_to(ROOT).as_posix()], cwd=ROOT,
                             capture_output=True, text=True).stdout.strip() or None
     meta = {
         "schema_version": 1,

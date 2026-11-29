@@ -1,6 +1,6 @@
 # Walidacja v1.0.0 i v1.1.0 obok siebie
 
-Wygenerowano przez `scripts/validation/compare_versions.py` z `public/data/validation_report.json` i `public/data/validation_report_v1.1.json`. Oba raporty liczy `scripts/validation/run_validation.py` na tych samych danych; tu tylko zestawienie.
+Wygenerowano przez `scripts/validation/compare_versions.py` z `public/data/validation_report_v1.0.json` i `public/data/validation_report.json`. Oba raporty liczy `scripts/validation/run_validation.py` na tych samych danych; tu tylko zestawienie.
 
 ## Historia: pre-registered, then improved (EN, do prezentacji)
 
@@ -92,4 +92,4 @@ Zgodne wg kryterium własnej wersji: v1.0.0 2/3, v1.1.0 2/3.
 | port_approach | 86 z 1847 (maks. 1.0) | 117 z 2278 (maks. 1.0) |
 | platform | 0 z 0 (maks. —) | 0 z 0 (maks. —) |
 
-Szczegóły i rozbiór alarmów w torach i przy portach: [VALIDATION_REPORT.md](VALIDATION_REPORT.md) (v1.0.0) i [VALIDATION_REPORT_v1.1.md](VALIDATION_REPORT_v1.1.md) (v1.1.0).
+Szczegóły i rozbiór alarmów w torach i przy portach: [VALIDATION_REPORT_v1.0.md](VALIDATION_REPORT_v1.0.md) (v1.0.0) i [VALIDATION_REPORT.md](VALIDATION_REPORT.md) (v1.1.0, aktywny w aplikacji).

@@ -1,19 +1,20 @@
 {
  "schema_version": 1,
- "generated_utc": "2026-11-29T09:22:33Z",
+ "generated_utc": "2026-11-29T09:26:27Z",
  "snapshot_utc": "2026-11-29T06:59:59Z",
  "synthetic": false,
  "git": {
-  "commit": "5e4d125a5b105992d529b1ebe2c040b9e572e10a",
+  "commit": "cf96320aecdc2a70d12d554fd7213a15b4acc98e",
   "dirty": true,
   "branch": "validation-v1.1"
  },
  "scoring_config": {
-  "version": "1.0.0",
-  "sha256": "0b28585bf73bae18074152d5655efc3c61994a88d98fa80bd9593ace4ba862d9",
+  "version": "1.1.0",
+  "sha256": "f7b965aea45d6bdc3a6151013e17d634f259e729f72b6f9c4d77f7091c7ec6be",
   "frozen": true,
-  "committed_in": "27a15732dcfc6a6c5db38245886d60d57ddb33ce",
-  "modified_since_commit": false
+  "committed_in": "5e4d125a5b105992d529b1ebe2c040b9e572e10a",
+  "modified_since_commit": false,
+  "source_file": "config/scoring_config_v1.1.json"
  },
  "files": [
   {
@@ -23,8 +24,8 @@
   },
   {
    "path": "alerts_deck.json",
-   "bytes": 9336821,
-   "sha256": "7175ec9242d2007fe726ba5405371070cb16d40c53187304062cf0e8d1f92369"
+   "bytes": 9364986,
+   "sha256": "bda358e203fab553bdd88afa3650880f5c3711b730584e53396ed761bfde91b5"
   },
   {
    "path": "assets.json",
@@ -269,7 +270,7 @@
   {
    "path": "sar_detections.json",
    "bytes": 86618,
-   "sha256": "15f3c71c0a50e831eeb2d212f9354e9e6bfbb5bec27bde26a4f57d12761ae10c"
+   "sha256": "f6829084251cf8b27060031ff2c3efd9415e317ada783ebdb67d579de22a5f67"
   },
   {
    "path": "sar_passes.json",
@@ -279,17 +280,17 @@
   {
    "path": "scan_grid.bin",
    "bytes": 1372800,
-   "sha256": "a0c0374d0755bc486e5005c66b7b940813706a5df7024e0a0f5bef1e10bc7cd1"
+   "sha256": "41b012becec58dc76c59292462eb12e941cbfc33592d70b4b83aa1f43d7d65dc"
   },
   {
    "path": "scan_grid.meta.json",
    "bytes": 1669,
-   "sha256": "c7fd3e48a02520511c87d8f8f8066f722cd25033e33d59bc220b88440bcc8a9e"
+   "sha256": "1e55559849aed119a1b0f22130d1e48574571cd3ed0aff3ff9074f6b05c5eaef"
   },
   {
    "path": "scoring_config.json",
-   "bytes": 13807,
-   "sha256": "0b28585bf73bae18074152d5655efc3c61994a88d98fa80bd9593ace4ba862d9"
+   "bytes": 17288,
+   "sha256": "f7b965aea45d6bdc3a6151013e17d634f259e729f72b6f9c4d77f7091c7ec6be"
   },
   {
    "path": "sea_state.json",
@@ -318,13 +319,13 @@
   },
   {
    "path": "validation_report.json",
-   "bytes": 21644,
-   "sha256": "4a865eb732dce86cdfb0d48b9695e67dc465e1bb9d35488b0d8aa9911e7d4e9c"
-  },
-  {
-   "path": "validation_report_v1.1.json",
    "bytes": 21722,
    "sha256": "f07f757a45c294874e6e2fcbd6b8779d99be486c340c1d90a4193b1a41ea12b4"
+  },
+  {
+   "path": "validation_report_v1.0.json",
+   "bytes": 21644,
+   "sha256": "4a865eb732dce86cdfb0d48b9695e67dc465e1bb9d35488b0d8aa9911e7d4e9c"
   }
  ],
  "sources": {
@@ -656,7 +657,7 @@
    "license": "Copernicus Sentinel data, free and open (cite: contains modified Copernicus Sentinel data [year])"
   },
   "sar_detections": {
-   "generated_utc": "2026-11-29T08:26:59Z",
+   "generated_utc": "2026-11-29T09:25:14Z",
    "source": "Copernicus Sentinel-1 IW GRDH via Microsoft Planetary Computer (STAC 'sentinel-1-grd', COG)",
    "license": "Copernicus Sentinel data, free and open: contains modified Copernicus Sentinel data [2024, 2026]",
    "note": "Evidence tier never changes the Cable Risk Score. Sentinel-1C/1D on-board AIS is restricted and not used. Scenes without recorded AIS at acquisition time are detection-only.",
@@ -679,7 +680,7 @@
   }
  },
  "snapshot_time": "2026-11-29T06:59:59Z",
- "config_commit": "27a15732dcfc6a6c5db38245886d60d57ddb33ce",
+ "config_commit": "5e4d125a5b105992d529b1ebe2c040b9e572e10a",
  "ais_recording": {
   "status": "ok",
   "recorded_start_utc": "2026-11-29T02:00:00Z",

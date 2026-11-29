@@ -1,6 +1,6 @@
 {
  "schema_version": 1,
- "generated_utc": "2026-11-29T08:26:59Z",
+ "generated_utc": "2026-11-29T09:25:14Z",
  "source": "Copernicus Sentinel-1 IW GRDH via Microsoft Planetary Computer (STAC 'sentinel-1-grd', COG)",
  "license": "Copernicus Sentinel data, free and open: contains modified Copernicus Sentinel data [2024, 2026]",
  "script": "scripts/sar/detect_ships.py, scripts/sar/match_ais.py",

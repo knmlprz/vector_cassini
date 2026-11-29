@@ -44,7 +44,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 DATA = ROOT / "public" / "data"
 CFG_VALIDATION = ROOT / "config" / "validation.json"
-CFG_SCORING = ROOT / "config" / "scoring_config.json"
+CFG_SCORING = ROOT / "config" / "scoring_config_v1.1.json"  # aktywny config (scripts/scoring.CONFIG_PATH)
 OUT_TRACKS = DATA / "tracks" / "snapshot.json"
 OUT_FULL = ROOT / "data" / "derived" / "ais_tracks_full.json"
 OUT_DECK = DATA / "alerts_deck.json"

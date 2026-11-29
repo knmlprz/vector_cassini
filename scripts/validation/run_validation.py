@@ -8,15 +8,16 @@ config/validation.json (parametry Monte Carlo), public/data/tracks/benchmarks.js
 ruch normalny: długie nagranie data/derived/normal_traffic_{tracks,deck}.json (build_snapshot.py --normal-traffic,
 klasa A i B), a gdy go brak: snapshot data/derived/ais_tracks_full.json + public/data/alerts_deck.json albo mock.
 
-Wyjście: config domyślny -> public/data/validation_report.json (angielski, dla UI) i docs/VALIDATION_REPORT.md;
-inny config -> validation_report_v<wersja>.json i docs/VALIDATION_REPORT_v<wersja>.md.
+Wyjście: aktywny config (scripts/scoring.CONFIG_PATH, v1.1) -> public/data/validation_report.json (angielski, dla UI)
+i docs/VALIDATION_REPORT.md; inny config (np. v1.0: --config config/scoring_config.json) ->
+validation_report_v<wersja>.json i docs/VALIDATION_REPORT_v<wersja>.md.
 Wszystkie liczby w raporcie liczy ten skrypt. Słownictwo: „consistent with N documented incidents”,
 „N alerts per M vessel-episodes in H hours of normal traffic”; nigdy „accuracy” ani „detection rate”.
 
 Użycie (z katalogu repo):
     python3 scripts/validation/run_validation.py
     python3 scripts/validation/run_validation.py --runs 20      # szybki przebieg wrażliwości
-    python3 scripts/validation/run_validation.py --config config/scoring_config_v1.1.json
+    python3 scripts/validation/run_validation.py --config config/scoring_config.json   # v1.0
 """
 from __future__ import annotations
 

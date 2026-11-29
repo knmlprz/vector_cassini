@@ -3,8 +3,8 @@
 V.E.C.T.O.R. Maritime: walidacja v1.0 i v1.1 obok siebie („pre-registered, then improved”).
 
 Czyta dwa raporty z run_validation.py (te same dane wejściowe, dwa zamrożone configi):
-  public/data/validation_report.json        config/scoring_config.json      (v1.0, pre-rejestracja)
-  public/data/validation_report_v1.1.json   config/scoring_config_v1.1.json (v1.1, zamrożony przed swoją walidacją)
+  public/data/validation_report_v1.0.json   config/scoring_config.json      (v1.0, pre-rejestracja)
+  public/data/validation_report.json        config/scoring_config_v1.1.json (v1.1, aktywny w aplikacji)
 i zapisuje docs/VALIDATION_V1_0_VS_V1_1.md (po polsku, podsumowanie po angielsku). Żadnych nowych obliczeń
 wyniku: tylko zestawienie liczb z obu raportów.
 
@@ -19,8 +19,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 DATA = ROOT / "public" / "data"
-A_PATH = DATA / "validation_report.json"
-B_PATH = DATA / "validation_report_v1.1.json"
+A_PATH = DATA / "validation_report_v1.0.json"
+B_PATH = DATA / "validation_report.json"
 OUT = ROOT / "docs" / "VALIDATION_V1_0_VS_V1_1.md"
 
 
@@ -158,8 +158,8 @@ def main() -> int:
     for g in a["traps"]:
         x, y = a["traps"][g], b["traps"][g]
         L.append(f"| {g} | {x.get('n_above_alert', 0)} z {x['n']} (maks. {x.get('max', '—')}) | {y.get('n_above_alert', 0)} z {y['n']} (maks. {y.get('max', '—')}) |")
-    L += ["", f"Szczegóły i rozbiór alarmów w torach i przy portach: [VALIDATION_REPORT.md](VALIDATION_REPORT.md) (v{va}) i "
-          f"[VALIDATION_REPORT_v1.1.md](VALIDATION_REPORT_v1.1.md) (v{vb}).", ""]
+    L += ["", f"Szczegóły i rozbiór alarmów w torach i przy portach: [VALIDATION_REPORT_v1.0.md](VALIDATION_REPORT_v1.0.md) (v{va}) i "
+          f"[VALIDATION_REPORT.md](VALIDATION_REPORT.md) (v{vb}, aktywny w aplikacji).", ""]
     OUT.write_text("\n".join(L), encoding="utf-8")
     print(f"[compare] zapisano {OUT.relative_to(ROOT)}")
     return 0

@@ -19,19 +19,20 @@ Kafle wzdłuż wszystkich tras z rejestru: `fetch_seabed_data.py --stage bathy -
 
 ## Konfiguracja i pre-rejestracja
 
-- Źródło progów: `config/scoring_config.json`. `run_scoring.py` kopiuje go bajt w bajt do `public/data/scoring_config.json` (ten plik czyta UI i `build_mock.ts`).
+- Źródło progów: aktywny config `config/scoring_config_v1.1.json` (`CONFIG_PATH` w `scripts/scoring/__init__.py`). `run_scoring.py` kopiuje go bajt w bajt do `public/data/scoring_config.json` (ten plik czyta UI i `build_mock.ts`).
 - Każdy parametr ma wpis w `rationale` z tagiem `sourced` (z URL) albo `assumption`. Brak wpisu = `run_scoring.py` kończy się błędem, a test `test_every_parameter_has_rationale` nie przechodzi.
-- `build_manifest.py` bierze `committed_in` z `config/scoring_config.json` i ostrzega, gdy kopia w `public/data/` się różni.
+- `build_manifest.py` szuka w `config/scoring_config*.json` pliku, którego kopią jest `public/data/scoring_config.json`, bierze z niego `committed_in` (pole `source_file`) i ostrzega, gdy kopia w `public/data/` się różni.
 - Ślady benchmarków (plik z „benchmark” w nazwie albo w kluczach) `run_scoring.py` odrzuca, dopóki `frozen` nie jest `true`.
 
 ## Wersje configu: v1.0 i v1.1
 
-- `config/scoring_config.json` = **v1.0.0**, pre-rejestracja, bez zmian. Tego wyniku używa aplikacja (`run_scoring.py` domyślnie).
-- `config/scoring_config_v1.1.json` = **v1.1.0**, zamrożony 29.11.2026 przed własną walidacją (commit `5e4d125`), razem z nowymi waypointami benchmarków i kryterium „wynik nad uszkodzonym obiektem” (`config/validation.json` → `benchmark_criterion`). Zmiany:
+- `config/scoring_config.json` = **v1.0.0**, pre-rejestracja, bez zmian. Ocena nim: `--config config/scoring_config.json`.
+- `config/scoring_config_v1.1.json` = **v1.1.0**, zamrożony 29.11.2026 przed własną walidacją (commit `5e4d125`), razem z nowymi waypointami benchmarków i kryterium „wynik nad uszkodzonym obiektem” (`config/validation.json` → `benchmark_criterion`). **Od 29.11.2026 aktywny w aplikacji** (po walidacji obu wersji). Zmiany:
   - `speed_drop.window`: spadek prędkości w oknach kroczących 15 min (tylko wstecz, min. 3 raporty); bierzemy okno o najwyższej funkcji pożądania. Bez okna z 3 raportami zostaje mediana epizodu z v1.0.
   - `behavior.all_null_score_cap = "below_high"`: epizod bez żadnej policzonej cechy zachowania ma wynik co najwyżej `thresholds.high − 10^−decimals`, czyli może być alertem, ale nie alertem wysokim.
   - `input.ais_classes = ["A", "B"]`: oceniamy też statki z raportami klasy B (pole `ais_class` na karcie; v1.0 bez tego klucza = tylko A).
-- Ocena wersją v1.1: `python3 scripts/scoring/run_scoring.py --config config/scoring_config_v1.1.json --out <plik>` (bez `--out` nadpisze karty UI). Walidacja: `run_validation.py --config config/scoring_config_v1.1.json`, porównanie: `compare_versions.py` → [VALIDATION_V1_0_VS_V1_1.md](VALIDATION_V1_0_VS_V1_1.md).
+- Karty UI: `run_scoring.py --tracks data/derived/ais_tracks_full.json` → `benchmark_cards.py` → `python3 -P scripts/sar/match_ais.py` (przywraca `evidence_tier`) → `build_grid.py` → `build_manifest.py`. Snapshot UI ma tylko statki klasy A (klasa B jest w nagraniu walidacyjnym).
+- Walidacja: `run_validation.py` (v1.1 → `validation_report.json`, [VALIDATION_REPORT.md](VALIDATION_REPORT.md)) i `run_validation.py --config config/scoring_config.json` (v1.0 → `validation_report_v1.0.json`, [VALIDATION_REPORT_v1.0.md](VALIDATION_REPORT_v1.0.md)); porównanie: `compare_versions.py` → [VALIDATION_V1_0_VS_V1_1.md](VALIDATION_V1_0_VS_V1_1.md).
 
 ## Model
 

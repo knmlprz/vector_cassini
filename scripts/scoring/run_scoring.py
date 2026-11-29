@@ -2,10 +2,10 @@
 """
 V.E.C.T.O.R. Maritime: Cable Risk Score dla śladów w formacie tracks/*.json.
 
-Czyta config/scoring_config.json (jedyne źródło progów), ślady i karty statków (metadane: typ, długość),
+Czyta aktywny config (scripts/scoring/__init__.py → CONFIG_PATH, dziś config/scoring_config_v1.1.json), ślady i karty statków (metadane: typ, długość),
 kontekst z public/data/ (cables.geojson, assets.json, traps.geojson, sea_state.json) i głębokość z
 data/derived/dtm_*.tif. Dopisuje wynik do kart w alerts_deck.json i kopiuje config bajt w bajt do
-public/data/scoring_config.json (to czyta UI).
+public/data/scoring_config.json (to czyta UI); kopia powstaje tylko dla aktywnego configu.
 
 Użycie (z katalogu repo):
     python3 scripts/scoring/run_scoring.py                      # mock: tracks/snapshot.json + alerts_deck.json

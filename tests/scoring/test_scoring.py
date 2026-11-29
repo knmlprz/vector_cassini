@@ -19,7 +19,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "scripts"))
 
 from benchmarks.geo import M_PER_NMI, gc_interpolate, haversine_m, initial_bearing_deg  # noqa: E402
-from scoring import ais_classes, load_config, missing_rationale  # noqa: E402
+from scoring import PRE_REGISTERED_PATH, ais_classes, load_config, missing_rationale  # noqa: E402
 from scoring.context import Context  # noqa: E402
 from scoring.features import FEATURE_IDS, FleetBaseline, position_integrity  # noqa: E402
 from scoring.score import (  # noqa: E402
@@ -27,7 +27,7 @@ from scoring.score import (  # noqa: E402
 )
 from scoring.trajectories import build_trajectory  # noqa: E402
 
-CFG = load_config()
+CFG = load_config(PRE_REGISTERED_PATH)  # v1.0: testy scenariuszy pisane pod pre-rejestrację
 CFG11 = load_config(ROOT / "config" / "scoring_config_v1.1.json")
 T0 = 1_795_000_000.0  # dowolna chwila odniesienia (unix s)
 
