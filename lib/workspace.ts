@@ -16,6 +16,8 @@ export interface Workspace {
   /** null = wszystkie obiekty (widok służb). */
   assetIds: string[] | null;
   radiusKm: number;
+  /** true = wszystkie statki z nagrania AIS (obraz ruchu w całym akwenie); false = tylko te w promieniu radiusKm. */
+  allVessels: boolean;
 }
 
 interface WireWorkspace {
@@ -23,6 +25,8 @@ interface WireWorkspace {
   label: string;
   asset_ids: string[] | "all";
   vessel_radius_km?: number;
+  /** "all" = wszystkie statki z nagrania AIS, "near" (domyślnie) = tylko w promieniu vessel_radius_km. */
+  vessels?: "all" | "near";
 }
 
 const FILE = raw as { default: string; workspaces: WireWorkspace[] };
@@ -32,6 +36,7 @@ export const WORKSPACES: Workspace[] = FILE.workspaces.map((w) => ({
   label: w.label,
   assetIds: w.asset_ids === "all" ? null : [...w.asset_ids],
   radiusKm: w.vessel_radius_km ?? 10,
+  allVessels: w.vessels === "all",
 }));
 export const DEFAULT_WORKSPACE = WORKSPACES.some((w) => w.id === FILE.default) ? FILE.default : WORKSPACES[0].id;
 export const WORKSPACE_IDS = WORKSPACES.map((w) => w.id);
@@ -58,8 +63,8 @@ const inBox = (b: BBox, la: number, lo: number) => la >= b[0] && la <= b[2] && l
 const boxesOverlap = (a: BBox, b: BBox) => a[0] <= b[2] && a[2] >= b[0] && a[1] <= b[3] && a[3] >= b[1];
 
 /**
- * Snapshot widziany z przestrzeni klienta: tylko jego obiekty, statki, których ślad zbliża się do nich
- * na promień przestrzeni, alerty, incydenty i epizody na tych obiektach, pułapki i echa SAR w zasięgu.
+ * Snapshot widziany z przestrzeni klienta: tylko jego obiekty, statki (wszystkie z nagrania AIS przy
+ * vessels: "all", inaczej te, których ślad zbliża się do obiektów na promień przestrzeni), alerty, incydenty i epizody na tych obiektach, pułapki i echa SAR w zasięgu.
  * Linie tła (cudze kable i rurociągi) są ukryte. Widok służb zwraca snapshot bez zmian.
  */
 export function scopeSnapshot(snap: Snapshot, ws: Workspace): Snapshot {
@@ -80,7 +85,7 @@ export function scopeSnapshot(snap: Snapshot, ws: Workspace): Snapshot {
     incidents: v.incidents.filter((i) => i.assetIds.some(onScope)),
   });
 
-  const ships = snap.ships.filter(vesselNear).map(scopeVessel);
+  const ships = (ws.allVessels ? snap.ships : snap.ships.filter(vesselNear)).map(scopeVessel);
   const failures = snap.failures.filter((f) => (f.assetId != null && ids.has(f.assetId)) || (f.lineId != null && scopeIds.has(f.lineId)));
   const benchWindows = new Set(failures.map((f) => f.windowId));
   const benchmarks = snap.benchmarks.filter((b) => b.benchmark && benchWindows.has(b.benchmark.windowId)).map(scopeVessel);
