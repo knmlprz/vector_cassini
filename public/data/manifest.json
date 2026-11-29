@@ -1,11 +1,11 @@
 {
  "schema_version": 1,
- "generated_utc": "2026-11-29T07:56:06Z",
+ "generated_utc": "2026-11-29T08:05:47Z",
  "snapshot_utc": "2026-11-29T06:59:59Z",
  "synthetic": false,
  "git": {
-  "commit": "39d94eb472211439e2483df5c0e94501826894f9",
-  "dirty": true,
+  "commit": "dd61cab933b50e338db105e8ad9d60e32e660f04",
+  "dirty": false,
   "branch": "docs-english"
  },
  "scoring_config": {
@@ -23,8 +23,8 @@
   },
   {
    "path": "alerts_deck.json",
-   "bytes": 9309027,
-   "sha256": "039d485af15e409b726bfbd6837e85c76bec37a8bbcbe4359f995a5cf731a18e"
+   "bytes": 9309078,
+   "sha256": "7d4bf7d09a4fcb81be1ac66f5b699e11f279b6292c591972388f40ec50f240d3"
   },
   {
    "path": "assets.json",
@@ -33,8 +33,8 @@
   },
   {
    "path": "cables.geojson",
-   "bytes": 441630,
-   "sha256": "60e267b5897cdc4c007c8ac8e19881f1c758a73572020e2d3fda0908dd70846c"
+   "bytes": 441472,
+   "sha256": "a900d7d23d29ec98d3836c803dbaf22359127982a09ec647e9751d0c464cbb00"
   },
   {
    "path": "manifest_benchmarks.json",
@@ -43,13 +43,13 @@
   },
   {
    "path": "manifest_seabed.json",
-   "bytes": 4458,
-   "sha256": "b051c478d4223fa68efe9294de2799099d2f73b4d77817567421b19b7f618914"
+   "bytes": 5347,
+   "sha256": "c23820dde25225d6640e51de5ad73c238b75b6dea939a136c7a2ef851fd5426b"
   },
   {
    "path": "manifest_traps.json",
-   "bytes": 2721,
-   "sha256": "33a4e76b564ca77c43063715104662dc2cea7d5ec91c5eca90f4c05bd9a65a04"
+   "bytes": 2726,
+   "sha256": "74c141b73efa091053d932d7066dfe38249473f8fc1738d747f403cc45ecfc11"
   },
   {
    "path": "sar_detections.json",
@@ -58,8 +58,8 @@
   },
   {
    "path": "sar_passes.json",
-   "bytes": 35034,
-   "sha256": "e9a1d10ff38c06fab976779fd9b7a4c33cf61d7ceaee7a28164716edf094b13e"
+   "bytes": 35047,
+   "sha256": "5326c224ccf01f5cbb13fe14c37b07c3786fa1addf3723463273015ff73b240c"
   },
   {
    "path": "scan_grid.bin",
@@ -78,13 +78,13 @@
   },
   {
    "path": "sea_state.json",
-   "bytes": 56703,
-   "sha256": "e5b4641d8519319cd38cc5758ac2fa36c63763c919828875ab0ce8fa78d615f7"
+   "bytes": 56723,
+   "sha256": "69cf13c18761fe9a90ea9a524bcf31734cab4fd54ce7d1242a8d989196f32683"
   },
   {
    "path": "seabed_coverage.json",
-   "bytes": 3554,
-   "sha256": "56724a0fae0a2ad388771674e7902da917a0012243778ace836ebb409b131f3c"
+   "bytes": 3557,
+   "sha256": "2b25ab3d9581a644f102626a98c2e9a52116c6feb67839c08c742dad4fc9b04e"
   },
   {
    "path": "tracks/benchmarks.json",
@@ -247,6 +247,8 @@
     "method": "WCS (API)",
     "url": "https://ows.emodnet-bathymetry.eu/wcs",
     "coverage": "emodnet__mean",
+    "release": "DTM 2024",
+    "metadata_url": "https://sextant.ifremer.fr/geonetwork/srv/eng/csw?request=GetRecordById&elementSetName=full&service=CSW&version=2.0.2&OutputSchema=http://www.isotc211.org/2005/gmd&id=cf51df64-56f9-4a99-b1aa-36b8d7b743a1",
     "license": "EMODnet: free reuse, cite source",
     "vertical_datum": "LAT (EMODnet DTM); negative values = depth below the surface",
     "regions": {
@@ -308,6 +310,12 @@
       "vertical_datum": "LAT (EMODnet DTM); negative values = depth below the surface"
      }
     }
+   },
+   "verified": {
+    "checked_utc": "2026-11-29T08:05:00Z",
+    "emodnet_bathymetry_coverage": "WCS GetCapabilities lists 'emodnet__mean' next to the dated releases 2016-2022; its metadata record is 'EMODnet Digital Bathymetry (DTM 2024)', published 2024-12-31.",
+    "emodnet_bathymetry_axes": "All 50 WCS tiles for the three regions downloaded on 2026-11-28 with no missing tile.",
+    "telegeography_url": "Unofficial public endpoint of submarinecablemap.com, not a contracted API: HTTP 200, GeoJSON about 0.75 MB. It can change without notice; the cached copy in data/cache/wfs/ keeps the build reproducible."
    }
   },
   "traps": {
