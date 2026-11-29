@@ -1,5 +1,5 @@
 {
- "generated_utc": "2026-11-28T13:53:10Z",
+ "generated_utc": "2026-11-29T08:44:01Z",
  "script": "scripts/benchmarks/build_tracks.py",
  "file": "public/data/tracks/benchmarks.json",
  "inputs": [
@@ -12,16 +12,16 @@
  "reconstructed": true,
  "benchmarks": {
   "eagle_s": {
-   "waypoints": 3,
-   "points": 723
+   "waypoints": 6,
+   "points": 1686
   },
   "yi_peng_3": {
    "waypoints": 2,
    "points": 882
   },
   "newnew_polar_bear": {
-   "waypoints": 2,
-   "points": 421
+   "waypoints": 4,
+   "points": 517
   }
  },
  "dossier": "docs/benchmarks/SOURCES.md",
@@ -47,6 +47,7 @@
   "https://www.cinia.fi/en/news/fault-detected-in-cinia-c-lion1-submarine-cable",
   "https://www.lloydslist.com/LL1151512/Chinese-bulker-suspected-of-cutting-Baltic-cables",
   "https://www.lrt.lt/en/news-in-english/19/2416311/sweden-probing-undersea-cable-incident-lithuania-clarifying-details",
+  "https://www.marinelink.com/news/russian-firm-says-baltic-telecoms-cable-509285",
   "https://www.vesselfinder.com/vessels/details/9329760",
   "https://yle.fi/a/74-20133606"
  ],

@@ -18,17 +18,30 @@
   },
   "waypoints": [
     {
-      "t": "2023-10-07T15:20:00Z",
+      "t": "2023-10-07T15:13:00Z",
       "lat": 59.142,
       "lon": 21.684,
       "uncertainty_m": 12000,
       "sog_kn": null,
-      "source": "https://news.err.ee/1609470556/new-balticconnector-pipeline-damage-facts-come-to-light",
+      "source": "https://www.marinelink.com/news/russian-firm-says-baltic-telecoms-cable-509285",
       "sources": [
+        "https://www.marinelink.com/news/russian-firm-says-baltic-telecoms-cable-509285",
         "https://news.err.ee/1609470556/new-balticconnector-pipeline-damage-facts-come-to-light",
         "https://en.wikipedia.org/wiki/Tahkuna_Lighthouse"
       ],
-      "note": "Time: ERR says the ship entered Estonia's maritime zone a little before 17:20 on 7 Oct and crossed the Sweden-Estonia cable an hour later; EEST assumed -> ~15:20 UTC (derived). Position: ERR puts the EE-S1 damage '52 kilometers off Hiiumaa'. Points on tg-sweden-estonia-ee-s-1-0 52 km from Tahkuna (northern tip of Hiiumaa) lie at 21.68 E and 23.40 E; the western one is used because it is consistent with 'an hour after entering the Estonian zone' and with ~11 kn to the Balticconnector crossing 7 h later (the eastern one would need ~4 kn)."
+      "note": "Time: Reuters (MarineTraffic data reviewed by Reuters, 7 Nov 2023): the ship 'passed over a Swedish-Estonian telecoms cable at 1513 GMT'. Replaces the earlier derived ~15:20 (ERR: an hour after entering the Estonian zone a little before 17:20 EEST), which agrees within 7 min. Position unchanged: ERR puts the EE-S1 damage '52 kilometers off Hiiumaa'. Points on tg-sweden-estonia-ee-s-1-0 52 km from Tahkuna lie at 21.68 E and 23.40 E; the western one is consistent with the crossing time and with ~11-13 kn to the later crossings (the eastern one would need ~4 kn)."
+    },
+    {
+      "t": "2023-10-07T20:20:00Z",
+      "lat": 59.5008,
+      "lon": 23.7198,
+      "uncertainty_m": 10000,
+      "sog_kn": null,
+      "source": "https://www.marinelink.com/news/russian-firm-says-baltic-telecoms-cable-509285",
+      "sources": [
+        "https://www.marinelink.com/news/russian-firm-says-baltic-telecoms-cable-509285"
+      ],
+      "note": "Time: Reuters (MarineTraffic): the ship passed 'over the Russian cable at around 2020 GMT'; Rostelecom recorded the damage at 2030 GMT and said the ship 'was at a point with coordinates coinciding with the route of the communication line'. Position: Rostelecom says the damage site was 'only 28 km' from the Balticconnector rupture. On the TeleGeography Baltika line (tg-kingisepp-kaliningrad-system-baltika-0, St Petersburg/Kingisepp-Kaliningrad) two points lie 28 km from waypoint 3: 23.72 E (SW of it) and 24.58 E (E of it). The western one is used: it lies between the EE-S1 and Balticconnector crossings (122 km from waypoint 1 in 5 h 07 min = ~13 kn; 28 km to waypoint 3 in 2 h = ~8 kn); the eastern one would need the ship to pass the Balticconnector and come back. Radius covers the schematic route (few vertices)."
     },
     {
       "t": "2023-10-07T22:20:00Z",
@@ -41,9 +54,23 @@
         "https://lngprime.com/europe/finland-says-balticconnector-pipeline-damage-likely-caused-by-external-activity/94372/",
         "https://maritime-executive.com/article/chinese-boxship-is-the-main-suspect-in-baltic-pipeline-breach",
         "https://news.err.ee/1609470556/new-balticconnector-pipeline-damage-facts-come-to-light",
-        "https://valtioneuvosto.fi/en/-/10616/location-of-leak-in-balticconnector-gas-pipeline-identified-in-finland-s-economic-zone"
+        "https://valtioneuvosto.fi/en/-/10616/location-of-leak-in-balticconnector-gas-pipeline-identified-in-finland-s-economic-zone",
+        "https://www.marinelink.com/news/russian-firm-says-baltic-telecoms-cable-509285"
       ],
-      "note": "Time: NORSAR seismic event at 01:20 Finnish time = 22:20 UTC (LNG Prime; BBC quoted on Metabunk gives 22:20 GMT); MarEx: ship crossed the pipeline at about 01:12-01:20. Position: NORSAR places the event ~40 km north of Paldiski close to where Balticconnector crosses Nord Stream 1; used the intersection of the EMODnet Balticconnector and Nord Stream 1 lines (~36 km N of Paldiski), in Finland's EEZ (Finnish Government). SOG: ERR says the anchor struck at 11 kn and speed then dropped to 6 kn; Postimees says the speed did not change (conflict, see SOURCES.md)."
+      "note": "Time: NORSAR seismic event at 01:20 Finnish time = 22:20 UTC (LNG Prime; BBC quoted on Metabunk gives 22:20 GMT); MarEx: ship crossed the pipeline at about 01:12-01:20. Position: NORSAR places the event ~40 km north of Paldiski close to where Balticconnector crosses Nord Stream 1; used the intersection of the EMODnet Balticconnector and Nord Stream 1 lines (~36 km N of Paldiski), in Finland's EEZ (Finnish Government). SOG: ERR says the anchor struck at 11 kn and speed then dropped to 6 kn; Postimees says the speed did not change (conflict, see SOURCES.md). Reuters (MarineTraffic) gives the Balticconnector crossing at 2220 GMT, the same time."
+    },
+    {
+      "t": "2023-10-07T23:49:00Z",
+      "lat": 59.677,
+      "lon": 24.525,
+      "uncertainty_m": 15000,
+      "sog_kn": null,
+      "source": "https://www.marinelink.com/news/russian-firm-says-baltic-telecoms-cable-509285",
+      "sources": [
+        "https://www.marinelink.com/news/russian-firm-says-baltic-telecoms-cable-509285",
+        "https://news.err.ee/1609470556/new-balticconnector-pipeline-damage-facts-come-to-light"
+      ],
+      "note": "Time: Reuters (MarineTraffic): 'a Finland-Estonia telecoms line at 2349 GMT'. The line is not named. Position (derived): the ship was bound for St Petersburg (east). Assuming an eastbound course along the parallel of waypoint 3, the Finland-Estonia telecom lines in cables.geojson are crossed at 24.41 E (EESF-3, 6.8 kn needed in 89 min), 24.64 E (E-FINEST, 11.5 kn), 24.75 E (Baltic Sea Submarine Cable, 13.8 kn) and further east (16-21 kn). ERR gives 11 kn at the pipeline dropping to 6 kn, so only EESF-3 and E-FINEST fit; point = midway between them, radius covers both lines and the unknown course."
     }
   ],
   "ais_gaps": [],
@@ -53,21 +80,41 @@
       "line_id": null,
       "failure_utc": "2023-10-07T22:20:00Z",
       "failure_source": "https://lngprime.com/europe/finland-says-balticconnector-pipeline-damage-likely-caused-by-external-activity/94372/",
-      "fault_ref": {"lat": 59.6749, "lon": 24.0786, "uncertainty_m": 3000},
+      "fault_ref": {
+        "lat": 59.6749,
+        "lon": 24.0786,
+        "uncertainty_m": 3000
+      },
       "note": "Pressure-drop clock time is not published; the NORSAR event (01:20 EEST) 'corresponds with the approximate time' of the pressure drop (LNG Prime). Depth ~60 m (Yle)."
     },
     {
       "asset_id": null,
       "line_id": "tg-sweden-estonia-ee-s-1-0",
-      "failure_utc": "2023-10-07T15:20:00Z",
-      "failure_source": "https://news.err.ee/1609470556/new-balticconnector-pipeline-damage-facts-come-to-light",
-      "fault_ref": {"lat": 59.142, "lon": 21.684, "uncertainty_m": 12000},
-      "note": "EE-S1 (Arelion): damaged or deformed, not severed (ERR). Time derived as in waypoint 1; no operator timestamp found. Not in config/assets.json, so checked by line id."
+      "failure_utc": "2023-10-07T15:13:00Z",
+      "failure_source": "https://www.marinelink.com/news/russian-firm-says-baltic-telecoms-cable-509285",
+      "fault_ref": {
+        "lat": 59.142,
+        "lon": 21.684,
+        "uncertainty_m": 12000
+      },
+      "note": "EE-S1 (Arelion): damaged or deformed, not severed (ERR). No operator timestamp found; failure time = MarineTraffic crossing time (Reuters). Not in config/assets.json, so checked by line id."
+    },
+    {
+      "asset_id": null,
+      "line_id": "tg-kingisepp-kaliningrad-system-baltika-0",
+      "failure_utc": "2023-10-07T20:30:00Z",
+      "failure_source": "https://www.marinelink.com/news/russian-firm-says-baltic-telecoms-cable-509285",
+      "fault_ref": {
+        "lat": 59.5008,
+        "lon": 23.7198,
+        "uncertainty_m": 10000
+      },
+      "note": "Rostelecom cable St Petersburg-Kaliningrad (Baltika), 'cut completely'; damage recorded at 2030 GMT (Rostelecom via Reuters), 28 km from the Balticconnector rupture. Not in config/assets.json, so checked by line id."
     }
   ],
   "todo_verify": [
     "Operator timestamps for the Balticconnector pressure drop and for EE-S1.",
-    "The Elisa Finland-Estonia cable: damaged 'around three o'clock' (ERR, date and timezone implied, not stated); the cable is not identified, so no waypoint.",
+    "Which Finland-Estonia telecom line was crossed at 23:49 GMT (Reuters does not name it); waypoint 4 is derived from the speed range.",
     "Speed conflict: 11 -> 6 kn (ERR) vs unchanged speed (Postimees).",
     "Start of the voyage (Kaliningrad) and the rest of the track to St Petersburg: no sourced times or positions."
   ]

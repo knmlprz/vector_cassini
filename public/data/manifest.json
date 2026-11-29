@@ -1,12 +1,12 @@
 {
  "schema_version": 1,
- "generated_utc": "2026-11-29T08:28:59Z",
+ "generated_utc": "2026-11-29T08:46:56Z",
  "snapshot_utc": "2026-11-29T06:59:59Z",
  "synthetic": false,
  "git": {
-  "commit": "2131138d75c00cfb43de1da00790933973be5391",
-  "dirty": false,
-  "branch": "docs-english"
+  "commit": "d5e0ce2b746b6c12dabd75157712fffc75e9f63d",
+  "dirty": true,
+  "branch": "validation-v1.1"
  },
  "scoring_config": {
   "version": "1.0.0",
@@ -38,8 +38,8 @@
   },
   {
    "path": "manifest_benchmarks.json",
-   "bytes": 2956,
-   "sha256": "eb0d7f37d6beb124353ed3ce2ac8c3e4dbe5831b420f8dbe214d3c393bd738b1"
+   "bytes": 3041,
+   "sha256": "6c5fc259fd166050ad2b19c31d9c2a8df00c6b185882fd6261f813b73ac88bce"
   },
   {
    "path": "manifest_seabed.json",
@@ -298,8 +298,8 @@
   },
   {
    "path": "tracks/benchmarks.json",
-   "bytes": 144401,
-   "sha256": "6cf8e8ac56752bd75ccda9ff9e5763b48a10149de735f91dae9ae9ef3dc15946"
+   "bytes": 210831,
+   "sha256": "f67a13e7f2b2eec9bdf553614175f4f14f5272af00bd25d267ac8d39627e9fdc"
   },
   {
    "path": "tracks/snapshot.json",
@@ -319,7 +319,7 @@
  ],
  "sources": {
   "benchmarks": {
-   "generated_utc": "2026-11-28T13:53:10Z",
+   "generated_utc": "2026-11-29T08:44:01Z",
    "script": "scripts/benchmarks/build_tracks.py",
    "file": "public/data/tracks/benchmarks.json",
    "inputs": [
@@ -332,16 +332,16 @@
    "reconstructed": true,
    "benchmarks": {
     "eagle_s": {
-     "waypoints": 3,
-     "points": 723
+     "waypoints": 6,
+     "points": 1686
     },
     "yi_peng_3": {
      "waypoints": 2,
      "points": 882
     },
     "newnew_polar_bear": {
-     "waypoints": 2,
-     "points": 421
+     "waypoints": 4,
+     "points": 517
     }
    },
    "dossier": "docs/benchmarks/SOURCES.md",
@@ -367,6 +367,7 @@
     "https://www.cinia.fi/en/news/fault-detected-in-cinia-c-lion1-submarine-cable",
     "https://www.lloydslist.com/LL1151512/Chinese-bulker-suspected-of-cutting-Baltic-cables",
     "https://www.lrt.lt/en/news-in-english/19/2416311/sweden-probing-undersea-cable-incident-lithuania-clarifying-details",
+    "https://www.marinelink.com/news/russian-firm-says-baltic-telecoms-cable-509285",
     "https://www.vesselfinder.com/vessels/details/9329760",
     "https://yle.fi/a/74-20133606"
    ],
