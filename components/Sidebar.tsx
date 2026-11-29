@@ -223,32 +223,34 @@ export default function Sidebar({ layers, onLayers, basemap, onBasemap, selected
                 <span>3.5 m</span>
               </div>
             )}
-            <div className="mx-2 mb-1 mt-1.5 border-t border-white/[0.06] pt-2.5">
-              <div className="section-title mb-1.5">Basemap</div>
-              <div className={`grid ${BASEMAPS.length % 2 ? "grid-cols-3" : "grid-cols-2"} gap-1 rounded-xl border border-white/10 p-1`}>
-                {BASEMAPS.map((b) => (
-                  <button
-                    key={b.id}
-                    title={b.source}
-                    onClick={() => onBasemap(b.id)}
-                    className={`rounded-lg px-2 py-1 text-[12px] font-medium transition ${
-                      basemap === b.id ? "bg-cyan-400/20 text-cyan-100" : "text-slate-400 hover:bg-white/5 hover:text-white"
-                    }`}
-                  >
-                    {b.label}
-                  </button>
-                ))}
-              </div>
-              {BATHY_LEGEND[basemap] && (
-                <div className="mt-2 flex items-center gap-2 text-[11px] text-slate-400">
-                  <span>deep</span>
-                  <span className="h-1.5 flex-1 rounded-full" style={{ background: BATHY_LEGEND[basemap] }} />
-                  <span>shallow</span>
-                </div>
-              )}
-            </div>
           </div>
         )}
+
+        {/* podkład: zawsze widoczny (także przy zwiniętych warstwach), jeden rząd przycisków */}
+        <div className="mx-1 mt-1.5 border-t border-white/[0.06] pt-1.5" role="group" aria-label="Basemap">
+          <div className="flex gap-0.5 rounded-lg border border-white/10 p-0.5">
+            {BASEMAPS.map((b) => (
+              <button
+                key={b.id}
+                title={`Basemap: ${b.source}`}
+                aria-pressed={basemap === b.id}
+                onClick={() => onBasemap(b.id)}
+                className={`flex-auto whitespace-nowrap rounded-md px-1 py-1 text-[11px] font-medium transition ${
+                  basemap === b.id ? "bg-cyan-400/20 text-cyan-100" : "text-slate-400 hover:bg-white/5 hover:text-white"
+                }`}
+              >
+                {b.label}
+              </button>
+            ))}
+          </div>
+          {layersOpen && BATHY_LEGEND[basemap] && (
+            <div className="mx-1 mt-1.5 flex items-center gap-2 text-[11px] text-slate-400">
+              <span>deep</span>
+              <span className="h-1.5 flex-1 rounded-full" style={{ background: BATHY_LEGEND[basemap] }} />
+              <span>shallow</span>
+            </div>
+          )}
+        </div>
 
         {legend && (
           <div className="mt-2 grid grid-cols-2 gap-x-3 gap-y-1.5 border-t border-white/[0.06] px-2 pb-1 pt-2.5 text-[11.5px] text-slate-300">
