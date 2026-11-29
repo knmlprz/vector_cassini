@@ -21,7 +21,7 @@ ROOT = Path(__file__).resolve().parents[2]
 CONFIG_PATH = ROOT / "config" / "scoring_config.json"
 
 # klucze configu, które nie są parametrami (metadane i opisy dla UI)
-META_KEYS = {"version", "frozen", "frozen_note", "aggregation", "dimensions", "features", "rationale"}
+META_KEYS = {"version", "frozen", "frozen_note", "aggregation", "dimensions", "features", "rationale", "supersedes", "changes_from_previous"}
 
 
 def load_config(path: Path | None = None) -> dict[str, Any]:
@@ -43,6 +43,11 @@ def param_paths(cfg: dict[str, Any]) -> list[str]:
         if k not in META_KEYS:
             walk(v, k)
     return out
+
+
+def ais_classes(cfg: dict[str, Any]) -> list[str]:
+    """Klasy AIS oceniane przez config (v1.0 nie ma klucza input: tylko klasa A)."""
+    return list(cfg.get("input", {}).get("ais_classes", ["A"]))
 
 
 def missing_rationale(cfg: dict[str, Any]) -> list[str]:

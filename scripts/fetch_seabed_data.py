@@ -69,6 +69,7 @@ import datetime as dt
 import hashlib
 import json
 import math
+import shutil
 import re
 import sys
 import time
@@ -98,6 +99,9 @@ BATHY_REGIONS = {
     # pułapki: kotwicowiska i tory podejściowe Gdańska i Gdyni, farmy wiatrowe na Ławicy Słupskiej
     "gulf_gdansk": (16.5, 54.0, 19.8, 55.5),
 }
+
+# bufor wokół tras z rejestru przy wyborze kafli głębokości (stopnie; ok. 3-5 km, więcej niż bufor epizodu 2 km)
+REGISTRY_TILE_BUFFER_DEG = 0.05
 
 USER_AGENT = "VECTOR-Maritime/0.1 (CASSINI Hackathon 2026)"
 HTTP_TIMEOUT = 120
@@ -303,6 +307,59 @@ def stage_bathy(region: str, bbox, force: bool, offline: bool) -> dict:
         "tiles_ok": len(tile_paths),
         "tiles_missing": missing,
         "vertical_datum": VERTICAL_DATUM,
+    }
+
+
+def registry_tiles(buffer_deg: float = REGISTRY_TILE_BUFFER_DEG) -> list[tuple[int, int]]:
+    """Kafle 1°x1°, które przecina trasa któregokolwiek obiektu z rejestru (public/data/cables.geojson z asset_id) z buforem."""
+    from shapely.geometry import box, shape
+
+    doc = json.loads((PUBLIC / "cables.geojson").read_text(encoding="utf-8"))
+    need: set[tuple[int, int]] = set()
+    for f in doc["features"]:
+        if not f["properties"].get("asset_id") or not f.get("geometry"):
+            continue
+        g = shape(f["geometry"]).buffer(buffer_deg)
+        x0, y0, x1, y1 = g.bounds
+        for lon in range(math.floor(x0), math.ceil(x1)):
+            for lat in range(math.floor(y0), math.ceil(y1)):
+                if g.intersects(box(lon, lat, lon + 1, lat + 1)):
+                    need.add((lon, lat))
+    return sorted(need)
+
+
+def stage_bathy_registry(force: bool, offline: bool) -> dict:
+    """
+    Głębokość wzdłuż wszystkich tras z rejestru (nie tylko 3 korytarzy): każdy potrzebny kafel 1°x1°
+    trafia osobno do data/derived/dtm_registry_<lon>_<lat>.tif (silnik czyta wszystkie dtm_*.tif).
+    Osobne kafle zamiast jednej mozaiki, bo trasy (np. Nord Stream) rozciągają się na cały Bałtyk.
+    """
+    tiles_dir = CACHE / "bathy" / "tiles"
+    tiles_dir.mkdir(parents=True, exist_ok=True)
+    DERIVED.mkdir(parents=True, exist_ok=True)
+    sess = session()
+    axes_hint: list = []
+    ok, missing = [], []
+    tiles = registry_tiles()
+    for n, (lon, lat) in enumerate(tiles, 1):
+        p = tiles_dir / f"dtm_{lon:+04d}_{lat:+03d}.tif"
+        if not p.exists() or force:
+            if offline:
+                missing.append(p.name)
+                continue
+            log(f"WCS kafel {n}/{len(tiles)} (rejestr): lon {lon}..{lon+1}, lat {lat}..{lat+1}")
+            if not fetch_bathy_tile(sess, lon, lat, lon + 1, lat + 1, p, axes_hint):
+                missing.append(p.name)
+                log(f"  ! brak kafla {p.name}")
+                continue
+        out = DERIVED / f"dtm_registry_{lon:+04d}_{lat:+03d}.tif"
+        shutil.copyfile(p, out)
+        ok.append(out.name)
+    log(f"Głębokość wzdłuż tras z rejestru: {len(ok)}/{len(tiles)} kafli w data/derived/dtm_registry_*.tif")
+    return {
+        "region": "registry_routes", "status": "ok" if not missing else "partial",
+        "files": "data/derived/dtm_registry_*.tif", "tile_deg": 1, "buffer_deg": REGISTRY_TILE_BUFFER_DEG,
+        "tiles_ok": len(ok), "tiles_missing": missing, "vertical_datum": VERTICAL_DATUM,
     }
 
 
@@ -812,8 +869,8 @@ def write_geojson(gdf: gpd.GeoDataFrame, path: Path, precision: int = 5, simplif
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--stage", choices=["all", "bathy", "lines"], default="all")
-    ap.add_argument("--region", choices=list(BATHY_REGIONS), action="append",
-                    help="region głębokości (można powtórzyć); domyślnie wszystkie")
+    ap.add_argument("--region", choices=list(BATHY_REGIONS) + ["registry"], action="append",
+                    help="region głębokości (można powtórzyć); domyślnie wszystkie; registry = kafle wzdłuż wszystkich tras z rejestru")
     ap.add_argument("--include-telegeography", action="store_true", help="dodaj TeleGeography (licencja NC)")
     ap.add_argument("--offline", action="store_true", help="bez sieci: tylko cache i data/raw")
     ap.add_argument("--force", action="store_true", help="ignoruj cache i pobierz ponownie")
@@ -829,7 +886,11 @@ def main(argv=None) -> int:
         regions = manifest.get("bathymetry", {}).get("regions", {})
         if not isinstance(regions, dict):
             regions = {}
-        for region in a.region or list(BATHY_REGIONS):
+        for region in a.region or [*BATHY_REGIONS, "registry"]:
+            if region == "registry":
+                log("Etap: głębokość wzdłuż tras z rejestru")
+                regions[region] = stage_bathy_registry(a.force, a.offline)
+                continue
             bbox = BATHY_REGIONS[region]
             log(f"Etap: głębokość, region {region}, bbox={bbox}")
             regions[region] = stage_bathy(region, bbox, a.force, a.offline)

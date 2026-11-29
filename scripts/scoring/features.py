@@ -147,6 +147,39 @@ def _wrap180(d: np.ndarray) -> np.ndarray:
     return np.abs((d + 180.0) % 360.0 - 180.0)
 
 
+def _band(x: float, b: dict[str, float]) -> float:
+    """Ta sama funkcja trapezowa co score.band (bez importu, żeby uniknąć cyklu)."""
+    def up(v, lo, hi):
+        return 0.0 if v <= lo else 1.0 if v >= hi else (v - lo) / (hi - lo)
+    return min(up(x, b["lo_zero"], b["lo_full"]), 1.0 - up(x, b["hi_full"], b["hi_zero"]))
+
+
+def windowed_speed_drop(
+    t: np.ndarray, sog: np.ndarray, base_kn: float, min_moving: float, win: dict[str, Any], band_cfg: dict[str, float],
+) -> FeatureValue | None:
+    """
+    Spadek prędkości w oknach kroczących [t_k - window_s, t_k] w epizodzie (tylko wstecz, więc przyczynowo).
+    Wybieramy okno o najwyższej funkcji pożądania (pasmo speed_drop.band; postój = 0); remis: wcześniejsze okno.
+    None, gdy żadne okno nie ma min_points raportów z SOG (wtedy zostaje mediana epizodu z v1.0).
+    """
+    ok = np.isfinite(sog)
+    best: tuple[float, float, bool, float, int] | None = None  # (desirability, drop, stationary, t_end, n)
+    for k in range(t.size):
+        m = ok & (t <= t[k]) & (t >= t[k] - win["window_s"])
+        n = int(m.sum())
+        if n < win["min_points"]:
+            continue
+        med = float(np.median(sog[m]))
+        drop = 1.0 - med / base_kn
+        stationary = med <= min_moving
+        des = 0.0 if stationary else _band(drop, band_cfg)
+        if best is None or des > best[0]:
+            best = (des, drop, stationary, float(t[k]), n)
+    if best is None:
+        return None
+    return FeatureValue(best[1], detail={"stationary": best[2], "window": "trailing", "window_end_t": best[3], "window_n": best[4]})
+
+
 def compute_features(
     tr: Trajectory, ctx: PointContext, ep: Episode, cfg: dict[str, Any],
     fleet: FleetBaseline | None = None, hs_m: float | None = None,
@@ -168,7 +201,7 @@ def compute_features(
     }
     out: dict[str, FeatureValue] = {}
 
-    # F1: spadek prędkości
+    # F1: spadek prędkości (v1.0: mediana całego epizodu; v1.1: najlepsze okno kroczące, speed_drop.window)
     med = diag["sog_median_kn"]
     if med is None:
         out["speed_drop"] = FeatureValue(None, "no_sog")
@@ -176,6 +209,13 @@ def compute_features(
         out["speed_drop"] = FeatureValue(None, "no_baseline")
     else:
         out["speed_drop"] = FeatureValue(1.0 - med / base["kn"], detail={"stationary": med <= min_moving})
+        win = cfg["speed_drop"].get("window")
+        if win:
+            best = windowed_speed_drop(tr.t[s], sog, base["kn"], min_moving, win, cfg["speed_drop"]["band"])
+            if best is not None:
+                out["speed_drop"] = best
+            else:
+                out["speed_drop"].detail["window"] = "fallback_episode_median"
 
     # F2: rozjazd kursu dziobu i COG
     if tr.density != "dense":

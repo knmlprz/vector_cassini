@@ -111,10 +111,14 @@ def category_for(
     return "routine"
 
 
-def score_dimensions(dims: dict[str, float], in_trap: bool, cfg: dict[str, Any]) -> float:
+def score_dimensions(dims: dict[str, float], in_trap: bool, cfg: dict[str, Any], behavior_measured: bool = True) -> float:
+    """behavior_measured = False i behavior.all_null_score_cap = "below_high" (v1.1): wynik < thresholds.high."""
     if in_trap and cfg["trap_zeroes_score"]:
         return 0.0
-    return geometric_mean(dims, cfg)
+    s = geometric_mean(dims, cfg)
+    if not behavior_measured and cfg["behavior"].get("all_null_score_cap") == "below_high":
+        s = min(s, cfg["thresholds"]["high"] - 10 ** -cfg["output"]["decimals"])
+    return s
 
 
 # ── uzasadnienie (szablony, bez LLM) ─────────────────────────────
@@ -225,7 +229,7 @@ def evaluate_episode(tr, pctx, ep: Episode, cfg: dict[str, Any], fleet=None, sea
     return {
         "episode": ep, "features": feats, "desirability": desir, "diag": diag, "dims": dims,
         "behavior_null_features": nulls, "in_trap": in_trap, "trap_type": pctx.trap_type[k] if math.isfinite(td.min()) else None,
-        "score": score_dimensions(dims, in_trap, cfg),
+        "score": score_dimensions(dims, in_trap, cfg, behavior_measured=len(nulls) < len(FEATURE_IDS)),
     }
 
 
@@ -277,7 +281,7 @@ def evaluate_vessel(
         else:
             dims = {"proximity": cfg["floor"], "anchor_reach": cfg["anchor_reach"]["unknown_depth_value"], "behavior": beh, "trap_distance": 1.0}
             in_trap, trap_type = False, None
-        score = score_dimensions(dims, in_trap, cfg)
+        score = score_dimensions(dims, in_trap, cfg, behavior_measured=False)
 
     category = category_for(
         tr.ship_class, tr.ais_type_code, dims["behavior"], ep is not None, cfg,
