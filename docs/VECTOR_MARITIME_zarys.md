@@ -33,11 +33,10 @@ Wnioski dla produktu:
 
 ## 2. Produkt: co widzi użytkownik
 
-1. **Konfigurator misji.** Wybór roli (operator kabla lub farmy wiatrowej, Straż Graniczna, Marynarka Wojenna), jednostki reagowania (okręt patrolowy, śmigłowiec, dron morski USV) i chronionego obiektu. Zmiana przelicza Response Fit na wszystkich kartach.
+1. **Wybór misji.** Chroniony obiekt (kabel lub rurociąg) i tryb: Triage albo Forensics. Response Fit (rola i jednostki reagowania) jest poza interfejsem demo; zob. 4.10.
 2. **Triage Deck.** Karta alertu pokazuje:
    - podgląd mapy;
    - Cable Risk Score i poziom dowodu;
-   - Response Fit;
    - wykres wymiarów wyniku;
    - uzasadnienie prostym językiem;
    - Sensor Blind Spots.
@@ -60,7 +59,7 @@ W nagłówku zawsze: **„Snapshot z [data, godzina UTC]”**. Nigdy „live”.
  │ DMA / trasy odtworzone       │─────▶│ 2. trajektorie na statek            │      │ Tailwind, Leaflet,       │
  │ EMODnet Bathymetry           │─────▶│ 3. cechy kotwicy + integralność     │      │ Recharts, Vitest         │
  │ EMODnet Human Activities     │─────▶│ 4. Cable Risk Score (zamrożony)     │─────▶│                          │
- │ Sentinel-1 GRD (okna)        │─────▶│ 5. detekcja ech SAR + dopasowanie   │ pliki│ Response Fit liczone     │
+ │ Sentinel-1 GRD (okna)        │─────▶│ 5. detekcja ech SAR + dopasowanie   │ pliki│ Triage Deck              │
  │ Copernicus Marine (fale)     │─────▶│ 6. poziom dowodu                    │ JSON │ w przeglądarce           │
  │ pułapki (ręczne poligony)    │─────▶│ 7. walidacja benchmarki / pułapki   │      │ Tryb śledczy w przegl.   │
  └──────────────────────────────┘      │ 8. eksport do public/data/          │      │ Vercel (demo) albo       │
@@ -149,7 +148,7 @@ Cechy z AIS:
 
 ### 4.6 Stan morza
 - **Dane:** Copernicus Marine Service (fale, wiatr, prądy dla Bałtyku). Rozdzielczość i krok czasowy do sprawdzenia w katalogu.
-- **Co robimy:** Response Fit, blind spots (wysoka fala oznacza, że radar gubi małe łodzie), kontekst alertu.
+- **Co robimy:** blind spots (wysoka fala oznacza, że radar gubi małe łodzie), kontekst alertu. W pilocie także Response Fit.
 - **Ograniczenia:** to dane modelowe dla obszaru, a nie pomiar przy statku.
 
 ### 4.7 Pułapki
@@ -172,8 +171,9 @@ Cechy z AIS:
 - **Rola:** architektura docelowa. Własne jednostki i drony nawigują z uwierzytelnionym Galileo OSNMA, więc są odporne na fałszowanie, które system wykrywa u innych. Eksport DISPATCH zawiera wymóg OSNMA.
 - **Etykieta:** Pilot-ready.
 
-### 4.10 Response Fit
-- **Co robimy:** w przeglądarce liczy, czy wybrana jednostka zdąży i może działać:
+### 4.10 Response Fit (Pilot-ready, poza interfejsem demo)
+- **Status:** silnik w `lib/response/` jest gotowy i przetestowany, ale UI demo go nie pokazuje, żeby demo zamykało się w jednym scenariuszu.
+- **Co robi:** w przeglądarce liczy, czy wybrana jednostka zdąży i może działać:
   - odległość;
   - prędkość jednostki;
   - limity stanu morza;
@@ -209,7 +209,7 @@ Cechy z AIS:
    - anomalia integralności pozycji.
 
    Podnosi pewność, a jego brak nie zeruje wyniku.
-3. **Response Fit (przeglądarka).** Operacyjna wykonalność reakcji; nie zmienia wyniku naukowego.
+3. **Response Fit (przeglądarka, Pilot-ready).** Operacyjna wykonalność reakcji; nie zmienia wyniku naukowego. Poza interfejsem demo.
 
 Typ statku rozdziela kategorie: kuter trałujący nad kablem to „ryzyko przypadkowe”, a statek handlowy z obniżoną prędkością nad kablem to „anomalia zachowania”.
 
@@ -320,7 +320,7 @@ Każdy zespół ma ograniczenia. Wygrywa ten, który zna je lepiej niż jury i m
 ## 12. Pitch: 3 minuty
 
 1. **Problem (30 s):** Eagle S i ok. 60 mil ciągniętej kotwicy; Estlink 2 i cztery kable.
-2. **Rozwiązanie (60 s):** powtórka trasy na mapie, moment, w którym wynik by zadziałał, karta alertu z uzasadnieniem.
+2. **Rozwiązanie (60 s):** powtórka trasy na mapie, tryb śledczy wskazujący statek nad uszkodzonym odcinkiem, karta alertu z uzasadnieniem. Nie mówimy „wynik by zadziałał przed awarią”: odtwarzanie przyczynowe (sekcja lead time w [VALIDATION_REPORT.md](VALIDATION_REPORT.md)) pokazuje, że zamrożony wynik przekracza próg dopiero po awarii (Eagle S nad C-Lion1 ok. 18 min po niej).
 3. **Dowód (30 s):** benchmarki i pułapki, zamrożone progi.
 4. **Biznes (30 s):** dyrektywa CER, kto płaci i za co, różnica wobec konkurencji.
 5. **Uczciwość i skala (30 s):** czego satelita nie widzi, trzy warstwy, „Baltic first”.
