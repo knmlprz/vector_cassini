@@ -106,6 +106,13 @@ export const BEHAVIOUR_BASIS = {
   },
 } as const;
 
+/** Wynik na suficie all_null_score_cap (config v1.1): wiele statków ma wtedy tę samą wartość. */
+export const SCORE_CAP = {
+  short: "cap",
+  hint: (cap: string, high: string) =>
+    `Score capped at ${cap}, just below High (${high}): no AIS behaviour was computable, and position alone may not reach High under the frozen scoring config. Vessels at the cap are not ranked by score; the list orders them by closest approach.`,
+} as const;
+
 // ── infrastruktura z danych źródłowych (lib/data/seabed.ts) ─────
 
 export const SEABED_COLOR: Record<SeabedKind, string> = {

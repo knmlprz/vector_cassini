@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { alertInfo, resolveAsset, riskColor } from "./alerts";
+import { alertInfo, behaviourCap, resolveAsset, riskColor } from "./alerts";
 import type { Vessel } from "./types";
 
 const sb = {
@@ -62,5 +62,22 @@ describe("riskColor", () => {
     expect(riskColor(0.4, th)).toBe("#eab308");
     expect(riskColor(0.7, th)).toBe("#f97316");
     expect(riskColor(0.95, th)).toBe("#ef4444");
+  });
+});
+
+describe("behaviourCap / capped", () => {
+  const cfg = { thresholds: { high: 0.7 }, behavior: { all_null_score_cap: "below_high" }, output: { decimals: 4 } };
+
+  it("sufit = high minus jedna jednostka wyjścia; bez reguły w configu brak sufitu", () => {
+    expect(behaviourCap(cfg)).toBe(0.6999);
+    expect(behaviourCap({ thresholds: { high: 0.7 } })).toBeNull();
+  });
+
+  it("oznacza tylko alerty bez zachowania z wynikiem dokładnie na suficie", () => {
+    expect(alertInfo(vessel({ risk: { score: 0.6999, reasons: [], features: vessel({}).risk.features } as unknown as Vessel["risk"] }), sb, 0, null, 0.6999).capped).toBe(true);
+    expect(alertInfo(vessel({ risk: { score: 0.6995, reasons: [], features: vessel({}).risk.features } as unknown as Vessel["risk"] }), sb, 0, null, 0.6999).capped).toBe(false);
+    const backed = { speed_drop: "real", heading_divergence: "missing", slow_distance: "missing", speed_jitter: "missing" };
+    expect(alertInfo(vessel({ risk: { score: 0.6999, reasons: [], features: backed } as unknown as Vessel["risk"] }), sb, 0, null, 0.6999).capped).toBe(false);
+    expect(alertInfo(vessel({}), sb, 0).capped).toBe(false);
   });
 });
